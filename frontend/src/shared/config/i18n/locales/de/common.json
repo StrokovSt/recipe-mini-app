@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "Ungültige Daten.",
         "LIMIT_REACHED": "Rezeptlimit erreicht. Schließen Sie ein Abo ab, um unbegrenzt Rezepte zu speichern.",
         "AI_DISABLED": "KI-Erkennung ist für dieses Konto nicht verfügbar.",
+        "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link oder versuchen Sie es später erneut.",
+        "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",
+        "IMPORT_INTERRUPTED": "Die Erkennung wurde unterbrochen. Bitte versuchen Sie es erneut.",
+        "INTERNAL_ERROR": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         "unknown": "Etwas ist schiefgelaufen."
     }
 }

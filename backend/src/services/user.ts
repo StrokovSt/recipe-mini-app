@@ -17,6 +17,12 @@ export function getUser(userId: string) {
     return prisma.user.findUniqueOrThrow({ where: { id: userId } });
 }
 
+// Язык рецепта: язык из настроек пользователя, иначе язык браузера, иначе русский (бот языка не присылает)
+export async function getRecipeLanguage(userId: string, acceptLanguage?: string) {
+    const { language } = await getUser(userId);
+    return language ?? acceptLanguage?.match(/^[a-z]{2,3}/i)?.[0].toLowerCase() ?? "ru";
+}
+
 // Telegram id → id аккаунта. Мини-апп подписывает каждый запрос, и без памяти каждый шёл бы в базу.
 // Связь меняется, только когда аккаунт удаляют (deleteUserData)
 const telegramUserIds = new Map<string, string>();
@@ -75,7 +81,7 @@ export async function unlinkProvider(userId: string, provider: AuthProvider): Pr
     return true;
 }
 
-// Удаление аккаунта: рецепты, разделы, теги, черновики, сессии и способы входа
+// Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа
 export function deleteUserData(userId: string) {
     telegramUserIds.forEach((id, accountId) => {
         if (id === userId) telegramUserIds.delete(accountId);
@@ -86,6 +92,7 @@ export function deleteUserData(userId: string) {
         prisma.category.deleteMany({ where: { userId } }),
         prisma.tag.deleteMany({ where: { userId } }),
         prisma.draft.deleteMany({ where: { userId } }),
+        prisma.recipeImport.deleteMany({ where: { userId } }),
         prisma.user.delete({ where: { id: userId } }),
     ]);
 }

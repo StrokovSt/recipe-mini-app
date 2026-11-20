@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "数据校验失败。",
         "LIMIT_REACHED": "已达到食谱数量上限，订阅即可无限使用。",
         "AI_DISABLED": "此账户无法使用 AI 识别。",
+        "SOURCE_UNAVAILABLE": "无法打开页面。请检查链接或稍后重试。",
+        "VIDEO_TOO_LONG": "视频太长，且简介中没有食谱。",
+        "IMPORT_INTERRUPTED": "识别已中断，请重试。",
+        "INTERNAL_ERROR": "出了点问题，请重试。",
         "unknown": "出了点问题。"
     }
 }

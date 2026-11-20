@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "Datos no válidos.",
         "LIMIT_REACHED": "Ha alcanzado el límite de recetas. Suscríbase para tener acceso ilimitado.",
         "AI_DISABLED": "El reconocimiento con IA no está disponible para esta cuenta.",
+        "SOURCE_UNAVAILABLE": "No se pudo abrir la página. Compruebe el enlace o inténtelo más tarde.",
+        "VIDEO_TOO_LONG": "El vídeo es demasiado largo y no hay receta en su descripción.",
+        "IMPORT_INTERRUPTED": "El reconocimiento se interrumpió. Inténtelo de nuevo.",
+        "INTERNAL_ERROR": "Algo salió mal. Inténtelo de nuevo.",
         "unknown": "Algo salió mal."
     }
 }

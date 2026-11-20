@@ -1,0 +1,93 @@
+import { NextFunction, Request, Response, Router } from "express";
+
+import { createError, ErrorCode } from "@recipe/common";
+
+import prisma from "../lib/prisma";
+import { parseLimiter } from "../middleware/rateLimit";
+import { requireAi } from "../middleware/requireAi";
+import { validateId } from "../middleware/validate";
+import { IMPORT_SELECT, IMPORT_SUMMARY_SELECT, startImport, waitForImport } from "../services/imports";
+import { getRecipeLanguage } from "../services/user";
+import { createImportSchema } from "../validation/import";
+
+const router = Router();
+
+// Дольше ждать ответа нельзя: соединение оборвёт хостинг или браузер
+const MAX_WAIT_SECONDS = 25;
+
+// GET /api/imports — импорты, которые приложение ещё не забрало: идут, готовы или с ошибкой
+router.get("/", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const imports = await prisma.recipeImport.findMany({
+            where: { userId: req.userId, claimedAt: null },
+            select: IMPORT_SUMMARY_SELECT,
+            orderBy: { createdAt: "desc" },
+        });
+
+        res.json(imports);
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/imports { url } | { base64, mimeType } — ставит рецепт на распознавание и сразу отвечает
+router.post("/", parseLimiter, requireAi, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const parsed = createImportSchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json(createError(ErrorCode.INVALID_URL, "Нужна ссылка на страницу или фото"));
+            return;
+        }
+
+        const userId = req.userId as string;
+        const language = await getRecipeLanguage(userId, req.get("accept-language"));
+
+        res.status(202).json(await startImport(parsed.data, userId, language));
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// GET /api/imports/:id?wait=25 — импорт с рецептом. wait — сколько секунд ждать, пока он распознаётся
+router.get("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const where = { id: req.params.id as string, userId: req.userId };
+        const wait = Math.min(Number(req.query.wait) || 0, MAX_WAIT_SECONDS);
+
+        let found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
+
+        if (found?.status === "pending" && wait > 0) {
+            await waitForImport(found.id, wait * 1000);
+            found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
+        }
+
+        if (!found) {
+            res.status(404).json({ error: "Импорт не найден" });
+            return;
+        }
+
+        res.json(found);
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/imports/:id/claim — результат забран в черновик (или ошибка закрыта): из списка импорт пропадает
+router.post("/:id/claim", validateId, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        await prisma.recipeImport.updateMany({
+            where: { id: req.params.id as string, userId: req.userId, claimedAt: null, status: { not: "pending" } },
+            data: { claimedAt: new Date() },
+        });
+
+        res.json({ ok: true });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+export default router;

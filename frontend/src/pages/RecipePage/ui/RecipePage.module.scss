@@ -13,12 +13,17 @@
     align-items: center;
     gap: var(--space-2);
 
-    // «Назад» в правом краю шапки, на месте бургера
-    .back {
+    // «Назад» в правом краю шапки, на месте бургера, «⋯» слева от неё
+    .back,
+    .more {
         flex-shrink: 0;
         width: var(--size-menu-button);
         height: var(--size-menu-button);
         margin-left: auto;
+    }
+
+    .more ~ .back {
+        margin-left: 0;
     }
 }
 
@@ -43,6 +48,12 @@
         top: 0;
         display: block;
         height: calc(100dvh - var(--size-page-header) - 2 * var(--space-5));
+
+        // Липкая колонка держит развёрнутое видео внутри своего слоя: шапка, меню и рецепт рисовались бы поверх него.
+        // Пока видео открыто, поднимаем всю колонку над ними
+        &:has([data-video-open]) {
+            z-index: var(--z-modal);
+        }
     }
 
     .main {

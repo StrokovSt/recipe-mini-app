@@ -2,47 +2,32 @@ import { Request, Response, Router } from "express";
 
 import { createError, ErrorCode } from "@recipe/common";
 
+import { toErrorCode } from "../lib/importError";
+import { detectSource } from "../services/imports";
 import { parseRecipeFromImage, parseRecipeFromText, parseRecipeFromUrl } from "../services/parser";
-import { isPinterestUrl } from "../services/pinterest";
-import { getUser } from "../services/user";
+import { getRecipeLanguage as getUserRecipeLanguage } from "../services/user";
+
+// Старые адреса распознавания «одним запросом». Ими пользуется бот; приложение переходит на /api/imports
 
 const router = Router();
 
-// Язык рецепта: язык из настроек пользователя, иначе язык браузера, иначе русский (бот языка не присылает)
-async function getRecipeLanguage(req: Request) {
-    const { language } = await getUser(req.userId as string);
-    return language ?? req.get("accept-language")?.match(/^[a-z]{2,3}/i)?.[0].toLowerCase() ?? "ru";
-}
+const getRecipeLanguage = (req: Request) => getUserRecipeLanguage(req.userId as string, req.get("accept-language"));
 
-function detectSource(url: string): "pinterest" | "telegram" | "other" {
-    if (isPinterestUrl(url)) return "pinterest";
-    if (url.includes("t.me") || url.includes("telegram.me")) return "telegram";
-    return "other";
-}
+// Статус ответа и текст для бота по коду ошибки
+const PARSE_ERRORS: Partial<Record<ErrorCode, [number, string]>> = {
+    [ErrorCode.AI_UNAVAILABLE]: [503, "AI сервис временно недоступен, попробуй позже"],
+    [ErrorCode.AI_QUOTA_EXCEEDED]: [429, "Превышен лимит запросов, попробуй позже"],
+    [ErrorCode.PARSE_FAILED]: [422, "Не удалось найти рецепт по этой ссылке"],
+    [ErrorCode.SOURCE_UNAVAILABLE]: [422, "Не удалось открыть страницу по этой ссылке"],
+    [ErrorCode.VIDEO_TOO_LONG]: [422, "Видео слишком длинное, а в описании рецепта нет"],
+};
 
 function handleParseError(error: unknown, res: Response) {
-    const message = error instanceof Error ? error.message : "Неизвестная ошибка";
+    const code = toErrorCode(error);
+    const [status, message] = PARSE_ERRORS[code] ?? [500, "Не удалось распознать рецепт"];
 
-    if (message.includes("503") || message.includes("unavailable")) {
-        res.status(503).json(createError(ErrorCode.AI_UNAVAILABLE, "AI сервис временно недоступен, попробуй позже"));
-        return;
-    }
-
-    if (message.includes("QUOTA_EXCEEDED")) {
-        const retryAfter = message.split(":")[1];
-        res.status(429).json(createError(
-            ErrorCode.AI_UNAVAILABLE,
-            `Превышен лимит запросов. Попробуй через ${Math.ceil(Number(retryAfter) / 1000)} секунд`
-        ));
-        return;
-    }
-
-    if (message.includes("Рецепт не найден")) {
-        res.status(422).json(createError(ErrorCode.PARSE_FAILED, "Не удалось найти рецепт по этой ссылке"));
-        return;
-    }
-
-    res.status(500).json(createError(ErrorCode.PARSE_FAILED, message));
+    console.error(`Распознавание не удалось (${code}):`, error instanceof Error ? error.message : error);
+    res.status(status).json(createError(code, message));
 }
 
 // POST /api/parse { url }

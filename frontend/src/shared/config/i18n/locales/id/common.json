@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "Data tidak valid.",
         "LIMIT_REACHED": "Batas resep tercapai. Berlangganan untuk akses tanpa batas.",
         "AI_DISABLED": "Pengenalan dengan AI tidak tersedia untuk akun ini.",
+        "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan atau coba lagi nanti.",
+        "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",
+        "IMPORT_INTERRUPTED": "Pengenalan terhenti. Silakan coba lagi.",
+        "INTERNAL_ERROR": "Terjadi kesalahan. Silakan coba lagi.",
         "unknown": "Terjadi kesalahan."
     }
 }

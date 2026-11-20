@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
-import { getRecipeSource, useRecipe } from "@/entities/recipe";
+import { getRecipeSource, getYoutubeId, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
@@ -72,6 +72,8 @@ const RecipePage = () => {
 
     const images = recipe.media.filter((m) => m.type === "image");
     const video = recipe.media.find((m) => m.type === "video");
+    // Ролик YouTube: из поля видео или из ссылки на оригинал (импорт с YouTube сохраняет только обложку)
+    const youtubeId = getYoutubeId(video?.url) ?? getYoutubeId(recipe.sourceUrl) ?? undefined;
     const cover = images[0];
     const source = getRecipeSource(recipe);
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
@@ -87,7 +89,8 @@ const RecipePage = () => {
         <PageWrapper
             className={styles.page}
             header={
-                // Компьютер: путь к рецепту в шапке. Телефон и планшет: только «Назад». Кнопки рецепта — в карточке
+                // Компьютер: путь к рецепту в шапке, кнопки рецепта в карточке.
+                // Телефон и планшет: «⋯» с действиями и «Назад» справа в шапке
                 <PageHeader className={styles.header}>
                     {isDesktop ? (
                         <Breadcrumbs
@@ -99,7 +102,10 @@ const RecipePage = () => {
                             ]}
                         />
                     ) : (
-                        backButton
+                        <>
+                            <RecipeActions recipe={recipe} isMenu className={styles.more} />
+                            {backButton}
+                        </>
                     )}
                 </PageHeader>
             }
@@ -110,14 +116,15 @@ const RecipePage = () => {
                     <RecipeHero
                         title={recipe.title}
                         imageUrl={cover?.url}
-                        videoUrl={video?.url}
+                        videoUrl={youtubeId ? undefined : video?.url}
+                        youtubeId={youtubeId}
                         source={source}
                         onImageClick={() => openLightbox(images.map((image) => image.url), 0)}
                     />
                 </div>
                 <div className={styles.main}>
                     {/* Без обложки плашке источника негде лежать — ставим её над названием */}
-                    {!cover && !video && source && <SourceBadge source={source} />}
+                    {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
 
                     <RecipeInfo
                         title={recipe.title}
@@ -126,7 +133,7 @@ const RecipePage = () => {
                         time={totalTime}
                         tags={recipe.tags.map(({ tag }) => tag)}
                         nutrition={recipe}
-                        actions={<RecipeActions recipe={recipe} />}
+                        actions={isDesktop && <RecipeActions recipe={recipe} />}
                     />
 
                     <RecipeContent

@@ -12,25 +12,27 @@ interface RecipeHeroProps {
     title: string;
     imageUrl?: string;
     videoUrl?: string;
+    // Ролик YouTube, вместо видеофайла
+    youtubeId?: string;
     source: RecipeSourceInfo | null;
     onImageClick: () => void;
 }
 
 // Обложка во всю ширину экрана от самого верха, полупрозрачная шапка лежит поверх неё.
-// Есть видео — превью видео с кнопкой ▶ (фото служит заставкой), иначе фото, которое по тапу
+// Есть видео или ролик YouTube — превью с кнопкой ▶ (фото служит заставкой), иначе фото, которое по тапу
 // открывается на весь экран. Внизу слева плашка источника со ссылкой на оригинал
 export function RecipeHero(props: RecipeHeroProps) {
-    const { title, imageUrl, videoUrl, source, onImageClick } = props;
+    const { title, imageUrl, videoUrl, youtubeId, source, onImageClick } = props;
     const { t } = useTranslation("recipe");
 
-    if (!imageUrl && !videoUrl) return null;
+    if (!imageUrl && !videoUrl && !youtubeId) return null;
 
     const cover = imageUrl && getImageUrl(imageUrl, FULL_IMAGE_WIDTH);
 
     return (
         <div className={styles.hero}>
-            {videoUrl ? (
-                <RecipeVideo url={videoUrl} poster={cover} className={styles.media} />
+            {videoUrl || youtubeId ? (
+                <RecipeVideo url={videoUrl} youtubeId={youtubeId} poster={cover} className={styles.media} />
             ) : (
                 <button type="button" className={styles.media} aria-label={t("openPhoto")} onClick={onImageClick}>
                     <img src={cover} alt={title} className={styles.image} />

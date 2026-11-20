@@ -47,6 +47,18 @@
     }
 }
 
+// Плеер YouTube ниже нашего крестика (тот не закрывает кнопки плеера), отступ снизу такой же: ролик по центру
+.frame {
+    --frame-offset: calc(env(safe-area-inset-top) + 2 * var(--space-3) + var(--size-menu-button));
+
+    position: absolute;
+    top: var(--frame-offset);
+    left: 0;
+    width: 100%;
+    height: calc(100% - 2 * var(--frame-offset));
+    border: 0;
+}
+
 // По центру через top и left, а не transform: transform занят эффектом нажатия
 .play {
     position: absolute;

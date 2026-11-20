@@ -56,6 +56,14 @@ function getBotUserId(req: Request): string | null {
     return userId;
 }
 
+// Проверка с телефона по Wi-Fi (http://192.168.…): Google не пускает вход на адреса локальной сети.
+// Только в разработке и только если задан DEV_USER_ID: такие запросы идут от имени этого аккаунта. На localhost — обычный вход
+function getLanDevUserId(req: Request): string | null {
+    const userId = process.env.DEV_USER_ID;
+    if (process.env.NODE_ENV !== "development" || !userId || req.hostname === "localhost") return null;
+    return userId;
+}
+
 // Кто делает запрос: мини-апп (initData), бот (секрет), сайт (кука сессии)
 async function resolveUserId(req: Request, res: Response): Promise<string | null> {
     const initData = req.headers["x-init-data"] as string | undefined;
@@ -77,7 +85,7 @@ async function resolveUserId(req: Request, res: Response): Promise<string | null
     });
     headers.getSetCookie().forEach((cookie) => res.append("Set-Cookie", cookie));
 
-    return session?.user.id ?? null;
+    return session?.user.id ?? getLanDevUserId(req);
 }
 
 export async function authMiddleware(req: Request, res: Response, next: NextFunction) {

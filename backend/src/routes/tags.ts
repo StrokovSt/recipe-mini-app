@@ -18,8 +18,12 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.userId as string;
 
-        await ensureTags(userId);
-        const tags = await findTags(userId);
+        // Обычно теги уже есть: один запрос. Нет ни одного — создаём стандартные и читаем заново
+        let tags = await findTags(userId);
+        if (tags.length === 0) {
+            await ensureTags(userId);
+            tags = await findTags(userId);
+        }
 
         res.json(tags.map(({ _count, ...tag }) => ({ ...tag, recipeCount: _count.recipes })));
     } 

@@ -15,34 +15,11 @@
     clip-path: inset(50%);
 }
 
-// Сетка и котик с лупой на её месте, пока грузится новый список
-.stage {
-    position: relative;
-
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-}
-
+// Сетка или сообщение о пустом списке занимает всё место под поиском
 .content {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
-
-    transition: opacity var(--transition-base);
-}
-
-// Быстрый ответ проходит незаметно: сетка прячется, только если ждать дольше --delay-loader
-.updating {
-    opacity: 0;
-
-    transition-delay: var(--delay-loader);
-}
-
-// Котик с лупой поверх спрятанной сетки
-.loader {
-    position: absolute;
-    inset: 0;
 }
 
 // Пустой список: сообщение с котом занимает всё свободное место под поиском

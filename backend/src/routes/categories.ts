@@ -18,8 +18,12 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.userId as string;
 
-        await ensureCategories(userId);
-        const categories = await findCategories(userId);
+        // Обычно категории уже есть: один запрос. Нет ни одной или нет «Разного» — создаём и читаем заново
+        let categories = await findCategories(userId);
+        if (!categories.some((category) => category.isDefault)) {
+            await ensureCategories(userId);
+            categories = await findCategories(userId);
+        }
 
         res.json(categories.map(({ _count, ...category }) => ({ ...category, recipeCount: _count.recipes })));    
     } 

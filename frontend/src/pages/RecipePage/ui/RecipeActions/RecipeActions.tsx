@@ -7,13 +7,18 @@ import type { Recipe } from "@recipe/common";
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
 import { useDeleteRecipe } from "@/entities/recipe";
+import { ApiError } from "@/shared/api";
 import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import EditIcon from "@/shared/assets/icons/icon-edit.svg?react";
 import ShareIcon from "@/shared/assets/icons/icon-share.svg?react";
+import { getErrorMessage } from "@/shared/lib/errors";
 import { shareLink } from "@/shared/lib/share";
-import { OutlineButton } from "@/shared/ui/Buttons";
+import { IconButton, OutlineButton } from "@/shared/ui/Buttons";
+import { Dropdown, type DropdownItem } from "@/shared/ui/Dropdown";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
+import { showToast } from "@/shared/ui/Toast";
 
 import styles from "./RecipeActions.module.scss";
 
@@ -22,30 +27,75 @@ const COPIED_HINT_MS = 2000;
 
 interface RecipeActionsProps {
     recipe: Pick<Recipe, "id" | "title" | "telegraphUrl">;
+    // Телефон и планшет: кнопка «⋯» в шапке, действия во всплывающем меню. Компьютер: кнопки на виду в карточке
+    isMenu?: boolean;
+    className?: string;
 }
 
-// Кнопки рецепта на виду: поделиться, изменить, удалить
-export function RecipeActions({ recipe }: RecipeActionsProps) {
+// Действия с рецептом: поделиться, изменить, удалить
+export function RecipeActions({ recipe, isMenu = false, className }: RecipeActionsProps) {
     const { t } = useTranslation(["recipe", "common"]);
     const navigate = useNavigate();
-    const { mutate: deleteRecipe } = useDeleteRecipe();
+    const { mutate: deleteRecipe, isPending: isDeleting } = useDeleteRecipe();
+    // Пока рецепт удаляется — котик
+    useLoader(isDeleting);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isLinkCopied, setIsLinkCopied] = useState(false);
 
-    // Делимся публичной Telegraph-страницей: сам рецепт в приложении видит только автор
+    // Делимся публичной Telegraph-страницей: сам рецепт в приложении видит только автор.
+    // Ссылку скопировали: в меню говорим уведомлением (меню уже закрылось), на кнопке — галочкой
     const handleShare = async () => {
         if (!recipe.telegraphUrl) return;
 
         const result = await shareLink(recipe.telegraphUrl, recipe.title);
-        if (result === "copied") {
-            setIsLinkCopied(true);
-            setTimeout(() => setIsLinkCopied(false), COPIED_HINT_MS);
+        if (result !== "copied") return;
+
+        if (isMenu) {
+            showToast({ text: t("shareCopied") });
+            return;
         }
+        setIsLinkCopied(true);
+        setTimeout(() => setIsLinkCopied(false), COPIED_HINT_MS);
     };
 
+    const handleEdit = () => navigate(buildRoute.editRecipe(recipe.id));
+
+    // Окно закрываем сразу, дальше котик. Не удалилось — объясняем в уведомлении
     const handleDelete = () => {
-        deleteRecipe(recipe.id, { onSuccess: () => navigate(AppRoute.Home) });
+        setIsConfirmOpen(false);
+        deleteRecipe(recipe.id, {
+            onSuccess: () => navigate(AppRoute.Home),
+            onError: (error) => showToast({ text: getErrorMessage(error instanceof ApiError ? error.code : undefined) }),
+        });
     };
+
+    const confirmModal = (
+        <ConfirmModal
+            isOpen={isConfirmOpen}
+            onClose={() => setIsConfirmOpen(false)}
+            onConfirm={handleDelete}
+            title={t("deleteTitle", { title: recipe.title })}
+            text={t("deleteText")}
+        />
+    );
+
+    if (isMenu) {
+        const items: DropdownItem[] = [
+            ...(recipe.telegraphUrl ? [{ label: t("share"), icon: <ShareIcon />, onClick: handleShare }] : []),
+            { label: t("common:edit"), icon: <EditIcon />, onClick: handleEdit },
+            { label: t("common:delete"), icon: <DeleteIcon />, danger: true, onClick: () => setIsConfirmOpen(true) },
+        ];
+
+        return (
+            <>
+                <Dropdown
+                    trigger={<IconButton icon="more" round type="button" className={className} aria-label={t("actions")} />}
+                    items={items}
+                />
+                {confirmModal}
+            </>
+        );
+    }
 
     return (
         <div className={styles.actions}>
@@ -55,12 +105,7 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
                     {t(isLinkCopied ? "shareCopied" : "share")}
                 </OutlineButton>
             )}
-            <OutlineButton
-                type="button"
-                label={t("common:edit")}
-                className={styles.button}
-                onClick={() => navigate(buildRoute.editRecipe(recipe.id))}
-            >
+            <OutlineButton type="button" label={t("common:edit")} className={styles.button} onClick={handleEdit}>
                 <EditIcon />
                 {t("common:edit")}
             </OutlineButton>
@@ -74,13 +119,7 @@ export function RecipeActions({ recipe }: RecipeActionsProps) {
                 {t("common:delete")}
             </OutlineButton>
 
-            <ConfirmModal
-                isOpen={isConfirmOpen}
-                onClose={() => setIsConfirmOpen(false)}
-                onConfirm={handleDelete}
-                title={t("deleteTitle", { title: recipe.title })}
-                text={t("deleteText")}
-            />
+            {confirmModal}
         </div>
     );
 }

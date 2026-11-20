@@ -137,7 +137,8 @@ export default defineConfig({
     // Доступ с других устройств в локальной сети (телефон): http://<IP компьютера>:5173
     host: true,
     proxy: {
-      "/api": "http://localhost:3000",
+      // Host не подменяем: по нему бэкенд отличает телефон по Wi-Fi от localhost (DEV_USER_ID)
+      "/api": { target: "http://localhost:3000", changeOrigin: false },
     },
   },
   resolve: {

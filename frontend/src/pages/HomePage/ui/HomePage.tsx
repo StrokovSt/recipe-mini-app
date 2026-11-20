@@ -62,8 +62,7 @@ const HomePage = () => {
     const mode = useLayoutMode();
     const isDesktop = mode === 'desktop' || mode === 'wide';
     const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
-    const { data: recipes, isLoading: isRecipesLoading, isPlaceholderData, isError, isPaused, isFetching, refetch } =
-        useRecipes(filters);
+    const { data: recipes, isLoading: isRecipesLoading, isError, isPaused, isFetching, refetch } = useRecipes(filters);
     const { data: categories = [], isLoading: isCategoriesLoading } = useCategories();
     const { data: tags = [], isLoading: isTagsLoading } = useTags();
     // Страница появляется целиком, когда пришли и рецепты, и разделы с тегами: иначе ряды разделов и тегов вставали бы позже и сдвигали сетку
@@ -78,7 +77,7 @@ const HomePage = () => {
     const isFailed = !recipes && (isError || isPaused);
 
     // Глобальный котик: первая загрузка списка (страница ждёт за ним) и «Повторить» после ошибки.
-    // Смену фильтров показывает сам список: котик с лупой на месте сетки, шапка и фильтры остаются
+    // Фильтры отбирают рецепты из уже загруженного списка, им котик не нужен
     useLoader(isLoading || (isFailed && isFetching));
     if (isLoading) return null;
 
@@ -160,7 +159,6 @@ const HomePage = () => {
             ) : (
                 <RecipeList
                     recipes={recipes ?? []}
-                    isUpdating={isPlaceholderData && isFetching}
                     isFiltered={hasFilters}
                     emptyAction={EMPTY_ACTIONS}
                     isBento={isDesktop}

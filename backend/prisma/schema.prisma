@@ -1,5 +1,7 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Рецепт со связями (категория, медиа, теги) — одним запросом к базе вместо отдельного на каждую связь
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
@@ -98,6 +100,32 @@ model Draft {
   @@index([userId])
 }
 
+// Импорт рецепта через ИИ. Запись создаётся до обращения к ИИ, результат лежит в ней,
+// пока приложение не заберёт его в черновик: оплаченное распознавание не теряется
+model RecipeImport {
+  id         String    @id @default(cuid())
+  userId     String
+  // "url" | "image"
+  kind       String
+  sourceUrl  String    @default("")
+  // Язык, на котором нужен рецепт
+  language   String
+  // "pending" | "done" | "failed"
+  status     String    @default("pending")
+  // Код ошибки из ErrorCode, если status = "failed"
+  errorCode  String?
+  // Распознанный рецепт (ParsedRecipe)
+  result     Json?
+  // Запросы к ИИ: [{ model, input, output }], токены на входе и выходе
+  usage      Json      @default("[]")
+  // Когда приложение забрало результат в черновик или пользователь закрыл ошибку
+  claimedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([userId, createdAt])
+}
+
 model User {
     // Старые пользователи из Телеграма сохранили Telegram id, новые получают случайный id
     id            String    @id
@@ -175,4 +203,4 @@ model Verification {
 enum Plan {
     FREE
     PRO
-}
+}

@@ -7,6 +7,13 @@ export const ErrorCode = {
     VALIDATION_ERROR: "VALIDATION_ERROR",
     LIMIT_REACHED: "LIMIT_REACHED",
     AI_DISABLED: "AI_DISABLED",
+    // Страница по ссылке не открылась
+    SOURCE_UNAVAILABLE: "SOURCE_UNAVAILABLE",
+    // Видео слишком длинное для распознавания, а в тексте рецепта нет
+    VIDEO_TOO_LONG: "VIDEO_TOO_LONG",
+    // Сервер перезапустился, пока шло распознавание
+    IMPORT_INTERRUPTED: "IMPORT_INTERRUPTED",
+    INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

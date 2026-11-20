@@ -16,6 +16,7 @@ import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton, RegularButton } from "@/shared/ui/Buttons";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { ImageInput } from "@/shared/ui/ImageInput";
 import { Modal } from "@/shared/ui/Modal";
 import { PageFooter } from "@/shared/ui/PageFooter";
@@ -77,6 +78,8 @@ const RecipeForm = (props: RecipeFormProps) => {
     const { mutate: createRecipe, isPending: isSaving } = useCreateRecipe();
     const { mutateAsync: uploadMedia } = useUploadMedia();
     const isPending = isPendingProp ?? isSaving;
+    // Пока рецепт сохраняется — котик
+    useLoader(isPending);
     // Рецепт не сохранился (лимит рецептов, нет сети): объясняем в окне. Текст отдельно от isOpen,
     // чтобы он не сменился, пока окно закрывается
     const [saveError, setSaveError] = useState({ isOpen: false, message: "" });

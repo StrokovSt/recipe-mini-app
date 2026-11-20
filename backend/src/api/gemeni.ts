@@ -1,6 +1,11 @@
 import "dotenv/config";
 
+import { AsyncLocalStorage } from "node:async_hooks";
 import { ApiError, FileState, type GenerateContentConfig, GoogleGenAI, MediaResolution, type Part, type Schema } from "@google/genai";
+
+import { ErrorCode } from "@recipe/common";
+
+import { ImportError } from "../lib/importError";
 
 // v1beta: ответ в JSON по схеме и видео в низком разрешении в v1 не работают
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, apiVersion: "v1beta" });
@@ -8,6 +13,16 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, apiVersion: "v
 // Быстрая модель — для обычного распознавания, сильная — для второй попытки, когда быстрая не справилась
 export const FAST_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
 export const STRONG_MODEL = process.env.GEMINI_STRONG_MODEL ?? "gemini-2.5-flash";
+
+// Один запрос к ИИ: модель и токены на входе и выходе (с «размышлениями»)
+export interface UsageEntry {
+    model: string;
+    input: number;
+    output: number;
+}
+
+// Расход текущего импорта: всё, что вызвано внутри usageStorage.run(список, …), записывается в этот список
+export const usageStorage = new AsyncLocalStorage<UsageEntry[]>();
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 2000;
@@ -56,7 +71,7 @@ interface GenerateOptions {
     lowResolution?: boolean;
 }
 
-// Запрос к Gemini с ответом в JSON по схеме. 503 повторяем, 429 превращаем в QUOTA_EXCEEDED:<мс до повтора>
+// Запрос к Gemini с ответом в JSON по схеме. 503 повторяем. Квота и недоступность ИИ — ошибки с кодом
 export async function generateJson<T>({ parts, schema, model = FAST_MODEL, lowResolution }: GenerateOptions, attempt = 1): Promise<T> {
     const config: GenerateContentConfig = {
         responseMimeType: "application/json",
@@ -68,26 +83,25 @@ export async function generateJson<T>({ parts, schema, model = FAST_MODEL, lowRe
     try {
         const response = await ai.models.generateContent({ model, contents: [{ role: "user", parts }], config });
         const usage = response.usageMetadata;
-        console.info(`Gemini ${model}: запрос ${usage?.promptTokenCount ?? "?"} токенов, ответ ${(usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0)}`);
+        const entry = { model, input: usage?.promptTokenCount ?? 0, output: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0) };
+
+        usageStorage.getStore()?.push(entry);
+        console.info(`Gemini ${model}: запрос ${entry.input} токенов, ответ ${entry.output}`);
 
         return JSON.parse(response.text ?? "") as T;
     } catch (error) {
-        const status = error instanceof ApiError ? error.status : 0;
+        // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
+        const status = error instanceof ApiError ? error.status : error instanceof SyntaxError ? 0 : 503;
         const message = error instanceof Error ? error.message : "";
 
         if (status === 503 && attempt < MAX_RETRIES) {
-            console.warn(`Gemini 503, повтор ${attempt}/${MAX_RETRIES} через ${RETRY_DELAY * attempt}ms...`);
+            console.warn(`Gemini недоступен, повтор ${attempt}/${MAX_RETRIES} через ${RETRY_DELAY * attempt}ms...`);
             await sleep(RETRY_DELAY * attempt);
             return generateJson({ parts, schema, model, lowResolution }, attempt + 1);
         }
 
-        if (status === 429) {
-            const retryMatch = message.match(/retryDelay.*?(\d+)s/);
-            throw new Error(`QUOTA_EXCEEDED:${retryMatch ? parseInt(retryMatch[1]) * 1000 : 60000}`);
-        }
-
-        // Код в тексте ошибки: по нему маршрут отличает «ИИ недоступен» от остального
-        if (status === 503) throw new Error(`Gemini 503: ${message}`);
+        if (status === 429) throw new ImportError(ErrorCode.AI_QUOTA_EXCEEDED, message);
+        if (status >= 500) throw new ImportError(ErrorCode.AI_UNAVAILABLE, message);
 
         throw error;
     }

@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "데이터가 올바르지 않아요.",
         "LIMIT_REACHED": "레시피 한도에 도달했어요. 무제한으로 이용하려면 구독하세요.",
         "AI_DISABLED": "이 계정에서는 AI 인식을 사용할 수 없습니다.",
+        "SOURCE_UNAVAILABLE": "페이지를 열 수 없습니다. 링크를 확인하거나 나중에 다시 시도해 주세요.",
+        "VIDEO_TOO_LONG": "동영상이 너무 길고 설명에 레시피가 없습니다.",
+        "IMPORT_INTERRUPTED": "인식이 중단되었습니다. 다시 시도해 주세요.",
+        "INTERNAL_ERROR": "문제가 발생했습니다. 다시 시도해 주세요.",
         "unknown": "문제가 발생했어요."
     }
 }

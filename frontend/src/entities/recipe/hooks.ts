@@ -21,25 +21,26 @@ const CATEGORIES_KEY = ["categories"] as const;
 // Ключ профиля: в нём число рецептов пользователя, оно меняется при добавлении и удалении
 const ME_KEY = ["me"] as const;
 
-// После добавления и удаления рецепта открывается главная. Если перейти сразу, она покажет старый список
-// из кэша, а через мгновение новый, и список моргнёт. Поэтому mutation ждёт свежие списки (onSuccess возвращает
-// промис), и только потом срабатывает переход. refetchType "all": главная ещё не открыта, её список неактивен
-const refetchRecipeLists = (queryClient: QueryClient) =>
-    queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists(), refetchType: "all" });
+// Новый, изменённый или удалённый рецепт кладём в загруженные списки сами, ответом сервера, без второго запроса:
+// главная сразу открывается со свежим списком и не моргает. update получает список и его фильтры
+const updateRecipeLists = (
+    queryClient: QueryClient,
+    update: (recipes: Recipe[], filters: GetRecipesProps) => Recipe[],
+) => {
+    for (const [queryKey, recipes] of queryClient.getQueriesData<Recipe[]>({ queryKey: RECIPE_KEYS.lists() })) {
+        if (!recipes) continue;
+        const filters = (queryKey[2] ?? {}) as GetRecipesProps;
+        queryClient.setQueryData(queryKey, update(recipes, filters));
+    }
+};
 
+// Коллекция личная и небольшая: грузим её один раз целиком, а категорию, теги и поиск отбираем здесь же
+// (те же условия, что у сервера). Смена фильтров мгновенная: без запроса, без котика и без мелькания сетки
 export function useRecipes(filters: GetRecipesProps) {
-    const queryClient = useQueryClient();
-    const getAll = () => queryClient.getQueryData<Recipe[]>(RECIPE_KEYS.list({}));
-
     return useQuery({
-        queryKey: RECIPE_KEYS.list(filters ?? {}),
-        queryFn: () => recipeApi.getAll(filters),
-        // Пока грузится новый список, сразу показываем его же, отобранный из уже загруженного полного списка
-        // (те же условия, что у сервера): сетка не задерживается на прежнем фильтре. Полного списка нет — прежний
-        placeholderData: (previous) => {
-            const all = getAll();
-            return all ? filterRecipes(all, filters) : previous;
-        },
+        queryKey: RECIPE_KEYS.list({}),
+        queryFn: () => recipeApi.getAll({}),
+        select: (recipes) => filterRecipes(recipes, filters),
     });
 }
 
@@ -71,12 +72,14 @@ export function useCreateRecipe() {
 
     return useMutation({
         mutationFn: (recipe: CreateRecipeDto) => recipeApi.create(recipe),
-        onSuccess: () => {
+        onSuccess: (recipe) => {
+            // Новый рецепт первым, как сортирует сервер, и только в списки, чьим фильтрам он подходит
+            updateRecipeLists(queryClient, (recipes, filters) => [...filterRecipes([recipe], filters), ...recipes]);
+            queryClient.setQueryData(RECIPE_KEYS.detail(recipe.id), recipe);
             queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.categories() });
             queryClient.invalidateQueries({ queryKey: TAGS_KEY });
             queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
             queryClient.invalidateQueries({ queryKey: ME_KEY });
-            return refetchRecipeLists(queryClient);
         },
     });
 }
@@ -87,9 +90,14 @@ export function useUpdateRecipe() {
     return useMutation({
         mutationFn: ({ id, ...data }: Partial<CreateRecipeDto> & { id: string }) =>
             recipeApi.update(id, data),
-        onSuccess: (_, { id }) => {
-            queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists() });
-            queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.detail(id) });
+        onSuccess: (recipe, { id }) => {
+            // Рецепт меняем на месте. Если он больше не подходит фильтрам списка — убираем из него
+            updateRecipeLists(queryClient, (recipes, filters) =>
+                recipes.flatMap((item) => (item.id === id ? filterRecipes([recipe], filters) : [item])),
+            );
+            queryClient.setQueryData(RECIPE_KEYS.detail(id), recipe);
+            // Фильтр мог начать подходить рецепту: такие списки обновятся при следующем открытии
+            queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists(), refetchType: "none" });
             queryClient.invalidateQueries({ queryKey: TAGS_KEY });
             queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
         },
@@ -101,11 +109,11 @@ export function useDeleteRecipe() {
 
     return useMutation({
         mutationFn: (id: string) => recipeApi.delete(id),
-        onSuccess: () => {
+        onSuccess: (_, id) => {
+            updateRecipeLists(queryClient, (recipes) => recipes.filter((recipe) => recipe.id !== id));
             queryClient.invalidateQueries({ queryKey: TAGS_KEY });
             queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
             queryClient.invalidateQueries({ queryKey: ME_KEY });
-            return refetchRecipeLists(queryClient);
         },
     });
 }

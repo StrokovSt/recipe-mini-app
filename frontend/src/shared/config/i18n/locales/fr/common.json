@@ -53,6 +53,10 @@
         "VALIDATION_ERROR": "Données non valides.",
         "LIMIT_REACHED": "Limite de recettes atteinte. Abonnez-vous pour un accès illimité.",
         "AI_DISABLED": "La reconnaissance par IA n'est pas disponible pour ce compte.",
+        "SOURCE_UNAVAILABLE": "Impossible d'ouvrir la page. Vérifiez le lien ou réessayez plus tard.",
+        "VIDEO_TOO_LONG": "La vidéo est trop longue et sa description ne contient pas de recette.",
+        "IMPORT_INTERRUPTED": "La reconnaissance a été interrompue. Veuillez réessayer.",
+        "INTERNAL_ERROR": "Une erreur s'est produite. Veuillez réessayer.",
         "unknown": "Une erreur s'est produite."
     }
 }

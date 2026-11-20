@@ -1,10 +1,11 @@
 import type { Part } from "@google/genai";
 import axios from "axios";
 
-import { type Ingredient, type IngredientGroup, UNIT_CODES, type UnitCode } from "@recipe/common";
+import { ErrorCode, type Ingredient, type IngredientGroup, UNIT_CODES, type UnitCode } from "@recipe/common";
 
 import cloudinary from "../api/cloudinary";
 import { generateJson, isBadRequest, STRONG_MODEL, toVideoPart } from "../api/gemeni";
+import { ImportError, isImportError } from "../lib/importError";
 import prisma from "../lib/prisma";
 import {
     amountsPrompt,
@@ -60,14 +61,17 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
     const youtubeId = getYoutubeId(url);
     if (youtubeId) return parseYoutube(youtubeId, userId, language);
 
-    const html = await fetchPage(url);
+    // Страница не открылась: закрыта, удалена, сайт не отвечает или не пускает
+    const html = await fetchPage(url).catch((error) => {
+        throw new ImportError(ErrorCode.SOURCE_UNAVAILABLE, error instanceof Error ? error.message : String(error));
+    });
 
     if (isPinterestUrl(url)) return parsePin(html, userId, language);
 
     const text = extractText(html);
 
     if (!text || text.length < MIN_TEXT_LENGTH) {
-        throw new Error("Не удалось извлечь текст со страницы");
+        throw notFound();
     }
 
     const lists = await getUserLists(userId);
@@ -108,7 +112,9 @@ async function parseYoutube(id: string, userId: string, language: string) {
             : null;
 
     const found = pickBetter(fromText, fromVideo);
-    if (!found) throw new Error("Рецепт не найден");
+    // Рецепта нет в описании, а ролик слишком длинный, чтобы его смотреть
+    if (!found && video.duration > MAX_YOUTUBE_SECONDS) throw new ImportError(ErrorCode.VIDEO_TOO_LONG);
+    if (!found) throw notFound();
 
     const recipe = await complete(found);
     const cover = await storeImage(video.cover);
@@ -243,13 +249,16 @@ async function recognizePin(text: string, image: string | null, context: PromptC
         }
     }
 
-    if (!image) throw new Error("Рецепт не найден");
+    if (!image) throw notFound();
 
     const { base64, mimeType } = await downloadFile(image);
     return normalizeRecipe(await generateFromImage(base64, mimeType, context), lists);
 }
 
-const isNotFound = (error: unknown) => error instanceof Error && error.message.includes("Рецепт не найден");
+// В источнике нет рецепта
+const notFound = () => new ImportError(ErrorCode.PARSE_FAILED, "Рецепт не найден");
+
+const isNotFound = (error: unknown) => isImportError(error, ErrorCode.PARSE_FAILED);
 
 const emptyRecipe = (lists: UserLists): ParsedRecipeAI => ({
     title: "",
@@ -384,7 +393,7 @@ function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
 
     // На картинке или странице нет рецепта: ИИ вернул пустоту, черновик открывать нечем
     if (ingredients.length === 0 && steps.length === 0) {
-        throw new Error("Рецепт не найден");
+        throw notFound();
     }
 
     return {
