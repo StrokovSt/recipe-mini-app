@@ -92,6 +92,9 @@ const LoginPage = () => {
                     ) : (
                         <p className={styles.note}>{t("newAccount")}</p>
                     )}
+
+                    {/* Обычная ссылка, не роутер: политика лежит отдельной статической страницей в public */}
+                    <a className={styles.privacy} href="/privacy.html">{t("privacy")}</a>
                 </section>
 
                 <img className={styles.cat} src={catPicture} alt="" />

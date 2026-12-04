@@ -84,7 +84,7 @@ const pwa = () => VitePWA({
     // Шрифты, картинки и видео сюда не входят: качаются только те, что реально понадобились (ниже)
     globPatterns: ["**/*.{js,css,html,ico}"],
     navigateFallback: "index.html",
-    navigateFallbackDenylist: [/^\/api\//],
+    navigateFallbackDenylist: [/^\/api\//, /^\/privacy\.html/],
     // Новая версия берёт управление сразу, без перезагрузки: человек увидит её при следующем запуске
     skipWaiting: true,
     clientsClaim: true,

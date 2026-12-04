@@ -240,6 +240,13 @@
         color: var(--color-text-muted);
     }
 
+    .privacy {
+        font: var(--font-xs);
+        color: var(--color-text-muted);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
     .error {
         color: var(--color-error);
     }
