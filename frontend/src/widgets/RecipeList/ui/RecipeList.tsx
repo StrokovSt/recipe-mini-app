@@ -53,6 +53,7 @@ interface RecipeListProps {
     emptyAction?: ReactNode;
     // Компьютер: живая сетка с широкими и высокими карточками
     isBento?: boolean;
+    selection?: { id?: string; search: string };
 }
 
 const RecipeList = (props: RecipeListProps) => {
@@ -65,8 +66,8 @@ const RecipeList = (props: RecipeListProps) => {
     const [bentoColumns, setBentoColumns] = useState(0);
     const placements = isBento && bentoColumns > 0 ? getBentoPlacements(recipes.length, bentoColumns) : [];
 
-    // Колонки считаем, как только список появился (до отрисовки на экране), и при каждой смене его ширины
-    // useCallback: с новой функцией на каждой отрисовке React отключал и заново подключал ResizeObserver
+    // Следим за обёрткой той же ширины. У m.div смена ref при переходе с планшета
+    // на компьютер не вызывает новый обработчик до смены списка рецептов.
     const observeBento = useCallback((list: HTMLDivElement | null) => {
         if (!list || !isBento) return;
 
@@ -78,7 +79,7 @@ const RecipeList = (props: RecipeListProps) => {
     }, [isBento]);
 
     return (
-        <div className={styles.content}>
+        <div className={styles.content} ref={observeBento}>
             {/* Заголовок не виден, его читает экранный диктор: дальше идёт список рецептов */}
             <h2 className={styles.heading}>{t('title')}</h2>
             <AnimatePresence mode="wait" initial={false}>
@@ -101,7 +102,6 @@ const RecipeList = (props: RecipeListProps) => {
                 ) : (
                     <m.div
                         key={listKey}
-                        ref={observeBento}
                         className={clsx(styles.list, isBento && styles.bento)}
                         style={isBento ? { '--bento-columns': bentoColumns || undefined } as MotionStyle : undefined}
                         animate={VISIBLE}
@@ -126,6 +126,8 @@ const RecipeList = (props: RecipeListProps) => {
                                 >
                                     <RecipeItem
                                         recipe={recipe}
+                                        selection={props.selection}
+                                        selected={!!props.selection && (props.selection.id ? recipe.id === props.selection.id : index === 0)}
                                         isEager={index < EAGER_COVERS}
                                         isPriority={index === 0}
                                         layout={layout}

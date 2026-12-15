@@ -1,3 +1,4 @@
+@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
 // «Ничего не найдено» и ошибка загрузки: картинка там же и того же размера, что котик с лупой на месте сетки
@@ -6,10 +7,23 @@
     --size-message-image: var(--size-loader-lg);
 }
 
+@media (width < media.$tablet) {
+    main.page {
+        gap: var(--space-4);
+        padding-top: var(--size-page-header);
+
+        @media (width > media.$narrow) {
+            --space-page: var(--space-4);
+        }
+    }
+}
+
 // Кнопка фильтров в шапке того же размера, что и меню
 .filterButton {
     width: var(--size-menu-button);
     height: var(--size-menu-button);
+
+    color: var(--color-active);
 
     svg {
         width: 45%;

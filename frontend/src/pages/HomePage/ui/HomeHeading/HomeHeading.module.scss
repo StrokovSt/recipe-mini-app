@@ -1,3 +1,5 @@
+@use "@/shared/styles/media";
+
 .heading {
     display: flex;
     align-items: center;
@@ -19,7 +21,13 @@
 
     .logo,
     .logoDark {
-        height: var(--size-home-logo);
+        width: 165px;
+        height: 44px;
+        object-fit: contain;
+
+        @include media.phone-pair {
+            transform: scale(1.1);
+        }
     }
 
     .logoDark {
@@ -40,5 +48,29 @@
         display: flex;
         align-items: center;
         gap: var(--space-2);
+    }
+}
+
+@media (width < media.$tablet) {
+    .heading {
+        display: grid;
+        grid-template-columns: 1fr;
+        margin-left: calc(-1 * var(--space-1));
+
+        .title {
+            grid-area: 1 / 1;
+            justify-self: center;
+            max-width: calc(100% - 2 * var(--size-menu-button));
+        }
+
+        // При прокрутке фильтры появляются слева, логотип остаётся по центру.
+        .actions {
+            grid-area: 1 / 1;
+            justify-content: flex-end;
+
+            > div {
+                margin-right: auto;
+            }
+        }
     }
 }

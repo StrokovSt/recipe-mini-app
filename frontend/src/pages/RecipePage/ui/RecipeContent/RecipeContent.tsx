@@ -17,6 +17,7 @@ import styles from "./RecipeContent.module.scss";
 const STEP_PHOTO_WIDTH = 400;
 
 interface RecipeContentProps {
+    continuous?: boolean;
     ingredients: IngredientGroup[];
     steps: RecipeStep[];
     // Порции, на которые написан рецепт
@@ -67,19 +68,23 @@ export function RecipeContent(props: RecipeContentProps) {
         animateContentChange(contentRef.current, panelRef.current, () => setTab(next));
     };
 
+    const showIngredients = props.continuous ? totalIngredients > 0 : tab === "ingredients";
+    const showSteps = props.continuous ? steps.length > 0 : tab === "steps";
+
     return (
         <div ref={contentRef} className={styles.content}>
-            <SegmentedControl options={tabs} value={tab} onChange={switchTab} />
+            {!props.continuous && <SegmentedControl options={tabs} value={tab} onChange={switchTab} />}
 
             <div ref={panelRef} className={styles.panel}>
-                {tab === "ingredients" && totalIngredients > 0 && (
+                {props.continuous && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
+                {showIngredients && totalIngredients > 0 && (
                     <div className={styles.servings}>
                         <span className={styles.servingsLabel}>{t("servings")}</span>
                         <Stepper value={servings} onChange={setServings} />
                     </div>
                 )}
 
-                {tab === "ingredients" && (totalIngredients === 0 ? (
+                {showIngredients && (totalIngredients === 0 ? (
                     <p className={styles.empty}>{t("noIngredients")}</p>
                 ) : (
                     ingredients.map((group, groupIndex) => (
@@ -107,7 +112,8 @@ export function RecipeContent(props: RecipeContentProps) {
                     ))
                 ))}
 
-                {tab === "steps" && (steps.length === 0 ? (
+                {props.continuous && showSteps && <h2>{t("tabs.steps")}</h2>}
+                {showSteps && (steps.length === 0 ? (
                     <p className={styles.empty}>{t("noSteps")}</p>
                 ) : (
                     <ol className={styles.list}>

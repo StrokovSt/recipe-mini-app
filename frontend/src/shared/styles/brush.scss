@@ -1,22 +1,48 @@
-// Сухой росчерк кисти цвета $color под строкой. Форма по data-brush предка: 1–6 по очереди (shared/lib/brush).
-// Подключается в сам элемент, занимает его ::after; место под росчерк задаёт тот, кто подключает (отступ снизу)
-@mixin brush-rule($color) {
+@use "sass:list";
+
+// Форма и цвет идут парами, в порядке shared/lib/brush.
+$inks: #CA4762, #288C80, #DB8228, #7561B4, #6B923D, #337DB5;
+
+@mixin brush-palette {
+    @for $i from 1 through list.length($inks) {
+        &[data-brush="#{$i}"] {
+            --brush-ink: #{list.nth($inks, $i)};
+            --brush-mask: url("@/shared/assets/images/brush/rule-#{$i}.webp");
+        }
+    }
+
+    --brush-accent: var(--brush-ink);
+
+    [data-theme="dark"] & {
+        --brush-accent: color-mix(in srgb, var(--brush-ink) 68%, white);
+    }
+}
+
+// Короткий возвратный мазок второй раз использует ту же маску.
+@mixin brush-rule {
     position: relative;
 
+    &::before,
     &::after {
         content: "";
         position: absolute;
-        bottom: 0;
-        left: calc(-1 * var(--space-1));
-        width: 72%;
-        height: var(--size-brush-rule);
-        background: $color;
-        mask: url("@/shared/assets/images/brush/rule-1.webp") center / 100% 100% no-repeat;
+        background: var(--brush-accent);
+        mask: var(--brush-mask) center / 100% 100% no-repeat;
     }
 
-    @each $shape in 2, 3, 4, 5, 6 {
-        [data-brush="#{$shape}"] &::after {
-            mask-image: url("@/shared/assets/images/brush/rule-#{$shape}.webp");
-        }
+    &::after {
+        bottom: 0;
+        left: calc(-1 * var(--space-1));
+        width: 85%;
+        height: 6px;
+    }
+
+    &::before {
+        bottom: -3px;
+        left: var(--space-2);
+        width: 59%;
+        height: 4px;
+        opacity: 0.66;
+        transform: rotate(-2deg) scaleX(-1);
     }
 }

@@ -1,3 +1,5 @@
+@use "@/shared/styles/media";
+
 .trigger {
     position: relative;
 
@@ -24,5 +26,14 @@
         color: var(--tg-button-text);
         font: var(--font-ui-xs);
         font-weight: var(--font-weight-bold);
+
+        pointer-events: none;
+
+        @media (width < media.$tablet) {
+            top: -2px;
+            right: -4px;
+            background: var(--color-active);
+            box-shadow: 0 0 0 2px var(--color-header-bg);
+        }
     }
 }

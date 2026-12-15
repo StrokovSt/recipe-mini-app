@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
+import type { Recipe } from "@recipe/common";
+
 import { AppRoute } from "@/app/router";
 import { getRecipeSource, getYoutubeId, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
@@ -13,6 +15,7 @@ import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage, Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { Spinner } from "@/shared/ui/Spinner";
 
 import { RecipeActions } from "./RecipeActions/RecipeActions";
 import { RecipeContent } from "./RecipeContent/RecipeContent";
@@ -29,11 +32,6 @@ const RecipePage = () => {
     const { t } = useTranslation(["recipe", "common", "footer"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
-    // Фото и индекс не сбрасываем при закрытии: окно гаснет плавно и до конца показывает то же фото
-    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-    const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
-    const [lightboxIndex, setLightboxIndex] = useState(0);
-
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
     // «Повторить» после ошибки тоже показывает котика
     useLoader(isLoading || (!recipe && isFetching));
@@ -80,21 +78,6 @@ const RecipePage = () => {
         );
     }
 
-    const images = recipe.media.filter((m) => m.type === "image");
-    const video = recipe.media.find((m) => m.type === "video");
-    // Ролик YouTube: из поля видео или из ссылки на оригинал (импорт с YouTube сохраняет только обложку)
-    const youtubeId = getYoutubeId(video?.url) ?? getYoutubeId(recipe.sourceUrl) ?? undefined;
-    const cover = images[0];
-    const source = getRecipeSource(recipe);
-    const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
-
-    // Обложка или фото одного шага на весь экран
-    const openLightbox = (photos: string[], index: number) => {
-        setLightboxPhotos(photos);
-        setLightboxIndex(index);
-        setIsLightboxOpen(true);
-    };
-
     return (
         <PageWrapper
             className={styles.page}
@@ -121,6 +104,33 @@ const RecipePage = () => {
                 </PageHeader>
             }
         >
+            <RecipeBody recipe={recipe} isDesktop={isDesktop} />
+        </PageWrapper>
+    );
+};
+
+function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: boolean; tablet?: boolean }) {
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
+    const [lightboxIndex, setLightboxIndex] = useState(0);
+
+    const images = recipe.media.filter((m) => m.type === "image");
+    const video = recipe.media.find((m) => m.type === "video");
+    // Ролик YouTube: из поля видео или из ссылки на оригинал (импорт с YouTube сохраняет только обложку)
+    const youtubeId = getYoutubeId(video?.url) ?? getYoutubeId(recipe.sourceUrl) ?? undefined;
+    const cover = images[0];
+    const source = getRecipeSource(recipe);
+    const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
+
+    // Обложка или фото одного шага на весь экран
+    const openLightbox = (photos: string[], index: number) => {
+        setLightboxPhotos(photos);
+        setLightboxIndex(index);
+        setIsLightboxOpen(true);
+    };
+
+    return (
+        <>
             {/* Компьютер: крупное фото слева стоит на месте, рецепт справа прокручивается. На телефоне обёрток нет */}
             <div className={styles.layout}>
                 <div className={styles.aside}>
@@ -148,6 +158,7 @@ const RecipePage = () => {
                     />
 
                     <RecipeContent
+                        continuous={tablet}
                         ingredients={recipe.ingredients}
                         steps={recipe.steps}
                         servings={recipe.servings ?? 1}
@@ -163,8 +174,35 @@ const RecipePage = () => {
                 onClose={() => setIsLightboxOpen(false)}
                 onChange={setLightboxIndex}
             />
-        </PageWrapper>
+        </>
     );
-};
+}
+
+export function TabletRecipe({ id }: { id: string }) {
+    const { data: recipe, isLoading, refetch, error } = useRecipe(id);
+    const { t } = useTranslation(["recipe", "footer"]);
+    const { state, search } = useLocation();
+    const navigate = useNavigate();
+    const back = () => {
+        if (state?.fromList) navigate(-1);
+        else navigate({ pathname: AppRoute.Home, search }, { replace: true });
+    };
+
+    return (
+        <div className={styles.reader}>
+            <div className={styles.tools}>
+                <button type="button" className={styles.returnLink} onClick={back}>
+                    <span aria-hidden>←</span> {t("footer:collection")}
+                </button>
+                {recipe && <RecipeActions recipe={recipe} isMenu className={styles.more} />}
+            </div>
+            {recipe ? <RecipeBody recipe={recipe} isDesktop={false} tablet />
+                : isLoading ? <Spinner inline />
+                    : error instanceof ApiError && error.status === 404
+                        ? <Message illustration="warning" title={t("notFound.title")} text={t("notFound.text")} />
+                        : <LoadErrorMessage onRetry={() => refetch()} />}
+        </div>
+    );
+}
 
 export default RecipePage;

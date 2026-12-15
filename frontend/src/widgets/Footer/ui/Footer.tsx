@@ -21,6 +21,7 @@ import { Toast } from "@/shared/ui/Toast";
 import { type Burst, createPetals } from "./PetalBurst/createPetals";
 import { PetalBurst } from "./PetalBurst/PetalBurst";
 import { SideNav } from "./SideNav/SideNav";
+import { TabletNav } from "./TabletNav/TabletNav";
 
 import styles from "./Footer.module.scss";
 
@@ -75,11 +76,11 @@ export function Footer() {
         { to: AppRoute.Sections, icon: <SectionsIcon />, label: t("sections"), onboarding: "sections" },
     ];
 
-    // Планшет и компьютер: навигация слева, кнопка формы справа в полосе шапки, где в программах ждут «Сохранить»
+    // Кнопка формы остаётся справа в полосе заголовка страницы.
     if (mode !== "phone") {
         return (
             <>
-                <SideNav isRail={mode === "tablet"} onAddClick={handleAddClick} />
+                {mode === "tablet" ? <TabletNav onAddClick={handleAddClick} /> : <SideNav isRail={false} onAddClick={handleAddClick} />}
                 {hasAction && bar && createPortal(<div ref={setSlot} className={styles.headerAction} />, bar)}
                 {/* Компьютер: профиль справа в шапке, как на сайтах */}
                 {mode !== "tablet" && bar && createPortal(

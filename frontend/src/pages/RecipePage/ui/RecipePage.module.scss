@@ -1,5 +1,61 @@
 @use "@/shared/styles/media";
 
+.reader {
+    padding: 0 var(--space-6) var(--space-6);
+    border: 1px solid var(--color-header-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-header-bg);
+    box-shadow: var(--shadow-md);
+    overflow-wrap: anywhere;
+
+    .tools {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--space-5);
+        border-bottom: 1px solid var(--color-header-border);
+        padding-block: var(--space-2);
+    }
+
+    .returnLink {
+        min-height: 44px;
+        background: none;
+        color: var(--color-active);
+        font: var(--font-ui-md);
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: var(--size-focus-ring) solid var(--color-active);
+        }
+    }
+
+    .more {
+        width: 44px;
+        height: 44px;
+    }
+
+    .aside:not(:empty) {
+        display: block;
+        float: right;
+        width: clamp(128px, 16vw, 168px);
+        margin: 0 0 var(--space-3) var(--space-4);
+    }
+
+    @media (orientation: landscape) {
+        .returnLink {
+            display: none;
+        }
+
+        .tools {
+            justify-content: flex-end;
+            margin: 0;
+            padding: var(--space-1) 0;
+            border: none;
+        }
+    }
+}
+
 .page {
     min-height: 100%;
 

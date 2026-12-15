@@ -39,6 +39,7 @@ interface RecipeFiltersProps {
     disabled?: boolean;
     // Компьютер: поиск с кнопкой фильтров встают сюда (в шапку), а категории и теги выбираются на странице
     barContainer?: HTMLElement | null;
+    tablet?: boolean;
     ref?: Ref<HTMLElement>;
 }
 
@@ -155,8 +156,8 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
             />
 
             <FilterButton
-                className={clsx(styles.filter, barContainer && styles.labelled)}
-                withLabel={!!barContainer}
+                className={clsx(styles.filter, (barContainer || props.tablet) && styles.labelled)}
+                withLabel={!!barContainer || props.tablet}
                 activeCount={activeCount}
                 onClick={() => onOpenChange(true)}
                 disabled={disabled}

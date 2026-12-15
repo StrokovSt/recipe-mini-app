@@ -1,7 +1,6 @@
-import { AnimatePresence, m } from 'motion/react';
-import { type Dispatch, type SetStateAction, useMemo, useRef, useState } from 'react';
+import { type ComponentType, type Dispatch, type SetStateAction, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { useCategories } from "@/entities/category";
 import { useRecipes } from '@/entities/recipe';
@@ -9,7 +8,6 @@ import type { GetRecipesProps } from '@/entities/recipe/types';
 import { useTags } from '@/entities/tag';
 import { Onboarding } from '@/features/onboarding';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
-import { TRANSITION_BASE } from '@/shared/config/animation';
 import { useIsHiddenBehind } from '@/shared/lib/hooks';
 import { useLayoutMode } from '@/shared/lib/layout';
 import { useLoader } from '@/shared/ui/GlobalLoader';
@@ -23,18 +21,19 @@ import { RecipeList } from '@/widgets/RecipeList';
 import { CategoryStrip } from './CategoryStrip/CategoryStrip';
 import { EmptyActions } from './EmptyActions/EmptyActions';
 import { HomeHeading } from './HomeHeading/HomeHeading';
+import { TabletPanes } from './TabletPanes';
 import { TagStrip } from './TagStrip/TagStrip';
 
 import styles from './HomePage.module.scss';
 
-const HIDDEN = { opacity: 0, scale: 0.6 };
-const VISIBLE = { opacity: 1, scale: 1 };
 // Один элемент на все отрисовки: список обёрнут в memo и не перерисовывается из-за новых кнопок
 const EMPTY_ACTIONS = <EmptyActions />;
 
-const HomePage = () => {
+const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     // Поиск, категория и теги живут в адресе: на главную ведут плитки разделов, а после возврата назад всё на месте
     const [searchParams, setSearchParams] = useSearchParams();
+    const navigate = useNavigate();
+    const { id } = useParams();
 
     const filters = useMemo<GetRecipesProps>(() => {
         const tagIds = searchParams.getAll('tag');
@@ -54,7 +53,9 @@ const HomePage = () => {
         if (next.categoryId) params.set('category', next.categoryId);
         next.tagIds?.forEach((id) => params.append('tag', id));
 
-        if (params.toString() !== searchParams.toString()) setSearchParams(params, { replace: true });
+        if (params.toString() === searchParams.toString()) return;
+        if (reader && id) navigate({ pathname: '/', search: params.toString() }, { replace: true });
+        else setSearchParams(params, { replace: true });
     };
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
     const { t } = useTranslation(['home', 'sections', 'filters']);
@@ -79,10 +80,46 @@ const HomePage = () => {
     // Глобальный котик: первая загрузка списка (страница ждёт за ним) и «Повторить» после ошибки.
     // Фильтры отбирают рецепты из уже загруженного списка, им котик не нужен
     useLoader(isLoading || (isFailed && isFetching));
-    if (isLoading) return null;
+    if (isLoading) {
+        return isDesktop || reader ? null : (
+            <PageHeader>
+                <HomeHeading disabled />
+            </PageHeader>
+        );
+    }
 
     const activeCategory = categories.find(({ id }) => id === filters.categoryId);
     const hasFilters = Boolean(filters.search) || getActiveFilterCount(filters) > 0;
+
+    const search = (
+        <RecipeFilters
+            ref={filtersRef}
+            categories={categories}
+            tags={tags}
+            setFilters={setFilters}
+            filters={filters}
+            isOpen={isFiltersOpen}
+            onOpenChange={setIsFiltersOpen}
+            barContainer={isDesktop ? searchSlot : undefined}
+            tablet={!!reader}
+        />
+    );
+
+    if (reader) {
+        return (
+            <TabletPanes reader={reader} id={id} firstId={recipes?.[0]?.id}>
+                {search}
+                {isFailed ? <LoadErrorMessage onRetry={() => refetch()} /> : (
+                    <RecipeList
+                        recipes={recipes ?? []}
+                        isFiltered={hasFilters}
+                        emptyAction={EMPTY_ACTIONS}
+                        selection={{ id, search: searchParams.toString() }}
+                    />
+                )}
+            </TabletPanes>
+        );
+    }
 
     return (
         <PageWrapper
@@ -94,23 +131,14 @@ const HomePage = () => {
                     <PageHeader>
                         <HomeHeading
                             actions={
-                                <AnimatePresence initial={false}>
-                                    {isFiltersHidden && (
-                                        <m.div
-                                            initial={HIDDEN}
-                                            animate={VISIBLE}
-                                            exit={HIDDEN}
-                                            transition={TRANSITION_BASE}
-                                        >
-                                            <FilterButton
-                                                round
-                                                className={styles.filterButton}
-                                                activeCount={getActiveFilterCount(filters)}
-                                                onClick={() => setIsFiltersOpen(true)}
-                                            />
-                                        </m.div>
-                                    )}
-                                </AnimatePresence>
+                                isFiltersHidden && (
+                                    <FilterButton
+                                        round
+                                        className={styles.filterButton}
+                                        activeCount={getActiveFilterCount(filters)}
+                                        onClick={() => setIsFiltersOpen(true)}
+                                    />
+                                )
                             }
                         />
                     </PageHeader>
@@ -144,16 +172,7 @@ const HomePage = () => {
                     <TagStrip tags={tags} filters={filters} setFilters={setFilters} />
                 </div>
             )}
-            <RecipeFilters
-                ref={filtersRef}
-                categories={categories}
-                tags={tags}
-                setFilters={setFilters}
-                filters={filters}
-                isOpen={isFiltersOpen}
-                onOpenChange={setIsFiltersOpen}
-                barContainer={isDesktop ? searchSlot : undefined}
-            />
+            {search}
             {isFailed ? (
                 <LoadErrorMessage onRetry={() => refetch()} />
             ) : (

@@ -27,17 +27,42 @@
       if (isMotionOff) document.documentElement.setAttribute("data-animations", "off");
     </script>
     <style>
-      /* Заставка с печатью: видна с первого кадра, ещё до скриптов и стилей приложения, поэтому стили здесь,
-         а цвета и размеры числами. Фон как у приложения (body и #root::before в index.scss), поэтому главная
-         открывается без шва. Убирает её shared/lib/splash, когда первая страница показана целиком */
-      /* Фон только у body, не у html: тогда он уходит на весь холст и не перекрывает фоновую картинку (#root::before) */
-      body {
-        margin: 0;
-        background: #f0e7cc;
+      /* Один фон для заставки и приложения с первого кадра. Рисунок уже содержит текстуру бумаги. */
+      :root {
+        --color-app-image-bg: #eeebe4;
+        --app-image: url("/src/shared/assets/images/background_list.webp");
       }
 
-      [data-theme="dark"] body {
-        background: #1d1814;
+      :root[data-theme="dark"] {
+        --color-app-image-bg: #191715;
+        --app-image: url("/src/shared/assets/images/background_list_dark.webp");
+      }
+
+      @media (orientation: landscape) {
+        :root {
+          --app-image: url("/src/shared/assets/images/background_list_wide.webp");
+        }
+
+        :root[data-theme="dark"] {
+          --app-image: url("/src/shared/assets/images/background_list_wide_dark.webp");
+        }
+      }
+
+      body {
+        margin: 0;
+        background: var(--color-app-image-bg);
+      }
+
+      #splash::before,
+      #root::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: var(--app-image) center / 100% 100% no-repeat;
+        opacity: 0.45;
+        pointer-events: none;
+        /* Не загружаем шрифт приложения ради пустого псевдоэлемента. */
+        font-family: sans-serif;
       }
 
       /* Круглое «окно» в заставке: при уходе растёт из центра и открывает главную */
@@ -55,33 +80,12 @@
         z-index: 1000;
         display: grid;
         place-items: center;
-        background: rgb(236 218 198);
-      }
-
-      /* Картинка только в колонке приложения, как #root::before (--size-app-max-width), вуаль = --color-app-image-veil */
-      #splash::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        max-width: 1024px;
-        margin: 0 auto;
-        background:
-          linear-gradient(rgb(240 231 204 / 50%), rgb(240 231 204 / 50%)),
-          url("/src/shared/assets/images/background_list.webp") center / cover no-repeat;
-        /* Как у #root::before: для пустого content браузер всё равно качает шрифт элемента, а системный качать не нужно */
-        font-family: sans-serif;
+        background: var(--color-app-image-bg);
       }
 
       [data-theme="dark"] #splash {
         --splash-glow: rgb(211 101 95 / 30%);
         --splash-ring: rgb(211 101 95 / 55%);
-        background: rgb(44 36 31);
-      }
-
-      [data-theme="dark"] #splash::before {
-        background-image:
-          linear-gradient(rgb(29 24 20 / 50%), rgb(29 24 20 / 50%)),
-          url("/src/shared/assets/images/background_list_dark.webp");
       }
 
       /* Печать, свечение за ней и круг туши лежат друг на друге в одной клетке */

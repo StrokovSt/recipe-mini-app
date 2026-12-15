@@ -7,66 +7,107 @@
     transform: translateY(-2px);
 
     &::before {
-        background: var(--color-hover-bg);
+        background-color: var(--color-active);
+    }
+
+    .paper {
+        background-color: var(--color-hover-bg);
     }
 }
 
 .card {
-    // Оттенок мазков карточки, по форме мазка меняется ниже
-    --brush-accent: var(--category-accent);
+    // Для старых WebView без shape() оставляем слегка неровный край.
+    --paper-edge: polygon(
+        1px 9px, 3px 3px, 9px 1px, 18% 2px, 32% 0, 58% 2px, 81% 1px,
+        calc(100% - 9px) 1px, calc(100% - 3px) 3px, calc(100% - 1px) 9px,
+        100% 23%, calc(100% - 2px) 47%, 100% 72%, calc(100% - 1px) calc(100% - 9px),
+        calc(100% - 3px) calc(100% - 3px), calc(100% - 9px) calc(100% - 1px),
+        79% 100%, 64% calc(100% - 2px), 38% 100%, 12% calc(100% - 1px),
+        9px calc(100% - 1px), 3px calc(100% - 3px), 1px calc(100% - 9px),
+        2px 84%, 0 68%, 2px 44%, 0 23%
+    );
 
+    // Плавные изгибы вдоль листа. Глубина неровностей не растёт вместе с размером карточки.
+    @supports (clip-path: shape(from 0 0, line to 100% 0, line to 0 100%, close)) {
+        --nick: 2px;
+        --paper-edge: shape(
+            from 1px 10px,
+            curve to 10px 1px with 1px 1px,
+            curve to 26% 1px with 14% var(--nick) / 21% 0,
+            curve to 51% 1px with 33% 3px / 40% -1px,
+            curve to 73% 1px with 58% var(--nick) / 66% 0,
+            curve to calc(100% - 10px) 1px with 80% 3px / 87% 0,
+            curve to calc(100% - 1px) 10px with calc(100% - 1px) 1px,
+            curve to calc(100% - 1px) 28% with 100% 15% / calc(100% - 3px) 21%,
+            curve to calc(100% - 1px) 52% with 100% 34% / calc(100% - var(--nick)) 47%,
+            curve to calc(100% - 1px) 75% with calc(100% - 3px) 61% / 100% 66%,
+            curve to calc(100% - 1px) calc(100% - 10px) with 100% 83% / calc(100% - 2px) 89%,
+            curve to calc(100% - 10px) calc(100% - 1px) with calc(100% - 1px) calc(100% - 1px),
+            curve to 72% calc(100% - 1px) with 88% 100% / 78% calc(100% - 3px),
+            curve to 53% calc(100% - 1px) with 65% 100% / 59% calc(100% - var(--nick)),
+            curve to 30% calc(100% - 1px) with 47% calc(100% - 3px) / 39% 100%,
+            curve to 10px calc(100% - 1px) with 21% 100% / 15% calc(100% - 2px),
+            curve to 1px calc(100% - 10px) with 1px calc(100% - 1px),
+            curve to 1px 74% with 3px 87% / 0 81%,
+            curve to 1px 49% with 0 66% / var(--nick) 57%,
+            curve to 1px 27% with 3px 40% / 0 34%,
+            curve to 1px 10px with 0 20% / var(--nick) 12%, close
+        );
+    }
 
     position: relative;
-
-    display: flex;
-    flex-direction: column;
+    display: grid;
     min-width: 0;
-
+    padding: 1px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
     isolation: isolate;
-
     color: var(--tg-text);
     text-decoration: none;
-    transition: var(--transition-base);
-    transition-property: transform;
 
-    // Лист бумаги отдельным слоем под содержимым: при наведении меняется только он
+    transition: transform var(--transition-base);
+
+    &:is([data-brush="2"], [data-brush="4"], [data-brush="6"]) {
+        --nick: 0.5px;
+    }
+
+    // Одинаковая форма у контура и вложенного листа. Сама ссылка и обводка фокуса прямоугольные.
     &::before {
         content: "";
         position: absolute;
         z-index: -1;
-        border-radius: var(--radius-md);
-        background: var(--color-surface);
-        box-shadow: var(--shadow-md);
-        transition: background var(--transition-base);
         inset: 0;
+        background-color: color-mix(in srgb, var(--color-border-strong) 86%, var(--color-text));
+        clip-path: var(--paper-edge);
+
+        transition: background-color var(--transition-base);
     }
 
-    // Цвета категории (category-colors.scss) на всю карточку: ими красятся заглушка без фото и росчерк под временем
+    .paper {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background-color: var(--color-surface);
+        clip-path: var(--paper-edge);
+
+        transition: background-color var(--transition-base);
+
+        // Общая мелкая фактура для двух тем, под фото и текстом.
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: url("@/shared/assets/images/textures/paper-soft.webp") repeat;
+            opacity: 0.075;
+        }
+    }
+
+    // Цвет категории остаётся у заглушки без фото. У соседних карточек разные чернила.
     @include category-color-vars;
-
-    // Оттенок мазка по его форме (data-brush): у карточек одной категории подряд цвет чуть разный —
-    // светлее, темнее, теплее или холоднее. Браузер без относительных цветов красит всё акцентом категории
-    @supports (color: oklch(from red l c h)) {
-        &[data-brush="2"] {
-            --brush-accent: oklch(from var(--category-accent) calc(l + 0.07) c calc(h + 20));
-        }
-
-        &[data-brush="3"] {
-            --brush-accent: oklch(from var(--category-accent) calc(l - 0.05) calc(c * 1.1) calc(h - 15));
-        }
-
-        &[data-brush="4"] {
-            --brush-accent: oklch(from var(--category-accent) calc(l + 0.12) calc(c * 0.8) h);
-        }
-
-        &[data-brush="5"] {
-            --brush-accent: oklch(from var(--category-accent) calc(l - 0.08) c calc(h + 10));
-        }
-
-        &[data-brush="6"] {
-            --brush-accent: oklch(from var(--category-accent) calc(l + 0.03) c calc(h - 25));
-        }
-    }
+    @include brush.brush-palette;
 
     @media (hover: hover) {
         &:hover {
@@ -85,13 +126,25 @@
         transform: scale(0.98);
     }
 
-    // Фото во всю ширину карточки, без отступов, углы скруглены по карточке. Размер обёртке задают aspect-ratio
-    // и сетка, а фото лежит поверх абсолютно и не растягивает её
+    // У вертикальных карточек бумага чуть заходит на нижний край обложки.
     .media {
         position: relative;
+        flex-shrink: 0;
         overflow: hidden;
-        border-radius: var(--radius-md) var(--radius-md) 0 0;
-        aspect-ratio: 4 / 3;
+        aspect-ratio: var(--cover-ratio, 4 / 3);
+        clip-path: polygon(
+            0 0, 100% 0, 100% calc(100% - 2px), 91% 100%, 83% calc(100% - 2px),
+            76% 100%, 69% calc(100% - 1px), 61% calc(100% - 3px), 53% calc(100% - 1px),
+            42% 100%, 35% calc(100% - 2px), 28% 100%, 18% calc(100% - 1px), 12% 100%, 0 calc(100% - 2px)
+        );
+        clip-path: shape(
+            from 0 0, line to 100% 0, line to 100% calc(100% - 2px),
+            curve to 78% calc(100% - 2px) with 93% 100% / 86% calc(100% - 4px),
+            curve to 60% calc(100% - 2px) with 73% 100% / 67% calc(100% - 5px),
+            curve to 41% calc(100% - 2px) with 54% calc(100% - 4px) / 49% 100%,
+            curve to 22% calc(100% - 2px) with 35% 100% / 28% calc(100% - 4px),
+            curve to 0 calc(100% - 2px) with 16% calc(100% - 4px) / 8% 100%, close
+        );
     }
 
     // Без фото: картинка категории на фоне цвета категории
@@ -100,7 +153,7 @@
         inset: 0;
         width: 100%;
         height: 100%;
-        padding: 22% 30%;
+        padding: 12% 30%;
         background: var(--category-bg);
         color: var(--color-accent);
     }
@@ -111,7 +164,19 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform var(--transition-slow);
+
+        // Не показываем первый кадр Shorts с боковыми полями до определения пропорций.
+        &[data-shorts="pending"] {
+            opacity: 0;
+        }
+
+        // Кадр 9:16 в центре обложки Shorts 16:9 занимает 81/256 её ширины.
+        &[data-shorts="crop"] {
+            left: 50%;
+            width: calc(100% * 256 / 81);
+            max-width: none;
+            transform: translateX(-50%);
+        }
     }
 
     .badge {
@@ -132,19 +197,22 @@
         display: flex;
         flex: 1;
         flex-direction: column;
-        gap: var(--space-2);
+        gap: var(--space-4);
         min-width: 0;
-        padding: var(--space-3);
+        padding: 10px 11px var(--space-3);
     }
 
-    // Название в одну строку, под ним время и порции, описание не больше двух строк:
-    // карточки одной высоты и читаются с одного взгляда
+    // Общую высоту строк задаёт сетка. В компактных карточках отдаём место описания заголовку.
     .title {
+        display: -webkit-box;
         overflow: hidden;
         font: var(--font-size-md) / var(--font-line-sm) var(--font-family-header);
         font-weight: var(--font-weight-bold);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        letter-spacing: -0.015em;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
     }
 
     .description {
@@ -157,30 +225,105 @@
         line-clamp: 2;
     }
 
-    // Время и порции подчёркнуты сухим росчерком кисти цвета категории
+    // Время и порции подчёркнуты двойным мазком.
     .meta {
-        padding-bottom: var(--space-2);
-        color: var(--tg-hint);
-        font: var(--font-ui-xs);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: auto;
+        padding-bottom: calc(var(--size-brush-rule) + var(--space-1));
+        color: var(--color-text-soft);
+        font: 550 13px / 18px var(--font-family-ui);
+        letter-spacing: -0.1px;
         white-space: nowrap;
+
+        span {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        svg {
+            width: var(--size-icon-xs);
+            height: var(--size-icon-xs);
+            margin-right: var(--space-1);
+            color: var(--brush-accent);
+        }
 
         span + span::before {
             content: "·";
-            margin: 0 var(--space-2);
+            margin: 0 var(--space-1);
         }
 
-        @include brush.brush-rule(color-mix(in srgb, var(--brush-accent) 55%, transparent));
+        @include brush.brush-rule;
+    }
+
+    @media (width <= 360px) {
+        .body {
+            padding-inline: var(--space-2);
+        }
+
+        .meta {
+            font: var(--font-ui-xs);
+            font-weight: var(--font-weight-medium);
+        }
     }
 
     // Узкий телефон, карточка одна в ряду: фото слева, текст справа
     @include media.narrow {
-        flex-direction: row;
+        min-height: 142px;
+
+        .paper {
+            flex-direction: row;
+        }
 
         // Фото слева во всю высоту карточки
         .media {
             flex: 0 0 40%;
-            border-radius: var(--radius-md) 0 0 var(--radius-md);
             aspect-ratio: auto;
+            clip-path: none;
+        }
+    }
+
+    @media (media.$tablet <= width < media.$desktop) and (orientation: portrait) {
+        .title {
+            font-size: var(--font-size-lg);
+            line-height: 23px;
+        }
+
+        .body {
+            gap: var(--space-3);
+            padding: 13px 15px 15px;
+        }
+    }
+
+    @media (media.$tablet <= width < media.$desktop) and (orientation: landscape) {
+        min-height: 114px;
+        scroll-margin-top: 96px;
+
+        &[aria-current="true"] {
+            outline: 2px solid var(--color-active);
+            outline-offset: 2px;
+        }
+
+        .paper {
+            flex-direction: row;
+        }
+
+        .media {
+            flex: 0 0 33%;
+            aspect-ratio: auto;
+            clip-path: none;
+        }
+
+        .title {
+            line-height: 19px;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
+
+        &.regular .body {
+            gap: var(--space-1);
+            padding: 9px 10px 10px;
         }
     }
 
@@ -199,20 +342,26 @@
 
     &.small {
         .media {
-            flex-shrink: 0;
             height: var(--size-bento-image);
             aspect-ratio: auto;
+        }
+
+        .title {
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
         }
     }
 
     // Широкая карточка в живой сетке: фото слева на всю высоту, текст справа крупнее
     &.wide {
-        flex-direction: row;
+        .paper {
+            flex-direction: row;
+        }
 
         .media {
             flex: 0 0 55%;
-            border-radius: var(--radius-md) 0 0 var(--radius-md);
             aspect-ratio: auto;
+            clip-path: none;
         }
 
         .body {
@@ -240,6 +389,7 @@
 
         .title {
             font-size: var(--font-size-lg);
+            line-height: var(--font-line-md);
         }
     }
 }
