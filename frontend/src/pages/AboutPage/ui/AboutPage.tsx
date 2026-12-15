@@ -6,7 +6,6 @@ import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import InfoIcon from "@/shared/assets/icons/icon-info.svg?react";
 import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
 import SearchIcon from "@/shared/assets/icons/icon-search.svg?react";
-import aboutPicture from "@/shared/assets/images/about-cat.webp";
 import seal from "@/shared/assets/images/seal.webp";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
@@ -40,6 +39,7 @@ const AboutPage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             className={styles.page}
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
@@ -67,7 +67,7 @@ const AboutPage = () => {
         >
             {isDesktop && <PageTitle title={t("title")} hint={t("subtitle")} />}
 
-            {/* Компьютер: карточка, возможности плитками, фраза. Очень широкий экран: это слева, справа котик. Телефон и планшет: всё в колонку */}
+            {/* Компьютер: карточка, возможности плитками, фраза. Телефон и планшет: всё в колонку */}
             {isDesktop ? (
                 <div className={styles.layout}>
                     <section className={styles.intro}>
@@ -101,9 +101,6 @@ const AboutPage = () => {
                         <img className={styles.quoteSeal} src={seal} alt="" />
                         {t("madeWith")}
                     </p>
-
-                    {/* Котик только на очень широком экране: на обычном компьютере содержимое на всю ширину */}
-                    {mode === "wide" && <img className={styles.picture} src={aboutPicture} alt="" />}
                 </div>
             ) : (
                 <>

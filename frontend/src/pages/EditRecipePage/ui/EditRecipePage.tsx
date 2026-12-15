@@ -22,7 +22,7 @@ const EditRecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <PageWrapper>
+            <PageWrapper width="narrow">
                 {error instanceof ApiError && error.status === 404 ? (
                     <Message illustration="warning" title={t("recipe:notFound.title")} text={t("recipe:notFound.text")} />
                 ) : (
@@ -56,7 +56,7 @@ const EditRecipePage = () => {
     };
 
     return (
-        <PageWrapper>
+        <PageWrapper width="wide">
             <RecipeForm
                 title={t("form.editTitle")}
                 subtitle={recipe.title}

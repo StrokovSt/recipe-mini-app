@@ -34,7 +34,7 @@ const ImportRecipePage = () => {
     const navigate = useNavigate();
     const goBack = useGoBack(AppRoute.Home);
     const [url, setUrl] = useState("");
-    // Кнопка «Распознать» в футере, вне формы: связана с ней через атрибут form
+    // Телефон: кнопка «Распознать» в футере, вне формы, связана с ней через атрибут form. Компьютер: кнопка в самой форме
     const formId = useId();
     const [urlError, setUrlError] = useState("");
     const [photo, setPhoto] = useState<Photo | null>(null);
@@ -79,6 +79,7 @@ const ImportRecipePage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
                 isDesktop ? (
@@ -134,19 +135,31 @@ const ImportRecipePage = () => {
 
                 {errorMessage && <ErrorMessage message={errorMessage} />}
 
+                {/* Компьютер: кнопка сразу под полями, а не в шапке через весь экран */}
+                {isDesktop && (
+                    <RegularButton
+                        className={styles.inlineSubmit}
+                        type="submit"
+                        label={t("import.submit")}
+                        disabled={isParsing || (!photo && !url.trim())}
+                    />
+                )}
+
                 <p className={styles.note}>{t("import.note")}</p>
             </form>
 
-            {/* Пока рецепт распознаётся, кнопка ни к чему: плашка уходит вместе с формой */}
-            <PageFooter isHidden={isParsing}>
-                <RegularButton
-                    className={styles.submit}
-                    type="submit"
-                    form={formId}
-                    label={t("import.submit")}
-                    disabled={isParsing || (!photo && !url.trim())}
-                />
-            </PageFooter>
+            {/* Телефон и планшет: кнопка в плашке снизу. Пока рецепт распознаётся, кнопка ни к чему: плашка уходит вместе с формой */}
+            {!isDesktop && (
+                <PageFooter isHidden={isParsing}>
+                    <RegularButton
+                        className={styles.submit}
+                        type="submit"
+                        form={formId}
+                        label={t("import.submit")}
+                        disabled={isParsing || (!photo && !url.trim())}
+                    />
+                </PageFooter>
+            )}
         </PageWrapper>
     );
 };

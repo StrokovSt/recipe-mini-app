@@ -15,6 +15,9 @@ interface PageWrapperProps {
     children: ReactNode;
     header?: ReactNode;
     className?: string;
+    // Компьютер: ширина колонки контента. narrow — формы, настройки, сообщения; wide — сетки и рецепт.
+    // Без неё контент на всю ширину (главная с лентой рецептов)
+    width?: "narrow" | "wide";
 }
 
 // transform строкой, а не y: так motion отдаёт анимацию браузеру (WAAPI) и она идёт мимо основного потока
@@ -24,7 +27,7 @@ const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { tra
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
 // Пока котик на экране или гаснет, контент ждёт скрытым и всплывает после него
 export function PageWrapper(props: PageWrapperProps) {
-    const { children, header, className } = props;
+    const { children, header, className, width } = props;
     const isLoaderShown = useIsLoaderShown();
     const contentRef = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
@@ -56,7 +59,7 @@ export function PageWrapper(props: PageWrapperProps) {
             {header}
             <m.div
                 ref={contentRef}
-                className={styles.content}
+                className={clsx(styles.content, width && styles[width])}
                 initial={HIDDEN}
                 animate={isLoaderShown ? HIDDEN : VISIBLE}
                 exit={HIDDEN}

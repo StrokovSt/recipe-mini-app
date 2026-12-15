@@ -1,12 +1,9 @@
 @use "states";
 
-// Плитка категории на компьютере: рамка нарисована от руки (то толще, то тоньше), за содержимым ветка сакуры с туманом.
-// В покое фон бледный, при наведении (и в состоянии $lit) яркий и розовый, рамка в цвет категории.
+// Плитка категории на компьютере: рамка нарисована от руки (то толще, то тоньше), за содержимым пейзаж с веткой сакуры.
+// В покое пейзаж бледный, при наведении (и в состоянии $lit) виден целиком, рамка в цвет категории.
 // Плитке нужны position: relative и isolation: isolate, цвета берутся из --tile-accent и --tile-border.
 // $frame — маска рамки под пропорции плитки: растягивается на всю плитку
-// Пустая прозрачная картинка: из неё браузер плавно проявляет цветную (переход между двумя картинками)
-$empty-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
-
 @mixin sakura-tile($frame, $lit: null) {
     --tile-frame: color-mix(in srgb, var(--tile-accent) 40%, var(--tile-border));
 
@@ -20,15 +17,14 @@ $empty-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAA
         pointer-events: none;
     }
 
-    // Ветка с туманом на всю плитку: ветка слева, горы справа (картинка под широкие плитки). Форму задаёт маска.
-    // В покое под маской бледный полупрозрачный цвет, при наведении цвет уходит, а цветная картинка проявляется
+    // Пейзаж с веткой сакуры на всю плитку: ветка слева, горы и тории справа. Своя картинка у каждой темы (--tile-scene).
+    // В покое пейзаж еле виден сквозь цвет плитки, при наведении проявляется целиком
     &::before {
         inset: 0;
         border-radius: inherit;
-        background: $empty-image center / cover no-repeat color-mix(in srgb, var(--color-text-muted) 12%, transparent);
-        transition: var(--transition-slow);
-        transition-property: background-color, background-image;
-        mask: url("@/shared/assets/images/tile/sakura-wide-mask.webp") center / cover no-repeat;
+        background: var(--tile-scene) left center / cover no-repeat;
+        opacity: 0.35;
+        transition: opacity var(--transition-slow);
     }
 
     &::after {
@@ -53,8 +49,7 @@ $empty-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAA
     border-color: transparent;
 
     &::before {
-        background-color: transparent;
-        background-image: url("@/shared/assets/images/tile/sakura-wide.webp");
+        opacity: 1;
     }
 
     &::after {

@@ -7,7 +7,7 @@ import { getRecipeSource, getYoutubeId, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
-import { IconButton } from "@/shared/ui/Buttons";
+import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage, Message } from "@/shared/ui/Message";
@@ -60,9 +60,19 @@ const RecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <PageWrapper className={styles.page} header={<PageHeader className={styles.header}>{!isDesktop && backButton}</PageHeader>}>
+            <PageWrapper className={styles.page} width="narrow" header={<PageHeader className={styles.header}>{!isDesktop && backButton}</PageHeader>}>
                 {error instanceof ApiError && error.status === 404 ? (
-                    <Message illustration="warning" title={t("notFound.title")} text={t("notFound.text")} />
+                    <Message
+                        illustration="warning"
+                        title={t("notFound.title")}
+                        text={t("notFound.text")}
+                        action={
+                            <>
+                                <RegularButton type="button" label={t("footer:collection")} onClick={() => navigate(AppRoute.Home)} />
+                                <OutlineButton type="button" label={t("footer:add")} onClick={() => navigate(AppRoute.AddRecipe)} />
+                            </>
+                        }
+                    />
                 ) : (
                     <LoadErrorMessage onRetry={() => refetch()} />
                 )}
@@ -88,6 +98,7 @@ const RecipePage = () => {
     return (
         <PageWrapper
             className={styles.page}
+            width="wide"
             header={
                 // Компьютер: путь к рецепту в шапке, кнопки рецепта в карточке.
                 // Телефон и планшет: «⋯» с действиями и «Назад» справа в шапке

@@ -1,5 +1,3 @@
-@use "@/shared/styles/media";
-
 .header {
     flex-direction: row;
     align-items: center;
@@ -24,19 +22,10 @@
     }
 }
 
-// Компьютер: карточки колонкой не шире --size-content-max-width, по центру. Очень широкий экран: пополам — слева карточки,
-// справа декоративный котик на их высоту (как в «О приложении»)
+// Компьютер: карточки в узкой колонке страницы (PageWrapper width="narrow")
 .layout {
     display: grid;
-    align-items: stretch;
     gap: var(--space-6);
-    width: 100%;
-    max-width: var(--size-content-max-width);
-    margin-inline: auto;
-
-    @include media.wide {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 // Оформление на всю ширину, язык и движение рядом
@@ -51,10 +40,3 @@
     grid-column: 1 / -1;
 }
 
-// Котик без рамки: края растворяются в фоне страницы
-.picture {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mask: radial-gradient(closest-side, #000 75%, transparent) center / 100% 100% no-repeat;
-}

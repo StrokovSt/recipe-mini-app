@@ -64,6 +64,13 @@
         }
     }
 
+    // Компьютер: кнопка под полями по центру колонки, крупная, как главное действие страницы
+    .inlineSubmit {
+        align-self: center;
+        min-width: var(--size-inline-submit);
+        min-height: var(--size-field-height-lg);
+    }
+
     .note {
         color: var(--color-text-muted);
         font: var(--font-sm);

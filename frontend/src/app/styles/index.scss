@@ -62,6 +62,7 @@
     --color-error-light: color-mix(in srgb, var(--color-error) 8%, transparent);
     --color-error-text: var(--color-surface);
     --color-telegram: #2AABEE; /* фирменный синий Телеграма: иконка на кнопке входа */
+    --color-google-mark: #FFF; /* белый круг под цветным знаком Google */
     --color-border: var(--color-brand-border-light);
     --color-border-strong: var(--color-brand-border);
     --color-border-field: var(--color-brand-rule); /* линия под полем «строкой» и пунктир пустых зон: контраст 3:1 с карточкой */
@@ -78,10 +79,20 @@
     --color-video-bg: rgb(0 0 0); /* фон развёрнутого видео, страница под ним не просвечивает */
     --color-scrollbar-thumb: color-mix(in srgb, var(--color-brand-ink-muted) 40%, transparent);
     --texture-paper: url("@/shared/assets/images/textures/parchment-light.webp"); /* текстура бумаги для плиток */
+    --login-bg-phone: url("@/shared/assets/images/login/phone-light.webp"); /* фон экрана входа 9:16: горы и пиала */
+    --login-bg-tablet: url("@/shared/assets/images/login/tablet-light.webp"); /* 3:4 */
+    --login-bg-desktop: url("@/shared/assets/images/login/desktop-light.webp"); /* 16:9 */
+    --color-login-bg: #F3E1C6; /* цвет бумаги, пока картинка грузится */
+    --tile-scene: url("@/shared/assets/images/tile/sakura-wide.webp"); /* пейзаж за плитками категорий на компьютере */
 }
 
 [data-theme="dark"] {
     --texture-paper: url("@/shared/assets/images/textures/paper-dark.webp");
+    --tile-scene: url("@/shared/assets/images/tile/sakura-wide-dark.webp");
+    --login-bg-phone: url("@/shared/assets/images/login/phone-dark.webp");
+    --login-bg-tablet: url("@/shared/assets/images/login/tablet-dark.webp");
+    --login-bg-desktop: url("@/shared/assets/images/login/desktop-dark.webp");
+    --color-login-bg: #1C1610;
     --color-brand-sand: #1D1814;
     --color-brand-sand-light: #29211A;
     --color-brand-sand-dark: #46382A;
@@ -201,6 +212,12 @@ button, input, textarea, select {
 
         @include media.tablet {
             max-width: none;
+        }
+
+        // Компьютер: экран шире картинки, cover показывает её середину, и кончик ветки из левого верхнего угла
+        // попадал под заголовок страницы. Берём нижнюю часть: ветка справа и волны слева, на полях
+        @include media.desktop {
+            background-position: center 75%;
         }
 
         [data-theme="dark"] & {

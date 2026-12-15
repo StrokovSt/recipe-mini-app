@@ -58,6 +58,9 @@
     // Планшет и компьютер (shared/styles/media): ширина контента по центру и навигация сбоку.
     // --size-side-nav — сколько места навигация занимает сейчас: на телефоне 0, она внизу
     --size-content-max-width: 1200px;
+    --size-content-narrow: 800px; /* компьютер: колонка форм, настроек и сообщений */
+    --size-content-wide: 1280px; /* компьютер: колонка сеток и страницы рецепта */
+    --size-inline-submit: 280px; /* компьютер: кнопка «Распознать» под полями импорта */
     --size-side-nav: 0px;
     --size-rail: 88px; /* узкая рейка на планшете */
     --size-sidebar: 256px; /* боковая панель на компьютере */
@@ -127,14 +130,24 @@
     --size-about-stamp: 128px; /* круглая печать на странице «О приложении» */
     --size-about-text: 280px; /* ширина описания под названием */
     --size-about-feature-icon: 40px; /* круг с иконкой возможности на компьютере */
-    --size-login-logo: 48px; /* логотип на странице входа */
-    --size-login-logo-desktop: 64px;
-    --size-login-intro: 460px; /* колонка «о приложении» слева от входа на компьютере */
-    --size-login-card: 460px; /* карточка входа */
-    --size-login-branch: 160px; /* веточка сакуры в углу карточки входа */
-    --size-login-cat: 320px; /* котик под колонкой «о приложении» */
+    --size-login-logo: 64px; /* телефон: логотип у верхнего края экрана входа */
+    --size-login-logo-tablet: 80px;
+    --space-login-bottom: 12dvh; /* телефон: запас под карточкой, блок входа чуть выше середины */
+    --size-login-logo-desktop: 56px;
+    --size-login-column: 480px; /* телефон и планшет: колонка экрана входа по центру */
+    --size-login-layout: clamp(1000px, 80vw, 1520px); /* компьютер: о приложении слева, карточка входа справа */
+    --size-login-card: clamp(400px, 24vw, 480px); /* карточка входа, на широком экране шире */
+    --size-login-description: clamp(520px, 32vw, 640px); /* компьютер: описание под заголовком */
+    --size-login-google-mark: 28px; /* светлый круг со знаком Google на кнопке */
+    --space-login-gap: clamp(48px, 6vw, 120px); /* компьютер: между текстом и карточкой */
+    --font-size-login-title: 32px; /* заголовок экрана входа */
+    --font-size-login-title-tablet: 44px;
+    --font-size-login-title-desktop: clamp(48px, 4vw, 80px);
+    --blur-login-card: 8px; /* карточка входа поверх картины: фон под ней размыт */
     --size-message-image: clamp(160px, 20vmin, 280px); /* картинка в сообщении по центру страницы */
     --size-message-text: clamp(280px, 30vmin, 400px); /* ширина текста сообщения */
+    --size-message-card: 600px; /* компьютер: карточка сообщения */
+    --size-message-image-desktop: 220px; /* компьютер: картинка на карточке сообщения */
 
     // Круг с иконкой в карточке выбора способа добавления рецепта
     --size-option-icon: 52px;
@@ -265,6 +278,7 @@
     --radius-md: 12px;
     --radius-lg: 20px;
     --radius-full: 50%;
+    --radius-pill: 999px; /* кнопка-пилюля: полукруглые края при любой ширине */
 
     // ─── Shadows ──────────────────────────────────────────────
     --shadow-sm: 0 1px 3px color-mix(in srgb, var(--color-shadow) 8%, transparent);

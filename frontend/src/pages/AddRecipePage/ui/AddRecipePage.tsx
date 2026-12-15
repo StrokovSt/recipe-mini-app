@@ -86,6 +86,7 @@ const AddRecipePage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             className={styles.page}
             header={
                 isDesktop ? (

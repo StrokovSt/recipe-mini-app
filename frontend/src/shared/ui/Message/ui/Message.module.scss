@@ -1,3 +1,6 @@
+@use "@/shared/styles/card";
+@use "@/shared/styles/media";
+
 // Занимает всё свободное место страницы (не выше --message-max-height), содержимое по центру.
 // Прокрутки нет, пока всё влезает
 .message {
@@ -26,6 +29,11 @@
         }
     }
 
+    // Телефон и планшет: обёртки нет, картинка и текст сами встают в сетку сообщения
+    .panel {
+        display: contents;
+    }
+
     // Место под картинку занято сразу: текст не прыгает, когда она догрузится
     .image {
         width: var(--size-message-image);
@@ -51,7 +59,49 @@
         font: var(--font-sm);
     }
 
+    // Одна или несколько кнопок в ряд
     .action {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
         margin-top: var(--space-3);
+    }
+
+    // Компьютер: карточка по центру свободного места, картинка и текст крупнее
+    @include media.desktop {
+        &.illustrated {
+            display: flex;
+        }
+
+        .panel {
+            @include card.card;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-4);
+            width: 100%;
+            max-width: var(--size-message-card);
+            padding: var(--space-6) calc(2 * var(--space-6));
+        }
+
+        .body {
+            padding-top: 0;
+        }
+
+        .image {
+            width: var(--size-message-image-desktop);
+        }
+
+        .title {
+            font: var(--font-header-xl);
+            font-weight: var(--font-weight-bold);
+        }
+
+        .text {
+            max-width: none;
+            font: var(--font-md);
+        }
     }
 }

@@ -28,6 +28,7 @@ const DraftsPage = () => {
 
     return (
         <PageWrapper
+            width="wide"
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
                 isDesktop ? (

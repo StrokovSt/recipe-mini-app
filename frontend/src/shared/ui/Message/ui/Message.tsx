@@ -15,17 +15,20 @@ interface MessageProps {
 }
 
 // Сообщение по центру страницы: рецепт не найден, неверная ссылка и т.п.
-// Картинка ровно посередине, там же, где до неё был котик загрузки, текст под ней
+// Телефон: картинка ровно посередине, там же, где до неё был котик загрузки, текст под ней.
+// Компьютер: всё на карточке по центру свободного места, чтобы не терялось на большом экране
 export function Message(props: MessageProps) {
     const { title, text, illustration, action } = props;
 
     return (
         <div className={clsx(styles.message, illustration && styles.illustrated)}>
-            {illustration && <img className={styles.image} src={MESSAGE_ILLUSTRATIONS[illustration]} alt="" />}
-            <div className={styles.body}>
-                <h2 className={styles.title}>{title}</h2>
-                {text && <p className={styles.text}>{text}</p>}
-                {action && <div className={styles.action}>{action}</div>}
+            <div className={styles.panel}>
+                {illustration && <img className={styles.image} src={MESSAGE_ILLUSTRATIONS[illustration]} alt="" />}
+                <div className={styles.body}>
+                    <h2 className={styles.title}>{title}</h2>
+                    {text && <p className={styles.text}>{text}</p>}
+                    {action && <div className={styles.action}>{action}</div>}
+                </div>
             </div>
         </div>
     );

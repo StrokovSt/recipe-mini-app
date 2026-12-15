@@ -1,46 +1,22 @@
 import { useMutation } from "@tanstack/react-query";
-import type { ComponentType, SVGProps } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import type { AuthProvider } from "@recipe/common";
-
 import { signIn } from "@/features/auth";
-import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
-import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
-import SectionsIcon from "@/shared/assets/icons/icon-sections.svg?react";
 import TelegramIcon from "@/shared/assets/icons/source/icon-telegram.svg?react";
-import catPicture from "@/shared/assets/images/about-cat.webp";
-import branch from "@/shared/assets/images/header-branch.webp";
 import logo from "@/shared/assets/images/logo.webp";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 
 import styles from "./LoginPage.module.scss";
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
-const FEATURES: { key: "import" | "organize" | "anywhere"; Icon: Icon }[] = [
-    { key: "import", Icon: LinkIcon },
-    { key: "organize", Icon: SectionsIcon },
-    { key: "anywhere", Icon: CollectionIcon },
-];
-
-// Вход через Телеграм на сайте появится после деплоя: кнопке Телеграма нужен настоящий https-адрес
-const PROVIDERS: { provider: AuthProvider; Icon: Icon; disabled?: boolean }[] = [
-    { provider: "google", Icon: GoogleIcon },
-    { provider: "telegram", Icon: TelegramIcon, disabled: true },
-];
-
-// Названия сервисов не переводятся
-const PROVIDER_NAMES: Record<AuthProvider, string> = { google: "Google", telegram: "Telegram" };
-
-// Сайт без входа: о приложении слева, вход справа. Телефон: всё в колонку, вход сразу под заголовком
+// Сайт без входа. Фон — картина тушью (горы и пиала), своя под телефон, планшет и компьютер.
+// Сверху о приложении, под ним карточка входа. На компьютере о приложении слева, карточка справа
 const LoginPage = () => {
-    const { t } = useTranslation(["auth", "common"]);
-    // isPending держится до ухода на страницу Google: кнопки не нажать дважды, на нажатой — «Открываем Google…»
-    const { mutate, isPending, isError, variables } = useMutation({ mutationFn: signIn });
+    const { t } = useTranslation(["auth", "common", "profile"]);
+    // isPending держится до ухода на страницу Google: кнопку не нажать дважды, на ней — «Открываем Google…»
+    const { mutate, isPending, isError } = useMutation({ mutationFn: signIn });
     // Google вернул с ошибкой: ?error=<код> в адресе
     const [searchParams] = useSearchParams();
     const hasError = isError || searchParams.has("error");
@@ -54,50 +30,37 @@ const LoginPage = () => {
                     <img className={styles.logoDark} src={logoDark} alt={t("common:appName")} loading="lazy" />
                     <h1 className={styles.title}>{t("title")}</h1>
                     <p className={styles.description}>{t("description")}</p>
-
-                    <ul className={styles.features}>
-                        {FEATURES.map(({ key, Icon }) => (
-                            <li key={key} className={styles.feature}>
-                                <span className={styles.featureIcon}>
-                                    <Icon aria-hidden />
-                                </span>
-                                {t(`features.${key}`)}
-                            </li>
-                        ))}
-                    </ul>
                 </section>
 
                 <section className={styles.card}>
-                    <img className={styles.branch} src={branch} alt="" />
-                    <h2 className={styles.welcome}>{t("welcome")}</h2>
-                    <p className={styles.hint}>{t("hint")}</p>
+                    <h2 className={styles.cardTitle}>{t("signIn")}</h2>
 
-                    <div className={styles.providers}>
-                        {PROVIDERS.map(({ provider, Icon, disabled }) => (
-                            <button
-                                key={provider}
-                                type="button"
-                                className={styles.provider}
-                                disabled={disabled || isPending}
-                                onClick={() => mutate(provider)}
-                            >
-                                <Icon className={styles.providerIcon} aria-hidden />
-                                {isPending && variables === provider ? t("opening", { provider: PROVIDER_NAMES[provider] }) : t(provider)}
-                            </button>
-                        ))}
-                    </div>
+                    <button type="button" className={styles.google} disabled={isPending} onClick={() => mutate("google")}>
+                        <span className={styles.googleMark}>
+                            <GoogleIcon aria-hidden />
+                        </span>
+                        {/* Названия сервисов не переводятся */}
+                        {isPending ? t("opening", { provider: "Google" }) : t("google")}
+                    </button>
+
+                    <p className={styles.or}>{t("or")}</p>
+
+                    {/* Вход через Телеграм на сайте появится после деплоя: кнопке Телеграма нужен настоящий https-адрес.
+                        Неактивная кнопка без подписи выглядит сломанной: говорим, что вход появится позже */}
+                    <button type="button" className={styles.telegram} disabled>
+                        <TelegramIcon className={styles.telegramIcon} aria-hidden />
+                        {t("telegram")}
+                        <span className={styles.soon}>{t("profile:accounts.soon")}</span>
+                    </button>
 
                     {hasError ? (
                         <p className={styles.error} role="alert">{t("error")}</p>
                     ) : (
                         <p className={styles.note}>{t("newAccount")}</p>
                     )}
-
                     {/* Обычная ссылка, не роутер: политика лежит отдельной статической страницей в public */}
                     <a className={styles.privacy} href="/privacy.html">{t("privacy")}</a>
                 </section>
-
-                <img className={styles.cat} src={catPicture} alt="" />
             </div>
         </PageWrapper>
     );

@@ -37,6 +37,7 @@ const ProfilePage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             className={styles.page}
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке

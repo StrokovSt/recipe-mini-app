@@ -33,5 +33,22 @@
         flex-direction: column;
         flex-grow: 1;
         gap: inherit;
+
+        // Компьютер: колонка контента по центру места правее навигации, декор фона остаётся на полях
+        @include media.desktop {
+            &.narrow,
+            &.wide {
+                width: 100%;
+                margin-inline: auto;
+            }
+
+            &.narrow {
+                max-width: var(--size-content-narrow);
+            }
+
+            &.wide {
+                max-width: var(--size-content-wide);
+            }
+        }
     }
 }

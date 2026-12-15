@@ -23,7 +23,7 @@ const CreateRecipePage = () => {
     const isAi = draft ? draft.origin === "ai" : !!parsed;
 
     return (
-        <PageWrapper>
+        <PageWrapper width="wide">
             <RecipeForm
                 title={t("form.newTitle")}
                 subtitle={isAi ? t("form.aiSubtitle") : t("form.newSubtitle")}

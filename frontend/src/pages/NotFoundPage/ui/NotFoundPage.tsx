@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AppRoute } from "@/app/router";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
-import { IconButton } from "@/shared/ui/Buttons";
+import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
 import { Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
@@ -20,6 +20,7 @@ const NotFoundPage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
                 isDesktop ? (
@@ -40,7 +41,18 @@ const NotFoundPage = () => {
                 )
             }
         >
-            <Message illustration="error" title={t("notFound.title")} text={t("notFound.text")} />
+            {/* Сразу предлагаем, куда пойти дальше: в коллекцию или добавить рецепт */}
+            <Message
+                illustration="error"
+                title={t("notFound.title")}
+                text={t("notFound.text")}
+                action={
+                    <>
+                        <RegularButton type="button" label={t("footer:collection")} onClick={() => navigate(AppRoute.Home)} />
+                        <OutlineButton type="button" label={t("footer:add")} onClick={() => navigate(AppRoute.AddRecipe)} />
+                    </>
+                }
+            />
         </PageWrapper>
     );
 };

@@ -40,6 +40,7 @@ const SectionsPage = () => {
 
     return (
         <PageWrapper
+            width="wide"
             className={styles.page}
             header={
                 <PageHeader>

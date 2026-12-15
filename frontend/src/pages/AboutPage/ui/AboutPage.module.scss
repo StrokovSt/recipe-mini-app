@@ -1,5 +1,4 @@
 @use "@/shared/styles/card";
-@use "@/shared/styles/media";
 
 .header {
     flex-direction: row;
@@ -75,8 +74,7 @@
         }
     }
 
-    // Компьютер: всё в колонку не шире --size-content-max-width, по центру. Очень широкий экран: пополам — слева содержимое,
-    // справа котик на всю его высоту
+    // Компьютер: всё в колонку, ширину задаёт узкая колонка страницы (PageWrapper width="narrow")
     .layout {
         display: grid;
         align-items: start;
@@ -88,13 +86,6 @@
         width: 100%;
         max-width: var(--size-content-max-width);
         margin-inline: auto;
-
-        @include media.wide {
-            grid-template:
-                "intro picture" auto
-                "features picture" auto
-                "quote picture" 1fr / minmax(0, 1fr) minmax(0, 1fr); // repeat() в этой записи не работает
-        }
     }
 
     // Печать слева, название, описание и версия справа
@@ -204,16 +195,6 @@
         flex-shrink: 0;
         width: var(--size-quote-seal);
         height: var(--size-quote-seal);
-    }
-
-    // Декоративный котик без рамки: края растворяются в фоне страницы
-    .picture {
-        grid-area: picture;
-        align-self: stretch;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        mask: radial-gradient(closest-side, #000 75%, transparent) center / 100% 100% no-repeat;
     }
 
     .madeWith {

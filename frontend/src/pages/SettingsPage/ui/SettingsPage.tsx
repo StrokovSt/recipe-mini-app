@@ -6,7 +6,6 @@ import { useUpdateSettings } from "@/entities/user";
 import { LanguageSelect } from "@/features/select-language";
 import MoonIcon from "@/shared/assets/icons/icon-moon.svg?react";
 import SunIcon from "@/shared/assets/icons/icon-sun.svg?react";
-import aboutPicture from "@/shared/assets/images/about-cat.webp";
 import { getAnimations, setAnimations } from "@/shared/lib/animations";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
@@ -69,6 +68,7 @@ const SettingsPage = () => {
 
     return (
         <PageWrapper
+            width="narrow"
             header={
                 // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
                 isDesktop ? (
@@ -95,7 +95,7 @@ const SettingsPage = () => {
         >
             {isDesktop && <PageTitle title={t("title")} hint={t("subtitle")} />}
 
-            {/* Компьютер: карточки (оформление на всю ширину, язык и движение рядом). Очень широкий экран: карточки слева, справа декоративный котик */}
+            {/* Компьютер: карточки в узкой колонке (оформление на всю ширину, язык и движение рядом) */}
             {isDesktop ? (
                 <div className={styles.layout}>
                     <div className={styles.cards}>
@@ -115,9 +115,6 @@ const SettingsPage = () => {
                         {languageCard}
                         {motionCard}
                     </div>
-
-                    {/* Котик только на очень широком экране: на обычном компьютере карточки на всю ширину */}
-                    {mode === "wide" && <img className={styles.picture} src={aboutPicture} alt="" />}
                 </div>
             ) : (
                 <>
