@@ -12,7 +12,8 @@
     "title": "Ricette",
     "categories": "Categorie",
     "tags": "Tag",
-    "yourCollection": "La Sua collezione",
+    "cookbook": "Ricettario",
+    "searchCookbook": "Cerca nel ricettario",
     "allRecipes": "Tutte le ricette",
     "recipeCount": "{{count}} ric.",
     "noRecipes": "Vuoto"

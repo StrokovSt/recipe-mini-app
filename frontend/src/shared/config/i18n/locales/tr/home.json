@@ -12,7 +12,8 @@
     "title": "Tarifler",
     "categories": "Kategoriler",
     "tags": "Etiketler",
-    "yourCollection": "Koleksiyonunuz",
+    "cookbook": "Tarif defteri",
+    "searchCookbook": "Tarif defterinde ara",
     "allRecipes": "Tüm tarifler",
     "recipeCount": "{{count}} tarif",
     "noRecipes": "Boş"

@@ -12,7 +12,8 @@
     "title": "Рецепти",
     "categories": "Категорії",
     "tags": "Теги",
-    "yourCollection": "Ваша колекція",
+    "cookbook": "Кулінарна книга",
+    "searchCookbook": "Пошук у книзі",
     "allRecipes": "Усі рецепти",
     "recipeCount": "{{count}} рец.",
     "noRecipes": "Порожньо"

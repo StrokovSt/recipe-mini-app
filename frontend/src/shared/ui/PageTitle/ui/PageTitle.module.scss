@@ -18,3 +18,46 @@
     color: var(--color-text-muted);
     font: var(--font-md);
 }
+
+.row[data-inline="true"] {
+    display: grid;
+    grid-template-columns: auto minmax(24px, 1fr) auto;
+    gap: var(--space-5);
+    padding-block: 2px 6px;
+    border: none;
+
+    &::after {
+        content: "";
+        grid-column: 2;
+        grid-row: 1;
+        height: 1px;
+        background: linear-gradient(to right, var(--color-brand-rule), var(--color-border));
+        opacity: 0.7;
+    }
+
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .title {
+        font: var(--font-weight-medium) 26px / 36px var(--font-family-header);
+    }
+
+    .hint {
+        margin: 0;
+        padding: 3px 9px;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-sm);
+        background: var(--color-side-nav-bg);
+        color: var(--color-text);
+        font: var(--font-ui-sm);
+        font-weight: var(--font-weight-medium);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+}

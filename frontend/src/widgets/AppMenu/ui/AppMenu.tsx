@@ -14,14 +14,14 @@ import UserIcon from "@/shared/assets/icons/icon-user.svg?react";
 import { promptInstall, useInstallMode } from "@/shared/lib/pwa";
 import { getTelegram } from "@/shared/lib/telegram";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
+import { Dropdown } from "@/shared/ui/Dropdown";
 import { Modal } from "@/shared/ui/Modal";
 
 import styles from "./AppMenu.module.scss";
 
-interface AppMenuProps {
-    isOpen: boolean;
-    onClose: () => void;
-}
+type AppMenuProps =
+    | { desktop: true; isOpen?: never; onClose?: never }
+    | { desktop?: false; isOpen: boolean; onClose: () => void };
 
 interface MenuItem {
     to: AppRoute;
@@ -31,7 +31,8 @@ interface MenuItem {
 }
 
 export function AppMenu(props: AppMenuProps) {
-    const { isOpen, onClose } = props;
+    const { isOpen = false, onClose } = props;
+    const [failedPhoto, setFailedPhoto] = useState<string>();
     const { t } = useTranslation("menu");
     const installMode = useInstallMode();
     const [isIosHintOpen, setIsIosHintOpen] = useState(false);
@@ -52,71 +53,95 @@ export function AppMenu(props: AppMenuProps) {
 
     // На iPhone нет системного окна установки: закрываем меню и показываем, где эта кнопка в Safari
     const handleInstall = () => {
-        onClose();
+        onClose?.();
         if (installMode === "ios") setIsIosHintOpen(true);
         else promptInstall();
     };
 
     // Обучение идёт на главной: переходим туда (replace — из открытой шторки) и запускаем заново
     const handleHelp = () => {
-        onClose();
-        navigate(AppRoute.Home, { replace: true });
+        onClose?.();
+        navigate(AppRoute.Home, { replace: !props.desktop });
         startOnboarding();
     };
 
     return (
         <>
-            <BottomSheet
-                isOpen={isOpen}
-                onClose={onClose}
-                header={
-                    <article className={styles.greeting}>
-                        {photo ? (
-                            <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" />
-                        ) : (
-                            <span className={styles.avatar} aria-hidden>{name[0]}</span>
-                        )}
-                        <div>
-                            <h2 className={styles.title}>{name}</h2>
-                            <p className={styles.subtitle}>{t("subtitle")}</p>
-                        </div>
-                    </article>
-                }
-            >
+            {props.desktop ? (
+                <Dropdown
+                    trigger={
+                        <button
+                            className={styles.profile}
+                            type="button"
+                            aria-label={t("open")}
+                            data-onboarding="menu"
+                        >
+                            {photo && photo !== failedPhoto ? (
+                                <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailedPhoto(photo)} />
+                            ) : (
+                                name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()
+                            )}
+                        </button>
+                    }
+                    items={[
+                        ...menuItems.map(({ title, icon, to }) => ({ label: title, icon, onClick: () => navigate(to) })),
+                        { label: t("help.title"), icon: <HelpIcon />, onClick: handleHelp },
+                        ...(installMode ? [{ label: t("install.title"), icon: <InstallIcon />, onClick: handleInstall }] : []),
+                    ]}
+                />
+            ) : (
+                <BottomSheet
+                    isOpen={isOpen}
+                    onClose={props.onClose}
+                    header={
+                        <article className={styles.greeting}>
+                            {photo ? (
+                                <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" />
+                            ) : (
+                                <span className={styles.avatar} aria-hidden>{name[0]}</span>
+                            )}
+                            <div>
+                                <h2 className={styles.title}>{name}</h2>
+                                <p className={styles.subtitle}>{t("subtitle")}</p>
+                            </div>
+                        </article>
+                    }
+                >
 
-                <nav className={styles.list}>
-                    {menuItems.map((item) => (
-                        <Link key={item.to} to={item.to} replace className={styles.link} onClick={onClose}>
-                            <span className={styles.icon}>{item.icon}</span>
+                    <nav className={styles.list}>
+                        {menuItems.map((item) => (
+                            <Link key={item.to} to={item.to} replace className={styles.link} onClick={onClose}>
+                                <span className={styles.icon}>{item.icon}</span>
+                                <span className={styles.text}>
+                                    <span className={styles.linkTitle}>{item.title}</span>
+                                    <span className={styles.linkHint}>{item.hint}</span>
+                                </span>
+                                <ChevronIcon className={styles.chevron} />
+                            </Link>
+                        ))}
+
+                        <button type="button" className={styles.link} onClick={handleHelp}>
+                            <span className={styles.icon}><HelpIcon /></span>
                             <span className={styles.text}>
-                                <span className={styles.linkTitle}>{item.title}</span>
-                                <span className={styles.linkHint}>{item.hint}</span>
-                            </span>
-                            <ChevronIcon className={styles.chevron} />
-                        </Link>
-                    ))}
-
-                    <button type="button" className={styles.link} onClick={handleHelp}>
-                        <span className={styles.icon}><HelpIcon /></span>
-                        <span className={styles.text}>
-                            <span className={styles.linkTitle}>{t("help.title")}</span>
-                            <span className={styles.linkHint}>{t("help.hint")}</span>
-                        </span>
-                        <ChevronIcon className={styles.chevron} />
-                    </button>
-
-                    {installMode && (
-                        <button type="button" className={styles.link} onClick={handleInstall}>
-                            <span className={styles.icon}><InstallIcon /></span>
-                            <span className={styles.text}>
-                                <span className={styles.linkTitle}>{t("install.title")}</span>
-                                <span className={styles.linkHint}>{t("install.hint")}</span>
+                                <span className={styles.linkTitle}>{t("help.title")}</span>
+                                <span className={styles.linkHint}>{t("help.hint")}</span>
                             </span>
                             <ChevronIcon className={styles.chevron} />
                         </button>
-                    )}
-                </nav>
-            </BottomSheet>
+
+                        {installMode && (
+                            <button type="button" className={styles.link} onClick={handleInstall}>
+                                <span className={styles.icon}><InstallIcon /></span>
+                                <span className={styles.text}>
+                                    <span className={styles.linkTitle}>{t("install.title")}</span>
+                                    <span className={styles.linkHint}>{t("install.hint")}</span>
+                                </span>
+                                <ChevronIcon className={styles.chevron} />
+                            </button>
+                        )}
+                    </nav>
+                </BottomSheet>
+            )}
 
             <Modal isOpen={isIosHintOpen} onClose={() => setIsIosHintOpen(false)} title={t("install.iosTitle")}>
                 <p>{t("install.iosText")}</p>

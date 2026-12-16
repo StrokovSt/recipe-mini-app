@@ -33,27 +33,30 @@ main.page {
 }
 
 .library:not([hidden]) {
+    --gutter: var(--space-6);
+
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-3);
+    padding-inline: var(--gutter);
 
     > article {
         position: sticky;
         top: calc(-1 * var(--space-5));
         z-index: var(--z-dropdown);
-        margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
-        padding: var(--space-5) var(--space-6);
-        background: var(--color-app-image-bg);
+        flex: none;
+        margin: calc(-1 * var(--space-5)) calc(-1 * var(--gutter)) 0;
+        padding: var(--space-5) var(--gutter) var(--space-3);
+        border-bottom: 1px solid var(--color-header-border);
+        background: var(--color-header-bg);
     }
 }
 
 @media (orientation: landscape) {
-    .library {
-        padding-inline: var(--space-4);
+    .library:not([hidden]) {
+        --gutter: var(--space-4);
 
-        > article {
-            --space-6: var(--space-4);
-        }
+        scroll-padding-top: calc(var(--space-5) + 48px + 2 * var(--space-3) + 1px);
     }
 
     .detail {

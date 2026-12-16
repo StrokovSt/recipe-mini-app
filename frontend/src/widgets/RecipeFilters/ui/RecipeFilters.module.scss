@@ -14,15 +14,14 @@
     align-items: center;
     gap: var(--space-3);
 
-    // На компьютере поиск и кнопка фильтров скруглены полностью
     .search {
-        border-radius: calc(var(--size-search-height) / 2);
+        border-radius: 12px;
     }
 
     .filter {
         width: var(--size-search-height);
         height: var(--size-search-height);
-        border-radius: calc(var(--size-search-height) / 2);
+        border-radius: 12px;
 
         // Компьютер: с подписью «Фильтры». Широкая кнопка при нажатии сжимается чуть-чуть, иначе сильно пружинит
         &.labelled {
@@ -36,16 +35,30 @@
         }
     }
 
+    @include media.desktop {
+        .filter.labelled span {
+            font: var(--font-ui-md);
+            font-weight: var(--font-weight-medium);
+        }
+
+        .search input,
+        .search span {
+            font-family: var(--font-family-ui);
+        }
+    }
+
     @media (media.$tablet <= width < media.$desktop) {
         .search,
         .filter {
-            --color-surface: var(--color-header-bg);
+            --color-surface: var(--color-collection-field);
 
             border-radius: 14px;
         }
 
         .filter.labelled {
-            color: var(--color-active);
+            @media (orientation: portrait) {
+                color: var(--color-active);
+            }
 
             span {
                 color: inherit;
@@ -54,9 +67,6 @@
             }
 
             @media (orientation: landscape) {
-                width: var(--size-search-height);
-                padding: 0;
-
                 span {
                     display: none;
                 }
@@ -65,20 +75,22 @@
     }
 
     // На телефоне поиск продолжает шапку, но прокручивается вместе с рецептами.
-    @media (width < media.$tablet) {
+    @media (width < media.$tablet), (media.$tablet <= width < media.$desktop) and (orientation: landscape) {
         --size-search-height: 48px;
         --search-action-size: 44px;
 
-        padding-block: 7px 13px;
+        @media (width < media.$tablet) {
+            padding-block: 7px 13px;
 
-        // Только подложка доходит до краёв. Поле и история остаются в колонке рецептов.
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 0 calc(-1 * var(--space-page));
-            border-bottom: 1px solid var(--color-header-border);
-            background: var(--color-header-bg);
-            pointer-events: none;
+            // Только подложка доходит до краёв. Поле и история остаются в колонке рецептов.
+            &::before {
+                content: "";
+                position: absolute;
+                inset: 0 calc(-1 * var(--space-page));
+                border-bottom: 1px solid var(--color-header-border);
+                background: var(--color-header-bg);
+                pointer-events: none;
+            }
         }
 
         .search {
@@ -126,11 +138,13 @@
             right: 2px;
         }
 
-        .filter {
+        .filter,
+        .filter.labelled {
             @include header-action.circle(var(--color-header-bg));
 
             width: var(--search-action-size);
             height: var(--search-action-size);
+            padding: 0;
 
             &[aria-pressed="true"] {
                 border-color: transparent;

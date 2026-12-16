@@ -46,7 +46,12 @@
     grid-auto-rows: 1fr;
     gap: var(--list-gap);
 
-    // Узкий телефон: две карточки не помещаются, одна на всю ширину
+    @include media.desktop {
+        --cover-ratio: 1.7;
+        --size-list-max-columns: 6;
+        --size-card-min-width: clamp(250px, 19vw, 280px);
+    }
+
     @include media.narrow {
         grid-template-columns: minmax(0, 1fr);
     }

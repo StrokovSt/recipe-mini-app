@@ -1,374 +1,175 @@
-@use "@/shared/styles/states";
+.brand {
+    display: flex;
+    grid-area: brand;
+    align-items: center;
+    gap: var(--space-4);
 
-// Колонка слева во всю высоту экрана. Ширина — --size-side-nav: рейка на планшете, панель на компьютере.
-// Контент под неё не заходит: у #root такой же отступ слева
-// Свой цвет и тень справа: навигация не сливается с полосой шапки
+    button {
+        display: grid;
+        place-items: center;
+        width: var(--size-side-link);
+        height: var(--size-side-link);
+        border-radius: var(--radius-md);
+        color: var(--color-text-soft);
+        cursor: pointer;
+
+        &:hover, &[aria-expanded="true"] {
+            background: var(--color-hover-bg);
+            color: var(--color-active);
+        }
+    }
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    img {
+        display: block;
+        width: 157px;
+    }
+
+    .dark { display: none; }
+
+    [data-theme="dark"] & {
+        .logo { display: none; }
+        .dark { display: block; }
+    }
+}
+
+.add {
+    grid-area: actions;
+}
+
 .side {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: var(--z-above);
+    position: absolute;
+    inset: var(--size-page-header) auto 0 0;
+    z-index: var(--z-dropdown);
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
     width: var(--size-side-nav);
-    padding: var(--space-5) var(--space-4);
-
-    // Всегда в высоту экрана, без своей прокрутки: прокручивается только список категорий
-    overflow: hidden;
-    border-right: 1px solid var(--color-border);
+    padding: var(--space-4) 12px;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-header-border);
+    isolation: isolate;
     background: var(--color-side-nav-bg);
-    box-shadow: var(--shadow-side-nav);
-}
+    box-shadow: 3px 0 14px rgb(45 27 10 / 4%);
 
-// Логотип ведёт на главную. В тёмной теме тот же логотип со светлыми буквами
-// Высотой с шапку и без верхнего отступа панели: логотип по центру навигации и на одной линии с шапкой
-.brand {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    height: var(--size-page-header);
-    margin-top: calc(var(--space-5) * -1);
-    padding: 0 var(--space-2);
+    &[data-expanded="true"] {
+        padding-top: var(--space-5);
 
-    // Не сжимаются, пока рейка меняет ширину
-    .logo,
-    .logoDark,
-    .seal {
-        flex-shrink: 0;
-        max-width: none;
-        height: var(--size-home-logo);
-    }
-
-    .logoDark {
-        display: none;
-    }
-
-    [data-theme="dark"] & {
-        .logo {
-            display: none;
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            pointer-events: none;
         }
 
-        .logoDark {
-            display: block;
+        &::before {
+            background: url("@/shared/assets/images/textures/paper-soft.webp") repeat;
+            opacity: 0.055;
+        }
+
+        &::after {
+            top: auto;
+            height: 125px;
+            background: url("@/shared/assets/images/panorama.svg") left bottom / 880px auto no-repeat;
+            mask-image: linear-gradient(transparent, black);
+            opacity: 0.27;
+        }
+
+        > nav:first-child .active {
+            box-shadow: inset 3px 0 var(--color-active), inset 0 0 0 1px var(--color-side-active-border);
         }
     }
-}
 
-// Под кнопкой «Добавить рецепт» черта, как над остальными группами
-.nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
+    nav {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
 }
 
 .link {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-3);
     min-height: var(--size-side-link);
-    padding: 0 var(--space-3);
-    border: 1px solid transparent;
-    border-left-width: var(--size-side-active-line);
-    border-radius: calc(var(--size-side-link) / 2);
-    background: none;
+    padding-inline: 11px;
+    border-radius: var(--radius-md);
     color: var(--color-text-soft);
-    font: var(--font-md);
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    transition: var(--transition-base);
-    transition-property: background-color, color, border-color;
-
-    // В рейке пункты бледнее, как в нижней плашке. Стоит до наведения и выбранного пункта, иначе перебьёт их цвет
-    .rail & {
-        color: var(--color-text-muted);
-    }
-
-    @include states.hover {
-        background-color: var(--color-hover-tint);
-        color: var(--color-active);
-    }
-
-    // Выбранный пункт: подсветка, бледная винная рамка и винная линия слева по скруглению, залитая иконка
-    &.linkActive {
-        border-color: var(--color-side-active-border);
-        border-left-color: var(--color-active);
-        background-color: var(--color-active-bg);
-        color: var(--color-active);
-        pointer-events: none;
-
-        // Картинки категорий цветные, заливаем только иконки меню
-        &:not(.categoryList *) svg :is(path, rect) {
-            fill: currentcolor;
-        }
-    }
-}
-
-.icon {
-    display: flex;
-    flex-shrink: 0;
-
-    :is(svg, img) {
-        width: var(--size-side-icon);
-        height: var(--size-side-icon);
-        stroke-width: var(--size-nav-icon-stroke);
-
-        :is(path, rect) {
-            transition: var(--transition-base);
-            transition-property: fill, stroke;
-        }
-    }
-}
-
-// Категории: клик фильтрует главную. Сжимается, когда не хватает высоты экрана. Под чертой, как меню
-.categories {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-height: 0;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
-}
-
-.categoryList {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-height: 0;
-    overflow-y: auto;
-}
-
-// Заголовок группы, мелкими заглавными
-.group {
-    margin: 0 var(--space-3) var(--space-1);
-    color: var(--color-text-muted);
-    font: var(--font-ui-xs);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-// Название растягивается, длинное обрезается многоточием, число рецептов справа
-.label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.count {
-    color: var(--color-text-muted);
-    font: var(--font-ui-xs);
-}
-
-// Пункты меню: отдельная группа под чертой, сразу под «Библиотекой» (в рейке прижата к низу)
-.menu {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
-}
-
-// Веточка сакуры в нижнем углу панели: до краёв панели, на невысоком экране сжимается, а не обрезает меню
-.branch {
-    flex-shrink: 1;
-    width: calc(100% + 2 * var(--space-4));
-    min-height: 0;
-    margin: auto calc(-1 * var(--space-4)) calc(-1 * var(--space-5));
-    object-fit: contain;
-    object-position: left bottom;
-    pointer-events: none;
-}
-
-// Компьютер: «Добавить рецепт» — винная кнопка во всю ширину панели, как главное действие
-.add {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: var(--size-side-link);
-    border-radius: calc(var(--size-side-link) / 2);
-    background: var(--color-active);
-    box-shadow: var(--shadow-md);
-    color: var(--color-active-text);
-    font: var(--font-md);
-    font-weight: var(--font-weight-bold);
-    text-decoration: none;
-    transition: var(--transition-base);
-    transition-property: background-color, box-shadow, transform;
+    font: var(--font-ui-md);
+    font-weight: var(--font-weight-medium);
 
     svg {
-        width: var(--size-side-icon);
-        height: var(--size-side-icon);
+        flex: none;
+        width: 22px;
+        height: 22px;
     }
 
-    // Отзывается, как карточки: при наведении приподнимается, при нажатии сжимается
-    @media (hover: hover) {
-        &:hover {
-            background-color: var(--color-active-hover);
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-2px);
+    &:hover { background: var(--color-hover-bg); }
+
+    &.active {
+        background: var(--color-active-bg);
+        color: var(--color-active);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+.categories {
+    min-height: 0;
+    overflow-y: auto;
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin: var(--space-1) 11px var(--space-2);
+        color: var(--color-text-muted);
+        font: var(--font-ui-xs);
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, var(--color-brand-rule), transparent);
         }
     }
 
-    @include states.active {
-        background-color: var(--color-active-hover);
-        box-shadow: var(--shadow-sm);
-        transform: scale(0.97);
-    }
-}
-
-.addActive {
-    pointer-events: none;
-}
-
-// Рейка: все пункты — квадратные кнопки-иконки без подписей. Поверх модальных окон не встаёт: они позже в разметке.
-// Раскрытая рейка — та же колонка, только шире. Насколько она раскрыта, от 0 до 1, SideNav кладёт в --rail-progress:
-// от него ширина, место под ручку справа, тень (панель приподнимается), подписи, категории и стрелка
-.rail {
-    z-index: var(--z-modal);
-    width: calc(var(--size-rail) + (var(--size-sidebar) - var(--size-rail)) * var(--rail-progress, 0));
-    padding-inline: calc((var(--size-rail) - var(--size-rail-item)) / 2)
-        calc((var(--size-rail) - var(--size-rail-item)) / 2 + var(--space-3) * var(--rail-progress, 0));
-    box-shadow:
-        var(--shadow-side-nav),
-        var(--space-2) 0 var(--space-6)
-            color-mix(in srgb, var(--color-shadow) calc(var(--rail-progress, 0) * 20%), transparent);
-    touch-action: pan-y;
-
-    // Иначе мышью ссылку или печать тащит сам браузер, и шторка не тянется
-    a,
-    img {
-        -webkit-user-drag: none;
-    }
-
-    // Печать чуть крупнее кнопок, по центру над ними
-    .brand {
-        margin-inline: calc((var(--size-rail-item) - var(--size-home-logo)) / 2);
-        padding: 0;
-    }
-
-    // Пункты не уже квадрата: пока шторку сжимают, они не мнутся, а уходят под отступ справа
-    .nav,
-    .menu {
-        gap: var(--space-2);
-        min-width: var(--size-rail-item);
-    }
-
-    .menu {
-        margin-top: auto;
-    }
-
-    // Черта под навигацией и в свёрнутой рейке, на том же месте, что над категориями в раскрытой.
-    // Отступы как у черты на компьютере: сверху промежуток колонки, снизу --space-4
-    .nav {
-        padding-top: 0;
-        padding-bottom: var(--space-5);
-        border-top: none;
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .categories {
-        margin-top: calc(var(--space-4) - var(--space-5));
-        padding-top: 0;
-        border-top: none;
-    }
-
-    // Список категорий прокручивается сам, без этого браузер забирает у шторки и движение вбок
-    .categoryList {
-        touch-action: pan-y;
-    }
-
-    // Иконка по центру квадрата и на том же месте в раскрытой рейке. Подпись в свёрнутой прячется за краем кнопки,
-    // в раскрытой справа такой же отступ, как на компьютере
-    // Квадратные кнопки, как раньше
     .link {
-        min-width: var(--size-rail-item);
-        min-height: var(--size-rail-item);
-        padding: 0 var(--space-3) 0
-            calc((var(--size-rail-item) - var(--size-rail-icon)) / 2 - var(--size-side-active-line));
-        overflow: hidden;
-        border-radius: var(--radius-md);
-        white-space: nowrap;
-    }
+        min-height: 44px;
+        border-radius: var(--radius-sm);
+        font: var(--font-ui-sm);
+        font-weight: var(--font-weight-medium);
 
-    .icon :is(svg, img) {
-        width: var(--size-rail-icon);
-        height: var(--size-rail-icon);
-    }
-
-    // Подписи и категории проявляются во второй половине раскрытия. Обрезаются без многоточия, оно прыгало бы по буквам
-    .label,
-    .count,
-    .categories {
-        opacity: clamp(0, calc(var(--rail-progress, 0) * 2 - 0.6), 1);
-    }
-
-    .label {
-        text-overflow: clip;
-    }
-
-    // Стрелка «Развернуть» поворачивается вместе с раскрытием и становится «Свернуть»
-    .toggle .icon {
-        transform: rotate(calc(var(--rail-progress, 0) * 180deg));
-    }
-}
-
-// Затемнение под рейкой: прозрачность задаёт раскрытие. Нажимается, только когда рейка раскрыта
-.scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
-    background: var(--color-overlay);
-    pointer-events: none;
-}
-
-.scrimActive {
-    pointer-events: auto;
-}
-
-// Ручка на правом краю рейки, как у шторки, едет вместе с краем (ширина — как у .rail).
-// Зона захвата во всю высоту, наполовину заходит на контент; видимая полоска — ::before, внутри рейки у края
-.handle {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--size-rail) + (var(--size-sidebar) - var(--size-rail)) * var(--rail-progress, 0) - var(--size-handle-zone) / 2);
-    z-index: var(--z-modal);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--size-handle-zone);
-    cursor: grab;
-    touch-action: none;
-
-    &:active {
-        cursor: grabbing;
-    }
-
-    // Пока ручку держат или тянут, полоска подсвечивается
-    @include states.active {
-        &::before {
-            background: var(--color-active);
+        img {
+            flex: none;
+            width: 28px;
+            height: 28px;
         }
-    }
 
-    &::before {
-        content: "";
-        width: var(--size-handle-thickness);
-        height: var(--size-handle-length);
-        border-radius: calc(var(--size-handle-thickness) / 2);
-        background: var(--color-text-muted);
-        transition: background var(--transition-base);
-        transform: translateX(calc(-1 * var(--space-2)));
+        span { overflow-wrap: anywhere; }
+
+        small {
+            min-width: 24px;
+            margin-left: auto;
+            color: var(--color-text-soft);
+            font: var(--font-ui-sm);
+            font-weight: var(--font-weight-medium);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        &.active small {
+            color: var(--color-active);
+            font-weight: var(--font-weight-bold);
+        }
     }
 }

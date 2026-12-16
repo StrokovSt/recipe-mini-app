@@ -62,16 +62,10 @@
     --size-content-wide: 1280px; /* компьютер: колонка сеток и страницы рецепта */
     --size-inline-submit: 280px; /* компьютер: кнопка «Распознать» под полями импорта */
     --size-side-nav: 0px;
-    --size-rail: 88px; /* узкая рейка на планшете */
+    --size-rail: 69px;
     --size-sidebar: 256px; /* боковая панель на компьютере */
     --size-side-link: 44px; /* строка-ссылка в боковой панели */
     --size-side-icon: 20px;
-    --size-rail-item: 44px; /* кнопка-иконка в рейке */
-    --size-rail-icon: 22px;
-    --size-handle-length: 40px; /* полоска-ручка у края рейки */
-    --size-handle-thickness: 4px;
-    --size-handle-zone: 40px; /* зона захвата ручки пальцем, половина заходит на контент */
-    --size-side-active-line: 2px; /* винная линия слева у выбранного пункта навигации */
     --size-toast-width: 360px; /* уведомление в правом верхнем углу на планшете и компьютере */
     --size-control-height: 56px;
     --size-action-button: 48px;
@@ -92,7 +86,6 @@
 
     // Высота общей шапки: кнопка меню + отступы сверху и снизу + нижняя граница
     --size-page-header: calc(var(--size-menu-button) + var(--space-5) + 1px);
-    --size-header-branch: 110px; /* ветка сакуры справа в шапке на компьютере: выше шапки, свисает вниз */
     --size-brush-rule: 7px; /* сухой росчерк под временем и порциями карточки */
     --size-focus-ring: 2px; /* обводка элемента гуашью при фокусе с клавиатуры */
     --size-brush-bleed: 8px; /* мазок под фото карточки выходит за обёртку фото, чуть дальше края карточки */
@@ -185,14 +178,12 @@
     --size-theme-preview: 120px; /* превью темы в настройках на компьютере */
     --size-tile-seal-border: 2px; /* рамка пилюли ⋯ у плитки категории на компьютере */
     --size-quote-seal: 40px; /* печать у фразы под сеткой разделов */
-    --size-strip-item: 196px; /* карточка в ряду категорий на компьютере */
-    --size-strip-picture: 48px;
     --size-inline-loader-area: 60dvh; /* котик на месте содержимого центруется в этой высоте: середина первого экрана */
     --size-bento-column: 300px; /* колонка живой сетки: на широком экране колонок больше, широкая карточка не шире 800px */
     --size-bento-min-columns: 4; /* меньше колонок не бывает: узор сетки держится на четырёх */
     --size-bento-row: 332px; /* строка живой сетки: высокая карточка на две строки — 680px */
     --size-bento-image: 200px; /* под фото остаётся место на три строки названия и время */
-    --size-header-search: clamp(560px, 50vw, 960px); /* поиск в шапке на компьютере, шире на большом экране */
+    --size-header-search: 860px;
     --size-icon-picker-option: 56px;
     --size-icon-picker-icon: 40px;
     --size-icon-picker-max-height: 40dvh;
@@ -330,7 +321,12 @@
 @include media.desktop {
     :root {
         --size-tablet-nav: 0px;
-        --size-side-nav: var(--size-sidebar);
+        --size-side-nav: var(--size-rail);
+
+        &:has(#desktop-library[data-expanded="true"]) {
+            --size-side-nav: var(--size-sidebar);
+            --category-tabs-display: none;
+        }
     }
 }
 

@@ -1,4 +1,3 @@
-@use "@/shared/styles/card";
 @use "@/shared/styles/media";
 
 // Занимает всё свободное место страницы (не выше --message-max-height), содержимое по центру.
@@ -75,15 +74,17 @@
         }
 
         .panel {
-            @include card.card;
-
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: var(--space-4);
+            gap: var(--message-panel-gap, var(--space-4));
             width: 100%;
             max-width: var(--size-message-card);
             padding: var(--space-6) calc(2 * var(--space-6));
+            border: var(--message-panel-border, 1px solid var(--color-border));
+            border-radius: var(--radius-lg);
+            background: var(--message-panel-background, var(--color-surface));
+            box-shadow: var(--message-panel-shadow, var(--shadow-md));
         }
 
         .body {
@@ -95,13 +96,13 @@
         }
 
         .title {
-            font: var(--font-header-xl);
+            font: var(--message-heading, var(--font-header-xl));
             font-weight: var(--font-weight-bold);
         }
 
         .text {
             max-width: none;
-            font: var(--font-md);
+            font: var(--message-description, var(--font-md));
         }
     }
 }

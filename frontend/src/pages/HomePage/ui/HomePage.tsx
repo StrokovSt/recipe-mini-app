@@ -6,6 +6,7 @@ import { useCategories } from "@/entities/category";
 import { useRecipes } from '@/entities/recipe';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import { useTags } from '@/entities/tag';
+import { AddRecipeLink } from '@/features/add-recipe';
 import { Onboarding } from '@/features/onboarding';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { useIsHiddenBehind } from '@/shared/lib/hooks';
@@ -22,7 +23,6 @@ import { CategoryStrip } from './CategoryStrip/CategoryStrip';
 import { EmptyActions } from './EmptyActions/EmptyActions';
 import { HomeHeading } from './HomeHeading/HomeHeading';
 import { TabletPanes } from './TabletPanes';
-import { TagStrip } from './TagStrip/TagStrip';
 
 import styles from './HomePage.module.scss';
 
@@ -88,7 +88,6 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
         );
     }
 
-    const activeCategory = categories.find(({ id }) => id === filters.categoryId);
     const hasFilters = Boolean(filters.search) || getActiveFilterCount(filters) > 0;
 
     const search = (
@@ -123,7 +122,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     return (
         <PageWrapper
-            className={styles.page}
+            className={isDesktop && hasFilters && recipes?.length === 0 ? styles.noResults : styles.page}
             header={
                 isDesktop ? (
                     <PageHeader search={<div ref={setSearchSlot} className={styles.searchSlot} />} />
@@ -146,31 +145,16 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
             }
         >
             {isDesktop && (
-                // Строка под заголовком есть всегда: пока рецепты грузятся, место занято и контент ниже не прыгает
-                <PageTitle
-                    title={
-                        <>
-                            {t('yourCollection')}
-                            {activeCategory && <span className={styles.titleCategory}> — {activeCategory.name}</span>}
-                        </>
-                    }
-                    hint={recipes ? t('sections:recipeCount', { count: recipes.length }) : '\u00A0'}
-                >
-                    {/* Сброс виден, только пока что-то выбрано: категория, теги или поиск */}
-                    {hasFilters && (
-                        <button type="button" className={styles.reset} onClick={() => setFilters({})}>
-                            <ResetIcon aria-hidden />
-                            {t('filters:reset')}
-                        </button>
-                    )}
-                </PageTitle>
-            )}
-            {/* Категории и теги одной группой: между ними отступ меньше, чем между блоками страницы */}
-            {isDesktop && (
-                <div className={styles.browse}>
+                <>
+                    <PageTitle
+                        inline
+                        title={hasFilters ? t('searchCookbook') : t('cookbook')}
+                        hint={recipes && recipes.length > 0 ? t('sections:recipeCount', { count: recipes.length }) : undefined}
+                    >
+                        <AddRecipeLink />
+                    </PageTitle>
                     <CategoryStrip categories={categories} filters={filters} setFilters={setFilters} />
-                    <TagStrip tags={tags} filters={filters} setFilters={setFilters} />
-                </div>
+                </>
             )}
             {search}
             {isFailed ? (
@@ -181,6 +165,12 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
                     isFiltered={hasFilters}
                     emptyAction={EMPTY_ACTIONS}
                     isBento={isDesktop}
+                    filteredAction={isDesktop && (
+                        <button type="button" className={styles.reset} onClick={() => setFilters({})}>
+                            <ResetIcon aria-hidden />
+                            {t('allRecipes')}
+                        </button>
+                    )}
                 />
             )}
             <Onboarding />

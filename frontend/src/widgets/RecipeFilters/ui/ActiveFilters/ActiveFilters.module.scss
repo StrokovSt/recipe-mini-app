@@ -1,3 +1,4 @@
+@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
 // Раскрывается по высоте, поэтому отступ от поиска — внутри, у .list
@@ -70,6 +71,44 @@
         @include states.hover {
             border-color: var(--color-active);
             background: transparent;
+            color: var(--color-active);
+        }
+    }
+}
+
+@include media.desktop {
+    .list {
+        align-items: center;
+        padding: 2px;
+    }
+
+    .chip {
+        gap: var(--space-2);
+        min-height: 34px;
+        padding: var(--space-1) var(--space-3);
+        border-color: var(--color-side-active-border);
+        border-radius: 10px;
+        background: var(--color-active-bg);
+        color: var(--color-text);
+        font: var(--font-ui-sm);
+
+        .remove {
+            width: 16px;
+            height: 16px;
+            opacity: 1;
+            color: var(--color-active);
+        }
+
+        &--clear {
+            border-color: transparent;
+            background: transparent;
+            color: var(--color-active);
+            font-weight: 600;
+        }
+
+        &:hover, &:focus-visible {
+            border-color: var(--color-active);
+            background: var(--color-surface);
             color: var(--color-active);
         }
     }

@@ -268,7 +268,22 @@
         }
     }
 
-    // Узкий телефон, карточка одна в ряду: фото слева, текст справа
+    @include media.desktop {
+        &.regular .body {
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+        }
+
+        &.regular .title {
+            font: var(--font-header-md);
+            font-weight: var(--font-weight-bold);
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
+
+        &.regular .meta { font: var(--font-ui-sm); }
+    }
+
     @include media.narrow {
         min-height: 142px;
 

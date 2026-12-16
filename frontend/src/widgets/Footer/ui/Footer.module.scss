@@ -174,19 +174,6 @@
     }
 }
 
-// Компьютер: профиль в своей зоне у правого края шапки, правее кнопок
-.headerProfile {
-    flex-shrink: 0;
-    grid-area: profile;
-    width: var(--size-menu-button);
-    height: var(--size-menu-button);
-}
-
-.headerProfileActive {
-    border-color: var(--color-active);
-    color: var(--color-active);
-}
-
 // Планшет и компьютер: уведомление справа под шапкой
 .sideToast {
     position: fixed;

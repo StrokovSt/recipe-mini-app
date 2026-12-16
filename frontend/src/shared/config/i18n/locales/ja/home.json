@@ -12,7 +12,8 @@
     "title": "レシピ",
     "categories": "カテゴリー",
     "tags": "タグ",
-    "yourCollection": "あなたのコレクション",
+    "cookbook": "レシピ帳",
+    "searchCookbook": "レシピ帳を検索",
     "allRecipes": "すべてのレシピ",
     "recipeCount": "{{count}}件",
     "noRecipes": "なし"

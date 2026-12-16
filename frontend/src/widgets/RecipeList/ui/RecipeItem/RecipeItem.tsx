@@ -17,8 +17,8 @@ import styles from './RecipeItem.module.scss';
 // Копии обложки с шагом 50px, от 200 до 750 с учётом плотности пикселей.
 const COVER_WIDTHS = Array.from({ length: 12 }, (_, index) => 200 + index * 50);
 // Сетка RecipeList: поля по 16px (до 360px — по 12px), зазор 16px, до четырёх колонок
-// по 160px и шире. У планшета поля по 20px и ещё 88px слева занимает навигация.
 const COVER_SIZES = [
+    '(min-width: 1200px) max(350px, 17vw)',
     '(max-width: 359px) calc((100vw - 24px) * 0.4)',
     '(min-width: 768px) and (orientation: landscape) 110px',
     '(min-width: 768px) calc((100vw - 84px) / 3)',

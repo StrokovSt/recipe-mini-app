@@ -51,6 +51,7 @@ interface RecipeListProps {
     isFiltered?: boolean;
     // Кнопки под сообщением о пустой коллекции (не для «ничего не нашлось»)
     emptyAction?: ReactNode;
+    filteredAction?: ReactNode;
     // Компьютер: живая сетка с широкими и высокими карточками
     isBento?: boolean;
     selection?: { id?: string; search: string };
@@ -96,7 +97,7 @@ const RecipeList = (props: RecipeListProps) => {
                             illustration="empty"
                             title={t(`${emptyKey}.title`)}
                             text={t(`${emptyKey}.text`)}
-                            action={!isFiltered && emptyAction}
+                            action={isFiltered ? props.filteredAction : emptyAction}
                         />
                     </m.div>
                 ) : (

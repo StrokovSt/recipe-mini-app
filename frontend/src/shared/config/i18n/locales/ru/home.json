@@ -12,7 +12,8 @@
     "title": "Рецепты",
     "categories": "Категории",
     "tags": "Теги",
-    "yourCollection": "Ваша коллекция",
+    "cookbook": "Кулинарная книга",
+    "searchCookbook": "Поиск по книге",
     "allRecipes": "Все рецепты",
     "recipeCount": "{{count}} рец.",
     "noRecipes": "Пусто"

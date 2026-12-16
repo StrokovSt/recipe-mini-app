@@ -12,7 +12,8 @@
     "title": "Resep",
     "categories": "Kategori",
     "tags": "Tag",
-    "yourCollection": "Koleksi Anda",
+    "cookbook": "Buku resep",
+    "searchCookbook": "Cari di buku resep",
     "allRecipes": "Semua resep",
     "recipeCount": "{{count}} resep",
     "noRecipes": "Kosong"

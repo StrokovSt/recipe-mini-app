@@ -2,7 +2,7 @@
 @use "@/shared/styles/media";
 
 // Общая полоса шапки: поверх main сверху колонки, контент уезжает под неё
-.bar {
+header.bar {
     position: absolute;
     top: 0;
     right: 0;
@@ -34,32 +34,20 @@
         }
     }
 
-    // Компьютер: шапка одного цвета с боковой панелью и во всю ширину, как у сайтов.
-    // Зоны: заголовок или путь, поиск (не шире --size-header-search, по центру), кнопки, профиль
     @include media.desktop {
+        left: 0;
         display: grid;
-        grid-template-areas: "title search actions profile";
-        grid-template-columns: minmax(0, 1fr) minmax(0, var(--size-header-search)) minmax(0, 1fr) auto;
-        padding-inline: var(--space-6);
+        grid-template-areas: "brand title actions profile";
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        padding-inline: 12px var(--space-6);
         background: var(--color-side-nav-bg);
 
-        // Справа ветка сакуры, растёт от края экрана и чуть свисает за нижний край шапки; за кнопками
-        &::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: 0;
-            z-index: -1;
-            height: var(--size-header-branch);
-            aspect-ratio: 420 / 200;
-            background: url("@/shared/assets/images/header-branch.webp") right center / contain no-repeat;
-            pointer-events: none;
-        }
+        &:has(.search) {
+            grid-template-areas: "brand search profile";
+            grid-template-columns: 220px minmax(0, 1fr) auto;
+            gap: var(--space-6);
 
-        // Без поиска (форма, рецепт): заголовку всё место до кнопок, длинный не переносится
-        &:not(:has(.search)) {
-            grid-template-areas: "title actions profile";
-            grid-template-columns: minmax(0, 1fr) auto auto;
+            .header { display: none; }
         }
     }
 }
@@ -70,20 +58,15 @@
     gap: var(--space-3);
 
     @media (width < media.$tablet) {
-        // У иконок остаётся широкая зона нажатия, а край рисунка совпадает с полем страницы.
-        margin-right: calc(-1 * var(--space-1));
-
-        // Обе боковые колонки равны, даже когда кнопка есть только справа.
         &:has(> div > h1):not(:has(h1 img)) {
             display: grid;
             align-items: center;
-            grid-template-columns: var(--size-menu-button) minmax(0, 1fr) var(--size-menu-button);
+            grid-template-columns: minmax(0, 1fr) var(--size-menu-button);
             grid-template-areas:
-                ". title action"
-                ". hint action";
+                "title action"
+                "hint action";
             gap: 0 var(--space-1);
-            margin-left: calc(-1 * var(--space-1));
-            text-align: center;
+            text-align: left;
 
             > div {
                 display: contents;
@@ -103,7 +86,6 @@
                 display: -webkit-box;
                 grid-area: hint;
                 line-height: 18px;
-                text-wrap: balance;
                 white-space: normal;
                 -webkit-box-orient: vertical;
                 -webkit-line-clamp: 2;
@@ -147,6 +129,9 @@
 .search {
     display: flex;
     grid-area: search;
+    justify-self: center;
+    width: min(100%, var(--size-header-search));
+    min-width: 0;
 }
 
 .actions {

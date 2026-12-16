@@ -1,70 +1,55 @@
 @use "@/shared/styles/category-colors" as *;
-@use "@/shared/styles/sakura-tile";
 
-// Плитки категорий (только на компьютере): сетка из равных колонок, длинное название обрезается
-.strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--size-strip-item), 1fr));
-    gap: var(--space-3);
+.tabs {
+    display: var(--category-tabs-display, block);
+    border-bottom: 1px solid var(--color-border-strong);
 }
 
-// Вкладка: картинка категории, название и число рецептов. Цвета те же, что у плиток категорий (--tile-*)
-.item {
-    --tile-bg: var(--category-bg, var(--color-surface));
-    --tile-border: var(--category-border, var(--color-border));
-    --tile-accent: var(--category-accent, var(--color-active));
-
-    // Рамка от руки и ветка сакуры, как у плиток категорий в разделах; выбранная категория горит, как при наведении
-    @include sakura-tile.sakura-tile("@/shared/assets/images/tile/frame-strip.webp", ":is(.active, :focus-visible)");
-
-    position: relative;
-    isolation: isolate;
+.strip {
     display: flex;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+    column-gap: var(--space-6);
+}
+
+.item {
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: var(--space-3);
-    min-width: 0;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    outline: none;
-    background: var(--tile-bg);
-    color: var(--color-text);
-    text-align: left;
+    gap: var(--space-2);
+    max-width: min(250px, 100%);
+    min-height: 42px;
+    color: var(--color-text-soft);
+    font: var(--font-ui-md);
+    font-weight: var(--font-weight-medium);
     cursor: pointer;
 
     @include category-color-vars;
-}
 
-.picture {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: var(--size-strip-picture);
-    height: var(--size-strip-picture);
+    &::before {
+        content: "";
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--category-accent);
+    }
 
-    :is(svg, img) {
-        width: 100%;
-        height: 100%;
+    &:hover, &.active { color: var(--color-active); }
+
+    &.active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -2px;
+        left: 0;
+        height: 4px;
+        border-radius: 80% 30%;
+        background: currentcolor;
     }
 }
 
 .text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-// Название с засечками, число рецептов шрифтом текста, как у плиток категорий в разделах
-.name {
     overflow: hidden;
-    font: var(--font-header-sm);
-    font-weight: var(--font-weight-bold);
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.count {
-    color: var(--color-text-muted);
-    font: var(--font-sm);
 }

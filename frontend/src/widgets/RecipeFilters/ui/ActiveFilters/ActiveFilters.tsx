@@ -7,6 +7,7 @@ import type { Category, Tag } from '@recipe/common';
 import { getCategoryIcon } from '@/entities/category';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import CloseIcon from '@/shared/assets/icons/icon-close.svg?react';
+import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { TRANSITION_BASE } from '@/shared/config/animation';
 
 import styles from './ActiveFilters.module.scss';
@@ -20,6 +21,7 @@ const CHIP_HIDDEN = { opacity: 0, scale: 0.8 };
 const CHIP_VISIBLE = { opacity: 1, scale: 1 };
 
 interface ActiveFiltersProps {
+    desktop: boolean;
     categories: Category[];
     tags: Tag[];
     filters: GetRecipesProps;
@@ -28,13 +30,14 @@ interface ActiveFiltersProps {
 
 // Применённые категория и теги под поиском: нажатие на чипс сразу убирает фильтр
 const ActiveFilters = (props: ActiveFiltersProps) => {
-    const { categories, tags, filters, setFilters } = props;
+    const { categories, tags, filters, setFilters, desktop } = props;
     const { t } = useTranslation('filters');
 
     const category = categories.find(({ id }) => id === filters.categoryId);
     // Теги в порядке выбора
     const selectedTags = (filters.tagIds ?? []).flatMap((tagId) => tags.filter(({ id }) => id === tagId));
     const count = (category ? 1 : 0) + selectedTags.length;
+    const showReset = desktop ? Boolean(filters.search || filters.categoryId || filters.tagIds?.length) : count >= CLEAR_ALL_MIN_COUNT;
     const CategoryIcon = category && getCategoryIcon(category.iconName);
 
     const handleCategoryRemove = () => {
@@ -49,9 +52,8 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
         });
     };
 
-    // Поиск остаётся: он виден в поле над рядом
     const handleClearAll = () => {
-        setFilters((prev) => ({ search: prev.search }));
+        setFilters((prev) => desktop ? {} : { search: prev.search });
     };
 
     const chipMotion = {
@@ -64,7 +66,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
 
     return (
         <AnimatePresence initial={false}>
-            {count > 0 && (
+            {(count > 0 || showReset) && (
                 <m.div
                     className={styles.collapse}
                     initial={COLLAPSED}
@@ -103,7 +105,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
                                 </m.button>
                             ))}
 
-                            {count >= CLEAR_ALL_MIN_COUNT && (
+                            {showReset && (
                                 <m.button
                                     key="clear-all"
                                     type="button"
@@ -111,6 +113,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
                                     onClick={handleClearAll}
                                     {...chipMotion}
                                 >
+                                    {desktop && <ResetIcon className={styles.remove} aria-hidden />}
                                     {t('clearAll')}
                                 </m.button>
                             )}

@@ -12,7 +12,8 @@
     "title": "食谱",
     "categories": "分类",
     "tags": "标签",
-    "yourCollection": "您的收藏",
+    "cookbook": "食谱集",
+    "searchCookbook": "搜索食谱集",
     "allRecipes": "全部食谱",
     "recipeCount": "{{count}} 个",
     "noRecipes": "空"

@@ -169,16 +169,15 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     );
 
     return (
-        // На компьютере здесь остаётся только окно фильтров: блок не занимает места на странице
         <article ref={ref} className={clsx(barContainer && styles.portalled)}>
-            {barContainer ? (
-                createPortal(bar, barContainer)
-            ) : (
-                <>
-                    {bar}
-                    <ActiveFilters categories={categories} tags={tags} filters={filters} setFilters={setFilters} />
-                </>
-            )}
+            {barContainer ? createPortal(bar, barContainer) : bar}
+            <ActiveFilters
+                desktop={!!barContainer}
+                categories={categories}
+                tags={tags}
+                filters={filters}
+                setFilters={setFilters}
+            />
 
             <BottomSheet
                 isOpen={isOpen}

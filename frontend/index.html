@@ -27,7 +27,7 @@
       if (isMotionOff) document.documentElement.setAttribute("data-animations", "off");
     </script>
     <style>
-      /* Один фон для заставки и приложения с первого кадра. Рисунок уже содержит текстуру бумаги. */
+      /* Один фон для заставки и приложения с первого кадра. */
       :root {
         --color-app-image-bg: #eeebe4;
         --app-image: url("/src/shared/assets/images/background_list.webp");
@@ -63,6 +63,35 @@
         pointer-events: none;
         /* Не загружаем шрифт приложения ради пустого псевдоэлемента. */
         font-family: sans-serif;
+      }
+
+      @media (min-width: 1200px) {
+        /* Солнце у правого края остаётся в кадре. Зерно бумаги не растёт вместе с панорамой. */
+        #splash::before,
+        #root::before {
+          background: url("/src/shared/assets/images/panorama.svg") right center / cover no-repeat;
+          /* Приглушаем горы под карточками, оставляя узор по краям и отдельный слой бумаги. */
+          mask-size: calc(100% - var(--size-side-nav, 256px)) 100%;
+          mask-position: right;
+          mask-repeat: no-repeat;
+          mask-image: radial-gradient(
+            ellipse 50% 49% at 50% 54%,
+            rgb(0 0 0 / 16%) 35%,
+            rgb(0 0 0 / 28%) 60%,
+            #000 98%
+          );
+        }
+
+        #splash::after,
+        #root::after {
+          content: "";
+          position: fixed;
+          inset: 0;
+          z-index: -1;
+          background: url("/src/shared/assets/images/textures/paper-soft.webp") repeat;
+          opacity: 0.065;
+          pointer-events: none;
+        }
       }
 
       /* Круглое «окно» в заставке: при уходе растёт из центра и открывает главную */
