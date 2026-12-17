@@ -38,9 +38,12 @@ const readSize = (element: HTMLElement, name: string) => parseFloat(getComputedS
 
 // Сколько колонок живой сетки влезает в её ширину: колонка не уже --size-bento-column, но не меньше
 // --size-bento-min-columns колонок
-const countBentoColumns = (list: HTMLElement) => {
+const countBentoColumns = (list: HTMLElement, count: number) => {
     const gap = readSize(list, '--list-gap');
     const fit = Math.floor((list.clientWidth + gap) / (readSize(list, '--size-bento-column') + gap));
+
+    // Четыре карточки заполняют два ряда по 3 колонки или один ряд из 5–6 колонок.
+    if (count === 4) return fit < 4 ? 3 : Math.min(fit + 1, 6);
 
     return Math.max(readSize(list, '--size-bento-min-columns'), fit);
 };
@@ -65,6 +68,7 @@ const RecipeList = (props: RecipeListProps) => {
     const listKey = recipes.map(({ id }) => id).join();
     // Живая сетка: узор строится под число колонок, оно зависит от ширины списка
     const [bentoColumns, setBentoColumns] = useState(0);
+    const count = recipes.length;
     const placements = isBento && bentoColumns > 0 ? getBentoPlacements(recipes.length, bentoColumns) : [];
 
     // Следим за обёрткой той же ширины. У m.div смена ref при переходе с планшета
@@ -72,12 +76,12 @@ const RecipeList = (props: RecipeListProps) => {
     const observeBento = useCallback((list: HTMLDivElement | null) => {
         if (!list || !isBento) return;
 
-        setBentoColumns(countBentoColumns(list));
-        const observer = new ResizeObserver(() => setBentoColumns(countBentoColumns(list)));
+        setBentoColumns(countBentoColumns(list, count));
+        const observer = new ResizeObserver(() => setBentoColumns(countBentoColumns(list, count)));
         observer.observe(list);
 
         return () => observer.disconnect();
-    }, [isBento]);
+    }, [isBento, count]);
 
     return (
         <div className={styles.content} ref={observeBento}>
@@ -94,7 +98,7 @@ const RecipeList = (props: RecipeListProps) => {
                         transition={TRANSITION_BASE}
                     >
                         <Message
-                            illustration="empty"
+                            illustration={isFiltered ? "search" : "empty"}
                             title={t(`${emptyKey}.title`)}
                             text={t(`${emptyKey}.text`)}
                             action={isFiltered ? props.filteredAction : emptyAction}
@@ -118,6 +122,7 @@ const RecipeList = (props: RecipeListProps) => {
                                 // Обёртка нужна motion: у самой карточки свой CSS transition на transform
                                 <m.div
                                     key={recipe.id}
+                                    data-splash-card={index < 8 || undefined}
                                     className={clsx(styles.item, styles[layout])}
                                     style={placement && { gridColumn: placement.column, gridRow: placement.row }}
                                     variants={CARD_VARIANTS}

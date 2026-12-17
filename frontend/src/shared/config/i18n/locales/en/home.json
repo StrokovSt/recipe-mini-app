@@ -1,4 +1,10 @@
 {
+    "sorting": "Sort by",
+    "recent": "Recent",
+    "time": "Time",
+    "name": "A–Z",
+    "pasteLink": "Paste a recipe link",
+    "importLink": "Import",
     "empty": {
         "title": "No recipes yet",
         "text": "Paste a link to a recipe from any website or Pinterest, and AI will break it down into ingredients and steps.",
@@ -13,6 +19,8 @@
     "categories": "Categories",
     "tags": "Tags",
     "cookbook": "Cookbook",
+    "inBook": "In book",
+    "found": "Found",
     "searchCookbook": "Search the cookbook",
     "allRecipes": "All recipes",
     "recipeCount": "{{count}} rec.",

@@ -13,8 +13,8 @@ interface SegmentedControlProps<T extends string> {
     options: SegmentedOption<T>[];
     value: T;
     onChange: (id: T) => void;
-    // pills — отдельные пилюли без общей подложки (заголовок раздела на компьютере)
-    variant?: "tray" | "pills";
+    label?: string;
+    variant?: "tray" | "book";
     className?: string;
 }
 
@@ -29,7 +29,7 @@ export const SegmentedControl = <T extends string>(props: SegmentedControlProps<
     const pillStyle = { "--count": options.length, "--index": index } as CSSProperties;
 
     return (
-        <div className={clsx(styles.wrap, variant === "pills" && styles.pills, className)} role="radiogroup">
+        <div className={clsx(styles.wrap, variant === "book" && styles.book, className)} role="radiogroup" aria-label={props.label}>
             {index >= 0 && variant === "tray" && <span className={styles.pill} style={pillStyle} />}
             {options.map((option) => {
                 const isActive = option.id === value;

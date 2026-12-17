@@ -6,6 +6,7 @@ import type { Tag } from '@recipe/common';
 
 import DeleteIcon from '@/shared/assets/icons/icon-delete.svg?react';
 import EditIcon from '@/shared/assets/icons/icon-edit.svg?react';
+import { useLayoutMode } from '@/shared/lib/layout';
 import { Tile } from '@/shared/ui/Tile';
 
 import { TAG_COLOR_COUNT } from '../../config/tagColors';
@@ -25,6 +26,8 @@ interface TagItemProps {
 const TagItem = (props: TagItemProps) => {
     const { tag, to, colorIndex, onEdit, onDelete } = props;
     const { t } = useTranslation(['sections', 'common']);
+    const mode = useLayoutMode();
+    const desktop = mode === 'desktop' || mode === 'wide';
     const recipeCount = tag.recipeCount ?? 0;
 
     return (
@@ -34,7 +37,7 @@ const TagItem = (props: TagItemProps) => {
             icon={<span className={styles.hash}>#</span>}
             title={tag.name}
             subtitle={
-                recipeCount === 0
+                desktop ? (recipeCount ? String(recipeCount) : undefined) : recipeCount === 0
                     ? t('tags.unused')
                     : t('recipeCount', { count: recipeCount })
             }

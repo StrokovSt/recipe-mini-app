@@ -11,11 +11,11 @@ import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 
-import { SectionsLayout } from "../SectionsLayout/SectionsLayout";
+import { SectionsLayout,type SectionTabProps } from "../SectionsLayout/SectionsLayout";
 
 import styles from "./TagsTab.module.scss";
 
-export function TagsTab() {
+export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
     const { t } = useTranslation("sections");
     const { data, isLoading, isError, isPaused, isFetching, refetch } = useTags();
     const tags = data ?? [];
@@ -58,21 +58,24 @@ export function TagsTab() {
 
     return (
         <>
-            <SectionsLayout createTitle={t("create.tags.title")} createText={t("create.tags.text")} onCreate={openCreate}>
-                <div className={styles.list}>
-                    <AddTile className={styles.add} label={t("tags.add")} onClick={openCreate} />
-                    {tags.map((tag, index) => (
-                        <TagItem
-                            key={tag.id}
-                            tag={tag}
-                            colorIndex={index}
-                            to={buildRoute.homeByTag(tag.id)}
-                            onEdit={openEdit}
-                            onDelete={askDelete}
-                        />
-                    ))}
-                </div>
-            </SectionsLayout>
+            <SectionsLayout
+                items={tags}
+                onlyUsed={onlyUsed}
+                onCreated={onCreated}
+                listClass={styles.list}
+                addTile={<AddTile label={t("tags.add")} onClick={openCreate} />}
+                create={done => <TagForm inline onSuccess={done} />}
+                render={(tag, index) => (
+                    <TagItem
+                        key={tag.id}
+                        tag={tag}
+                        colorIndex={index}
+                        to={buildRoute.homeByTag(tag.id)}
+                        onEdit={openEdit}
+                        onDelete={askDelete}
+                    />
+                )}
+            />
 
             <BottomSheet
                 isOpen={isFormOpen}

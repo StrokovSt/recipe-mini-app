@@ -1,4 +1,10 @@
 {
+    "sorting": "Sortieren",
+    "recent": "Neueste",
+    "time": "Dauer",
+    "name": "A–Z",
+    "pasteLink": "Rezeptlink einfügen",
+    "importLink": "Importieren",
     "empty": {
         "title": "Noch keine Rezepte",
         "text": "Fügen Sie einen Link zu einem Rezept von einer beliebigen Website oder von Pinterest ein, die KI teilt es in Zutaten und Schritte auf.",
@@ -13,6 +19,8 @@
     "categories": "Kategorien",
     "tags": "Tags",
     "cookbook": "Kochbuch",
+    "inBook": "Im Buch",
+    "found": "Treffer",
     "searchCookbook": "Suche im Kochbuch",
     "allRecipes": "Alle Rezepte",
     "recipeCount": "{{count}} Rez.",

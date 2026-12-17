@@ -424,7 +424,7 @@ async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
 
     try {
         const raw = await generateJson<{ items?: { index?: unknown; amount?: unknown; unit?: unknown }[] }>({
-            parts: [{ text: amountsPrompt(recipe.title, recipe.servings, items.map(formatIngredient), missing) }],
+            parts: [{ text: amountsPrompt(recipe.title, recipe.servings, items.map((item) => formatIngredient(item)), missing) }],
             schema: amountsSchema,
         });
         const estimates = new Map((raw.items ?? []).map((item) => [Number(item.index), item]));
@@ -454,7 +454,7 @@ async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
 async function withNutrition(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
     if (recipe.calories !== null || recipe.ingredients.length === 0) return recipe;
 
-    const ingredients = allItems(recipe).map(formatIngredient);
+    const ingredients = allItems(recipe).map((item) => formatIngredient(item));
 
     try {
         const raw = await generateJson<RawRecipeAI>({

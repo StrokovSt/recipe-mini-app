@@ -1,4 +1,7 @@
 {
+    "all": "Tutti",
+    "used": "Con ricette",
+    "unused": "Senza ricette",
     "breadcrumbs": "Percorso della sezione",
     "tabs": {
         "categories": "Categorie",

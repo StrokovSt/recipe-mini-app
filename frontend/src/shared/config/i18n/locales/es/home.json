@@ -1,4 +1,10 @@
 {
+    "sorting": "Ordenar por",
+    "recent": "Recientes",
+    "time": "Tiempo",
+    "name": "A–Z",
+    "pasteLink": "Pega el enlace de una receta",
+    "importLink": "Importar",
     "empty": {
         "title": "Aún no hay recetas",
         "text": "Pegue el enlace de una receta de cualquier sitio web o de Pinterest y la IA la dividirá en ingredientes y pasos.",
@@ -13,6 +19,8 @@
     "categories": "Categorías",
     "tags": "Etiquetas",
     "cookbook": "Recetario",
+    "inBook": "En el libro",
+    "found": "Resultados",
     "searchCookbook": "Buscar en el recetario",
     "allRecipes": "Todas las recetas",
     "recipeCount": "{{count}} rec.",

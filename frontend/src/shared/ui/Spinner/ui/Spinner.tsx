@@ -1,10 +1,12 @@
 import { m } from "motion/react";
-import { useEffect, useState } from "react";
+import { type SyntheticEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import SpinnerIcon from "@/shared/assets/spinner.svg?react";
 import { TRANSITION_BASE } from "@/shared/config/animation";
+import { getAnimations } from "@/shared/lib/animations";
+import { CatFrame } from "@/shared/ui/RecipeCat";
 
 import { DEFAULT_LOADER, type LoaderName } from "../config/loaders";
 import { getLoaderPoster, getLoaderSrc } from "../lib/getLoaderSrc";
@@ -28,9 +30,15 @@ interface SpinnerProps {
 
 const DEFAULT_DELAY = 300;
 
-// Появление и исчезновение: проявляется из размытия, как стекло
-const HIDDEN = { opacity: 0, transform: "scale(0.94)", filter: "blur(6px)" };
-const VISIBLE = { opacity: 1, transform: "scale(1)", filter: "blur(0px)" };
+const HIDDEN = { opacity: 0, transform: "translateY(5px)" };
+const VISIBLE = { opacity: 1, transform: "translateY(0)" };
+
+// В обоих форматах кот подносит лупу к глазу на 1,2 секунды. Привязываем блик
+// к кадрам ролика, чтобы он не сработал на постере или при задержке загрузки.
+function syncLens({ currentTarget }: SyntheticEvent<HTMLVideoElement>) {
+    const time = currentTarget.currentTime;
+    currentTarget.toggleAttribute("data-lens-up", time >= 1.2 && time < 2.9);
+}
 
 export function Spinner(props: SpinnerProps) {
     const { size = "md", label, delay = DEFAULT_DELAY, loader = DEFAULT_LOADER, inline = false } = props;
@@ -61,19 +69,23 @@ export function Spinner(props: SpinnerProps) {
             exit={HIDDEN}
             transition={TRANSITION_BASE}
         >
-            <video
-                // При другом котике видео создаётся заново, а не меняет src на ходу
-                key={loader}
-                className={styles[size]}
-                src={getLoaderSrc(loader)}
-                // Первый кадр, пока само видео не загрузилось
-                poster={getLoaderPoster(loader)}
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-label={t("loading")}
-            />
+            <CatFrame key={loader} className={styles[size]} scene={loader === "cat" ? "read" : "inspect"}>
+                {getAnimations() ? (
+                    <video
+                        src={getLoaderSrc(loader)}
+                        poster={getLoaderPoster(loader)}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        onTimeUpdate={loader === "catMagnifier" ? syncLens : undefined}
+                        aria-label={t("loading")}
+                    />
+                ) : (
+                    <img src={getLoaderPoster(loader)} alt={t("loading")} />
+                )}
+                {loader === "catMagnifier" && <span aria-hidden className={styles.shine} />}
+            </CatFrame>
             {label && <p className={styles.label}>{label}</p>}
         </m.div>
     );

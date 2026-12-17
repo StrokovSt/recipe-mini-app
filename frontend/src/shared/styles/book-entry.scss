@@ -1,0 +1,61 @@
+@mixin entry {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 7px 8px 7px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-side-nav-bg);
+    color: var(--color-text);
+    font: var(--font-ui-md);
+
+    &:focus-within { border-color: var(--color-active); }
+
+    > svg, > span {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--color-active);
+        text-align: center;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 36px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+
+        &::placeholder { color: var(--color-text-muted); }
+    }
+
+    button[type="submit"] {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 36px;
+        padding-inline: var(--space-4);
+        border: 1px solid var(--color-border);
+        border-radius: 6px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: var(--font-ui-sm);
+        font-weight: 600;
+        cursor: pointer;
+
+        &:not(:disabled):hover { border-color: var(--color-active); }
+
+        &:disabled {
+            color: var(--color-text-muted);
+            cursor: default;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+}

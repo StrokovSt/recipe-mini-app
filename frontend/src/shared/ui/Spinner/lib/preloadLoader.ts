@@ -1,3 +1,4 @@
+import { getAnimations } from "@/shared/lib/animations";
 import { splashHidden } from "@/shared/lib/splash";
 
 import { DEFAULT_LOADER, type LoaderName, LOADERS } from "../config/loaders";
@@ -32,7 +33,7 @@ const startPreload = (name: LoaderName) => {
 
     // Видео после постера: на медленной сети они не делят её, и неподвижный котик виден раньше
     Promise.all([poster.catch(() => undefined), splashHidden])
-        .then(() => preloadVideo(name))
+        .then(() => getAnimations() ? preloadVideo(name) : undefined)
         .catch(() => undefined);
 
     return poster.catch(() => undefined);

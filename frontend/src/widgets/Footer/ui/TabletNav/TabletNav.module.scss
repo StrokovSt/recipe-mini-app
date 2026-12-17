@@ -8,6 +8,7 @@
     align-items: center;
     gap: clamp(16px, 3vw, 32px);
     height: var(--size-tablet-nav);
+    padding-top: var(--safe-top);
     padding-inline: var(--space-6);
     border-bottom: 1px solid var(--color-header-border);
     background: var(--color-header-bg);

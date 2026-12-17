@@ -1,3 +1,4 @@
+@use "@/shared/styles/book-entry";
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
@@ -44,8 +45,7 @@
 .filterButton {
     width: var(--size-menu-button);
     height: var(--size-menu-button);
-
-    color: var(--color-active);
+    color: var(--color-text-soft);
 
     svg {
         width: 45%;
@@ -82,4 +82,8 @@
         border-color: var(--color-active);
         background: var(--color-surface);
     }
+}
+
+.importRow {
+    @include book-entry.entry;
 }

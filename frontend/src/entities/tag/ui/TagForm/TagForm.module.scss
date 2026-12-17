@@ -1,3 +1,5 @@
+@use "@/shared/styles/book-entry";
+
 // Поле крупнее обычного и больше воздуха: в шторке оно единственное
 .form {
     --size-field-height: var(--size-field-height-lg);
@@ -13,5 +15,11 @@
         flex-wrap: wrap;
         justify-content: flex-end;
         gap: var(--space-3);
+    }
+}
+
+.inline {
+    .entry {
+        @include book-entry.entry;
     }
 }

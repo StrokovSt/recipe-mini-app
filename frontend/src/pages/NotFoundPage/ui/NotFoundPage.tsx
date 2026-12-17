@@ -43,7 +43,7 @@ const NotFoundPage = () => {
         >
             {/* Сразу предлагаем, куда пойти дальше: в коллекцию или добавить рецепт */}
             <Message
-                illustration="error"
+                illustration="lost"
                 title={t("notFound.title")}
                 text={t("notFound.text")}
                 action={

@@ -18,7 +18,13 @@ interface TelegraphNode {
     children?: (string | TelegraphNode)[];
 }
 
-type TelegraphContent = (string | TelegraphNode)[];
+export type TelegraphContent = (string | TelegraphNode)[];
+
+// Подпись автора под заголовком страницы: имя и ссылка с него
+export interface TelegraphAuthor {
+    author_name?: string;
+    author_url?: string;
+}
 
 export async function createAccount(shortName: string): Promise<TelegraphAccount> {
     const res = await fetch(`${TELEGRAPH_API}/createAccount?short_name=${shortName}&author_name=${shortName}`, {
@@ -30,13 +36,14 @@ export async function createAccount(shortName: string): Promise<TelegraphAccount
     return data.result;
 }
 
-export async function createPage(accessToken: string, title: string, content: TelegraphContent): Promise<TelegraphPage> {
+export async function createPage(accessToken: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}): Promise<TelegraphPage> {
     const res = await fetch(`${TELEGRAPH_API}/createPage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             access_token: accessToken,
             title,
+            ...author,
             content: JSON.stringify(content),
             return_content: false,
         }),
@@ -47,7 +54,7 @@ export async function createPage(accessToken: string, title: string, content: Te
 }
 
 // Перезаписывает страницу по её path («Pasta-10-13»): ссылка остаётся прежней
-export async function editPage(accessToken: string, path: string, title: string, content: TelegraphContent): Promise<TelegraphPage> {
+export async function editPage(accessToken: string, path: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}): Promise<TelegraphPage> {
     const res = await fetch(`${TELEGRAPH_API}/editPage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,6 +62,7 @@ export async function editPage(accessToken: string, path: string, title: string,
             access_token: accessToken,
             path,
             title,
+            ...author,
             content: JSON.stringify(content),
             return_content: false,
         }),

@@ -1,4 +1,4 @@
-import { type ComponentType, type Dispatch, type SetStateAction, useMemo, useRef, useState } from 'react';
+import { type ComponentType, type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
@@ -6,7 +6,6 @@ import { useCategories } from "@/entities/category";
 import { useRecipes } from '@/entities/recipe';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import { useTags } from '@/entities/tag';
-import { AddRecipeLink } from '@/features/add-recipe';
 import { Onboarding } from '@/features/onboarding';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { useIsHiddenBehind } from '@/shared/lib/hooks';
@@ -16,12 +15,15 @@ import { LoadErrorMessage } from '@/shared/ui/Message';
 import { PageHeader, usePageHeaderBar } from '@/shared/ui/PageHeader';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { PageWrapper } from '@/shared/ui/PageWrapper';
+import { SectionHeading } from '@/shared/ui/SectionHeading';
+import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { FilterButton, getActiveFilterCount, RecipeFilters } from '@/widgets/RecipeFilters';
 import { RecipeList } from '@/widgets/RecipeList';
 
 import { CategoryStrip } from './CategoryStrip/CategoryStrip';
 import { EmptyActions } from './EmptyActions/EmptyActions';
 import { HomeHeading } from './HomeHeading/HomeHeading';
+import { QuickImport } from './QuickImport';
 import { TabletPanes } from './TabletPanes';
 
 import styles from './HomePage.module.scss';
@@ -45,6 +47,9 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
         };
     }, [searchParams]);
 
+    const sort = searchParams.get('sort');
+    const order = sort === 'time' || sort === 'name' ? sort : 'recent';
+
     const setFilters: Dispatch<SetStateAction<GetRecipesProps>> = (action) => {
         const next = typeof action === 'function' ? action(filters) : action;
         const params = new URLSearchParams();
@@ -53,17 +58,27 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
         if (next.categoryId) params.set('category', next.categoryId);
         next.tagIds?.forEach((id) => params.append('tag', id));
 
+        if (order !== 'recent') params.set('sort', order);
         if (params.toString() === searchParams.toString()) return;
         if (reader && id) navigate({ pathname: '/', search: params.toString() }, { replace: true });
         else setSearchParams(params, { replace: true });
     };
     const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-    const { t } = useTranslation(['home', 'sections', 'filters']);
+    const { t, i18n } = useTranslation(['home', 'sections', 'filters']);
     // Компьютер: поиск в шапке, под ней ряд категорий, заголовок раздела и живая сетка
     const mode = useLayoutMode();
     const isDesktop = mode === 'desktop' || mode === 'wide';
     const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
     const { data: recipes, isLoading: isRecipesLoading, isError, isPaused, isFetching, refetch } = useRecipes(filters);
+    const orderedRecipes = useMemo(() => {
+        if (!recipes || !isDesktop || order === 'recent') return recipes;
+        if (order === 'time') {
+            const duration = (r: typeof recipes[number]) => ((r.prepTime ?? 0) + (r.cookTime ?? 0)) || Infinity;
+            return [...recipes].sort((a, b) => duration(a) - duration(b));
+        }
+        const collator = new Intl.Collator(i18n.language, { sensitivity: 'base', numeric: true });
+        return [...recipes].sort((a, b) => collator.compare(a.title, b.title));
+    }, [recipes, isDesktop, order, i18n.language]);
     const { data: categories = [], isLoading: isCategoriesLoading } = useCategories();
     const { data: tags = [], isLoading: isTagsLoading } = useTags();
     // Страница появляется целиком, когда пришли и рецепты, и разделы с тегами: иначе ряды разделов и тегов вставали бы позже и сдвигали сетку
@@ -71,8 +86,8 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     // Когда поиск с фильтрами уходит под шапку, кнопка фильтров появляется в шапке
     const headerBar = usePageHeaderBar();
-    const filtersRef = useRef<HTMLElement>(null);
-    const isFiltersHidden = useIsHiddenBehind(filtersRef, headerBar);
+    const [searchBar, setSearchBar] = useState<HTMLDivElement | null>(null);
+    const isFiltersHidden = useIsHiddenBehind(searchBar, headerBar);
 
     // Список не пришёл (сервер не ответил или нет сети): вместо «Рецептов пока нет» — ошибка и «Повторить»
     const isFailed = !recipes && (isError || isPaused);
@@ -89,24 +104,30 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     }
 
     const hasFilters = Boolean(filters.search) || getActiveFilterCount(filters) > 0;
+    const recipeCount = recipes && t('sections:recipeCount', { count: recipes.length });
+    const title = hasFilters ? t('searchCookbook') : t('cookbook');
+    const searchTarget = <div ref={setSearchSlot} className={styles.searchSlot} />;
 
     const search = (
         <RecipeFilters
-            ref={filtersRef}
+            ref={mode === 'phone' ? setSearchBar : undefined}
             categories={categories}
             tags={tags}
             setFilters={setFilters}
             filters={filters}
             isOpen={isFiltersOpen}
             onOpenChange={setIsFiltersOpen}
-            barContainer={isDesktop ? searchSlot : undefined}
-            tablet={!!reader}
+            barContainer={searchSlot}
+            desktop={isDesktop}
         />
     );
 
     if (reader) {
         return (
             <TabletPanes reader={reader} id={id} firstId={recipes?.[0]?.id}>
+                <PageHeader search={searchTarget}>
+                    <SectionHeading title={title} hint={recipeCount} />
+                </PageHeader>
                 {search}
                 {isFailed ? <LoadErrorMessage onRetry={() => refetch()} /> : (
                     <RecipeList
@@ -122,13 +143,16 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     return (
         <PageWrapper
+            book={isDesktop}
             className={isDesktop && hasFilters && recipes?.length === 0 ? styles.noResults : styles.page}
             header={
                 isDesktop ? (
-                    <PageHeader search={<div ref={setSearchSlot} className={styles.searchSlot} />} />
+                    <PageHeader search={searchTarget} />
                 ) : (
                     <PageHeader>
                         <HomeHeading
+                            count={recipeCount}
+                            filtered={hasFilters}
                             actions={
                                 isFiltersHidden && (
                                     <FilterButton
@@ -148,11 +172,23 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
                 <>
                     <PageTitle
                         inline
-                        title={hasFilters ? t('searchCookbook') : t('cookbook')}
-                        hint={recipes && recipes.length > 0 ? t('sections:recipeCount', { count: recipes.length }) : undefined}
+                        title={title}
+                        hint={recipes?.length ? recipeCount : undefined}
                     >
-                        <AddRecipeLink />
+                        <SegmentedControl
+                            variant="book"
+                            label={t('sorting')}
+                            options={(['recent', 'time', 'name'] as const).map(id => ({ id, label: t(id) }))}
+                            value={order}
+                            onChange={next => {
+                                const params = new URLSearchParams(searchParams);
+                                if (next === 'recent') params.delete('sort');
+                                else params.set('sort', next);
+                                setSearchParams(params, { replace: true });
+                            }}
+                        />
                     </PageTitle>
+                    <QuickImport />
                     <CategoryStrip categories={categories} filters={filters} setFilters={setFilters} />
                 </>
             )}
@@ -161,7 +197,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
                 <LoadErrorMessage onRetry={() => refetch()} />
             ) : (
                 <RecipeList
-                    recipes={recipes ?? []}
+                    recipes={orderedRecipes ?? []}
                     isFiltered={hasFilters}
                     emptyAction={EMPTY_ACTIONS}
                     isBento={isDesktop}

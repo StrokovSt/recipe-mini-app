@@ -1,13 +1,9 @@
 import { getAnimations } from "@/shared/lib/animations";
+import { getTelegram } from "@/shared/lib/telegram";
 
 // Заставка с печатью из index.html. Висит, пока первая страница не показана целиком
 // (словари, шрифты, данные, картинки), и не дольше MAX_SPLASH_MS, если что-то зависло
 const MAX_SPLASH_MS = 15000;
-// Сколько ещё ждать картинку печати, если приложение готово раньше неё (медленная сеть, планшет)
-const MAX_SEAL_WAIT_MS = 1500;
-
-// Компьютер (мышь, широкий экран): заставки нет, страница появляется сразу. Тот же запрос в index.html прячет её стилями
-const NO_SPLASH_QUERY = "(pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse))";
 
 const getSplash = () => document.getElementById("splash");
 
@@ -25,51 +21,66 @@ const removeSplash = (splash: HTMLElement) => {
     resolveSplashHidden();
 };
 
-// Печать загрузилась (или не загрузится): тогда у неё уже есть класс in и анимация появления
-const waitForSeal = (seal: HTMLImageElement | null) => {
-    if (!seal || seal.complete) return Promise.resolve();
-    const loaded = new Promise((resolve) => {
-        seal.addEventListener("load", resolve, { once: true });
-        seal.addEventListener("error", resolve, { once: true });
-    });
-    const timeout = new Promise((resolve) => setTimeout(resolve, MAX_SEAL_WAIT_MS));
-    return Promise.race([loaded, timeout]);
-};
+// Начало волны совпадает с ударом печати. В браузере вибрация доступна после первого касания.
+function onStamp(event: AnimationEvent) {
+    if (event.animationName !== "splash-ink" || !getAnimations()) return;
+    const telegram = getTelegram();
+    if (telegram?.initData && telegram.isVersionAtLeast("6.1")) {
+        telegram.HapticFeedback.impactOccurred("light");
+    } else if (navigator.userActivation?.hasBeenActive) {
+        navigator.vibrate?.(8);
+    }
+}
 
-// Уход начинается, когда печать встала: при быстрой загрузке её появление не обрывается на середине.
-// Приложение готово раньше картинки печати: ждём её, иначе печать выскочила бы сразу во взрыве ухода
-export function hideSplash() {
+// Двигаем только элементы первого экрана под расходящейся тушью.
+function revealPage() {
+    const appear = (element: Element | null, y: number, delay: number) => {
+        element?.animate(
+            [{ opacity: 0, translate: `0 ${y}px` }, { opacity: 1, translate: "0 0" }],
+            { duration: 420, delay, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }
+        );
+    };
+
+    document.querySelectorAll("[data-splash-card]").forEach((card, index) => {
+        appear(card, 22, 205 + index * 42);
+    });
+    appear(document.querySelector("#root > header"), -14, 395);
+    appear(document.querySelector("#root > footer"), 24, 450);
+}
+
+async function hideSplash() {
     const splash = getSplash();
     if (!splash) {
         resolveSplashHidden();
         return;
     }
 
-    if (!getAnimations()) {
+    // Если таймер ещё не сработал или картинка не пришла, открываем страницу без анимации.
+    if (!splash.classList.contains("in") || !getAnimations()) {
         removeSplash(splash);
         return;
     }
 
+    // Если печать уже появилась, доигрываем оттиск и раскрытие страницы.
     const seal = splash.querySelector("img");
-    waitForSeal(seal)
-        .then(() => Promise.all((seal?.getAnimations() ?? []).map((animation) => animation.finished)))
-        .catch(() => undefined)
-        .then(() => {
-            // Своя анимация заставки (окно на главную) кончается последней, анимации печати внутри всплывают сюда же
-            splash.addEventListener("animationend", (event) => {
-                if (event.target === splash) removeSplash(splash);
-            });
-            splash.classList.add("out");
-        });
+    await Promise.allSettled((seal?.getAnimations() ?? []).map((animation) => animation.finished));
+    if (!getAnimations()) return removeSplash(splash);
+    splash.classList.add("out");
+    revealPage();
+    const opening = splash.getAnimations().find((animation) =>
+        animation instanceof CSSAnimation && animation.animationName === "splash-open");
+    await opening?.finished.catch(() => undefined);
+    removeSplash(splash);
 }
 
 export function hideSplashWhen(ready: Promise<unknown>) {
     const splash = getSplash();
-    if (splash && matchMedia(NO_SPLASH_QUERY).matches) {
+    if (splash && getComputedStyle(splash).display === "none") {
         removeSplash(splash);
         return;
     }
 
+    splash?.addEventListener("animationstart", onStamp);
     const timeout = new Promise((resolve) => setTimeout(resolve, MAX_SPLASH_MS));
-    Promise.race([ready, timeout]).then(hideSplash);
+    Promise.race([ready, timeout]).then(hideSplash, hideSplash);
 }

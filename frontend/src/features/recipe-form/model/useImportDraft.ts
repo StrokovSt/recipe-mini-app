@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+
+import { ApiError } from "@/shared/api";
+import { getErrorMessage } from "@/shared/lib/errors";
+import { useLoader } from "@/shared/ui/GlobalLoader";
+
+import { getImportRoute, type ImportSource, useImportRecipe } from "./useImportRecipe";
+
+// Обе точки входа открывают один и тот же черновик. С главной можно вернуться к списку.
+export function useImportDraft({ replace = false } = {}) {
+    const { t } = useTranslation(["recipeForm", "common"]);
+    const navigate = useNavigate();
+    const [urlError, setUrlError] = useState("");
+    const [opening, setOpening] = useState(false);
+    const { mutate, isPending, error, reset } = useImportRecipe();
+    const isParsing = isPending || opening;
+    useLoader(isParsing, { label: t("import.loading"), delay: 0, handOff: true, loader: "catMagnifier" });
+
+    const resetErrors = () => {
+        setUrlError("");
+        reset();
+    };
+
+    const startImport = (source: ImportSource) => {
+        if (isParsing) return;
+        resetErrors();
+        if ("url" in source && !/^https?:\/\/\S+\.\S+$/i.test(source.url)) {
+            setUrlError(t("common:imageInput.invalidUrl"));
+            return;
+        }
+
+        mutate(source, {
+            onSuccess(result) {
+                const { to, state } = getImportRoute(result);
+                setOpening(true);
+                navigate(to, { state, replace });
+            },
+        });
+    };
+
+    const errorMessage = error
+        ? getErrorMessage(error instanceof ApiError ? error.code : undefined, error.message)
+        : null;
+
+    return { startImport, isParsing, urlError, errorMessage, resetErrors };
+}

@@ -11,11 +11,11 @@ import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 
-import { SectionsLayout } from "../SectionsLayout/SectionsLayout";
+import { SectionsLayout,type SectionTabProps } from "../SectionsLayout/SectionsLayout";
 
 import styles from "./CategoriesTab.module.scss";
 
-const CategoriesTab = () => {
+const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
     const { t } = useTranslation("sections");
     const { data, isLoading, isError, isPaused, isFetching, refetch } = useCategories();
     const categories = data ?? [];
@@ -58,20 +58,23 @@ const CategoriesTab = () => {
 
     return (
         <>
-            <SectionsLayout createTitle={t("create.categories.title")} createText={t("create.categories.text")} onCreate={openCreate}>
-                <div className={styles.list}>
-                    <AddTile className={styles.add} label={t("categories.add")} onClick={openCreate} />
-                    {categories.map((category) => (
-                        <CategoryItem
-                            key={category.id}
-                            category={category}
-                            to={buildRoute.homeByCategory(category.id)}
-                            onEdit={openEdit}
-                            onDelete={askDelete}
-                        />
-                    ))}
-                </div>
-            </SectionsLayout>
+            <SectionsLayout
+                items={categories}
+                onlyUsed={onlyUsed}
+                onCreated={onCreated}
+                listClass={styles.list}
+                addTile={<AddTile label={t("categories.add")} onClick={openCreate} />}
+                create={done => <CategoryForm inline onSuccess={done} />}
+                render={(category) => (
+                    <CategoryItem
+                        key={category.id}
+                        category={category}
+                        to={buildRoute.homeByCategory(category.id)}
+                        onEdit={openEdit}
+                        onDelete={askDelete}
+                    />
+                )}
+            />
 
             <BottomSheet
                 isOpen={isFormOpen}

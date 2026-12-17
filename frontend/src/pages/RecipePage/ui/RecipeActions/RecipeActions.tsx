@@ -6,7 +6,7 @@ import type { Recipe } from "@recipe/common";
 
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
-import { useDeleteRecipe } from "@/entities/recipe";
+import { useDeleteRecipe, useShareRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
@@ -37,17 +37,15 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
     const { t } = useTranslation(["recipe", "common"]);
     const navigate = useNavigate();
     const { mutate: deleteRecipe, isPending: isDeleting } = useDeleteRecipe();
-    // Пока рецепт удаляется — котик
-    useLoader(isDeleting);
+    const { mutateAsync: createShareLink, isPending: isSharing } = useShareRecipe();
+    // Пока рецепт удаляется или создаётся страница, чтобы им поделиться, — котик
+    useLoader(isDeleting || isSharing);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isLinkCopied, setIsLinkCopied] = useState(false);
 
-    // Делимся публичной Telegraph-страницей: сам рецепт в приложении видит только автор.
     // Ссылку скопировали: в меню говорим уведомлением (меню уже закрылось), на кнопке — галочкой
-    const handleShare = async () => {
-        if (!recipe.telegraphUrl) return;
-
-        const result = await shareLink(recipe.telegraphUrl, recipe.title);
+    const share = async (url: string) => {
+        const result = await shareLink(url, recipe.title);
         if (result !== "copied") return;
 
         if (isMenu) {
@@ -56,6 +54,33 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
         }
         setIsLinkCopied(true);
         setTimeout(() => setIsLinkCopied(false), COPIED_HINT_MS);
+    };
+
+    // Делимся публичной Telegraph-страницей: сам рецепт в приложении видит только автор.
+    // Страницы ещё нет — сервер создаёт её при первом нажатии
+    const handleShare = async () => {
+        let url = recipe.telegraphUrl;
+
+        if (!url) {
+            try {
+                url = (await createShareLink(recipe.id)).telegraphUrl;
+            } catch (error) {
+                showToast({ text: getErrorMessage(error instanceof ApiError ? error.code : undefined) });
+                return;
+            }
+        }
+
+        try {
+            await share(url);
+        } catch {
+            // Пока сервер создавал страницу, браузер мог перестать считать это нажатием и не открыть меню.
+            // Тогда делимся по второму нажатию — из уведомления
+            const pageUrl = url;
+            showToast({
+                text: t("shareReady"),
+                action: { label: t("share"), onClick: () => void share(pageUrl).catch(() => undefined) },
+            });
+        }
     };
 
     const handleEdit = () => navigate(buildRoute.editRecipe(recipe.id));
@@ -81,7 +106,7 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
 
     if (isMenu) {
         const items: DropdownItem[] = [
-            ...(recipe.telegraphUrl ? [{ label: t("share"), icon: <ShareIcon />, onClick: handleShare }] : []),
+            { label: t("share"), icon: <ShareIcon />, onClick: handleShare },
             { label: t("common:edit"), icon: <EditIcon />, onClick: handleEdit },
             { label: t("common:delete"), icon: <DeleteIcon />, danger: true, onClick: () => setIsConfirmOpen(true) },
         ];
@@ -99,12 +124,10 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
 
     return (
         <div className={styles.actions}>
-            {recipe.telegraphUrl && (
-                <OutlineButton type="button" label={t("share")} className={styles.button} onClick={handleShare}>
-                    {isLinkCopied ? <CheckIcon /> : <ShareIcon />}
-                    {t(isLinkCopied ? "shareCopied" : "share")}
-                </OutlineButton>
-            )}
+            <OutlineButton type="button" label={t("share")} className={styles.button} onClick={handleShare}>
+                {isLinkCopied ? <CheckIcon /> : <ShareIcon />}
+                {t(isLinkCopied ? "shareCopied" : "share")}
+            </OutlineButton>
             <OutlineButton type="button" label={t("common:edit")} className={styles.button} onClick={handleEdit}>
                 <EditIcon />
                 {t("common:edit")}

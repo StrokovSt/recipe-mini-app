@@ -1,3 +1,4 @@
+@use "@/shared/styles/book-entry";
 @use "@/shared/styles/states";
 
 // Поле и кнопка иконки крупнее обычного и больше воздуха, как в шторке тега
@@ -63,5 +64,28 @@
         flex-wrap: wrap;
         justify-content: flex-end;
         gap: var(--space-3);
+    }
+}
+
+.inline {
+    .entry {
+        @include book-entry.entry;
+    }
+
+    .iconTrigger {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: var(--color-surface);
+        cursor: pointer;
+
+        :is(img, svg) {
+            width: 28px;
+            height: 28px;
+        }
     }
 }

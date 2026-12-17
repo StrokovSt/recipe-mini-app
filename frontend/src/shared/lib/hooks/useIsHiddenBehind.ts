@@ -1,26 +1,33 @@
-import { type RefObject, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 // true, когда элемент целиком ушёл вверх под cover (например, под липкую шапку страницы)
 export const useIsHiddenBehind = (
-    targetRef: RefObject<HTMLElement | null>,
+    target: HTMLElement | null,
     cover: HTMLElement | null
 ) => {
     const [isHidden, setIsHidden] = useState(false);
 
     useEffect(() => {
-        const target = targetRef.current;
-        if (!target) return;
+        if (!target || !cover) return;
 
-        const coverHeight = cover?.offsetHeight ?? 0;
-        const observer = new IntersectionObserver(
-            ([entry]) => setIsHidden(!entry.isIntersecting && entry.boundingClientRect.top < coverHeight),
-            { rootMargin: `-${coverHeight}px 0px 0px 0px` }
-        );
+        // Высота шапки зависит от безопасной зоны экрана и ориентации устройства.
+        let observer: IntersectionObserver | undefined;
+        const resize = new ResizeObserver(() => {
+            observer?.disconnect();
+            const bottom = cover.getBoundingClientRect().bottom;
+            observer = new IntersectionObserver(
+                ([entry]) => setIsHidden(!entry.isIntersecting && entry.boundingClientRect.top < bottom),
+                { rootMargin: `-${bottom}px 0px 0px 0px` }
+            );
+            observer.observe(target);
+        });
+        resize.observe(cover);
 
-        observer.observe(target);
+        return () => {
+            resize.disconnect();
+            observer?.disconnect();
+        };
+    }, [target, cover]);
 
-        return () => observer.disconnect();
-    }, [targetRef, cover]);
-
-    return isHidden;
+    return !!target && isHidden;
 };

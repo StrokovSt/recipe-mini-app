@@ -2,3 +2,48 @@
     min-height: 100%;
     font-family: var(--font-family-main);
 }
+
+.tabs[role="radiogroup"] {
+    width: 300px;
+    height: 44px;
+    border-radius: 9px;
+
+    button {
+        padding-block: 0;
+    }
+}
+
+.search {
+    flex: 1;
+    min-width: 0;
+}
+
+.titles {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: var(--color-border-strong);
+
+    button {
+        position: relative;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--color-text-muted);
+        font: inherit;
+        cursor: pointer;
+
+        &:hover, &[aria-pressed="true"] { color: var(--color-text); }
+
+        &[aria-pressed="true"]::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -5px;
+            left: 0;
+            height: 6px;
+            background: var(--color-active);
+            mask: url("@/shared/assets/images/brush/rule-1.webp") center / 100% 100% no-repeat;
+        }
+    }
+}

@@ -64,6 +64,11 @@ const placePiece = (piece: Piece, column: number, row: number): BentoPlacement[]
 };
 
 export const getBentoPlacements = (count: number, columns: number): BentoPlacement[] => {
+    // Две широкие по краям и две малые в середине. На трёх колонках это два зеркальных ряда.
+    if (count === 4 && (columns === 3 || columns === 6)) {
+        return [{ layout: 'wide' }, { layout: 'small' }, { layout: 'small' }, { layout: 'wide' }];
+    }
+
     const placements: BentoPlacement[] = [];
 
     for (let band = 0; ; band++) {
@@ -71,11 +76,16 @@ export const getBentoPlacements = (count: number, columns: number): BentoPlaceme
         const cards = pieces.reduce((sum, piece) => sum + PIECE_CARDS[piece], 0);
         if (placements.length + cards > count) break;
 
+        // Сохраняем порядок сортировки при чтении слева направо и с клавиатуры.
+        const bottom: BentoPlacement[] = [];
         let column = 1;
         pieces.forEach((piece) => {
-            placements.push(...placePiece(piece, column, band * 2 + 1));
+            const [first, ...rest] = placePiece(piece, column, band * 2 + 1);
+            placements.push(first);
+            bottom.push(...rest);
             column += PIECE_WIDTH[piece];
         });
+        placements.push(...bottom);
     }
 
     const tailStart = placements.length;

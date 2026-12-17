@@ -4,10 +4,10 @@ import { type KeyboardEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import catIdea from "@/shared/assets/images/messages/cat-idea.webp";
 import { TRANSITION_BASE, TRANSITION_PAGE } from "@/shared/config/animation";
 import { useCloseOnBack } from "@/shared/lib/hooks";
 import { OutlineButton, RegularButton } from "@/shared/ui/Buttons";
+import { RecipeCat } from "@/shared/ui/RecipeCat";
 
 import { ONBOARDING_STEPS } from "../../config/steps";
 import { getCardStyle, getHole, type Hole, isSameHole } from "../../lib/hole";
@@ -93,7 +93,7 @@ export function Onboarding() {
                             </header>
 
                             <div className={styles.body}>
-                                {!step.target && <img className={styles.image} src={catIdea} alt="" />}
+                                {!step.target && <RecipeCat className={styles.image} scene="idea" />}
                                 <p className={styles.text}>{t(`${step.id}.text`)}</p>
 
                                 <div className={styles.actions}>

@@ -1,4 +1,10 @@
 {
+    "sorting": "並べ替え",
+    "recent": "新着順",
+    "time": "調理時間順",
+    "name": "名前順",
+    "pasteLink": "レシピのリンクを貼り付け",
+    "importLink": "取り込む",
     "empty": {
         "title": "まだレシピがありません",
         "text": "どのサイトやPinterestのレシピのリンクでも貼り付けてください。AIが材料と手順に分けます。",
@@ -13,6 +19,8 @@
     "categories": "カテゴリー",
     "tags": "タグ",
     "cookbook": "レシピ帳",
+    "inBook": "登録済み",
+    "found": "検索結果",
     "searchCookbook": "レシピ帳を検索",
     "allRecipes": "すべてのレシピ",
     "recipeCount": "{{count}}件",

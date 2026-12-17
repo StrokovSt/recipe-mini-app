@@ -1,4 +1,10 @@
 {
+    "sorting": "Urutkan",
+    "recent": "Terbaru",
+    "time": "Waktu",
+    "name": "A–Z",
+    "pasteLink": "Tempel tautan resep",
+    "importLink": "Impor",
     "empty": {
         "title": "Belum ada resep",
         "text": "Tempel tautan resep dari situs mana pun atau Pinterest, AI akan memecahnya menjadi bahan dan langkah.",
@@ -13,6 +19,8 @@
     "categories": "Kategori",
     "tags": "Tag",
     "cookbook": "Buku resep",
+    "inBook": "Di buku",
+    "found": "Hasil",
     "searchCookbook": "Cari di buku resep",
     "allRecipes": "Semua resep",
     "recipeCount": "{{count}} resep",

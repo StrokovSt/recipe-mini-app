@@ -1,4 +1,7 @@
 {
+    "all": "Tümü",
+    "used": "Tarifi olanlar",
+    "unused": "Tarifi olmayanlar",
     "breadcrumbs": "Bölüm yolu",
     "tabs": {
         "categories": "Kategoriler",

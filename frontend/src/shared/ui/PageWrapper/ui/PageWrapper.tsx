@@ -14,6 +14,7 @@ import styles from "./PageWrapper.module.scss";
 interface PageWrapperProps {
     children: ReactNode;
     header?: ReactNode;
+    book?: boolean;
     className?: string;
     // Компьютер: ширина колонки контента. narrow — формы, настройки, сообщения; wide — сетки и рецепт.
     // Без неё контент на всю ширину (главная с лентой рецептов)
@@ -53,10 +54,15 @@ export function PageWrapper(props: PageWrapperProps) {
     return (
         <main
             ref={restoreScroll}
-            className={clsx(styles.wrapper, className)}
+            className={clsx(styles.wrapper, props.book && styles.book, className)}
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
         >
             {header}
+            {props.book && (
+                <div className={styles.margin} aria-hidden="true" lang="ja">
+                    家庭料理の記録<span>心</span>
+                </div>
+            )}
             <m.div
                 ref={contentRef}
                 className={clsx(styles.content, width && styles[width])}

@@ -22,13 +22,20 @@ describe('getBentoPlacements', () => {
         const layouts = getBentoPlacements(12, 4).map(({ layout }) => layout);
 
         expect(layouts).toEqual([
-            'wide', 'small', 'small', 'tall', 'small', 'small',
-            'small', 'small', 'tall', 'wide', 'small', 'small',
+            'wide', 'tall', 'small', 'small', 'small', 'small',
+            'small', 'tall', 'wide', 'small', 'small', 'small',
         ]);
+    });
+
+    it.each([3, 6])('четыре рецепта на %i колонках занимают всю ширину', columns => {
+        expect(getBentoPlacements(4, columns).map(({ layout }) => layout)).toEqual(['wide', 'small', 'small', 'wide']);
     });
 
     it.each([4, 5, 6, 7, 8])('на %i колонок полосы заполнены целиком и без наложений', (columns) => {
         const placements = getBentoPlacements(60, columns).filter(({ column }) => column);
+        const order = placements.map(({ row, column }) => parseInt(row!, 10) * columns + parseInt(column!, 10));
+        expect(order).toEqual([...order].sort((a, b) => a - b));
+
         const cells = placements.flatMap(getCells);
         const rows = Math.max(...cells.map((cell) => Number(cell.split(':')[0])));
 

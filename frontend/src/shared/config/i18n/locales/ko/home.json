@@ -1,4 +1,10 @@
 {
+    "sorting": "정렬",
+    "recent": "최신순",
+    "time": "조리 시간순",
+    "name": "이름순",
+    "pasteLink": "레시피 링크 붙여넣기",
+    "importLink": "가져오기",
     "empty": {
         "title": "아직 레시피가 없어요",
         "text": "어떤 사이트나 Pinterest의 레시피 링크를 붙여 넣으시면 AI가 재료와 단계로 정리해 드립니다.",
@@ -13,6 +19,8 @@
     "categories": "카테고리",
     "tags": "태그",
     "cookbook": "레시피북",
+    "inBook": "레시피북",
+    "found": "검색 결과",
     "searchCookbook": "레시피북 검색",
     "allRecipes": "모든 레시피",
     "recipeCount": "{{count}}개",

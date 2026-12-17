@@ -1,4 +1,7 @@
 {
+    "all": "すべて",
+    "used": "レシピあり",
+    "unused": "レシピなし",
     "breadcrumbs": "セクションへのパス",
     "tabs": {
         "categories": "カテゴリー",

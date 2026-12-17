@@ -1,4 +1,7 @@
 {
+    "all": "Semua",
+    "used": "Dengan resep",
+    "unused": "Tanpa resep",
     "breadcrumbs": "Jalur bagian",
     "tabs": {
         "categories": "Kategori",

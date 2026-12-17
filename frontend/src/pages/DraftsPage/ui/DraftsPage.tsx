@@ -57,7 +57,7 @@ const DraftsPage = () => {
             {drafts.length > 0 ? (
                 <DraftList drafts={drafts} />
             ) : (
-                <Message illustration="empty" title={t("drafts.empty.title")} text={t("drafts.empty.text")} />
+                <Message illustration="drafts" title={t("drafts.empty.title")} text={t("drafts.empty.text")} />
             )}
         </PageWrapper>
     );

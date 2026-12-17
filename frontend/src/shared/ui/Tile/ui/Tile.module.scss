@@ -165,3 +165,67 @@
         }
     }
 }
+
+@include media.desktop {
+    .tile:is(.row, .compact) {
+        --tile-seal-border-width: 0px;
+        --tile-seal-width: 36px;
+        --tile-seal-height: 36px;
+        --tile-seal-top: calc(50% - 18px);
+        --tile-seal-right: 5px;
+        --tile-hover-bg: color-mix(in srgb, var(--tile-accent) 13%, var(--color-surface));
+
+        max-width: 100%;
+        border-color: var(--section-border, color-mix(in srgb, var(--tile-accent) 45%, var(--color-border)));
+        border-radius: 9px;
+        background: var(--section-bg, color-mix(in srgb, var(--tile-accent) 6%, var(--color-surface)));
+
+        .title { color: var(--section-ink, var(--color-text)); }
+        .icon { filter: saturate(var(--section-saturation, 1)); }
+        .subtitle { color: var(--section-ink, var(--tile-accent)); }
+        .arrow { display: none; }
+
+        .seal {
+            background: transparent;
+            color: var(--color-text-muted);
+
+            &:hover, &[data-open], &[data-focus] {
+                background: var(--color-hover-bg);
+                color: var(--color-active);
+            }
+        }
+    }
+
+    .tile.row {
+        min-height: 84px;
+        grid-template: "icon title" auto "icon subtitle" auto / auto minmax(0, 1fr);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 15% auto 15% 0;
+            width: 3px;
+            border-radius: 0 3px 3px 0;
+            background: var(--section-border, var(--tile-accent));
+        }
+    }
+
+    .tile.compact {
+        grid-template: "icon title subtitle" auto / auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        padding: 8px 43px 8px 14px;
+
+        .title { font: 600 16px / 22px var(--font-family-header); }
+
+        .subtitle {
+            align-self: center;
+            margin-left: 4px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: color-mix(in srgb, var(--tile-accent) 12%, transparent);
+            font: var(--font-ui-sm);
+        }
+    }
+}

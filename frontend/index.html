@@ -5,7 +5,8 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- Цвет строки состояния в установленном приложении, под тёмную тему меняется в shared/lib/theme -->
     <meta name="theme-color" content="#F0E7CC" />
     <meta name="apple-mobile-web-app-title" content="Kokoro" />
@@ -94,203 +95,320 @@
         }
       }
 
-      /* Круглое «окно» в заставке: при уходе растёт из центра и открывает главную */
-      @property --splash-hole {
-        syntax: "<length-percentage>";
-        inherits: false;
-        initial-value: 0px;
-      }
-
       #splash {
-        --splash-glow: rgb(139 32 32 / 32%);
-        --splash-ring: rgb(139 32 32 / 55%);
+        --gold: #aa701e;
+        --ink: #a52d1c;
+        --mist: #fff2d8;
         position: fixed;
         inset: 0;
         z-index: 1000;
         display: grid;
         place-items: center;
+        overflow: hidden;
         background: var(--color-app-image-bg);
       }
 
       [data-theme="dark"] #splash {
-        --splash-glow: rgb(211 101 95 / 30%);
-        --splash-ring: rgb(211 101 95 / 55%);
+        --gold: #edb965;
+        --ink: #ff7252;
+        --mist: #c1b790;
       }
 
-      /* Печать, свечение за ней и круг туши лежат друг на друге в одной клетке */
-      /* Клетка ровно по печати: свечение шире неё и выходит за края поровну, не раздвигая клетку */
+      /* Два плана из одного пейзажа. Верх смещается отдельно, туман стелется вдоль гор. */
+      #splash.in::before {
+        animation: splash-land 2.4s ease-out both;
+      }
+
+      #splash:not(.in) > * {
+        display: none;
+      }
+
+      .splash-sky, .splash-mist, .splash-gold {
+        position: absolute;
+        inset: 0;
+      }
+
+      .splash-sky {
+        background: var(--color-app-image-bg) var(--app-image) center / 100% 100% no-repeat;
+        mask-image: linear-gradient(black 28%, transparent 46%);
+        animation: splash-clouds 7s ease-in-out infinite alternate;
+      }
+
+      .splash-mist {
+        inset: 65% -35% 5%;
+        background:
+          radial-gradient(ellipse 35% 12% at 38% 42%, var(--mist), transparent),
+          radial-gradient(ellipse 29% 9% at 70% 32%, var(--mist), transparent),
+          radial-gradient(ellipse 43% 15% at 18% 60%, var(--mist), transparent);
+        animation: splash-mist 6s ease-in-out infinite alternate;
+      }
+
+      .splash-gold {
+        color: var(--gold);
+        animation: splash-drift 6s ease-in-out infinite alternate;
+      }
+
+      .splash-gold i {
+        position: absolute;
+        width: 3px;
+        height: 5px;
+        background: currentColor;
+        clip-path: polygon(12% 0, 100% 18%, 80% 100%, 0 72%);
+        animation: splash-leaf 3.8s infinite ease-in-out;
+      }
+
       .splash-stamp {
         position: relative;
         display: grid;
-        grid-template: 129px / 128px;
         place-items: center;
-      }
-
-      .splash-stamp > * {
-        grid-area: 1 / 1;
-      }
-
-      .splash-seal {
-        width: 100%;
-        height: auto;
-        opacity: 0;
-      }
-
-      .splash-glow {
-        width: 300px;
+        width: clamp(120px, 35vmin, 166px);
         aspect-ratio: 1;
-        border-radius: 50%;
-        background: radial-gradient(circle, var(--splash-glow) 0, transparent 62%);
         opacity: 0;
-      }
-
-      .splash-ring {
-        width: 100%;
-        aspect-ratio: 1;
-        border: 2px solid var(--splash-ring);
-        border-radius: 50%;
-        opacity: 0;
-      }
-
-      /* Печать загрузилась (класс in ставит её onload): ставится, вдавливается и пружинит, от неё расходится круг туши,
-         проступает свечение. Пока приложение грузится, печать дышит, свечение пульсирует, круги расходятся.
-         Все задержки считаются от появления печати. Анимации с тем же именем при добавлении класса out не перезапускаются,
-         поэтому волны и свечение доигрывают без рывка */
-      #splash.in .splash-seal {
-        animation: splash-stamp 0.65s cubic-bezier(0.3, 0, 0.2, 1) forwards;
       }
 
       #splash.in .splash-stamp {
-        animation: splash-float 2.4s 0.85s ease-in-out infinite;
+        opacity: 1;
       }
 
-      #splash.in .splash-ring {
-        animation: splash-ink 0.7s 0.32s ease-out forwards, splash-ripple 2.4s 1.25s ease-out infinite;
+      .splash-imprint, .splash-ink, .splash-foil {
+        position: absolute;
+        width: 100%;
       }
 
-      #splash.in .splash-glow {
-        animation: splash-glow-in 0.6s 0.25s ease-out forwards, splash-breathe 2.4s 0.85s ease-in-out infinite;
+      .splash-imprint {
+        transform: rotate(-4deg);
       }
 
-      /* Уход (класс out ставит shared/lib/splash): печать сжимается, раздувается и тает, из центра раскрывается главная.
-         Маска с окном только на уходе. Safari не берёт начальное значение окна из @property и считает маску
-         прозрачной целиком: поэтому окно задано явно, а в паузе перед анимацией держится её первый кадр (both) */
+      .splash-seal {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      [data-theme="dark"] .splash-imprint {
+        filter: brightness(1.72) saturate(1.15);
+      }
+
+      /* Тушь и блик повторяют точный контур печати. */
+      #splash.in .splash-imprint::before,
+      #splash.in .splash-imprint::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        mask: url("/src/shared/assets/images/seal.webp") center / contain no-repeat;
+      }
+
+      #splash.in .splash-imprint::before {
+        background: #932614;
+        opacity: 0;
+        animation: splash-soak .54s .32s ease-out;
+      }
+
+      #splash.in .splash-imprint::after {
+        background: linear-gradient(113deg, transparent 40%, #ebb65e 47%, #fff7ce, #d39737 53%, transparent 60%)
+          100% 0 / 300% 100% no-repeat;
+        animation: splash-gleam 3.6s .42s ease-in-out infinite;
+      }
+
+      #splash.in .splash-seal {
+        animation: splash-stamp 1s both;
+      }
+
+      .splash-ink {
+        aspect-ratio: 1;
+        background: radial-gradient(circle, transparent 30%, var(--ink) 48%, transparent 68%);
+        opacity: 0;
+      }
+
+      #splash.in .splash-ink {
+        mask: url("/src/shared/assets/images/ink-wash.png") center / contain no-repeat;
+        animation: splash-ink .85s .32s cubic-bezier(.15,.58,.25,1);
+      }
+
+      .splash-foil {
+        width: 148%;
+        overflow: visible;
+        fill: none;
+        stroke: url(#foil);
+        stroke-linecap: round;
+        transform: rotate(-38deg);
+      }
+
+      .splash-foil path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: splash-brush .88s .34s cubic-bezier(.35,0,.16,1) forwards;
+      }
+
+      .splash-foil .glint {
+        stroke: #fff4c1;
+        stroke-dasharray: .07 .93;
+        filter: drop-shadow(0 0 2px #ffbb47);
+        animation: splash-glint 3.6s .52s ease-in-out infinite;
+        opacity: 0;
+      }
+
+      /* Страница проступает через ту же акварельную кромку, что и оттиск.
+         Если маска ещё не пришла, остаётся плавное растворение. */
       #splash.out {
-        --splash-hole: 0px;
-        -webkit-mask: radial-gradient(circle, transparent var(--splash-hole), #000 calc(var(--splash-hole) + 1px));
-        mask: radial-gradient(circle, transparent var(--splash-hole), #000 calc(var(--splash-hole) + 1px));
-        animation: splash-hole 0.6s 0.15s cubic-bezier(0.55, 0, 0.35, 1) both;
+        -webkit-mask-image: linear-gradient(black, black), url("/src/shared/assets/images/ink-wash.png");
+        -webkit-mask-composite: xor;
+        mask-image: linear-gradient(black, black), url("/src/shared/assets/images/ink-wash.png");
+        mask-composite: exclude;
+        mask-position: center;
+        mask-repeat: no-repeat;
+        animation: splash-open .85s cubic-bezier(.38,.04,.46,1) both;
       }
 
       #splash.out .splash-stamp {
-        animation-play-state: paused;
+        animation: splash-lift .54s ease-in both;
       }
 
-      #splash.out .splash-seal {
-        animation: splash-burst 0.6s cubic-bezier(0.5, 0, 0.2, 1) forwards;
-      }
-
-      #splash.out .splash-glow {
-        animation:
-          splash-glow-in 0.6s 0.25s ease-out forwards,
-          splash-breathe 2.4s 0.85s ease-in-out infinite,
-          splash-glow-out 0.6s cubic-bezier(0.5, 0, 0.2, 1) forwards;
-      }
-
-      /* Анимации выключены: печать просто стоит, заставка убирается сразу */
-      [data-animations="off"] #splash .splash-seal {
-        opacity: 1;
-        transform: rotate(-3deg);
+      [data-animations="off"] #splash.in *,
+      [data-animations="off"] #splash.in::before,
+      [data-animations="off"] #splash.in .splash-imprint::before,
+      [data-animations="off"] #splash.in .splash-imprint::after {
         animation: none;
       }
 
-      [data-animations="off"] #splash :is(.splash-stamp, .splash-ring, .splash-glow) {
-        animation: none;
+      [data-animations="off"] #splash :is(.splash-sky, .splash-mist, .splash-gold, .splash-foil) {
+        display: none;
       }
 
-      /* Компьютер (мышь и экран шире колонки приложения): заставки нет, страница появляется сразу, как у сайта.
-         Планшеты и телефоны (палец) заставку оставляют, в том числе айпэд с клавиатурой и трекпадом:
-         у него есть сенсорный экран (any-pointer: coarse). Тот же запрос — в shared/lib/splash (NO_SPLASH_QUERY) */
       @media (pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse)) {
-        #splash {
-          display: none;
-        }
+        #splash { display: none; }
       }
 
-      /* Старт с прозрачности 0.01, а не 0: полностью прозрачную картинку Chrome не считает показанной и засчитывает печать
-         как LCP позже, уже после загрузки приложения. Lighthouse из-за этого показывал LCP 5–7 с вместо 3 */
+      @keyframes splash-land {
+        from { opacity: .45; transform: scale(1); }
+        to { opacity: .9; transform: scale(1.042); }
+      }
+
+      @keyframes splash-clouds {
+        from { opacity: 0; transform: scale(1.09) translateX(-3%); }
+        14%, to { opacity: 1; }
+        to { transform: scale(1.09) translateX(3%); }
+      }
+
+      @keyframes splash-mist {
+        from { opacity: 0; transform: translate(-12%, 6%); }
+        18% { opacity: .36; }
+        to { opacity: .22; transform: translate(15%, -5%); }
+      }
+
+      @keyframes splash-drift {
+        from { opacity: 0; transform: translate(-3%, 7%); }
+        17%, to { opacity: 1; }
+        to { transform: translate(4%, -7%); }
+      }
+
+      @keyframes splash-leaf {
+        from, to { opacity: .14; transform: rotate(20deg) scale(.4); }
+        48% { opacity: .92; transform: translate(6px, -14px) rotate(151deg) scale(1); }
+      }
+
       @keyframes splash-stamp {
-        0% { opacity: 0.01; transform: scale(1.4) rotate(-12deg); filter: blur(6px); }
-        55% { opacity: 1; transform: scale(0.94) rotate(-3deg); filter: blur(0); }
-        78% { transform: scale(1.02) rotate(-3deg); }
-        100% { opacity: 1; transform: scale(1) rotate(-3deg); filter: none; }
+        0% { opacity: 0; transform: translateY(-12px) scale(1.56) rotate(-9deg); }
+        17% { opacity: .68; filter: blur(1px) drop-shadow(0 9px 4px #491c1340); }
+        32% { opacity: .72; filter: none; transform: scale(.94); animation-timing-function: ease-out; }
+        46% { transform: scale(1.025); }
+        62%, 100% { opacity: 1; transform: scale(1); }
       }
 
-      @keyframes splash-float {
-        0%, 100% { transform: translateY(0) scale(1); }
-        50% { transform: translateY(-2.5%) scale(1.04); }
+      @keyframes splash-soak {
+        0% { opacity: .9; clip-path: ellipse(4% 8% at 44% 46%); }
+        55% { opacity: .8; clip-path: ellipse(65% 58% at 44% 46%); }
+        100% { opacity: 0; clip-path: ellipse(76% 80% at 44% 46%); }
       }
 
       @keyframes splash-ink {
-        0% { opacity: 0.9; transform: scale(0.95); }
-        100% { opacity: 0; transform: scale(1.7); }
+        0% { transform: scale(1.32); opacity: .46; }
+        42% { opacity: .19; }
+        100% { transform: scale(2.15); opacity: 0; }
       }
 
-      @keyframes splash-ripple {
-        0% { opacity: 0; transform: scale(0.98); }
-        15% { opacity: 0.6; transform: scale(1.08); }
-        100% { opacity: 0; transform: scale(2); }
+      @keyframes splash-brush {
+        0% { stroke-dashoffset: 1; opacity: .95; }
+        72% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: .68; }
       }
 
-      @keyframes splash-glow-in {
-        from { opacity: 0; transform: scale(0.6); }
-        to { opacity: 0.8; transform: scale(1); }
+      @keyframes splash-glint {
+        0% { stroke-dashoffset: 1; opacity: 0; }
+        6%, 16% { opacity: 1; }
+        26%, 100% { stroke-dashoffset: 0; opacity: 0; }
       }
 
-      @keyframes splash-breathe {
-        0%, 100% { opacity: 0.8; transform: scale(1); }
-        50% { opacity: 1; transform: scale(1.15); }
+      @keyframes splash-gleam {
+        0% { background-position: 100% 0; }
+        21%, 100% { background-position: 0 0; }
       }
 
-      @keyframes splash-burst {
-        0% { opacity: 1; transform: scale(1) rotate(-3deg); }
-        25% { opacity: 1; transform: scale(0.88) rotate(-3deg); }
-        100% { opacity: 0; transform: scale(6) rotate(-3deg); }
+      @keyframes splash-lift {
+        23% { transform: scale(.96); }
+        100% { transform: scale(1.52); opacity: 0; }
       }
 
-      /* Без 0%: начинается с того размера и яркости, какие были в момент готовности */
-      @keyframes splash-glow-out {
-        25% { transform: scale(0.85); }
-        100% { opacity: 0; transform: scale(5); }
-      }
-
-      /* 101% = за самый дальний угол экрана. Прозрачность в конце: в браузерах без @property окно не растёт,
-         и заставка просто гаснет */
-      @keyframes splash-hole {
-        0% { --splash-hole: 0px; opacity: 1; }
-        80% { opacity: 1; }
-        100% { --splash-hole: 101%; opacity: 0; }
+      @keyframes splash-open {
+        0%, 13% { mask-size: 100% 100%, 0 0; }
+        40% { opacity: 1; }
+        100% { mask-size: 100% 100%, 182vmax 182vmax; opacity: 0; }
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <!-- Заставка: печать Kokoro, пока приложение грузится целиком. Анимация начинается, когда печать загрузилась -->
-    <div id="splash">
-      <div class="splash-stamp">
-        <div class="splash-glow"></div>
-        <div class="splash-ring"></div>
-        <img
-          class="splash-seal"
-          src="/src/shared/assets/images/seal.webp"
-          alt=""
-          width="128"
-          height="129"
-          fetchpriority="high"
-          onload="document.getElementById('splash').classList.add('in')"
-        />
-      </div>
+    <!-- До готовности страницы виден её фон. Картинка в template не загружается при быстром запуске. -->
+    <div id="splash" aria-hidden="true">
+      <template>
+        <div class="splash-sky"></div>
+        <div class="splash-mist"></div>
+        <div class="splash-gold"></div>
+        <div class="splash-stamp">
+          <div class="splash-ink"></div>
+          <div class="splash-imprint">
+            <img class="splash-seal" src="/src/shared/assets/images/seal.webp" alt="" width="128" height="129" />
+          </div>
+          <svg class="splash-foil" viewBox="0 0 200 200" stroke-width="1">
+            <defs>
+              <linearGradient id="foil" x1="0" y1="0" x2="1" y2=".8">
+                <stop stop-color="#a86719"/>
+                <stop offset=".26" stop-color="#efc36e"/>
+                <stop offset=".43" stop-color="#b77920"/>
+                <stop offset=".59" stop-color="#ffda87"/>
+                <stop offset=".83" stop-color="#c18930"/>
+                <stop offset="1" stop-color="#edb455"/>
+              </linearGradient>
+            </defs>
+            <path pathLength="1" stroke-width="2.3" d="M174 92C177 134 144 176 98 175C55 175 24 142 25 101S59 24 101 25Q140 26 163 63"/>
+            <path pathLength="1" d="M170 84C185 142 120 199 62 163C6 129 19 46 76 30"/>
+            <path pathLength="1" stroke-width=".65" d="M178 79C190 136 133 193 72 173M34 56C63 12 142 4 172 73"/>
+            <path pathLength="1" stroke-width=".8" d="M95 172C49 166 24 131 30 86M149 46Q162 56 166 70"/>
+            <circle class="glint" pathLength="1" cx="100" cy="100" r="75" stroke-width="2"/>
+          </svg>
+        </div>
+      </template>
     </div>
+    <script>
+      // Таймер работает и пока загружается сам JS приложения. Готовая страница сразу убирает #splash.
+      setTimeout(() => {
+        const splash = document.getElementById("splash");
+        if (!splash || getComputedStyle(splash).display === "none") return;
+
+        const template = splash.querySelector("template");
+        const seal = template.content.querySelector("img");
+        const gold = template.content.querySelector(".splash-gold");
+        for (let i = 0; i < 22; i++) {
+          const leaf = document.createElement("i");
+          leaf.style.left = (i * 37 % 97) + "%";
+          leaf.style.top = (12 + (i * i * 13 + i * 41) % 79) + "%";
+          leaf.style.animationDelay = (-i * .73) + "s";
+          gold.append(leaf);
+        }
+        seal.onload = () => splash.classList.add("in");
+        template.replaceWith(template.content);
+      }, 500);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,19 +1,20 @@
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
-import { AppRoute } from "@/app/router";
-import SectionsIcon from "@/shared/assets/icons/icon-sections.svg?react";
-import TagIcon from "@/shared/assets/icons/icon-tag.svg?react";
+import { AppRoute } from "@/app/router/routes";
+import { useCategories } from "@/entities/category";
+import { useTags } from "@/entities/tag";
 import { TAB_HIDDEN, TAB_VISIBLE, TRANSITION_PAGE } from "@/shared/config/animation";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
-import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { AppMenuButton } from "@/widgets/AppMenu";
+import { RecipeFilters } from "@/widgets/RecipeFilters";
 
 import CategoriesTab from "./CategoriesTab/CategoriesTab";
 import { TagsTab } from "./TagsTab/TagsTab";
@@ -21,66 +22,119 @@ import { TagsTab } from "./TagsTab/TagsTab";
 import styles from "./SectionsPage.module.scss";
 
 type Tab = "categories" | "tags";
+const tabs = ["categories", "tags"] as const;
+
+interface BookHeadingProps {
+    tab: Tab;
+    onChange: (tab: Tab) => void;
+    onlyUsed: boolean;
+    onUsage: (onlyUsed: boolean) => void;
+}
+
+function BookHeading({ tab, onChange, onlyUsed, onUsage }: BookHeadingProps) {
+    const { t } = useTranslation(["sections", "footer"]);
+    const navigate = useNavigate();
+    const [search, setSearch] = useState<HTMLDivElement | null>(null);
+    const [open, setOpen] = useState(false);
+    const { data: categories = [] } = useCategories();
+    const { data: tags = [] } = useTags();
+    const items = tab === "categories" ? categories : tags;
+    const used = items.filter(item => (item.recipeCount ?? 0) > 0).length;
+
+    return (
+        <>
+            <PageHeader search={<div className={styles.search} ref={setSearch} />} />
+            <RecipeFilters
+                desktop
+                submitOnly
+                barContainer={search}
+                categories={categories}
+                tags={tags}
+                filters={{}}
+                isOpen={open}
+                onOpenChange={setOpen}
+                setFilters={action => {
+                    const next = typeof action === "function" ? action({}) : action;
+                    const params = new URLSearchParams();
+                    if (next.search) params.set("search", next.search);
+                    if (next.categoryId) params.set("category", next.categoryId);
+                    next.tagIds?.forEach(id => params.append("tag", id));
+                    navigate({ pathname: AppRoute.Home, search: params.toString() });
+                }}
+            />
+            <PageTitle
+                inline
+                title={(
+                    <span className={styles.titles}>
+                        <button type="button" aria-pressed={tab === "categories"} onClick={() => onChange("categories")}>
+                            {t("tabs.categories")}
+                        </button>
+                        <span aria-hidden>/</span>
+                        <button type="button" aria-pressed={tab === "tags"} onClick={() => onChange("tags")}>
+                            {t("tabs.tags")}
+                        </button>
+                    </span>
+                )}
+            >
+                <SegmentedControl
+                    variant="book"
+                    label={t("footer:sections")}
+                    value={onlyUsed ? "used" : "all"}
+                    options={[
+                        { id: "all", label: `${t("all")} · ${items.length}` },
+                        { id: "used", label: `${t("used")} · ${used}` },
+                    ]}
+                    onChange={value => onUsage(value === "used")}
+                />
+            </PageTitle>
+        </>
+    );
+}
 
 const SectionsPage = () => {
-    const { t } = useTranslation(["sections", "footer"]);
+    const { t } = useTranslation("sections");
     const [tab, setTab] = useState<Tab>("categories");
+    const [onlyUsed, setOnlyUsed] = useState(false);
     const mode = useLayoutMode();
-    const isDesktop = mode === "desktop" || mode === "wide";
+    const desktop = mode === "desktop" || mode === "wide";
 
-    // На компьютере вкладки — пилюли с иконками справа от заголовка
-    const tabs: SegmentedOption<Tab>[] = [
-        { id: "categories", label: t("tabs.categories"), icon: isDesktop && <SectionsIcon aria-hidden /> },
-        { id: "tags", label: t("tabs.tags"), icon: isDesktop && <TagIcon aria-hidden /> },
-    ];
-
-    // Заголовок и подсказка берутся из раздела словаря текущей вкладки
-    const title = t(`${tab}.title`);
-    const hint = t(`${tab}.hint`);
+    const switcher = (
+        <SegmentedControl
+            className={mode === "tablet" ? styles.tabs : undefined}
+            options={tabs.map(id => ({ id, label: t(`tabs.${id}`) }))}
+            value={tab}
+            onChange={setTab}
+        />
+    );
+    const content = tab === "categories"
+        ? <CategoriesTab onlyUsed={onlyUsed} onCreated={() => setOnlyUsed(false)} />
+        : <TagsTab onlyUsed={onlyUsed} onCreated={() => setOnlyUsed(false)} />;
 
     return (
         <PageWrapper
-            width="wide"
+            book={desktop}
             className={styles.page}
-            header={
-                <PageHeader>
-                    {isDesktop ? (
-                        <Breadcrumbs
-                            label={t("breadcrumbs")}
-                            items={[
-                                { label: t("footer:collection"), to: AppRoute.Home },
-                                { label: t("footer:sections") },
-                                { label: t(`tabs.${tab}`) },
-                            ]}
-                        />
-                    ) : (
-                        // На планшете меню в боковой навигации
-                        <SectionHeading title={title} hint={hint} action={mode === "phone" && <AppMenuButton />} />
-                    )}
+            header={!desktop && (
+                <PageHeader actions={mode === "tablet" && switcher}>
+                    <SectionHeading
+                        title={t(`${tab}.title`)}
+                        hint={t(`${tab}.hint`)}
+                        action={mode === "phone" && <AppMenuButton />}
+                    />
                 </PageHeader>
-            }
-        >
-            {/* Компьютер: заголовок и подсказка в контенте, как на главной, вкладки справа, черта снизу */}
-            {isDesktop ? (
-                <PageTitle title={title} hint={hint}>
-                    <SegmentedControl variant="pills" options={tabs} value={tab} onChange={setTab} />
-                </PageTitle>
-            ) : (
-                <SegmentedControl options={tabs} value={tab} onChange={setTab} />
             )}
-            {/* Компьютер: заголовок и блок «Создать» стоят на месте, проявляется только сетка (SectionsLayout).
-                Телефон и планшет: вкладка целиком гаснет и проявляется, как переход между страницами */}
-            {isDesktop ? (
-                tab === "categories" ? <CategoriesTab /> : <TagsTab />
-            ) : (
+        >
+            {desktop && <BookHeading tab={tab} onChange={setTab} onlyUsed={onlyUsed} onUsage={setOnlyUsed} />}
+            {mode === "phone" && switcher}
+            {desktop ? content : (
                 <AnimatePresence mode="wait" initial={false}>
                     <m.div key={tab} initial={TAB_HIDDEN} animate={TAB_VISIBLE} exit={TAB_HIDDEN} transition={TRANSITION_PAGE}>
-                        {tab === "categories" ? <CategoriesTab /> : <TagsTab />}
+                        {content}
                     </m.div>
                 </AnimatePresence>
             )}
         </PageWrapper>
     );
-}
+};
 
 export default SectionsPage;

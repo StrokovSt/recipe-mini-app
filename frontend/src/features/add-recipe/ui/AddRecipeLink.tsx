@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -8,18 +7,21 @@ import { impactHaptic } from "@/shared/lib/haptic";
 
 import styles from "./AddRecipeLink.module.scss";
 
-export function AddRecipeLink({ className }: { className?: string }) {
+export function AddRecipeLink({ compact }: { compact: boolean }) {
     const { t } = useTranslation("footer");
 
     return (
         <Link
-            className={clsx(styles.add, className)}
+            className={styles.add}
+            aria-label={t("add")}
+            title={compact ? t("add") : undefined}
+            data-compact-link={compact}
             to={AppRoute.AddRecipe}
             data-onboarding="add"
             onClick={impactHaptic}
         >
             <AddIcon aria-hidden />
-            {t("add")}
+            {!compact && <span>{t("add")}</span>}
         </Link>
     );
 }

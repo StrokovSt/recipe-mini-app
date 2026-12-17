@@ -1,4 +1,7 @@
 {
+    "all": "전체",
+    "used": "레시피 있음",
+    "unused": "레시피 없음",
     "breadcrumbs": "섹션 경로",
     "tabs": {
         "categories": "카테고리",

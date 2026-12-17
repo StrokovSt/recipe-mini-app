@@ -37,17 +37,20 @@ interface RecipeFiltersProps {
     onOpenChange: (isOpen: boolean) => void;
     // Поиск и кнопка фильтров неактивны, пока грузится список
     disabled?: boolean;
-    // Компьютер: поиск с кнопкой фильтров встают сюда (в шапку), а категории и теги выбираются на странице
+    // На планшете и компьютере поиск в шапке, выбранные фильтры остаются в списке.
     barContainer?: HTMLElement | null;
-    tablet?: boolean;
-    ref?: Ref<HTMLElement>;
+    desktop: boolean;
+    // На странице разделов переход в коллекцию только по Enter или выбору из истории.
+    submitOnly?: boolean;
+    ref?: Ref<HTMLDivElement>;
 }
 
 const RecipeFilters = (props: RecipeFiltersProps) => {
-    const {categories, tags, filters, setFilters, isOpen, onOpenChange, disabled, barContainer, ref} = props;
+    const {categories, tags, filters, setFilters, isOpen, onOpenChange, disabled, barContainer, desktop, ref} = props;
     const { t } = useTranslation('filters');
 
     const activeCount = getActiveFilterCount(filters);
+    const [query, setQuery] = useState(filters.search ?? '');
 
     // В шторке правится черновик, в фильтры он попадает только по кнопке «Применить»
     const [draft, setDraft] = useState<GetRecipesProps>(filters);
@@ -56,13 +59,12 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     // Каждое открытие начинается с применённых фильтров, незакрытые правки прошлого раза теряются
     if (isOpen !== prevIsOpen) {
         setPrevIsOpen(isOpen);
-        if (isOpen) setDraft(filters);
+        if (isOpen) setDraft(props.submitOnly ? { search: query || undefined } : filters);
     }
 
     // Список недавних запросов открыт, пока поле поиска в фокусе. Набранный текст (по нему фильтруется список)
     // берём из поля сразу, не дожидаясь задержки поиска, а при смене поиска снаружи (шторка, история) подхватываем при отрисовке
     const [isSearchFocused, setIsSearchFocused] = useState(false);
-    const [query, setQuery] = useState(filters.search ?? '');
     const [prevSearch, setPrevSearch] = useState(filters.search);
 
     if (filters.search !== prevSearch) {
@@ -91,7 +93,10 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
 
     // Enter прячет клавиатуру, вместе с ней закрывается список
     const handleSearchKeyDown = (event: KeyboardEvent<HTMLLabelElement>) => {
-        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.target.blur();
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
+            if (props.submitOnly && event.target.value.trim()) handleSearchChange(event.target.value.trim());
+            event.target.blur();
+        }
     };
 
     const handleHistoryPick = (search: string) => {
@@ -140,11 +145,11 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     };
 
     const bar = (
-        <div className={styles.bar}>
+        <div className={styles.bar} ref={ref}>
             <SearchInput
                 className={styles.search}
                 value={filters.search ?? ""}
-                onChange={handleSearchChange}
+                onChange={props.submitOnly ? setQuery : handleSearchChange}
                 placeholder={t('searchPlaceholder')}
                 disabled={disabled}
                 data-onboarding="search"
@@ -156,8 +161,8 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
             />
 
             <FilterButton
-                className={clsx(styles.filter, (barContainer || props.tablet) && styles.labelled)}
-                withLabel={!!barContainer || props.tablet}
+                className={clsx(styles.filter, desktop && styles.labelled)}
+                withLabel={desktop}
                 activeCount={activeCount}
                 onClick={() => onOpenChange(true)}
                 disabled={disabled}
@@ -169,10 +174,10 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     );
 
     return (
-        <article ref={ref} className={clsx(barContainer && styles.portalled)}>
+        <article className={clsx(barContainer && styles.portalled)}>
             {barContainer ? createPortal(bar, barContainer) : bar}
             <ActiveFilters
-                desktop={!!barContainer}
+                desktop={desktop}
                 categories={categories}
                 tags={tags}
                 filters={filters}

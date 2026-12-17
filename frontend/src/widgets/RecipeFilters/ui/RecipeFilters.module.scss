@@ -1,3 +1,4 @@
+@use "@/shared/styles/collection-header";
 @use "@/shared/styles/header-action";
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
@@ -47,58 +48,42 @@
         }
     }
 
-    @media (media.$tablet <= width < media.$desktop) {
-        .search,
-        .filter {
-            --color-surface: var(--color-collection-field);
-
-            border-radius: 14px;
-        }
-
-        .filter.labelled {
-            @media (orientation: portrait) {
-                color: var(--color-active);
-            }
-
-            span {
-                color: inherit;
-                font: var(--font-ui-md);
-                font-weight: var(--font-weight-medium);
-            }
-
-            @media (orientation: landscape) {
-                span {
-                    display: none;
-                }
-            }
-        }
-    }
-
-    // На телефоне поиск продолжает шапку, но прокручивается вместе с рецептами.
-    @media (width < media.$tablet), (media.$tablet <= width < media.$desktop) and (orientation: landscape) {
+    @media (width < media.$desktop) {
         --size-search-height: 48px;
         --search-action-size: 44px;
 
         @media (width < media.$tablet) {
-            padding-block: 7px 13px;
+            padding-bottom: 14px;
 
             // Только подложка доходит до краёв. Поле и история остаются в колонке рецептов.
             &::before {
+                @include collection-header.glass;
+
                 content: "";
                 position: absolute;
                 inset: 0 calc(-1 * var(--space-page));
                 border-bottom: 1px solid var(--color-header-border);
-                background: var(--color-header-bg);
+                background-position: 0 calc(-1 * var(--size-page-header));
                 pointer-events: none;
             }
         }
 
         .search {
-            --color-border: transparent;
+            --color-border: color-mix(in srgb, var(--color-text) 14%, transparent);
             --color-surface: var(--color-collection-field);
             --tg-hint: var(--color-collection-hint);
 
-            border-radius: 14px;
+            border-radius: 10px;
+
+            @media (width < media.$tablet) {
+                --color-surface: rgb(255 255 255 / 68%);
+
+                border-radius: 12px;
+
+                [data-theme="dark"] & {
+                    --color-surface: rgb(250 228 208 / 6.5%);
+                }
+            }
 
             > svg {
                 left: 14px;
@@ -114,6 +99,7 @@
             input {
                 padding-right: calc(2 * var(--search-action-size) + var(--space-1));
                 padding-left: 41px;
+                font-size: 16px;
             }
 
             // Крестик очистки слева от фильтров, отдельная область нажатия.
@@ -138,13 +124,18 @@
             right: 2px;
         }
 
-        .filter,
-        .filter.labelled {
+        .filter {
             @include header-action.circle(var(--color-header-bg));
 
             width: var(--search-action-size);
             height: var(--search-action-size);
             padding: 0;
+
+            @media (width < media.$tablet) {
+                &::before {
+                    background: transparent;
+                }
+            }
 
             &[aria-pressed="true"] {
                 border-color: transparent;

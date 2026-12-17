@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Category } from '@recipe/common';
 
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { IconPicker } from '@/shared/ui/IconPicker';
 import { Input } from '@/shared/ui/Input';
 
@@ -16,7 +17,8 @@ interface CategoryFormProps {
     category?: Category | null;
     // Получает созданную или изменённую категорию
     onSuccess: (category: Category) => void;
-    onCancel: () => void;
+    inline?: boolean;
+    onCancel?: () => void;
 }
 
 const CategoryForm = (props: CategoryFormProps) => {
@@ -56,14 +58,56 @@ const CategoryForm = (props: CategoryFormProps) => {
         // Форма может стоять в шторке внутри формы рецепта: React поднимает submit через портал,
         // и без этого вместе с категорией сохранился бы рецепт
         event.stopPropagation();
-        if (!trimmedName || isDuplicate) return;
+        if (!trimmedName || isDuplicate || isPending) return;
 
         if (category) {
             update({ id: category.id, name: trimmedName, iconName }, { onSuccess });
         } else {
-            create({ name: trimmedName, iconName }, { onSuccess });
+            create({ name: trimmedName, iconName }, {
+                onSuccess: created => {
+                    setName('');
+                    setIsPickerOpen(false);
+                    setIconName(getCategoryIconName(undefined));
+                    onSuccess(created);
+                },
+            });
         }
     };
+
+    if (props.inline) {
+        return (
+            <form className={styles.inline} onSubmit={handleSubmit}>
+                <div className={styles.entry}>
+                    <button
+                        type="button"
+                        className={styles.iconTrigger}
+                        aria-expanded={isPickerOpen}
+                        aria-label={t('categories.form.pickIcon')}
+                        onClick={() => setIsPickerOpen(!isPickerOpen)}
+                    >
+                        <Icon />
+                    </button>
+                    <input
+                        aria-label={t('categories.form.name')}
+                        placeholder={t('categories.form.name')}
+                        value={name}
+                        disabled={isPending}
+                        onChange={event => setName(event.target.value)}
+                    />
+                    <button type="submit" disabled={!trimmedName || isDuplicate || isPending}>
+                        {t('create.action')} <span aria-hidden>→</span>
+                    </button>
+                </div>
+                <IconPicker
+                    options={iconOptions}
+                    value={iconName}
+                    isOpen={isPickerOpen}
+                    onChange={handleIconChange}
+                />
+                {error && <ErrorMessage message={error} />}
+            </form>
+        );
+    }
 
     return (
         <form className={styles.form} onSubmit={handleSubmit}>

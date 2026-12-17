@@ -1,4 +1,10 @@
 {
+    "sorting": "排序",
+    "recent": "最近添加",
+    "time": "按时间",
+    "name": "按名称",
+    "pasteLink": "粘贴食谱链接",
+    "importLink": "导入",
     "empty": {
         "title": "还没有食谱",
         "text": "粘贴任意网站或 Pinterest 上的食谱链接，AI 会为您整理出食材和步骤。",
@@ -13,6 +19,8 @@
     "categories": "分类",
     "tags": "标签",
     "cookbook": "食谱集",
+    "inBook": "书中",
+    "found": "搜索结果",
     "searchCookbook": "搜索食谱集",
     "allRecipes": "全部食谱",
     "recipeCount": "{{count}} 个",

@@ -32,6 +32,11 @@ export const recipeApi = {
         await api.delete(`/api/recipes/${id}`);
     },
 
+    // Ссылка на публичную Telegraph-страницу рецепта. Страница создаётся при первом запросе
+    share: async (id: string): Promise<{ telegraphUrl: string }> => {
+        return api.post<{ telegraphUrl: string }>(`/api/recipes/${id}/share`, undefined);
+    },
+
     parse: async (url: string): Promise<ParsedRecipe> => {
         return api.post<ParsedRecipe>("/api/parse", { url });
     },

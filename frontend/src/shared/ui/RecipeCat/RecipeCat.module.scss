@@ -1,0 +1,109 @@
+.frame {
+    --cat-gold: #b97c32;
+    --cat-paint: saturate(0.88) sepia(0.08) contrast(1.04);
+    --cat-wash: rgb(215 159 84 / 19%);
+
+    position: relative;
+    display: block;
+    flex: none;
+    aspect-ratio: 1;
+    pointer-events: none;
+
+    [data-theme="dark"] & {
+        --cat-gold: #f2bf6e;
+        --cat-paint: brightness(0.85) sepia(0.14) saturate(0.93);
+        --cat-wash: rgb(196 118 67 / 23%);
+    }
+
+    > img, > video, .wash {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    > img, > video {
+        filter: var(--cat-paint);
+    }
+
+    // Светлая шерсть в исходном ролике с перелистыванием холоднее, чем у кота с лупой.
+    &[data-cat="read"] > :is(video, img) {
+        filter: var(--cat-paint) sepia(0.18) brightness(0.94);
+    }
+
+    // В этих сценах у уха уже нарисованы знак вопроса, лепестки или восклицательные штрихи.
+    &:is([data-cat="search"], [data-cat="idea"]) .wash {
+        mask-image: radial-gradient(ellipse 18% 22% at 24% 21%, transparent 48%, black);
+    }
+
+    &:is([data-cat="error"], [data-cat="lost"]) .wash {
+        mask-image: radial-gradient(ellipse 18% 22% at 84% 17%, transparent 48%, black);
+    }
+}
+
+.wash {
+    background: radial-gradient(ellipse 52% 45% at 52% 48%, var(--cat-wash), transparent);
+    stroke: var(--cat-gold);
+    stroke-linecap: round;
+    opacity: 0.72;
+}
+
+.arc {
+    stroke-dasharray: 1;
+    stroke-width: 1.35;
+}
+
+.glint, .dust {
+    transform-box: fill-box;
+    transform-origin: center;
+    fill: var(--cat-gold);
+    stroke: none;
+}
+
+// Если движения выключены, остаются только бумага и неподвижный контур.
+[data-animations="on"] {
+    .arc { animation: trace 0.85s ease-out both; }
+
+    .glint { animation: gleam 3.6s ease-in-out infinite; }
+
+    .dust { animation: drift 4.5s ease-in-out infinite alternate; }
+
+    .frame > img { animation: appear 0.36s ease-out both; }
+}
+
+@keyframes trace {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes gleam {
+    0%, 100% {
+        opacity: 0.25;
+        transform: scale(0.48) rotate(-15deg);
+    }
+
+    45% {
+        opacity: 1;
+        transform: scale(1) rotate(10deg);
+    }
+}
+
+@keyframes drift {
+    from {
+        opacity: 0.4;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}

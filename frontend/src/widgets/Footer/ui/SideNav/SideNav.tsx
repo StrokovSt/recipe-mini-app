@@ -6,12 +6,16 @@ import { Link, NavLink, useLocation, useMatch, useSearchParams } from "react-rou
 
 import { AppRoute } from "@/app/router/routes";
 import { getCategoryIcon, useCategories } from "@/entities/category";
+import { useMe, useUpdateSettings } from "@/entities/user";
 import { AddRecipeLink } from "@/features/add-recipe";
 import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import DraftIcon from "@/shared/assets/icons/icon-edit.svg?react";
+import MoonIcon from "@/shared/assets/icons/icon-moon.svg?react";
 import SectionsIcon from "@/shared/assets/icons/icon-sections.svg?react";
+import SunIcon from "@/shared/assets/icons/icon-sun.svg?react";
 import logo from "@/shared/assets/images/logo.webp";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
+import { getTheme, setTheme } from "@/shared/lib/theme";
 import { usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { AppMenu } from "@/widgets/AppMenu";
 
@@ -24,6 +28,7 @@ interface SideNavProps {
 export function SideNav({ hasAction }: SideNavProps) {
     const { t } = useTranslation(["footer", "common", "recipeForm", "home"]);
     const [expanded, setExpanded] = useState(true);
+    const { data: user } = useMe();
     const bar = usePageHeaderBar();
     const { pathname } = useLocation();
     const [params] = useSearchParams();
@@ -58,14 +63,15 @@ export function SideNav({ hasAction }: SideNavProps) {
                             <img className={styles.dark} src={logoDark} alt="" />
                         </Link>
                     </div>
-                    {!hasAction && pathname !== AppRoute.Home && pathname !== AppRoute.AddRecipe && (
-                        <AddRecipeLink className={styles.add} />
-                    )}
-                    <AppMenu desktop />
+                    <div className={styles.profile}>
+                        {(pathname === AppRoute.Home || pathname === AppRoute.Sections) && <ThemeButton />}
+                        <AppMenu desktop />
+                    </div>
                 </>,
                 bar
             )}
             <aside id="desktop-library" data-expanded={expanded} className={styles.side}>
+                {!hasAction && pathname !== AppRoute.AddRecipe && <AddRecipeLink compact={!expanded} />}
                 <nav aria-label={t("library")}>
                     {links.map(({ to, icon: Icon, label, target, active }) => (
                         <NavLink
@@ -81,12 +87,31 @@ export function SideNav({ hasAction }: SideNavProps) {
                         >
                             <Icon aria-hidden />
                             {expanded && label}
+                            {expanded && target === "home" && user && <small>{user.recipeCount}</small>}
                         </NavLink>
                     ))}
                 </nav>
                 {expanded && <CategoryLinks search={pathname === AppRoute.Home ? params : undefined} />}
             </aside>
         </>
+    );
+}
+
+function ThemeButton() {
+    const { t } = useTranslation("settings");
+    const { mutate } = useUpdateSettings();
+
+    const toggle = () => {
+        const theme = getTheme() === "dark" ? "light" : "dark";
+        setTheme(theme);
+        mutate({ theme });
+    };
+
+    return (
+        <button type="button" className={styles.theme} onClick={toggle} aria-label={t("appearance.title")}>
+            <SunIcon aria-hidden />
+            <MoonIcon aria-hidden />
+        </button>
     );
 }
 

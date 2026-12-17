@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Tag } from '@recipe/common';
 
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
+import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { Input } from '@/shared/ui/Input';
 
 import { useCreateTag, useRenameTag, useTags } from '../../hooks';
@@ -14,7 +15,8 @@ interface TagFormProps {
     tag?: Tag | null;
     // Получает созданный или изменённый тег
     onSuccess: (tag: Tag) => void;
-    onCancel: () => void;
+    inline?: boolean;
+    onCancel?: () => void;
 }
 
 const TagForm = (props: TagFormProps) => {
@@ -44,14 +46,40 @@ const TagForm = (props: TagFormProps) => {
         // Форма может стоять в шторке внутри формы рецепта: React поднимает submit через портал,
         // и без этого вместе с категорией сохранился бы рецепт
         event.stopPropagation();
-        if (!trimmedName || isDuplicate) return;
+        if (!trimmedName || isDuplicate || isPending) return;
 
         if (tag) {
             rename({ id: tag.id, name: trimmedName }, { onSuccess });
         } else {
-            create(trimmedName, { onSuccess });
+            create(trimmedName, {
+                onSuccess: created => {
+                    setName('');
+                    onSuccess(created);
+                },
+            });
         }
     };
+
+    if (props.inline) {
+        return (
+            <form className={styles.inline} onSubmit={handleSubmit}>
+                <div className={styles.entry}>
+                    <span aria-hidden>#</span>
+                    <input
+                        aria-label={t('tags.form.name')}
+                        placeholder={t('tags.form.name')}
+                        value={name}
+                        disabled={isPending}
+                        onChange={event => setName(event.target.value)}
+                    />
+                    <button type="submit" disabled={!trimmedName || isDuplicate || isPending}>
+                        {t('create.action')} <span aria-hidden>→</span>
+                    </button>
+                </div>
+                {error && <ErrorMessage message={error} />}
+            </form>
+        );
+    }
 
     return (
         <form className={styles.form} onSubmit={handleSubmit}>

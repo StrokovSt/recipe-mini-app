@@ -1,4 +1,10 @@
 {
+    "sorting": "Sırala",
+    "recent": "En yeni",
+    "time": "Süre",
+    "name": "A–Z",
+    "pasteLink": "Tarif bağlantısını yapıştırın",
+    "importLink": "İçe aktar",
     "empty": {
         "title": "Henüz tarif yok",
         "text": "Herhangi bir siteden veya Pinterest’ten bir tarif bağlantısı yapıştırın, yapay zekâ onu malzemelere ve adımlara ayırır.",
@@ -13,6 +19,8 @@
     "categories": "Kategoriler",
     "tags": "Etiketler",
     "cookbook": "Tarif defteri",
+    "inBook": "Defterde",
+    "found": "Sonuçlar",
     "searchCookbook": "Tarif defterinde ara",
     "allRecipes": "Tüm tarifler",
     "recipeCount": "{{count}} tarif",

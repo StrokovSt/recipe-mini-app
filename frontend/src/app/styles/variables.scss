@@ -85,7 +85,8 @@
     --size-search-height: var(--size-menu-button);
 
     // Высота общей шапки: кнопка меню + отступы сверху и снизу + нижняя граница
-    --size-page-header: calc(var(--size-menu-button) + var(--space-5) + 1px);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --size-page-header: calc(var(--size-menu-button) + 23px + var(--safe-top));
     --size-brush-rule: 7px; /* сухой росчерк под временем и порциями карточки */
     --size-focus-ring: 2px; /* обводка элемента гуашью при фокусе с клавиатуры */
     --size-brush-bleed: 8px; /* мазок под фото карточки выходит за обёртку фото, чуть дальше края карточки */
@@ -104,7 +105,7 @@
 
     // Высота футера: отступ сверху + плашка навигации (круглая «+», отступы и рамка) + отступ снизу.
     // Футер лежит поверх main, и снизу страницы столько места, чтобы последнее не пряталось под ним
-    --size-page-footer: calc(var(--space-6) + var(--size-nav-action) + 2 * var(--space-2) + 2px + var(--space-3));
+    --size-page-footer: calc(var(--space-6) + var(--size-nav-action) + 2 * var(--space-2) + 2px + var(--space-3) + env(safe-area-inset-bottom));
     --size-nav-icon-stroke: 2.25; /* толщина линий иконок нижнего меню */
     --size-petal: 20px; /* лепесток, вылетающий из «+» */
     --size-avatar: 40px;
@@ -311,9 +312,15 @@
 // На планшете над заголовками внутренних страниц остаётся общая навигация.
 @include media.tablet {
     :root {
-        --size-tablet-nav: 76px;
+        --size-tablet-nav: calc(76px + var(--safe-top));
         --size-page-header: calc(var(--size-tablet-nav) + var(--size-menu-button) + 2 * var(--space-3) + 1px);
-        --size-page-footer: 0px;
+        --size-page-footer: env(safe-area-inset-bottom);
+    }
+}
+
+@media (media.$tablet <= width < media.$desktop) {
+    :root {
+        --space-page: var(--space-6);
     }
 }
 

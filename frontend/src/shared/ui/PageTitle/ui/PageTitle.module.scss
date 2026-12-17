@@ -20,22 +20,12 @@
 }
 
 .row[data-inline="true"] {
-    display: grid;
-    grid-template-columns: auto minmax(24px, 1fr) auto;
-    gap: var(--space-5);
-    padding-block: 2px 6px;
+    flex-wrap: wrap;
+    min-height: 46px;
+    padding: 0;
     border: none;
 
-    &::after {
-        content: "";
-        grid-column: 2;
-        grid-row: 1;
-        height: 1px;
-        background: linear-gradient(to right, var(--color-brand-rule), var(--color-border));
-        opacity: 0.7;
-    }
-
-    > div {
+    > div:first-child {
         display: flex;
         flex-wrap: wrap;
         align-items: center;

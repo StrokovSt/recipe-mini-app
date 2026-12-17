@@ -1,4 +1,7 @@
 {
+    "all": "全部",
+    "used": "有食谱",
+    "unused": "无食谱",
     "breadcrumbs": "版块路径",
     "tabs": {
         "categories": "分类",

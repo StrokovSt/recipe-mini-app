@@ -1,7 +1,8 @@
 import { getTelegram } from "@/shared/lib/telegram";
 
 // Делится ссылкой: в Telegram открывает выбор чата, в браузере — системное меню «Поделиться»,
-// а где его нет, копирует ссылку. "copied" — скопировали, стоит показать подсказку
+// а где его нет, копирует ссылку. "copied" — скопировали, стоит показать подсказку.
+// Ошибка — браузер не дал открыть меню или скопировать (например, нажатие было слишком давно)
 export const shareLink = async (url: string, text: string): Promise<"shared" | "copied"> => {
     const telegram = getTelegram();
     if (telegram?.initData) {
@@ -11,7 +12,9 @@ export const shareLink = async (url: string, text: string): Promise<"shared" | "
 
     if (navigator.share) {
         // Закрыл меню, ничего не выбрав, — это не ошибка
-        await navigator.share({ title: text, url }).catch(() => undefined);
+        await navigator.share({ title: text, url }).catch((error: unknown) => {
+            if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+        });
         return "shared";
     }
 

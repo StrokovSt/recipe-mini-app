@@ -1,20 +1,57 @@
 .add {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding-inline: var(--space-4);
-    border-radius: 10px;
-    background: var(--color-active);
-    color: var(--color-active-text);
-    font: 600 15px / 22px var(--font-family-ui);
-    white-space: nowrap;
+    --sheet: #352c26;
+    --ink: #fff2da;
 
-    svg {
-        width: 18px;
-        height: 18px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 50px;
+    padding: 8px 12px 8px 9px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--sheet);
+    color: var(--ink);
+    font: 600 15px / 20px var(--font-family-header);
+    overflow-wrap: anywhere;
+    transition: box-shadow var(--transition-base);
+
+    [data-theme="dark"] & {
+        --sheet: #ede2ce;
+        --ink: #39291e;
     }
 
-    &:hover { background: var(--color-active-hover); }
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background: url("@/shared/assets/images/textures/paper-soft.webp") center / var(--size-paper-texture);
+        opacity: 0.1;
+    }
+
+    svg {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        padding: 5px;
+        border-radius: 6px;
+        background: #ce4f38;
+        color: #fffaf0;
+    }
+
+    &[data-compact-link="true"] {
+        justify-content: center;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    &:hover, &:focus-visible {
+        box-shadow: 0 0 0 2px var(--color-active);
+
+        svg { background: #b83d2a; }
+    }
 }

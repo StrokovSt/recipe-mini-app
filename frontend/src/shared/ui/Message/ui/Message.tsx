@@ -1,7 +1,9 @@
 import clsx from "clsx";
 import { type ReactNode } from "react";
 
-import { MESSAGE_ILLUSTRATIONS, type MessageIllustration } from "../config/illustrations";
+import { RecipeCat } from "@/shared/ui/RecipeCat";
+
+import type { MessageIllustration } from "../config/illustrations";
 
 import styles from "./Message.module.scss";
 
@@ -23,7 +25,7 @@ export function Message(props: MessageProps) {
     return (
         <div className={clsx(styles.message, illustration && styles.illustrated)}>
             <div className={styles.panel}>
-                {illustration && <img className={styles.image} src={MESSAGE_ILLUSTRATIONS[illustration]} alt="" />}
+                {illustration && <RecipeCat className={styles.image} scene={illustration} />}
                 <div className={styles.body}>
                     <h2 className={styles.title}>{title}</h2>
                     {text && <p className={styles.text}>{text}</p>}

@@ -82,7 +82,7 @@ const RECIPES = TITLES.map(([title, categoryId], index) => ({
     updatedAt: "2026-10-20T10:00:00Z",
 }));
 
-const ME = { id: "u", plan: "FREE", recipeLimit: 50, recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null, animations: false };
+const ME = { id: "u", plan: "FREE", recipeLimit: 50, recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null };
 
 const DRAFT = { id: "d1", title: "Том ям", origin: "ai", source: "other", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
 
@@ -97,7 +97,7 @@ const cover = (index: number) => `<svg xmlns="http://www.w3.org/2000/svg" width=
 const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-export const mockApi = async (page: Page) => {
+export const mockApi = async (page: Page, { animations = false } = {}) => {
     // Только запросы к серверу: исходники вроде /src/shared/api/index.ts отдаёт Vite
     await page.route((url) => url.pathname.startsWith("/api/"), (route) => {
         const url = new URL(route.request().url());
@@ -106,7 +106,7 @@ export const mockApi = async (page: Page) => {
         const image = path.match(/^\/api\/img\/(\d+)\.svg$/);
         if (image) return route.fulfill({ contentType: "image/svg+xml", body: cover(Number(image[1])) });
 
-        if (path === "/api/me") return json(route, ME);
+        if (path === "/api/me") return json(route, { ...ME, animations });
         if (path === "/api/categories") return json(route, CATEGORIES);
         if (path === "/api/tags") return json(route, TAGS);
         if (path === "/api/drafts") return json(route, [DRAFT]);

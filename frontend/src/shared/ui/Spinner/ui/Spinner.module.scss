@@ -56,3 +56,31 @@
 .xl {
     width: var(--size-loader-xl);
 }
+
+// Верхний правый край латунной оправы.
+.shine {
+    position: absolute;
+    top: 26%;
+    left: 55%;
+    width: 9%;
+    aspect-ratio: 1;
+    clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 38%);
+    background: radial-gradient(circle, #fffcec 15%, #edb859 65%);
+    opacity: 0;
+}
+
+[data-animations="on"] video[data-lens-up] + .shine {
+    animation: shine 0.72s ease-in-out;
+}
+
+@keyframes shine {
+    0%, 100% {
+        opacity: 0;
+        transform: scale(0.2) rotate(-20deg);
+    }
+
+    42% {
+        opacity: 1;
+        transform: scale(1) rotate(8deg);
+    }
+}

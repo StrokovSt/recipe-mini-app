@@ -1,12 +1,13 @@
 import { Prisma } from "@prisma/client";
 import { NextFunction, Request, Response, Router } from "express";
 
-import { IngredientGroup, MediaInput, RecipeStep, searchRecipes } from "@recipe/common";
+import { IngredientGroup, RecipeStep, searchRecipes } from "@recipe/common";
 
 import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
-import { publishRecipeToTelegraph } from "../services/telegraph";
+import { createRecipePage, publishRecipeToTelegraph } from "../services/telegraph";
+import { getRecipeLanguage } from "../services/user";
 import { getFallbackCategory } from "../services/userDefaults";
 import { createRecipeSchema, updateRecipeSchema } from "../validation/recipe";
 
@@ -186,32 +187,6 @@ router.post("/", checkRecipeLimit, async (req: Request, res: Response, next: Nex
             await prisma.draft.deleteMany({ where: { id: draftId, userId } });
         }
 
-        publishRecipeToTelegraph({
-            title,
-            description,
-            ingredients,
-            steps,
-            prepTime,
-            cookTime,
-            servings,
-            calories,
-            protein,
-            fat,
-            carbs,
-            media: recipe.media as MediaInput[],
-            sourceUrl,
-        })
-        .then(async (telegraphUrl) => {
-            console.log("Telegraph published:", telegraphUrl);
-            await prisma.recipe.update({
-                where: { id: recipe.id },
-                data: { telegraphUrl },
-            });
-        })
-        .catch((err) => {
-            console.error("Telegraph publish error:", err.message);
-        });
-
         res.status(201).json(parseRecipe(recipe));
     } catch (error) {
         next(error);
@@ -276,18 +251,50 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
         });
         const recipe = parseRecipe(updated);
 
-        // Telegraph-страница (ей делятся) обновляется в фоне, как и создаётся
-        publishRecipeToTelegraph({ ...recipe, media: recipe.media as MediaInput[] }, recipe.telegraphUrl)
-            .then(async (telegraphUrl) => {
-                if (telegraphUrl === recipe.telegraphUrl) return;
-                await prisma.recipe.update({ where: { id }, data: { telegraphUrl } });
-            })
-            .catch((err) => {
-                console.error("Telegraph update error:", err.message);
-            });
+        // Рецептом уже поделились — его Telegraph-страница обновляется в фоне, ссылка остаётся прежней.
+        // Не делились — ничего не публикуем: страница появится при первом «Поделиться»
+        if (recipe.telegraphUrl) {
+            const pageUrl = recipe.telegraphUrl;
+
+            getRecipeLanguage(userId, req.get("accept-language"))
+                .then((language) => publishRecipeToTelegraph(recipe, language, pageUrl))
+                .catch((err) => {
+                    console.error("Telegraph update error:", err instanceof Error ? err.message : err);
+                });
+        }
 
         res.json(recipe);
     } catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/recipes/:id/share — ссылка на публичную Telegraph-страницу рецепта, чтобы им поделиться.
+// Страница создаётся при первом запросе, дальше отдаётся та же ссылка
+router.post("/:id/share", validateId, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.userId as string;
+        const recipe = await prisma.recipe.findFirst({
+            where: { id: req.params.id as string, userId },
+            include: RECIPE_INCLUDE,
+        });
+
+        if (!recipe) {
+            res.status(404).json({ error: "Рецепт не найден" });
+            return;
+        }
+
+        if (recipe.telegraphUrl) {
+            res.json({ telegraphUrl: recipe.telegraphUrl });
+            return;
+        }
+
+        const language = await getRecipeLanguage(userId, req.get("accept-language"));
+        const telegraphUrl = await createRecipePage(recipe.id, parseRecipe(recipe), language);
+
+        res.json({ telegraphUrl });
+    }
+    catch (error) {
         next(error);
     }
 });

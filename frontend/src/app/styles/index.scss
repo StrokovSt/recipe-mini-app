@@ -184,7 +184,7 @@ button, input, textarea, select {
     position: relative;
     display: grid;
     width: 100vw;
-    width: 100dvw;
+    width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right));
     max-width: var(--size-app-max-width);
     height: 100%;
     min-height: 100vh;

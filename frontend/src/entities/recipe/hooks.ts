@@ -118,6 +118,21 @@ export function useDeleteRecipe() {
     });
 }
 
+// Ссылка «Поделиться»: страница появилась — кладём её в рецепт и списки, второе нажатие уже без запроса
+export function useShareRecipe() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (id: string) => recipeApi.share(id),
+        onSuccess: ({ telegraphUrl }, id) => {
+            const withUrl = (recipe: Recipe) => (recipe.id === id ? { ...recipe, telegraphUrl } : recipe);
+
+            updateRecipeLists(queryClient, (recipes) => recipes.map(withUrl));
+            queryClient.setQueryData<Recipe>(RECIPE_KEYS.detail(id), (recipe) => recipe && withUrl(recipe));
+        },
+    });
+}
+
 export function useUploadMedia() {
     return useMutation({
         mutationFn: (file: File) => recipeApi.uploadMedia(file),

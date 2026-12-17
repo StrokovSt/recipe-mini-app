@@ -1,55 +1,64 @@
-import { m } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import catThinking from "@/shared/assets/images/messages/cat-thinking.webp";
-import seal from "@/shared/assets/images/seal.webp";
-import { TAB_HIDDEN, TAB_VISIBLE, TRANSITION_PAGE } from "@/shared/config/animation";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { RegularButton } from "@/shared/ui/Buttons";
 
 import styles from "./SectionsLayout.module.scss";
 
-interface SectionsLayoutProps {
-    // Сетка категорий или тегов
-    children: ReactNode;
-    // Блок справа на компьютере: зовёт создать категорию или тег
-    createTitle: string;
-    createText: string;
-    onCreate: () => void;
+export interface SectionTabProps {
+    onlyUsed: boolean;
+    onCreated: () => void;
 }
 
-// Компьютер: сетка слева, справа блок «Создать» на всю высоту сетки, под сеткой атмосферная фраза на её ширину. Телефон и планшет: только сетка
-export const SectionsLayout = (props: SectionsLayoutProps) => {
-    const { children, createTitle, createText, onCreate } = props;
+interface SectionsLayoutProps<T> {
+    items: T[];
+    onlyUsed: boolean;
+    listClass: string;
+    addTile: ReactNode;
+    create: (done: () => void) => ReactNode;
+    onCreated: () => void;
+    render: (item: T, index: number) => ReactNode;
+}
+
+export function SectionsLayout<T extends { recipeCount?: number }>({
+    items, onlyUsed, listClass, addTile, create, onCreated, render,
+}: SectionsLayoutProps<T>) {
     const { t } = useTranslation("sections");
     const mode = useLayoutMode();
-    const isDesktop = mode === "desktop" || mode === "wide";
+    const [collapsed, setCollapsed] = useState(false);
 
-    if (!isDesktop) return children;
+    if (mode === "phone" || mode === "tablet") {
+        return <div className={listClass}>{addTile}{items.map(render)}</div>;
+    }
+
+    const entries = items.map((item, index) => ({ item, index }));
+    const used = entries.filter(({ item }) => (item.recipeCount ?? 0) > 0);
+    const unused = entries.filter(({ item }) => !item.recipeCount);
 
     return (
-        <div className={styles.layout}>
-            {/* При смене вкладки проявляется только сетка, остальное стоит на месте */}
-            <m.div className={styles.list} initial={TAB_HIDDEN} animate={TAB_VISIBLE} transition={TRANSITION_PAGE}>
-                {children}
-            </m.div>
-            <p className={styles.quote}>
-                <img className={styles.seal} src={seal} alt="" />
-                {t("quote")}
-            </p>
-
-            <aside className={styles.aside}>
-                {/* Содержимое по центру видимой части блока: при длинной сетке едет вместе с прокруткой */}
-                <div className={styles.asideContent}>
-                    <img className={styles.picture} src={catThinking} alt="" />
-                    <div className={styles.copy}>
-                        <h2 className={styles.title}>{createTitle}</h2>
-                        <p className={styles.text}>{createText}</p>
-                        <RegularButton type="button" className={styles.create} label={t("create.action")} onClick={onCreate} />
-                    </div>
-                </div>
-            </aside>
-        </div>
+        <>
+            {create(() => {
+                setCollapsed(false);
+                onCreated();
+            })}
+            {(used.length > 0 || onlyUsed || !items.length) && (
+                <section>
+                    <h2 className={styles.label}>{t("used")} <span>{used.length}</span></h2>
+                    <div className={listClass}>{used.map(({ item, index }) => render(item, index))}</div>
+                    {!used.length && <p className={styles.empty}>{t("categories.noRecipes")}</p>}
+                </section>
+            )}
+            {!onlyUsed && unused.length > 0 && (
+                <section className={styles.unused}>
+                    <h2 className={styles.label}>
+                        <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+                            {t("unused")} <span>{unused.length}</span>
+                            <svg viewBox="0 0 16 16" aria-hidden><path d="m3 10 5-5 5 5" /></svg>
+                        </button>
+                    </h2>
+                    {!collapsed && <div className={listClass}>{unused.map(({ item, index }) => render(item, index))}</div>}
+                </section>
+            )}
+        </>
     );
-};
+}
