@@ -178,38 +178,87 @@ export function extractText(html: string): string {
     return article ?? page;
 }
 
-// pageUrl нужен для относительных ссылок: «//site.com/img.jpg», «/img.jpg»
+// Узлы разметки schema.org: верхний уровень, массивы и @graph (WordPress)
+function collectNodes(items: unknown[], nodes: JsonLdNode[] = []): JsonLdNode[] {
+    for (const item of items.flatMap((entry) => asArray(entry))) {
+        if (!item || typeof item !== "object") continue;
+
+        const node = item as JsonLdNode;
+        nodes.push(node);
+        collectNodes(asArray(node["@graph"]), nodes);
+    }
+
+    return nodes;
+}
+
+// Логотипы, аватары авторов и отдельные картинки (до нужных доходим по ссылке {"@id"}) — не обложка рецепта
+const SKIPPED_TYPES = ["Organization", "Corporation", "Person", "WebSite", "Brand", "ImageObject", "BreadcrumbList"];
+
+// Ссылки из поля картинки или видео: строка, массив, ImageObject/VideoObject с url или contentUrl
+// или ссылка {"@id": "…#primaryimage"} на узел из @graph
+const toUrls = (value: unknown, byId: Map<string, JsonLdNode>, depth = 0): string[] =>
+    asArray(value).flatMap((item) => {
+        if (typeof item === "string") return [item];
+        if (!item || typeof item !== "object" || depth > 2) return [];
+
+        const node = item as JsonLdNode;
+        const own = [node.url, node.contentUrl].filter((url): url is string => typeof url === "string");
+        const linked = typeof node["@id"] === "string" ? byId.get(node["@id"]) : undefined;
+
+        return own.length || !linked || linked === node ? own : toUrls(linked, byId, depth + 1);
+    });
+
+// В <video> играют только файлы. Ролики YouTube и плееры сайтов (страница, embed, m3u8) видео рецепта не годятся
+const isVideoFile = (url: string) => /\.(mp4|webm|mov|m4v)$/i.test(new URL(url).pathname);
+
+// Медиа узла: картинки из image и thumbnailUrl, видео из contentUrl (сам VideoObject) и video (VideoObject в рецепте)
+function addNodeMedia(node: JsonLdNode, byId: Map<string, JsonLdNode>, add: (value: string, type: MediaType) => void) {
+    const videos = [node.video, ...(isType(node, "VideoObject") ? [node.contentUrl] : [])];
+
+    toUrls(node.image, byId).forEach((url) => add(url, "image"));
+    toUrls(node.thumbnailUrl, byId).forEach((url) => add(url, "image"));
+    videos.forEach((video) => {
+        toUrls(video, byId).forEach((url) => add(url, "video"));
+        // Обложка ролика — запасная картинка
+        asArray(video).forEach((item) => {
+            if (item && typeof item === "object") toUrls((item as JsonLdNode).thumbnailUrl, byId).forEach((url) => add(url, "image"));
+        });
+    });
+}
+
+// Фото и видео страницы, лучшие первыми: из рецепта в разметке, из остальной разметки (статья, страница, ролик),
+// потом og:image и og:video. pageUrl нужен для относительных ссылок: «//site.com/img.jpg», «/img.jpg»
 export function extractMedia(html: string, pageUrl: string): MediaItem[] {
     const $ = cheerio.load(html);
     const media: MediaItem[] = [];
     const seen = new Set<string>();
 
     const add = (value: string, type: MediaType) => {
-        const url = toAbsoluteUrl(value, pageUrl);
-        if (url && !seen.has(url)) {
+        const url = toAbsoluteUrl(value.trim(), pageUrl);
+        if (!url || seen.has(url) || !/^https?:$/.test(new URL(url).protocol)) return;
+        if (type === "video" && !isVideoFile(url)) return;
+
         seen.add(url);
         media.push({ url, type });
-        }
     };
 
-    // Из JSON-LD — самое качественное медиа
-    const jsonLdItems = extractJsonLd(html);
-    for (const item of jsonLdItems) {
-        if (item.contentUrl) add(item.contentUrl, "video");
-        if (item.thumbnailUrl) add(item.thumbnailUrl, "image");
-        if (item.image) add(item.image, "image");
-    }
+    const nodes = collectNodes(extractJsonLd(html));
+    const byId = new Map(nodes.filter((node) => typeof node["@id"] === "string").map((node) => [node["@id"] as string, node]));
+    const recipes = nodes.filter((node) => isType(node, "Recipe"));
+    const others = nodes.filter((node) => !isType(node, "Recipe") && !SKIPPED_TYPES.some((type) => isType(node, type)));
 
-    // Fallback только если JSON-LD ничего не дал
-    if (media.length === 0) {
-        const ogVideo = $('meta[property="og:video"]').attr("content");
-        const ogImage = $('meta[property="og:image"]').attr("content");
-        const twitterImage = $('meta[name="twitter:image"]').attr("content");
+    [...recipes, ...others].forEach((node) => addNodeMedia(node, byId, add));
 
-        if (ogVideo) add(ogVideo, "video");
+    // Разметка не дала картинки или видео — берём из мета-тегов для соцсетей
+    const ogImage = $('meta[property="og:image"]').attr("content");
+    const twitterImage = $('meta[name="twitter:image"]').attr("content");
+    const ogVideo = $('meta[property="og:video"]').attr("content");
+
+    if (!media.some((item) => item.type === "image")) {
         if (ogImage) add(ogImage, "image");
         if (twitterImage) add(twitterImage, "image");
     }
+    if (ogVideo && !media.some((item) => item.type === "video")) add(ogVideo, "video");
 
     return media;
 }

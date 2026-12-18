@@ -3,6 +3,7 @@ import { NextFunction, Request, Response, Router } from "express";
 
 import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
+import { cleanUpFiles, collectFileUrls } from "../services/media";
 import { createDraftSchema, updateDraftSchema } from "../validation/draft";
 
 const router = Router();
@@ -116,12 +117,14 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
     }
 });
 
-// DELETE /api/drafts/:id
+// DELETE /api/drafts/:id — вместе с фото, которые больше нигде не нужны
 router.delete("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await prisma.draft.deleteMany({
-            where: { id: req.params.id as string, userId: req.userId },
-        });
+        const where = { id: req.params.id as string, userId: req.userId };
+        const draft = await prisma.draft.findFirst({ where, select: { data: true } });
+
+        await prisma.draft.deleteMany({ where });
+        if (draft) cleanUpFiles(collectFileUrls(draft.data));
 
         res.json({ ok: true });
     }

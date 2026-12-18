@@ -3,7 +3,7 @@ import axios from "axios";
 
 import { ErrorCode, type Ingredient, type IngredientGroup, UNIT_CODES, type UnitCode } from "@recipe/common";
 
-import cloudinary from "../api/cloudinary";
+import cloudinary, { LIMIT_IMAGE_SIZE, UPLOAD_FOLDER } from "../api/cloudinary";
 import { generateJson, isBadRequest, STRONG_MODEL, toVideoPart } from "../api/gemeni";
 import { ImportError, isImportError } from "../lib/importError";
 import prisma from "../lib/prisma";
@@ -282,13 +282,13 @@ async function downloadFile(url: string) {
     return { base64: Buffer.from(data).toString("base64"), mimeType };
 }
 
-// Обложку с чужого сайта перезаливаем в Cloudinary: чужую ссылку могут удалить или заблокировать.
+// Обложку с чужого сайта перезаливаем в Cloudinary (уменьшив до 1600 px): чужую ссылку могут удалить или заблокировать.
 // Не получилось — оставляем исходную ссылку
 async function storeImage(url: string | null) {
     if (!url) return null;
 
     try {
-        const result = await cloudinary.uploader.upload(url, { folder: "recipes" });
+        const result = await cloudinary.uploader.upload(url, { folder: UPLOAD_FOLDER, transformation: [LIMIT_IMAGE_SIZE] });
         return result.secure_url;
     } catch (error) {
         console.warn("Не удалось перезалить обложку:", error instanceof Error ? error.message : error);

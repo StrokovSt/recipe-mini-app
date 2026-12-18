@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import type { AuthProvider } from "@recipe/common";
 
 import prisma from "../lib/prisma";
+import { cleanUpFiles, findUserFileUrls } from "./media";
 
 // Пользователь Телеграма из initData. У бота есть только id
 export interface TelegramUser {
@@ -81,13 +82,16 @@ export async function unlinkProvider(userId: string, provider: AuthProvider): Pr
     return true;
 }
 
-// Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа
-export function deleteUserData(userId: string) {
+// Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа, а потом и фото в Cloudinary
+export async function deleteUserData(userId: string) {
     telegramUserIds.forEach((id, accountId) => {
         if (id === userId) telegramUserIds.delete(accountId);
     });
 
-    return prisma.$transaction([
+    // Ссылки на фото собираем до удаления: после него их уже не найти
+    const fileUrls = await findUserFileUrls(userId);
+
+    await prisma.$transaction([
         prisma.recipe.deleteMany({ where: { userId } }),
         prisma.category.deleteMany({ where: { userId } }),
         prisma.tag.deleteMany({ where: { userId } }),
@@ -95,4 +99,6 @@ export function deleteUserData(userId: string) {
         prisma.recipeImport.deleteMany({ where: { userId } }),
         prisma.user.delete({ where: { id: userId } }),
     ]);
+
+    cleanUpFiles(fileUrls);
 }

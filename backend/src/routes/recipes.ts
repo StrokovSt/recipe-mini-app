@@ -6,6 +6,7 @@ import { IngredientGroup, RecipeStep, searchRecipes } from "@recipe/common";
 import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
+import { cleanUpFiles, collectFileUrls } from "../services/media";
 import { createRecipePage, publishRecipeToTelegraph } from "../services/telegraph";
 import { getRecipeLanguage } from "../services/user";
 import { getFallbackCategory } from "../services/userDefaults";
@@ -27,6 +28,9 @@ const RECIPE_INCLUDE = {
     media: { orderBy: { order: "asc" } },
     tags: { include: { tag: true } },
 } as const;
+
+// Где у рецепта ссылки на фото: обложка и видео в media, фото шагов в steps
+const RECIPE_FILES_SELECT = { steps: true, media: { select: { url: true } } } as const;
 
 // GET /api/recipes?categoryId=xxx&tagIds=xxx,yyy&search=карб
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
@@ -184,7 +188,10 @@ router.post("/", checkRecipeLimit, async (req: Request, res: Response, next: Nex
         });
 
         if (draftId) {
+            const draft = await prisma.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } });
             await prisma.draft.deleteMany({ where: { id: draftId, userId } });
+            // Фото, которые убрали из формы перед сохранением, больше не нужны
+            if (draft) cleanUpFiles(collectFileUrls(draft.data));
         }
 
         res.status(201).json(parseRecipe(recipe));
@@ -209,7 +216,7 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
         const id = req.params.id as string;
         const { title, description, categoryId, ingredients, steps, prepTime, cookTime, servings, calories, protein, fat, carbs, media, tags } = parsed.data;
 
-        const existing = await prisma.recipe.findFirst({ where: { id, userId }, select: { id: true } });
+        const existing = await prisma.recipe.findFirst({ where: { id, userId }, select: RECIPE_FILES_SELECT });
 
         if (!existing) {
             res.status(404).json({ error: "Рецепт не найден" });
@@ -250,6 +257,11 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
             include: RECIPE_INCLUDE,
         });
         const recipe = parseRecipe(updated);
+
+        // Фото, которые убрали из рецепта или заменили другими
+        const keptUrls = new Set(collectFileUrls([updated.media, updated.steps]));
+        cleanUpFiles(collectFileUrls([existing.media, existing.steps]).filter((url) => !keptUrls.has(url)));
+
 
         // Рецептом уже поделились — его Telegraph-страница обновляется в фоне, ссылка остаётся прежней.
         // Не делились — ничего не публикуем: страница появится при первом «Поделиться»
@@ -299,15 +311,14 @@ router.post("/:id/share", validateId, async (req: Request, res: Response, next: 
     }
 });
 
-// DELETE /api/recipes/:id
+// DELETE /api/recipes/:id — вместе с фото, которые больше нигде не нужны
 router.delete("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await prisma.recipe.deleteMany({
-            where: {
-                id: req.params.id as string,
-                userId: req.userId,
-            },
-        });
+        const where = { id: req.params.id as string, userId: req.userId };
+        const recipe = await prisma.recipe.findFirst({ where, select: RECIPE_FILES_SELECT });
+
+        await prisma.recipe.deleteMany({ where });
+        if (recipe) cleanUpFiles(collectFileUrls(recipe));
 
         res.json({ ok: true });    
     } 

@@ -90,7 +90,7 @@ router.delete("/providers/:provider", async (req: Request, res: Response, next: 
     }
 });
 
-// DELETE /api/me — удалить аккаунт со всеми рецептами. Фото в Cloudinary пока остаются, как и при удалении рецепта
+// DELETE /api/me — удалить аккаунт со всеми рецептами и их фото
 router.delete("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         await deleteUserData(req.userId as string);
