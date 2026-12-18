@@ -114,7 +114,10 @@
         "done": "Tarif tanındı",
         "failed": "Tarif tanınamadı",
         "open": "Aç",
-        "loading": "Tarif tanınıyor…"
+        "loading": "Tarif tanınıyor…",
+        "photoSource": "Fotoğraf",
+        "retry": "Tekrar dene",
+        "dismiss": "Kapat"
     },
     "drafts": {
         "title": "Taslaklar",

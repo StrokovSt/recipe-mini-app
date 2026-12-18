@@ -6,7 +6,7 @@ import prisma from "../lib/prisma";
 import { parseLimiter } from "../middleware/rateLimit";
 import { requireAi } from "../middleware/requireAi";
 import { validateId } from "../middleware/validate";
-import { IMPORT_SELECT, IMPORT_SUMMARY_SELECT, startImport, waitForImport } from "../services/imports";
+import { failStaleImports, IMPORT_SELECT, IMPORT_SUMMARY_SELECT, startImport, waitForImport } from "../services/imports";
 import { getRecipeLanguage } from "../services/user";
 import { createImportSchema } from "../validation/import";
 
@@ -18,6 +18,7 @@ const MAX_WAIT_SECONDS = 25;
 // GET /api/imports — импорты, которые приложение ещё не забрало: идут, готовы или с ошибкой
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
+        await failStaleImports(req.userId as string);
         const imports = await prisma.recipeImport.findMany({
             where: { userId: req.userId, claimedAt: null },
             select: IMPORT_SUMMARY_SELECT,
@@ -75,15 +76,16 @@ router.get("/:id", validateId, async (req: Request, res: Response, next: NextFun
     }
 });
 
-// POST /api/imports/:id/claim — результат забран в черновик (или ошибка закрыта): из списка импорт пропадает
+// POST /api/imports/:id/claim — результат забран в черновик (или ошибка закрыта): из списка импорт пропадает.
+// claimed: true только тому, кто забрал первым. Так две вкладки или два устройства не создадут два черновика
 router.post("/:id/claim", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await prisma.recipeImport.updateMany({
+        const { count } = await prisma.recipeImport.updateMany({
             where: { id: req.params.id as string, userId: req.userId, claimedAt: null, status: { not: "pending" } },
             data: { claimedAt: new Date() },
         });
 
-        res.json({ ok: true });
+        res.json({ ok: true, claimed: count > 0 });
     }
     catch (error) {
         next(error);

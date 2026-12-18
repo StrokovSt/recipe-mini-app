@@ -1,7 +1,7 @@
 import "dotenv/config";
 
 import { AsyncLocalStorage } from "node:async_hooks";
-import { ApiError, FileState, type GenerateContentConfig, GoogleGenAI, MediaResolution, type Part, type Schema } from "@google/genai";
+import { ApiError, FileState, type GenerateContentConfig, GoogleGenAI, MediaResolution, type Part, type Schema, type ThinkingConfig, ThinkingLevel } from "@google/genai";
 
 import { ErrorCode } from "@recipe/common";
 
@@ -14,11 +14,13 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, apiVersion: "v
 export const FAST_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite";
 export const STRONG_MODEL = process.env.GEMINI_STRONG_MODEL ?? "gemini-2.5-flash";
 
-// Один запрос к ИИ: модель и токены на входе и выходе (с «размышлениями»)
+// Один запрос к ИИ: что распознавали, модель, токены на входе и выходе (с «размышлениями») и сколько он шёл
 export interface UsageEntry {
+    step: string;
     model: string;
     input: number;
     output: number;
+    ms: number;
 }
 
 // Расход текущего импорта: всё, что вызвано внутри usageStorage.run(список, …), записывается в этот список
@@ -26,6 +28,22 @@ export const usageStorage = new AsyncLocalStorage<UsageEntry[]>();
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 2000;
+
+// Без предела запрос к Gemini может висеть бесконечно, а с ним и импорт («распознаётся» навсегда).
+// Видео модель смотрит дольше, поэтому ему больше времени. Оборванный по времени запрос повторяем один раз
+const TEXT_TIMEOUT = 60_000;
+const VIDEO_TIMEOUT = 150_000;
+const TIMEOUT_RETRIES = 2;
+
+// «Размышления» модели. Для разбора рецепта много думать не нужно, а с ними сильная модель отвечает в разы дольше.
+// 2.5: лёгкая модель по умолчанию не думает, у flash ограничиваем бюджет. 3.x: низкий уровень
+function thinkingFor(model: string): ThinkingConfig | undefined {
+    if (model.startsWith("gemini-2.5-flash") && !model.includes("lite")) return { thinkingBudget: 1024 };
+    if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: ThinkingLevel.LOW };
+    return undefined;
+}
+
+const isTimeout = (error: unknown) => error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -69,35 +87,59 @@ interface GenerateOptions {
     model?: string;
     // Видео в низком разрешении: рецепту хватает, а токенов в ~4 раза меньше
     lowResolution?: boolean;
+    // Что это за запрос: в расходе импорта видно, на каком шаге ушло время
+    step?: string;
 }
 
-// Запрос к Gemini с ответом в JSON по схеме. 503 повторяем. Квота и недоступность ИИ — ошибки с кодом
-export async function generateJson<T>({ parts, schema, model = FAST_MODEL, lowResolution }: GenerateOptions, attempt = 1): Promise<T> {
+const hasVideo = (parts: Part[]) =>
+    parts.some((part) => part.fileData || part.inlineData?.mimeType?.startsWith("video/"));
+
+// Запрос к Gemini с ответом в JSON по схеме. 503 повторяем, зависший запрос обрываем. Квота и недоступность ИИ — ошибки с кодом
+export async function generateJson<T>(options: GenerateOptions, attempt = 1): Promise<T> {
+    const { parts, schema, model = FAST_MODEL, lowResolution, step = "recipe" } = options;
+    const thinkingConfig = thinkingFor(model);
     const config: GenerateContentConfig = {
         responseMimeType: "application/json",
         responseSchema: schema,
         temperature: 0,
+        httpOptions: { timeout: hasVideo(parts) ? VIDEO_TIMEOUT : TEXT_TIMEOUT },
+        ...(thinkingConfig && { thinkingConfig }),
         ...(lowResolution && { mediaResolution: MediaResolution.MEDIA_RESOLUTION_LOW }),
     };
+    const start = performance.now();
 
     try {
         const response = await ai.models.generateContent({ model, contents: [{ role: "user", parts }], config });
         const usage = response.usageMetadata;
-        const entry = { model, input: usage?.promptTokenCount ?? 0, output: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0) };
+        const entry: UsageEntry = {
+            step,
+            model,
+            input: usage?.promptTokenCount ?? 0,
+            output: (usage?.candidatesTokenCount ?? 0) + (usage?.thoughtsTokenCount ?? 0),
+            ms: Math.round(performance.now() - start),
+        };
 
         usageStorage.getStore()?.push(entry);
-        console.info(`Gemini ${model}: запрос ${entry.input} токенов, ответ ${entry.output}`);
+        console.info(`Gemini ${model} [${step}]: ${entry.ms} мс, запрос ${entry.input} токенов, ответ ${entry.output}`);
 
         return JSON.parse(response.text ?? "") as T;
     } catch (error) {
-        // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
-        const status = error instanceof ApiError ? error.status : error instanceof SyntaxError ? 0 : 503;
+        const ms = Math.round(performance.now() - start);
         const message = error instanceof Error ? error.message : "";
 
+        if (isTimeout(error)) {
+            console.warn(`Gemini ${model} [${step}]: нет ответа за ${ms} мс (попытка ${attempt})`);
+            if (attempt < TIMEOUT_RETRIES) return generateJson(options, attempt + 1);
+            throw new ImportError(ErrorCode.AI_UNAVAILABLE, `Gemini не ответил за ${ms} мс`);
+        }
+
+        // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
+        const status = error instanceof ApiError ? error.status : error instanceof SyntaxError ? 0 : 503;
+
         if (status === 503 && attempt < MAX_RETRIES) {
-            console.warn(`Gemini недоступен, повтор ${attempt}/${MAX_RETRIES} через ${RETRY_DELAY * attempt}ms...`);
+            console.warn(`Gemini недоступен (${message}), повтор ${attempt}/${MAX_RETRIES} через ${RETRY_DELAY * attempt}ms...`);
             await sleep(RETRY_DELAY * attempt);
-            return generateJson({ parts, schema, model, lowResolution }, attempt + 1);
+            return generateJson(options, attempt + 1);
         }
 
         if (status === 429) throw new ImportError(ErrorCode.AI_QUOTA_EXCEEDED, message);

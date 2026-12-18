@@ -115,7 +115,10 @@
         "done": "Receita reconhecida",
         "failed": "Não foi possível reconhecer a receita",
         "open": "Abrir",
-        "loading": "Reconhecendo a receita…"
+        "loading": "Reconhecendo a receita…",
+        "photoSource": "Foto",
+        "retry": "Tentar novamente",
+        "dismiss": "Fechar"
     },
     "drafts": {
         "title": "Rascunhos",

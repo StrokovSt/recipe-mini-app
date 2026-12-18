@@ -113,7 +113,10 @@
         "done": "레시피를 인식했습니다",
         "failed": "레시피를 인식하지 못했습니다",
         "open": "열기",
-        "loading": "레시피 인식 중…"
+        "loading": "레시피 인식 중…",
+        "photoSource": "사진",
+        "retry": "다시 시도",
+        "dismiss": "닫기"
     },
     "drafts": {
         "title": "임시 저장",

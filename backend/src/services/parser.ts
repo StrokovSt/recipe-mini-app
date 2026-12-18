@@ -78,10 +78,11 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
     const lists = await getUserLists(userId);
     const recipe = await recognizeText(text, toPromptContext(lists, language), lists);
     const media = extractMedia(html, url);
-    const cover = await storeImage(media.find((item) => item.type === "image")?.url ?? null);
     const video = media.find((item) => item.type === "video")?.url ?? null;
+    // Обложка заливается, пока ИИ досчитывает количества и КБЖУ
+    const [completed, cover] = await Promise.all([complete(recipe), storeImage(media.find((item) => item.type === "image")?.url ?? null)]);
 
-    return { ...(await complete(recipe)), media: toMediaList(cover, video) };
+    return { ...completed, media: toMediaList(cover, video) };
 }
 
 // YouTube: сначала описание под роликом и комментарии автора, там часто лежит весь рецепт. Если рецепт из него неполный
@@ -118,8 +119,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
     if (!found && video.duration > MAX_YOUTUBE_SECONDS) throw new ImportError(ErrorCode.VIDEO_TOO_LONG);
     if (!found) throw notFound();
 
-    const recipe = await complete(found);
-    const cover = await storeImage(video.cover);
+    const [recipe, cover] = await Promise.all([complete(found), storeImage(video.cover)]);
 
     return { ...recipe, title: recipe.title || video.title, media: toMediaList(cover, null) };
 }
@@ -144,10 +144,9 @@ async function parsePin(html: string, userId: string, language: string) {
 
     const fromVideo = video && isWeak(fromText) ? await recognizeVideo(video, text, context, lists) : null;
     const found = pickBetter(fromText, fromVideo);
-    const recipe = found ? await complete(found) : emptyRecipe(lists);
-
-    // Обложку заливаем только после распознавания, чтобы при ошибке не оставлять файлы в Cloudinary
-    const cover = await storeImage(pin.cover);
+    // Обложку заливаем только после распознавания, чтобы при ошибке не оставлять файлы в Cloudinary.
+    // Досчёт количеств и КБЖУ не падает, поэтому заливаем параллельно с ним
+    const [recipe, cover] = await Promise.all([found ? complete(found) : emptyRecipe(lists), storeImage(pin.cover)]);
 
     return { ...recipe, title: recipe.title || pin.title, media: toMediaList(cover, video) };
 }
@@ -181,13 +180,13 @@ const countQuantities = (text: string) => text.match(QUANTITY_PATTERN)?.length ?
 // Текст → рецепт. Быстрая модель пропустила количества, которые в тексте есть, — вторая попытка на сильной
 async function recognizeText(text: string, context: PromptContext, lists: UserLists) {
     const parts = [{ text: recipePrompt(text, context) }];
-    const fast = normalizeRecipe(await generateRecipe(parts, context), lists);
+    const fast = normalizeRecipe(await generateRecipe(parts, context, { step: "text" }), lists);
 
     const missed = allItems(fast).filter(isVague).length;
     if (!isWeak(fast) || countQuantities(text) < missed) return fast;
 
     try {
-        return pickBetter(fast, normalizeRecipe(await generateRecipe(parts, context, STRONG_MODEL), lists)) ?? fast;
+        return pickBetter(fast, normalizeRecipe(await generateRecipe(parts, context, { step: "text-strong", model: STRONG_MODEL }), lists)) ?? fast;
     } catch (error) {
         console.warn("Вторая попытка распознавания не удалась:", error instanceof Error ? error.message : error);
         return fast;
@@ -231,13 +230,13 @@ async function generateFromVideoPart(video: Part, text: string, context: PromptC
     const parts = [video, { text: recipeVideoPrompt(context, text) }];
 
     try {
-        return await generateRecipe(parts, context, STRONG_MODEL, true);
+        return await generateRecipe(parts, context, { step: "video", model: STRONG_MODEL, lowResolution: true });
     } catch (error) {
         if (!isBadRequest(error)) throw error;
 
         // Не каждая модель принимает низкое разрешение видео
         console.warn("Gemini не принял видео в низком разрешении, отправляем в обычном");
-        return generateRecipe(parts, context, STRONG_MODEL);
+        return generateRecipe(parts, context, { step: "video", model: STRONG_MODEL });
     }
 }
 
@@ -428,6 +427,7 @@ async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
         const raw = await generateJson<{ items?: { index?: unknown; amount?: unknown; unit?: unknown }[] }>({
             parts: [{ text: amountsPrompt(recipe.title, recipe.servings, items.map((item) => formatIngredient(item)), missing) }],
             schema: amountsSchema,
+            step: "amounts",
         });
         const estimates = new Map((raw.items ?? []).map((item) => [Number(item.index), item]));
         let number = 0;
@@ -462,6 +462,7 @@ async function withNutrition(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
         const raw = await generateJson<RawRecipeAI>({
             parts: [{ text: nutritionPrompt(recipe.title, recipe.servings, ingredients) }],
             schema: nutritionSchema,
+            step: "nutrition",
         });
         return {
             ...recipe,
@@ -476,8 +477,14 @@ async function withNutrition(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
     }
 }
 
-const generateRecipe = (parts: Part[], context: PromptContext, model?: string, lowResolution?: boolean) =>
-    generateJson<RawRecipeAI>({ parts, schema: recipeSchema(context), model, lowResolution });
+interface RecipeRequest {
+    step: string;
+    model?: string;
+    lowResolution?: boolean;
+}
+
+const generateRecipe = (parts: Part[], context: PromptContext, { step, model, lowResolution }: RecipeRequest) =>
+    generateJson<RawRecipeAI>({ parts, schema: recipeSchema(context), model, lowResolution, step });
 
 const generateFromImage = (base64: string, mimeType: string, context: PromptContext) =>
-    generateRecipe([{ inlineData: { mimeType, data: base64 } }, { text: recipeImagePrompt(context) }], context);
+    generateRecipe([{ inlineData: { mimeType, data: base64 } }, { text: recipeImagePrompt(context) }], context, { step: "image" });

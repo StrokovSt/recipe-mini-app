@@ -1,0 +1,115 @@
+import { expect, type Page, type Route, test } from "@playwright/test";
+
+// Распознавание идёт на сервере: импорт виден после перезагрузки страницы и сам становится черновиком.
+// Ответы API подменяются здесь же; состояние «сервера» живёт между перезагрузками
+
+const ME = { id: "u", plan: "FREE", recipeLimit: 50, recipeCount: 0, aiEnabled: true, language: "ru", theme: null, animations: false };
+const NOW = "2026-12-18T10:00:00Z";
+const PARSED = {
+    title: "Том ям", description: null, categoryId: "c0", ingredients: [{ title: null, items: [{ name: "Креветки", amount: 300, unit: "g" }] }],
+    steps: [{ text: "Сварить бульон.", images: [] }], prepTime: null, cookTime: null, servings: 2,
+    calories: null, protein: null, fat: null, carbs: null, tags: [], media: [], source: "other", sourceUrl: "https://eda.ru/recepty/tom-yam",
+};
+
+interface ServerState {
+    status: "pending" | "done" | "failed";
+    claimed: boolean;
+    drafts: { id: string; title: string; origin: string; source: string; createdAt: string; updatedAt: string }[];
+    claims: number;
+}
+
+const json = (route: Route, body: unknown, status = 200) =>
+    route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+
+async function mockServer(page: Page, state: ServerState) {
+    const summary = () => ({
+        id: "i1", kind: "url", sourceUrl: PARSED.sourceUrl, status: state.status,
+        errorCode: state.status === "failed" ? "SOURCE_UNAVAILABLE" : null, createdAt: NOW, finishedAt: null,
+    });
+
+    await page.context().route((url) => url.pathname.startsWith("/api/"), async (route) => {
+        const { pathname } = new URL(route.request().url());
+        const method = route.request().method();
+
+        if (pathname === "/api/me") return json(route, ME);
+        if (pathname === "/api/categories" || pathname === "/api/tags" || pathname === "/api/recipes") return json(route, []);
+        if (pathname === "/api/drafts" && method === "GET") return json(route, state.drafts);
+        if (pathname === "/api/drafts" && method === "POST") {
+            const draft = { id: "d1", title: PARSED.title, origin: "ai", source: "other", createdAt: NOW, updatedAt: NOW };
+            state.drafts.push(draft);
+            return json(route, { ...draft, data: {} }, 201);
+        }
+        if (pathname.startsWith("/api/drafts/")) return json(route, { ...state.drafts[0], data: {} });
+
+        if (pathname === "/api/imports" && method === "GET") return json(route, state.claimed ? [] : [summary()]);
+        if (pathname === "/api/imports" && method === "POST") {
+            state.status = "pending";
+            state.claimed = false;
+            return json(route, summary(), 202);
+        }
+        if (pathname === "/api/imports/i1") {
+            // Сервер держит запрос, пока распознаётся (здесь — секунду)
+            if (state.status === "pending") await new Promise((resolve) => setTimeout(resolve, 1000));
+            return json(route, { ...summary(), result: state.status === "done" ? PARSED : null });
+        }
+        if (pathname === "/api/imports/i1/claim") {
+            state.claims += 1;
+            const claimed = !state.claimed && state.status !== "pending";
+            state.claimed ||= claimed;
+            return json(route, { ok: true, claimed });
+        }
+
+        return json(route, { error: "Not found" }, 404);
+    });
+}
+
+test("импорт переживает перезагрузку и сам становится черновиком", async ({ page }) => {
+    const state: ServerState = { status: "pending", claimed: false, drafts: [], claims: 0 };
+    await mockServer(page, state);
+
+    await page.goto("/add/import");
+    await page.getByLabel("Ссылка на рецепт").fill(PARSED.sourceUrl);
+    await page.getByRole("button", { name: "Распознать рецепт" }).click();
+    await page.waitForTimeout(500);
+
+    // F5 посреди распознавания: раньше импорт пропадал
+    await page.goto("/add");
+    await expect(page.getByText("Распознаём рецепт…")).toBeVisible();
+    await expect(page.getByText("eda.ru")).toBeVisible();
+
+    // Сервер закончил: список обновится сам, импорт станет черновиком, придёт уведомление
+    state.status = "done";
+    await expect(page.getByText("Рецепт распознан")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Распознаём рецепт…")).toBeHidden();
+    await expect(page.getByText("Том ям")).toBeVisible();
+    expect(state.drafts).toHaveLength(1);
+    expect(state.claims).toBe(1);
+});
+
+test("ошибка распознавания видна после перезагрузки, её можно закрыть", async ({ page }) => {
+    const state: ServerState = { status: "failed", claimed: false, drafts: [], claims: 0 };
+    await mockServer(page, state);
+
+    await page.goto("/add");
+    await expect(page.getByText("Не удалось открыть страницу. Проверьте ссылку или попробуйте позже.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Закрыть" }).click();
+    await expect(page.getByText("Не удалось открыть страницу", { exact: false })).toBeHidden();
+    expect(state.claims).toBe(1);
+});
+
+test("пока страница открыта, готовый рецепт открывается сам и черновик создаётся один раз", async ({ page }) => {
+    const state: ServerState = { status: "pending", claimed: false, drafts: [], claims: 0 };
+    await mockServer(page, state);
+
+    await page.goto("/add/import");
+    await page.getByLabel("Ссылка на рецепт").fill(PARSED.sourceUrl);
+    await page.getByRole("button", { name: "Распознать рецепт" }).click();
+    await page.waitForTimeout(1500);
+    state.status = "done";
+
+    await expect(page).toHaveURL(/\/d1/, { timeout: 10_000 });
+    await page.waitForTimeout(5000);
+    expect(state.drafts).toHaveLength(1);
+});

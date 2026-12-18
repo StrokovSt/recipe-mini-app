@@ -113,7 +113,10 @@
         "done": "Resep dikenali",
         "failed": "Resep tidak dapat dikenali",
         "open": "Buka",
-        "loading": "Mengenali resep…"
+        "loading": "Mengenali resep…",
+        "photoSource": "Foto",
+        "retry": "Coba lagi",
+        "dismiss": "Tutup"
     },
     "drafts": {
         "title": "Draf",

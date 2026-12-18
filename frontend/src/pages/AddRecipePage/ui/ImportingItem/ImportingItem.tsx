@@ -1,28 +1,50 @@
+import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 
+import type { RecipeImportSummary } from "@recipe/common";
+
 import { getHost } from "@/entities/recipe";
-import type { ImportSource } from "@/features/recipe-form";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
+import { getErrorMessage } from "@/shared/lib/errors";
 
 import styles from "./ImportingItem.module.scss";
 
 interface ImportingItemProps {
-    source: ImportSource;
+    item: RecipeImportSummary;
+    // Только для ошибки: распознать ту же ссылку ещё раз (для фото не бывает — фото на сервере не хранится)
+    onRetry?: (url: string) => void;
+    onDismiss?: (id: string) => void;
 }
 
-// Рецепт, который сейчас распознаётся: строка как у черновика, но без ссылки и действий.
-// Когда распознавание закончится, на её месте появится сам черновик
+// Рецепт, который распознаётся на сервере: строка как у черновика. Видна и после перезагрузки страницы.
+// Когда распознавание закончится, на её месте появится сам черновик. Ошибка остаётся, пока её не закроют
 export const ImportingItem = (props: ImportingItemProps) => {
-    const { source } = props;
-    const { t } = useTranslation("recipeForm");
-    // Откуда рецепт: сайт из ссылки или имя файла
-    const from = "file" in source ? source.file.name : getHost(source.url) ?? source.url;
+    const { item, onRetry, onDismiss } = props;
+    const { t } = useTranslation(["recipeForm", "common"]);
+    const isFailed = item.status === "failed";
+    // Откуда рецепт: сайт из ссылки или фото
+    const from = item.kind === "url" ? getHost(item.sourceUrl) ?? item.sourceUrl : t("import.photoSource");
 
     return (
-        <article className={styles.item} aria-busy>
+        <article className={clsx(styles.item, isFailed && styles.failed)} aria-busy={!isFailed}>
             <ImageIcon className={styles.icon} aria-hidden />
-            <p className={styles.title}>{t("import.loading")}</p>
+            <p className={styles.title}>{isFailed ? getErrorMessage(item.errorCode ?? undefined) : t("import.loading")}</p>
             <p className={styles.subtitle}>{from}</p>
+
+            {isFailed && (
+                <div className={styles.actions}>
+                    {item.kind === "url" && onRetry && (
+                        <button type="button" className={styles.action} onClick={() => onRetry(item.sourceUrl)}>
+                            {t("import.retry")}
+                        </button>
+                    )}
+                    {onDismiss && (
+                        <button type="button" className={styles.action} onClick={() => onDismiss(item.id)}>
+                            {t("import.dismiss")}
+                        </button>
+                    )}
+                </div>
+            )}
         </article>
     );
 };

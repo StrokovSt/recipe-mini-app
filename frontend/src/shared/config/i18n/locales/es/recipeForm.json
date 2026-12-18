@@ -115,7 +115,10 @@
         "done": "Receta reconocida",
         "failed": "No se pudo reconocer la receta",
         "open": "Abrir",
-        "loading": "Reconociendo la receta…"
+        "loading": "Reconociendo la receta…",
+        "photoSource": "Foto",
+        "retry": "Reintentar",
+        "dismiss": "Cerrar"
     },
     "drafts": {
         "title": "Borradores",

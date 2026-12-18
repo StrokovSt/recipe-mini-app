@@ -113,7 +113,10 @@
         "done": "食谱已识别",
         "failed": "无法识别食谱",
         "open": "打开",
-        "loading": "正在识别食谱…"
+        "loading": "正在识别食谱…",
+        "photoSource": "照片",
+        "retry": "重试",
+        "dismiss": "关闭"
     },
     "drafts": {
         "title": "草稿",

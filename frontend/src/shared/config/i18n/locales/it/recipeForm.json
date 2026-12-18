@@ -115,7 +115,10 @@
         "done": "Ricetta riconosciuta",
         "failed": "Impossibile riconoscere la ricetta",
         "open": "Apri",
-        "loading": "Riconoscimento della ricetta…"
+        "loading": "Riconoscimento della ricetta…",
+        "photoSource": "Foto",
+        "retry": "Riprova",
+        "dismiss": "Chiudi"
     },
     "drafts": {
         "title": "Bozze",

@@ -1,11 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { useDrafts } from "@/entities/draft";
+import { IMPORT_KEYS, importApi, useImports } from "@/entities/import";
 import { useMe } from "@/entities/user";
-import { useImportsInProgress } from "@/features/recipe-form";
+import { useImportDraft } from "@/features/recipe-form";
 import FormIcon from "@/shared/assets/icons/icon-form.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import { useGoBack } from "@/shared/lib/hooks";
@@ -40,13 +42,28 @@ const AddRecipePage = () => {
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: user } = useMe({ fresh: true });
     const { data: drafts = [] } = useDrafts();
-    const importing = useImportsInProgress();
+    const queryClient = useQueryClient();
+    // Распознавания на сервере: идут или закончились ошибкой. Готовые сами становятся черновиками (ImportsSync)
+    const { data: imports = [] } = useImports();
+    const importing = imports.filter((item) => item.status !== "done");
+    const { startImport } = useImportDraft();
     const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
 
     const isAiLocked = user?.aiEnabled === false;
     const isLimitReached = user?.recipeLimit != null && user.recipeCount >= user.recipeLimit;
     const isLimitNear = user?.recipeLimit != null && !isLimitReached
         && user.recipeLimit - user.recipeCount <= LIMIT_WARNING_LEFT;
+
+    // Ошибку убираем из списка сразу, сервер узнаёт о ней в фоне
+    const dismissImport = (id: string) => {
+        queryClient.setQueryData(IMPORT_KEYS.lists(), imports.filter((item) => item.id !== id));
+        importApi.claim(id).finally(() => queryClient.invalidateQueries({ queryKey: IMPORT_KEYS.lists() }));
+    };
+
+    const retryImport = (id: string, url: string) => {
+        dismissImport(id);
+        startImport({ url });
+    };
 
     const handleImport = () => {
         if (isAiLocked) {
@@ -156,7 +173,14 @@ const AddRecipePage = () => {
                         total={String(drafts.length)}
                     />
                     <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)}>
-                        {importing.map(({ id, source }) => <ImportingItem key={id} source={source} />)}
+                        {importing.map((item) => (
+                            <ImportingItem
+                                key={item.id}
+                                item={item}
+                                onRetry={(url) => retryImport(item.id, url)}
+                                onDismiss={dismissImport}
+                            />
+                        ))}
                     </DraftList>
                     {drafts.length > DRAFTS_PREVIEW && (
                         <OutlineButton

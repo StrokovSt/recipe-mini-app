@@ -114,7 +114,10 @@
         "done": "Recipe recognized",
         "failed": "Couldn't recognize the recipe",
         "open": "Open",
-        "loading": "Recognizing the recipe…"
+        "loading": "Recognizing the recipe…",
+        "photoSource": "Photo",
+        "retry": "Try again",
+        "dismiss": "Dismiss"
     },
     "drafts": {
         "title": "Drafts",

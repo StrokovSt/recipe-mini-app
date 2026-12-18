@@ -1,4 +1,4 @@
-import type { CreateRecipeDto, ParsedRecipe, Recipe } from "@recipe/common";
+import type { CreateRecipeDto, Recipe } from "@recipe/common";
 
 import { api } from "@/shared/api";
 import { fileToBase64 } from "@/shared/lib/file";
@@ -16,8 +16,6 @@ interface UploadTicket {
 
 // Обложка и фото шагов: на экране они не шире 1600 px
 const PHOTO_SIZE = { maxSide: 1600, quality: 0.82 };
-// Фото рецепта для распознавания: крупнее, чтобы ИИ разобрал мелкий текст
-const RECOGNITION_SIZE = { maxSide: 2048, quality: 0.85 };
 
 // Фото — прямо в Cloudinary по подписи от сервера: файл не идёт через бэкенд
 const uploadToCloudinary = async (file: File): Promise<UploadedMedia> => {
@@ -70,19 +68,6 @@ export const recipeApi = {
     // Ссылка на публичную Telegraph-страницу рецепта. Страница создаётся при первом запросе
     share: async (id: string): Promise<{ telegraphUrl: string }> => {
         return api.post<{ telegraphUrl: string }>(`/api/recipes/${id}/share`, undefined);
-    },
-
-    parse: async (url: string): Promise<ParsedRecipe> => {
-        return api.post<ParsedRecipe>("/api/parse", { url });
-    },
-
-    parseFromImage: async (file: File): Promise<ParsedRecipe> => {
-        const image = await resizeImage(file, RECOGNITION_SIZE);
-        const base64 = await fileToBase64(image);
-        return api.post<ParsedRecipe>("/api/parse/image", {
-            base64,
-            mimeType: image.type,
-        });
     },
 
     // Фото уменьшаем в браузере и грузим прямо в Cloudinary. Не вышло (Cloudinary недоступен из сети пользователя,

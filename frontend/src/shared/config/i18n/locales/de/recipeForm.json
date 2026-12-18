@@ -114,7 +114,10 @@
         "done": "Rezept erkannt",
         "failed": "Rezept konnte nicht erkannt werden",
         "open": "Öffnen",
-        "loading": "Rezept wird erkannt…"
+        "loading": "Rezept wird erkannt…",
+        "photoSource": "Foto",
+        "retry": "Erneut versuchen",
+        "dismiss": "Schließen"
     },
     "drafts": {
         "title": "Entwürfe",

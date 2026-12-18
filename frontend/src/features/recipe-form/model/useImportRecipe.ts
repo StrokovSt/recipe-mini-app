@@ -1,13 +1,16 @@
-import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 import i18next from "i18next";
 import { useEffect, useRef } from "react";
 
-import type { ParsedRecipe } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, type ParsedRecipe, type RecipeImport } from "@recipe/common";
 
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
 import { DRAFT_KEYS, draftApi } from "@/entities/draft";
-import { recipeApi } from "@/entities/recipe";
+import { IMPORT_KEYS, IMPORT_WAIT_SECONDS, importApi } from "@/entities/import";
+import { ApiError } from "@/shared/api";
+import { fileToBase64 } from "@/shared/lib/file";
+import { resizeImage } from "@/shared/lib/image";
 import { showToast } from "@/shared/ui/Toast";
 
 import { parsedToFormValues } from "./parsed";
@@ -16,15 +19,56 @@ import type { RecipeDraftData, RecipeDraftState } from "./types";
 // Что распознаём: ссылку или фото
 export type ImportSource = { url: string } | { file: File };
 
-// Итог: черновик на сервере или, если сохранить его не вышло, сам распознанный рецепт
-export type ImportResult = { draftId: string } | { parsed: ParsedRecipe };
+// Итог: черновик на сервере; распознанный рецепт, если черновик сохранить не вышло;
+// или ничего — результат уже забрала другая вкладка или устройство, черновик есть в списке
+export type ImportResult = { draftId: string } | { parsed: ParsedRecipe } | { elsewhere: true };
 
 const IMPORT_KEY = ["recipe-import"] as const;
 
-// Распознанное сразу сохраняем в черновик, чтобы оно не пропало
-const importRecipe = async (source: ImportSource): Promise<ImportResult> => {
-    const parsed = "file" in source ? await recipeApi.parseFromImage(source.file) : await recipeApi.parse(source.url);
+// Фото для распознавания: длинная сторона до 2048 px, этого ИИ хватает
+const RECOGNITION_SIZE = { maxSide: 2048, quality: 0.85 };
 
+// Сколько раз подряд можно потерять связь, пока ждём результат (телефон уснул, сменилась сеть)
+const MAX_NETWORK_ERRORS = 5;
+const NETWORK_RETRY_MS = 3000;
+
+// Импорты, которые ждёт эта вкладка. Фоновая проверка (syncFinishedImports) их не трогает, иначе черновика будет два
+const activeImports = new Set<string>();
+// Импорты, которые фоновая проверка уже забирает
+const syncingImports = new Set<string>();
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const toImportDto = async (source: ImportSource): Promise<CreateImportDto> => {
+    if ("url" in source) return { url: source.url };
+
+    const image = await resizeImage(source.file, RECOGNITION_SIZE);
+    return { base64: await fileToBase64(image), mimeType: image.type };
+};
+
+// Ждём конца распознавания. Сервер сам держит запрос до 25 секунд, поэтому запросов немного
+async function waitForImport(id: string): Promise<RecipeImport> {
+    let networkErrors = 0;
+
+    for (;;) {
+        try {
+            const current = await importApi.get(id, IMPORT_WAIT_SECONDS);
+            if (current.status !== "pending") return current;
+            networkErrors = 0;
+        }
+        catch (error) {
+            if (error instanceof ApiError || ++networkErrors >= MAX_NETWORK_ERRORS) throw error;
+            await sleep(NETWORK_RETRY_MS);
+        }
+    }
+}
+
+// Готовый импорт → черновик. Сначала забираем (claim), чтобы две вкладки не создали два черновика
+async function claimImport(item: RecipeImport): Promise<ImportResult> {
+    const { claimed } = await importApi.claim(item.id);
+    if (!claimed || !item.result) return { elsewhere: true };
+
+    const parsed = item.result;
     try {
         const data: RecipeDraftData = { values: parsedToFormValues(parsed), sourceUrl: parsed.sourceUrl };
         const draft = await draftApi.create({ title: parsed.title, origin: "ai", source: parsed.source, data });
@@ -33,13 +77,49 @@ const importRecipe = async (source: ImportSource): Promise<ImportResult> => {
     catch {
         return { parsed };
     }
+}
+
+const refreshLists = (queryClient: QueryClient) => {
+    queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
+    queryClient.invalidateQueries({ queryKey: IMPORT_KEYS.lists() });
 };
 
-// Куда открыть результат: в черновик или, если он не сохранился, в форму с распознанным рецептом
-export const getImportRoute = (result: ImportResult): { to: string; state: RecipeDraftState } =>
-    "draftId" in result
-        ? { to: buildRoute.draft(result.draftId), state: { isImported: true } }
-        : { to: AppRoute.CreateRecipe, state: { parsed: result.parsed } };
+// Распознавание идёт на сервере: ставим импорт, ждём результат и сразу сохраняем его в черновик.
+// Закрыли вкладку или перезагрузили страницу — импорт остаётся на сервере, его подхватит syncFinishedImports
+async function importRecipe(source: ImportSource, queryClient: QueryClient): Promise<ImportResult> {
+    const created = await importApi.create(await toImportDto(source));
+    activeImports.add(created.id);
+    queryClient.invalidateQueries({ queryKey: IMPORT_KEYS.lists() });
+
+    try {
+        const finished = await waitForImport(created.id);
+
+        if (finished.status === "failed") {
+            // Ошибку человек увидит здесь же, в списке на /add она уже не нужна
+            await importApi.claim(finished.id).catch(() => {});
+            throw new ApiError(422, { code: finished.errorCode ?? ErrorCode.PARSE_FAILED, message: i18next.t("recipeForm:import.failed") });
+        }
+
+        return await claimImport(finished);
+    }
+    finally {
+        activeImports.delete(created.id);
+        refreshLists(queryClient);
+    }
+}
+
+// Куда открыть результат: в черновик, в форму с распознанным рецептом или в список черновиков
+export const getImportRoute = (result: ImportResult): { to: string; state?: RecipeDraftState } => {
+    if ("draftId" in result) return { to: buildRoute.draft(result.draftId), state: { isImported: true } };
+    if ("parsed" in result) return { to: AppRoute.CreateRecipe, state: { parsed: result.parsed } };
+    return { to: AppRoute.Drafts };
+};
+
+const showDoneToast = (result: ImportResult) =>
+    showToast({
+        text: i18next.t("recipeForm:import.done"),
+        action: { label: i18next.t("recipeForm:import.open"), ...getImportRoute(result) },
+    });
 
 // Распознавание не зависит от страницы: с неё можно уйти, рецепт всё равно ляжет в черновики.
 // Пока страница открыта, результат открывает она сама (onSuccess в mutate), ушли — сообщаем уведомлением
@@ -57,15 +137,9 @@ export function useImportRecipe() {
 
     return useMutation({
         mutationKey: IMPORT_KEY,
-        mutationFn: importRecipe,
+        mutationFn: (source: ImportSource) => importRecipe(source, queryClient),
         onSuccess: (result) => {
-            queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
-            if (isPageOpenRef.current) return;
-
-            showToast({
-                text: i18next.t("recipeForm:import.done"),
-                action: { label: i18next.t("recipeForm:import.open"), ...getImportRoute(result) },
-            });
+            if (!isPageOpenRef.current) showDoneToast(result);
         },
         onError: () => {
             if (!isPageOpenRef.current) showToast({ text: i18next.t("recipeForm:import.failed") });
@@ -73,9 +147,25 @@ export function useImportRecipe() {
     });
 }
 
-// Распознавания, которые идут прямо сейчас (на /add они видны над черновиками)
-export const useImportsInProgress = () =>
-    useMutationState({
-        filters: { mutationKey: IMPORT_KEY, status: "pending" },
-        select: (mutation) => ({ id: mutation.mutationId, source: mutation.state.variables as ImportSource }),
-    });
+// Импорты, которые закончились без этой вкладки (её перезагрузили, начали на другом устройстве):
+// готовые сразу становятся черновиками, с ошибкой остаются в списке на /add
+export async function syncFinishedImports(items: { id: string; status: string }[], queryClient: QueryClient) {
+    const ready = items.filter((item) => item.status === "done" && !activeImports.has(item.id) && !syncingImports.has(item.id));
+    if (ready.length === 0) return;
+
+    for (const item of ready) {
+        syncingImports.add(item.id);
+        try {
+            const result = await claimImport(await importApi.get(item.id));
+            if (!("elsewhere" in result)) showDoneToast(result);
+        }
+        catch {
+            // Не вышло сейчас — попробуем при следующем обновлении списка
+        }
+        finally {
+            syncingImports.delete(item.id);
+        }
+    }
+
+    refreshLists(queryClient);
+}

@@ -113,7 +113,10 @@
         "done": "レシピを読み取りました",
         "failed": "レシピを読み取れませんでした",
         "open": "開く",
-        "loading": "レシピを認識中…"
+        "loading": "レシピを認識中…",
+        "photoSource": "写真",
+        "retry": "再試行",
+        "dismiss": "閉じる"
     },
     "drafts": {
         "title": "下書き",

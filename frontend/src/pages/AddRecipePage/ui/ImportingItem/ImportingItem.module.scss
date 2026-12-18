@@ -2,7 +2,7 @@
 .item {
     display: grid;
     align-content: center;
-    grid-template: "icon title" auto "icon subtitle" auto / auto minmax(0, 1fr);
+    grid-template: "icon title" auto "icon subtitle" auto "icon actions" auto / auto minmax(0, 1fr);
     column-gap: var(--space-3);
     min-height: calc(var(--size-tile-action) + 2 * var(--space-2));
     padding: var(--space-2) var(--space-3);
@@ -35,5 +35,37 @@
         font: var(--font-ui-xs);
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    .actions {
+        display: flex;
+        grid-area: actions;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-1);
+    }
+
+    .action {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-accent);
+        font: var(--font-ui-xs);
+        font-weight: var(--font-weight-bold);
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    // Ошибка: рамка сплошная, текст обычного цвета — это уже не «ждите», а «нужно действие»
+    &.failed {
+        border-style: solid;
+
+        .title {
+            color: var(--color-text);
+            font-weight: var(--font-weight-regular);
+        }
     }
 }

@@ -6,6 +6,7 @@ import { queryClient } from "@/app/providers/queryClient";
 import { RouterProvider } from "@/app/providers/RouterProvider";
 import { SettingsSync } from "@/app/providers/SettingsSync";
 import { AppRouter } from "@/app/router";
+import { ImportsSync } from "@/features/recipe-form";
 import { ErrorBoundary } from "@/shared/ui/ErrorBoundary";
 import { GlobalLoader } from "@/shared/ui/GlobalLoader";
 import { PageFooterProvider } from "@/shared/ui/PageFooter";
@@ -19,6 +20,7 @@ export default function App() {
                 <SettingsSync />
                 <RouterProvider>
                     <AuthGate>
+                        <ImportsSync />
                         <PageHeaderProvider>
                             <PageFooterProvider>
                                 <PageHeaderBar />

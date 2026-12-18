@@ -115,7 +115,10 @@
         "done": "Recette reconnue",
         "failed": "Impossible de reconnaître la recette",
         "open": "Ouvrir",
-        "loading": "Reconnaissance de la recette…"
+        "loading": "Reconnaissance de la recette…",
+        "photoSource": "Photo",
+        "retry": "Réessayer",
+        "dismiss": "Fermer"
     },
     "drafts": {
         "title": "Brouillons",
