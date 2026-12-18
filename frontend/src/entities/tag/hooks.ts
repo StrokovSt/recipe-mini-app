@@ -7,11 +7,13 @@ export const TAG_KEYS = {
     lists: () => [...TAG_KEYS.all, "list"] as const,
 };
 
+export const tagsQuery = {
+    queryKey: TAG_KEYS.lists(),
+    queryFn: tagApi.getAll,
+};
+
 export function useTags() {
-    return useQuery({
-        queryKey: TAG_KEYS.lists(),
-        queryFn: tagApi.getAll,
-    });
+    return useQuery(tagsQuery);
 }
 
 export function useCreateTag() {

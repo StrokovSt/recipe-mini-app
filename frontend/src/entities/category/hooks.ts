@@ -9,11 +9,13 @@ export const CATEGORY_KEYS = {
     lists: () => [...CATEGORY_KEYS.all, "list"] as const,
 };
 
+export const categoriesQuery = {
+    queryKey: CATEGORY_KEYS.lists(),
+    queryFn: categoryApi.getAll,
+};
+
 export function useCategories() {
-    return useQuery({
-        queryKey: CATEGORY_KEYS.lists(),
-        queryFn: categoryApi.getAll,
-    });
+    return useQuery(categoriesQuery);
 }
 
 export function useCreateCategory() {

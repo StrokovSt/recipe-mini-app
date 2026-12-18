@@ -78,7 +78,7 @@ export function SideNav({ hasAction }: SideNavProps) {
                             key={to}
                             to={to}
                             data-onboarding={target}
-                            aria-label={label}
+                            aria-label={expanded ? undefined : label}
                             title={expanded ? undefined : label}
                             className={({ isActive }) => clsx(
                                 styles.link,

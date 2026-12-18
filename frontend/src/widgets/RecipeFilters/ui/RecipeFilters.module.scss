@@ -1,4 +1,3 @@
-@use "@/shared/styles/collection-header";
 @use "@/shared/styles/header-action";
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
@@ -52,37 +51,15 @@
         --size-search-height: 48px;
         --search-action-size: 44px;
 
-        @media (width < media.$tablet) {
-            padding-bottom: 14px;
-
-            // Только подложка доходит до краёв. Поле и история остаются в колонке рецептов.
-            &::before {
-                @include collection-header.glass;
-
-                content: "";
-                position: absolute;
-                inset: 0 calc(-1 * var(--space-page));
-                border-bottom: 1px solid var(--color-header-border);
-                background-position: 0 calc(-1 * var(--size-page-header));
-                pointer-events: none;
-            }
-        }
-
         .search {
-            --color-border: color-mix(in srgb, var(--color-text) 14%, transparent);
-            --color-surface: var(--color-collection-field);
-            --tg-hint: var(--color-collection-hint);
+            border-radius: 12px;
 
-            border-radius: 10px;
+            @include media.tablet {
+                --color-border: color-mix(in srgb, var(--color-text) 14%, transparent);
+                --color-surface: var(--color-collection-field);
+                --tg-hint: var(--color-collection-hint);
 
-            @media (width < media.$tablet) {
-                --color-surface: rgb(255 255 255 / 68%);
-
-                border-radius: 12px;
-
-                [data-theme="dark"] & {
-                    --color-surface: rgb(250 228 208 / 6.5%);
-                }
+                border-radius: 10px;
             }
 
             > svg {

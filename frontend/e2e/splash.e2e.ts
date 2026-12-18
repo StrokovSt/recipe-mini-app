@@ -60,6 +60,45 @@ test.describe("Запуск на компьютере", () => {
     });
 });
 
+test("На главной гость не загружает коллекцию и форму импорта", async ({ page }) => {
+    await prepare(page, false);
+    const requests: string[] = [];
+    page.on("request", request => {
+        const { pathname } = new URL(request.url());
+        if (/^\/api\/|\/HomePage\/|\/QuickImport[.-]|\/schema[.-]/.test(pathname)) requests.push(pathname);
+    });
+    await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /Google/ })).toBeVisible();
+    await expect(page.locator("#splash")).toHaveCount(0);
+    expect(requests).toEqual(["/api/me"]);
+});
+
+test("Главная запрашивает данные один раз и не ждёт вторую обложку", async ({ page }) => {
+    await prepare(page, false);
+    const requests: string[] = [];
+    page.on("request", request => {
+        const { pathname } = new URL(request.url());
+        if (/^\/api\/(me|recipes|categories|tags)$|\/QuickImport[.-]/.test(pathname)) requests.push(pathname);
+    });
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/api/img/1.svg", async route => {
+        await pending;
+        await route.fallback();
+    });
+    const secondCover = page.waitForRequest("**/api/img/1.svg");
+    try {
+        await page.goto("/", { waitUntil: "domcontentloaded" });
+        await secondCover;
+        await expect(page.locator("#splash")).toHaveCount(0);
+        await expect(page.getByText("Шакшука")).toBeVisible();
+        expect(requests.sort()).toEqual(["/api/categories", "/api/me", "/api/recipes", "/api/tags"]);
+    } finally {
+        release();
+    }
+});
+
 test("Быстрая загрузка пропускает печать и не запрашивает её картинку", async ({ page }) => {
     await prepare(page);
     // Скорость dev-сервера не должна влиять на таймер заставки.

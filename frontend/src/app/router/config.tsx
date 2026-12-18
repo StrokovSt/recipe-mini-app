@@ -4,6 +4,9 @@ import { lazyWithPreload } from "@/shared/lib/lazy";
 
 import { AppRoute, type RouteConfig } from "./routes";
 
+// Вход не входит в фоновую загрузку страниц авторизованного пользователя.
+export const loginPage = lazyWithPreload(() => import("@/pages/LoginPage").then(m => ({ default: m.LoginPage })));
+
 const PAGES = {
     HomePage: lazyWithPreload(() => import("@/pages/HomePage").then(m => ({ default: m.HomePage }))),
     RecipePage: lazyWithPreload(() => import("@/pages/RecipePage").then(m => ({ default: m.RecipePage }))),
@@ -83,7 +86,6 @@ export const routeConfig: RouteConfig[] = [
     },
 ];
 
-// Код страницы, которую открыли, качаем сразу при запуске, вместе со шрифтами и словарями, а не после первого рендера
 export const preloadCurrentPage = () => {
-    routeConfig.find(({ path }) => matchPath(path, location.pathname))?.page.preload();
+    return routeConfig.find(({ path }) => matchPath(path, location.pathname))?.page.preload();
 };

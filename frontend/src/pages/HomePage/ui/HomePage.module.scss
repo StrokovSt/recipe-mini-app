@@ -87,3 +87,8 @@
 .importRow {
     @include book-entry.entry;
 }
+
+// Высота поля вместе с отступами и рамкой, чтобы при загрузке формы сетка не сдвигалась.
+.importPlaceholder {
+    min-height: 52px;
+}

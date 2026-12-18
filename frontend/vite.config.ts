@@ -20,6 +20,11 @@ const inlineEntryCss = (): Plugin => ({
       if (file.type !== "asset" || !source.includes(link)) continue;
 
       source = source.replace(link, `<style>${file.source}</style>`);
+      // Вложенные import() обходят зависимости до входного файла. Не оставляем им
+      // ссылку на уже встроенный CSS, иначе Vite попытается загрузить его повторно.
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type === "chunk") chunk.viteMetadata?.importedCss.delete(fileName);
+      }
       delete bundle[fileName];
     }
     html.source = source;
@@ -79,6 +84,19 @@ const pwa = () => VitePWA({
 });
 
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        // Объединяем мелкие общие модули, чтобы не ставить иконки и кнопки в очередь за сетью.
+        experimentalMinChunkSize: 12_000,
+        // Приложение всегда использует все словари выбранного языка. Один запрос на язык.
+        manualChunks(id) {
+          const locale = id.match(/\/i18n\/locales\/([^/]+)\/[^/]+\.json$/)?.[1];
+          if (locale) return `dict-${locale}`;
+        },
+      },
+    },
+  },
   plugins: [svgr({
     svgrOptions: {
       // Все настройки здесь, поиск .svgrrc для каждой иконки не нужен.

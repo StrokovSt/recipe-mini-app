@@ -25,7 +25,10 @@
         // Данные сайтов запрещены в браузере: используем настройки устройства
       }
       document.documentElement.lang = savedLanguage || navigator.language;
-      if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      if (savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.querySelector('meta[name="theme-color"]').content = "#1D1814";
+      }
       const isMotionOff = savedAnimations ? savedAnimations === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (isMotionOff) document.documentElement.setAttribute("data-animations", "off");
     </script>
@@ -39,6 +42,28 @@
       :root[data-theme="dark"] {
         --color-app-image-bg: #191715;
         --app-image: url("/src/shared/assets/images/background_list_dark.webp");
+      }
+
+      @media (width < 768px) {
+        /* У краёв акварель переходит в цвет системных панелей установленного приложения. */
+        :root {
+          --color-app-image-bg: var(--color-app-bg, #F0E7CC);
+          --landscape-mask: linear-gradient(
+            transparent env(safe-area-inset-top, 0px),
+            black calc(112px + env(safe-area-inset-top, 0px)),
+            black calc(100% - 72px - env(safe-area-inset-bottom, 0px)),
+            transparent calc(100% - env(safe-area-inset-bottom, 0px))
+          );
+        }
+
+        :root[data-theme="dark"] {
+          --color-app-image-bg: var(--color-app-bg, #1D1814);
+        }
+
+        #splash::before,
+        #root::before {
+          mask-image: var(--landscape-mask);
+        }
       }
 
       @media (orientation: landscape) {
@@ -98,6 +123,7 @@
       }
 
       #splash {
+        font-family: sans-serif;
         --gold: #aa701e;
         --ink: #a52d1c;
         --mist: #fff2d8;

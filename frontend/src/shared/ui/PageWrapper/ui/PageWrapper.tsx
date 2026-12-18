@@ -47,7 +47,9 @@ export function PageWrapper(props: PageWrapperProps) {
     // Котик ушёл и картинки контента загрузились: даём знать, что можно грузить второстепенное
     useEffect(() => {
         if (isLoaderShown || !contentRef.current) return;
-        const images = [...contentRef.current.querySelectorAll("img")].filter((image) => image.loading !== "lazy");
+        // На главной достаточно первой приоритетной обложки. Медленное фото ниже не держит заставку.
+        const priority = contentRef.current.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
+        const images = priority ? [priority] : [...contentRef.current.querySelectorAll("img")].filter((image) => image.loading !== "lazy");
         Promise.all(images.map((image) => image.decode().catch(() => undefined))).then(markFirstPageShown);
     }, [isLoaderShown]);
 

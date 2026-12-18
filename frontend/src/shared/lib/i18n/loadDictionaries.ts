@@ -2,8 +2,7 @@ import type { ResourceLanguage } from "i18next";
 
 import type { Language } from "@/shared/config/i18n";
 
-// Каждый словарь Vite кладёт в отдельный файл сборки с хешем в имени,
-// поэтому скачиваются только словари выбранного языка, а после деплоя не берутся старые из кеша
+// В сборке Vite объединяет словари в один файл на язык. Остальные языки загружаются при переключении.
 const DICTIONARIES = import.meta.glob<ResourceLanguage>("@/shared/config/i18n/locales/*/*.json", { import: "default" });
 
 // Все словари языка: { common: {...}, settings: {...} }

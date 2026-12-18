@@ -1,4 +1,4 @@
-import { type ComponentType, type Dispatch, type SetStateAction, useMemo, useState } from 'react';
+import { type ComponentType, type Dispatch, lazy, type SetStateAction, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
@@ -6,6 +6,7 @@ import { useCategories } from "@/entities/category";
 import { useRecipes } from '@/entities/recipe';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import { useTags } from '@/entities/tag';
+import { useMe } from '@/entities/user';
 import { Onboarding } from '@/features/onboarding';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { useIsHiddenBehind } from '@/shared/lib/hooks';
@@ -23,13 +24,26 @@ import { RecipeList } from '@/widgets/RecipeList';
 import { CategoryStrip } from './CategoryStrip/CategoryStrip';
 import { EmptyActions } from './EmptyActions/EmptyActions';
 import { HomeHeading } from './HomeHeading/HomeHeading';
-import { QuickImport } from './QuickImport';
 import { TabletPanes } from './TabletPanes';
 
 import styles from './HomePage.module.scss';
 
 // Один элемент на все отрисовки: список обёрнут в memo и не перерисовывается из-за новых кнопок
 const EMPTY_ACTIONS = <EmptyActions />;
+
+// Форма и схема валидации нужны только на компьютере с доступным импортом.
+const QuickImport = lazy(() => import('./QuickImport').then(m => ({ default: m.QuickImport })));
+
+function DesktopImport() {
+    const { data: user } = useMe();
+    if (!user || user.aiEnabled === false || (user.recipeLimit != null && user.recipeCount >= user.recipeLimit)) return null;
+
+    return (
+        <Suspense fallback={<div className={styles.importPlaceholder} aria-hidden />}>
+            <QuickImport />
+        </Suspense>
+    );
+}
 
 const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     // Поиск, категория и теги живут в адресе: на главную ведут плитки разделов, а после возврата назад всё на месте
@@ -188,7 +202,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
                             }}
                         />
                     </PageTitle>
-                    <QuickImport />
+                    <DesktopImport />
                     <CategoryStrip categories={categories} filters={filters} setFilters={setFilters} />
                 </>
             )}

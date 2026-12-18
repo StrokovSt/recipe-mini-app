@@ -1,4 +1,4 @@
 export { AppRouter } from "./AppRouter";
-export { preloadCurrentPage } from "./config";
+export { preloadFirstPage } from "./preloadFirstPage";
 export { preloadOnFirstAction } from "./preloadOnFirstAction";
 export { AppRoute } from "./routes";

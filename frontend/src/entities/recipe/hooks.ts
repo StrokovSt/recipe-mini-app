@@ -36,10 +36,14 @@ const updateRecipeLists = (
 
 // Коллекция личная и небольшая: грузим её один раз целиком, а категорию, теги и поиск отбираем здесь же
 // (те же условия, что у сервера). Смена фильтров мгновенная: без запроса, без котика и без мелькания сетки
+export const recipesQuery = {
+    queryKey: RECIPE_KEYS.list({}),
+    queryFn: () => recipeApi.getAll({}),
+};
+
 export function useRecipes(filters: GetRecipesProps) {
     return useQuery({
-        queryKey: RECIPE_KEYS.list({}),
-        queryFn: () => recipeApi.getAll({}),
+        ...recipesQuery,
         select: (recipes) => filterRecipes(recipes, filters),
     });
 }

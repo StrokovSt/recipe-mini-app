@@ -1,11 +1,11 @@
-import { lazy, type ReactNode, Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
+import { loginPage } from "@/app/router/config";
 import { useMe } from "@/entities/user";
 import { ApiError } from "@/shared/api";
 import { getTelegram } from "@/shared/lib/telegram";
 
-// Страница входа нужна только на сайте, её код качается, только когда она открывается
-const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const LoginPage = loginPage.Component;
 
 interface Props {
     children: ReactNode;
