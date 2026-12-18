@@ -1,5 +1,6 @@
 import axios from "axios";
 
+import { safeHttp } from "../lib/safeHttp";
 import { extractJsonLd } from "../utils/scraper";
 
 // Что достаём из пина: текст для ИИ и медиа
@@ -75,7 +76,7 @@ export async function toPlayableVideo(url: string): Promise<string> {
 // Субтитры видео (WebVTT) → обычный текст без таймингов и повторов
 export async function fetchCaptions(url: string): Promise<string> {
     try {
-        const { data } = await axios.get<string>(url, { timeout: 5000, responseType: "text" });
+        const { data } = await safeHttp.get<string>(url, { timeout: 5000, responseType: "text" });
         const lines = data
             .split(/\r?\n/)
             .map((line) => line.replace(/<[^>]+>/g, "").trim())

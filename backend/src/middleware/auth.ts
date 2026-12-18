@@ -5,7 +5,10 @@ import { NextFunction, Request, Response } from "express";
 import { auth } from "../lib/auth";
 import { getTelegramUserId, type TelegramUser } from "../services/user";
 
-function verifyTelegramInitData(initData: string, botToken: string): TelegramUser | null {
+// Подпись мини-аппа живёт сутки: перехваченная строка initData дольше не действует
+const INIT_DATA_MAX_AGE_SECONDS = 24 * 60 * 60;
+
+export function verifyTelegramInitData(initData: string, botToken: string, now = Date.now()): TelegramUser | null {
     try {
         const params = new URLSearchParams(initData);
         const hash = params.get("hash");
@@ -28,7 +31,11 @@ function verifyTelegramInitData(initData: string, botToken: string): TelegramUse
             .update(dataCheckString)
             .digest("hex");
 
-        if (expectedHash !== hash) return null;
+        if (!isSameSecret(hash, expectedHash)) return null;
+
+        const authDate = Number(params.get("auth_date"));
+        const ageSeconds = now / 1000 - authDate;
+        if (!Number.isFinite(authDate) || authDate <= 0 || ageSeconds > INIT_DATA_MAX_AGE_SECONDS) return null;
 
         const userStr = params.get("user");
         if (!userStr) return null;

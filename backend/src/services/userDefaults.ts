@@ -21,6 +21,8 @@ export async function ensureCategories(userId: string) {
     if (count === 0) {
         await prisma.category.createMany({
             data: DEFAULT_CATEGORIES.map((category) => ({ userId, ...category })),
+            // Два первых запроса одновременно не должны падать на уникальности имени
+            skipDuplicates: true,
         });
     }
 
@@ -34,5 +36,6 @@ export async function ensureTags(userId: string) {
 
     await prisma.tag.createMany({
         data: DEFAULT_TAGS.map((name) => ({ userId, name })),
+        skipDuplicates: true,
     });
 }

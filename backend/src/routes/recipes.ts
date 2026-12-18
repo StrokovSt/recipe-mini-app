@@ -262,7 +262,6 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
         const keptUrls = new Set(collectFileUrls([updated.media, updated.steps]));
         cleanUpFiles(collectFileUrls([existing.media, existing.steps]).filter((url) => !keptUrls.has(url)));
 
-
         // Рецептом уже поделились — его Telegraph-страница обновляется в фоне, ссылка остаётся прежней.
         // Не делились — ничего не публикуем: страница появится при первом «Поделиться»
         if (recipe.telegraphUrl) {

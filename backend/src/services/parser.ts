@@ -1,5 +1,4 @@
 import type { Part } from "@google/genai";
-import axios from "axios";
 
 import { ErrorCode, type Ingredient, type IngredientGroup, UNIT_CODES, type UnitCode } from "@recipe/common";
 
@@ -7,6 +6,7 @@ import cloudinary, { LIMIT_IMAGE_SIZE, UPLOAD_FOLDER } from "../api/cloudinary";
 import { generateJson, isBadRequest, STRONG_MODEL, toVideoPart } from "../api/gemeni";
 import { ImportError, isImportError } from "../lib/importError";
 import prisma from "../lib/prisma";
+import { safeHttp } from "../lib/safeHttp";
 import {
     amountsPrompt,
     amountsSchema,
@@ -27,6 +27,7 @@ import { fetchYoutubeVideo, getYoutubeId, youtubeToText } from "./youtube";
 
 // Видео длиннее ~3 минут (720p) в Gemini не отправляем
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 // Ролики YouTube длиннее часа ИИ не смотрит: рецепт берём только из описания
 const MAX_YOUTUBE_SECONDS = 60 * 60;
 // Короче этого в тексте рецепта быть не может
@@ -99,8 +100,9 @@ async function parseYoutube(id: string, userId: string, language: string) {
               })
             : null;
 
+    // Длительность неизвестна (0) — ролик не отправляем: можно случайно оплатить разбор часового видео
     const fromVideo =
-        isWeak(fromText) && video.duration <= MAX_YOUTUBE_SECONDS
+        isWeak(fromText) && video.duration > 0 && video.duration <= MAX_YOUTUBE_SECONDS
             ? await generateFromVideoPart({ fileData: { fileUri: video.url } }, text, context)
                   .then((raw) => normalizeRecipe(raw, lists))
                   .catch((error) => {
@@ -199,7 +201,7 @@ async function recognizeVideo(url: string, text: string, context: PromptContext,
 
     try {
         // Размер узнать не вышло (хостинг видео отвечает медленно) — пробуем скачать, лишнее отсечёт maxContentLength
-        const size = await axios
+        const size = await safeHttp
             .head(url, { timeout: 15000 })
             .then(({ headers }) => Number(headers["content-length"]) || 0)
             .catch(() => 0);
@@ -214,7 +216,7 @@ async function recognizeVideo(url: string, text: string, context: PromptContext,
 
 // Видео скачиваем сами и отдаём Gemini файлом: по чужой ссылке он его не открывает
 async function generateFromVideo(url: string, text: string, context: PromptContext) {
-    const { data } = await axios.get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 60000, maxContentLength: MAX_VIDEO_BYTES });
+    const { data } = await safeHttp.get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 60000, maxContentLength: MAX_VIDEO_BYTES });
     const { part, remove } = await toVideoPart(Buffer.from(data), "video/mp4");
 
     try {
@@ -277,7 +279,7 @@ const emptyRecipe = (lists: UserLists): ParsedRecipeAI => ({
 });
 
 async function downloadFile(url: string) {
-    const { data, headers } = await axios.get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 30000 });
+    const { data, headers } = await safeHttp.get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 30000, maxContentLength: MAX_IMAGE_BYTES });
     const mimeType = String(headers["content-type"] ?? "image/jpeg").split(";")[0];
     return { base64: Buffer.from(data).toString("base64"), mimeType };
 }

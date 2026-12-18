@@ -6,6 +6,7 @@ import { toErrorCode } from "../lib/importError";
 import { detectSource } from "../services/imports";
 import { parseRecipeFromImage, parseRecipeFromText, parseRecipeFromUrl } from "../services/parser";
 import { getRecipeLanguage as getUserRecipeLanguage } from "../services/user";
+import { importUrlSchema } from "../validation/import";
 
 // Старые адреса распознавания «одним запросом». Ими пользуется бот; приложение переходит на /api/imports
 
@@ -32,12 +33,15 @@ function handleParseError(error: unknown, res: Response) {
 
 // POST /api/parse { url }
 router.post("/", async (req: Request, res: Response) => {
-    const { url, existingMedia = [] } = req.body;
+    const { existingMedia = [] } = req.body;
+    const parsedUrl = importUrlSchema.safeParse(req.body.url);
 
-    if (!url) {
-        res.status(400).json(createError(ErrorCode.INVALID_URL, "Укажи URL"));
+    if (!parsedUrl.success) {
+        res.status(400).json(createError(ErrorCode.INVALID_URL, "Укажи ссылку на страницу с рецептом"));
         return;
     }
+
+    const url = parsedUrl.data;
 
     try {
         const recipe = await parseRecipeFromUrl(url, req.userId as string, await getRecipeLanguage(req));
