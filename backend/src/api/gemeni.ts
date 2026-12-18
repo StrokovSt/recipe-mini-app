@@ -35,11 +35,15 @@ const TEXT_TIMEOUT = 60_000;
 const VIDEO_TIMEOUT = 150_000;
 const TIMEOUT_RETRIES = 2;
 
+const isGemini3 = (model: string) => /^gemini-[3-9]/.test(model);
+
 // «Размышления» модели. Для разбора рецепта много думать не нужно, а с ними сильная модель отвечает в разы дольше.
-// 2.5: лёгкая модель по умолчанию не думает, у flash ограничиваем бюджет. 3.x: низкий уровень
+// Лёгкие модели по умолчанию почти не думают — их не трогаем. 3.x flash по умолчанию думает на «high» — ставим «low».
+// 2.5 flash — ограничиваем бюджет
 function thinkingFor(model: string): ThinkingConfig | undefined {
-    if (model.startsWith("gemini-2.5-flash") && !model.includes("lite")) return { thinkingBudget: 1024 };
-    if (/^gemini-[3-9]/.test(model)) return { thinkingLevel: ThinkingLevel.LOW };
+    if (model.includes("lite")) return undefined;
+    if (isGemini3(model)) return { thinkingLevel: ThinkingLevel.LOW };
+    if (model.startsWith("gemini-2.5-flash")) return { thinkingBudget: 1024 };
     return undefined;
 }
 
@@ -95,13 +99,18 @@ const hasVideo = (parts: Part[]) =>
     parts.some((part) => part.fileData || part.inlineData?.mimeType?.startsWith("video/"));
 
 // Запрос к Gemini с ответом в JSON по схеме. 503 повторяем, зависший запрос обрываем. Квота и недоступность ИИ — ошибки с кодом
+// Модели, которые не приняли настройку «размышлений» (400): дальше шлём им запросы без неё
+const noThinkingConfig = new Set<string>();
+
 export async function generateJson<T>(options: GenerateOptions, attempt = 1): Promise<T> {
     const { parts, schema, model = FAST_MODEL, lowResolution, step = "recipe" } = options;
-    const thinkingConfig = thinkingFor(model);
+    const thinkingConfig = noThinkingConfig.has(model) ? undefined : thinkingFor(model);
     const config: GenerateContentConfig = {
         responseMimeType: "application/json",
         responseSchema: schema,
-        temperature: 0,
+        // Gemini 3 с температурой ниже 1 зацикливается и отвечает хуже (так пишет Google), оставляем ему значение по умолчанию.
+        // Старым моделям 0 — ответ стабильнее
+        ...(!isGemini3(model) && { temperature: 0 }),
         httpOptions: { timeout: hasVideo(parts) ? VIDEO_TIMEOUT : TEXT_TIMEOUT },
         ...(thinkingConfig && { thinkingConfig }),
         ...(lowResolution && { mediaResolution: MediaResolution.MEDIA_RESOLUTION_LOW }),
@@ -131,6 +140,13 @@ export async function generateJson<T>(options: GenerateOptions, attempt = 1): Pr
             console.warn(`Gemini ${model} [${step}]: нет ответа за ${ms} мс (попытка ${attempt})`);
             if (attempt < TIMEOUT_RETRIES) return generateJson(options, attempt + 1);
             throw new ImportError(ErrorCode.AI_UNAVAILABLE, `Gemini не ответил за ${ms} мс`);
+        }
+
+        // Модель не знает такую настройку «размышлений» — повторяем без неё
+        if (thinkingConfig && isBadRequest(error) && /thinking/i.test(message)) {
+            console.warn(`Gemini ${model} не принял настройку размышлений, повтор без неё: ${message}`);
+            noThinkingConfig.add(model);
+            return generateJson(options, attempt);
         }
 
         // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
