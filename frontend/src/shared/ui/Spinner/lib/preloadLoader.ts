@@ -4,11 +4,8 @@ import { splashHidden } from "@/shared/lib/splash";
 import { DEFAULT_LOADER, type LoaderName, LOADERS } from "../config/loaders";
 import { getVideoUrl, isApple, setLoaded } from "./getLoaderSrc";
 
-// Медленная сеть не держит запуск дольше этого
-const MAX_WAIT_MS = 1000;
-
 // Каждый котик качается один раз, сколько бы мест его ни просили
-const preloads: { [Name in LoaderName]?: Promise<unknown> } = {};
+const preloads = new Set<LoaderName>();
 
 // Файл целиком в память: дальше video и постер берут его оттуда, без нового запроса
 const download = (url: string) =>
@@ -23,7 +20,10 @@ const preloadVideo = async (name: LoaderName) => {
     else setLoaded(name, "src", await download(url));
 };
 
-const startPreload = (name: LoaderName) => {
+export function preloadLoader(name: LoaderName = DEFAULT_LOADER) {
+    if (preloads.has(name)) return;
+    preloads.add(name);
+
     const poster = download(LOADERS[name].poster).then((url) => {
         setLoaded(name, "poster", url);
         const image = new Image();
@@ -35,17 +35,4 @@ const startPreload = (name: LoaderName) => {
     Promise.all([poster.catch(() => undefined), splashHidden])
         .then(() => getAnimations() ? preloadVideo(name) : undefined)
         .catch(() => undefined);
-
-    return poster.catch(() => undefined);
-};
-
-// Котик нужен уже при первой загрузке, а видео приходит позже страницы.
-// Сначала качаем лёгкий постер (первый кадр) и ждём его, следом видео:
-// пока видео в пути, вместо него виден неподвижный котик.
-// Обычный котик грузится при старте, с лупой — как только показана первая страница
-export function preloadLoader(name: LoaderName = DEFAULT_LOADER): Promise<unknown> {
-    preloads[name] ??= startPreload(name);
-    const timeout = new Promise((resolve) => setTimeout(resolve, MAX_WAIT_MS));
-
-    return Promise.race([preloads[name], timeout]);
 }

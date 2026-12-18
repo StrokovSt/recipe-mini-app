@@ -6,11 +6,17 @@ export const USER_KEYS = {
     me: ["me"] as const,
 };
 
+export const meQuery = {
+    queryKey: USER_KEYS.me,
+    queryFn: userApi.getMe,
+};
+
 // fresh — перезапросить при открытии экрана: число рецептов меняется при добавлении и удалении
 export function useMe({ fresh = false }: { fresh?: boolean } = {}) {
     return useQuery({
-        queryKey: USER_KEYS.me,
-        queryFn: userApi.getMe,
+        ...meQuery,
+        // Если запрос на старте уже завершился ошибкой, AuthGate должен сразу увидеть её.
+        retryOnMount: fresh,
         ...(fresh && { staleTime: 0 }),
     });
 }

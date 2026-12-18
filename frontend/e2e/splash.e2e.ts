@@ -10,6 +10,56 @@ async function prepare(page: Page, animations = true) {
     }, animations);
 }
 
+test.describe("Запуск на компьютере", () => {
+    test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+    test("При быстром запуске индикатор не появляется даже после порога показа", async ({ page }) => {
+        await prepare(page);
+        await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+        await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+        await page.goto("/sections");
+        await expect(page.locator("#desktop-library")).toBeAttached();
+        await page.clock.runFor(600);
+        await expect(page.locator("#desktop-start")).toHaveAttribute("hidden", "");
+    });
+
+    test("До ответа на запрос профиля виден индикатор, меню и печать скрыты", async ({ page }) => {
+        await prepare(page);
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => { release = resolve; });
+        await page.route("**/api/me", async (route) => {
+            await pending;
+            await route.fallback();
+        });
+        await page.goto("/sections", { waitUntil: "domcontentloaded" });
+        await expect(page.locator("#desktop-start")).toBeVisible();
+        await expect(page.locator("#splash")).toBeHidden();
+        await expect(page.locator("#desktop-library")).toHaveCount(0);
+        release();
+        await expect(page.locator("#desktop-library")).toBeVisible();
+        await expect(page.locator("#desktop-start")).toBeHidden();
+    });
+
+    test("Профиль запрашивается до готовности словарей, при 401 сразу открывается вход", async ({ page }) => {
+        await prepare(page);
+        let requests = 0;
+        const profile = page.waitForResponse("**/api/me");
+        await page.route("**/api/me", async (route) => {
+            requests++;
+            await route.fulfill({ status: 401, json: {} });
+        });
+        await page.route("**/locales/ru/common.json*", async (route) => {
+            await profile;
+            await route.continue();
+        });
+        await page.goto("/sections");
+        await expect(page.getByRole("button", { name: /Google/ })).toBeVisible();
+        await expect(page.locator("#desktop-start")).toBeHidden();
+        await expect(page.locator("#desktop-library")).toHaveCount(0);
+        expect(requests).toBe(1);
+    });
+});
+
 test("Быстрая загрузка пропускает печать и не запрашивает её картинку", async ({ page }) => {
     await prepare(page);
     // Скорость dev-сервера не должна влиять на таймер заставки.

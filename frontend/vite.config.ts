@@ -81,14 +81,22 @@ const pwa = () => VitePWA({
 export default defineConfig({
   plugins: [svgr({
     svgrOptions: {
+      // Все настройки здесь, поиск .svgrrc для каждой иконки не нужен.
+      runtimeConfig: false,
       plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
       svgoConfig: { plugins: [{ name: "preset-default", params: { overrides: { removeViewBox: false } } }, "prefixIds"] },
     },
   }), react(), inlineEntryCss(), pwa()],
   css: {
     devSourcemap: true,
+    // В проекте нет внешнего конфига PostCSS. Пропускаем его поиск при первом запросе HTML.
+    postcss: {},
   },
   server: {
+    // Подготовим модули частых точек входа ещё до первого открытия вкладки.
+    warmup: {
+      clientFiles: ["./src/main.tsx", "./src/pages/HomePage/ui/HomePage.tsx", "./src/pages/SectionsPage/ui/SectionsPage.tsx"],
+    },
     // Доступ с других устройств в локальной сети (телефон): http://<IP компьютера>:5173
     host: true,
     proxy: {

@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 
 import App from './app/App'
 import { loadMotionFeatures } from './app/providers/loadMotionFeatures'
+import { queryClient } from './app/providers/queryClient'
 import { preloadCurrentPage, preloadOnFirstAction } from './app/router'
+import { meQuery } from './entities/user'
 import { initOnboarding } from './features/onboarding'
 import { initAnimations } from './shared/lib/animations'
 import { loadFonts } from './shared/lib/fonts'
@@ -28,23 +30,24 @@ preloadCurrentPage()
 initAnimations()
 initInstallPrompt()
 
-// Заставка с печатью из index.html закрывает загрузку целиком: интерфейс появляется сразу весь, а не по частям
-const loaderReady = preloadLoader()
 firstPageShown.then(preloadOnFirstAction)
 firstPageShown.then(warmUpNumberFormat)
-// Котик с лупой (смена фильтров, распознавание рецепта): первое же действие может быть сменой фильтра
-firstPageShown.then(() => preloadLoader('catMagnifier'))
+// Котики для последующих загрузок не должны задерживать первый экран.
+firstPageShown.then(() => {
+  preloadLoader()
+  preloadLoader('catMagnifier')
+})
 initOnboarding()
 
 // Тема и язык могут браться из Telegram, поэтому определяем их после его SDK (на сайте он не качается)
 const settingsReady = loadTelegram().then(() => {
+  // Запросу нужен initData, а словари и движок анимаций могут загружаться параллельно с ним.
+  void queryClient.prefetchQuery(meQuery)
   initTheme()
   return initI18n()
 })
 
-// Рендерим после загрузки словарей выбранного языка, постера котика и движка анимаций,
-// чтобы не мелькали ключи, котик был виден с первой же загрузки данных и страница сразу проявлялась
-const appReady = Promise.all([settingsReady, loaderReady, loadMotionFeatures()])
+const appReady = Promise.all([settingsReady, loadMotionFeatures()])
 appReady.then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

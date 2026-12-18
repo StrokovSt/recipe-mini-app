@@ -1,6 +1,8 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+
 import { AuthGate } from "@/app/providers/AuthGate";
 import { MotionProvider } from "@/app/providers/MotionProvider";
-import { QueryProvider } from "@/app/providers/QueryProvider";
+import { queryClient } from "@/app/providers/queryClient";
 import { RouterProvider } from "@/app/providers/RouterProvider";
 import { SettingsSync } from "@/app/providers/SettingsSync";
 import { AppRouter } from "@/app/router";
@@ -13,7 +15,7 @@ import { Footer } from "@/widgets/Footer";
 export default function App() {
     return (
         <MotionProvider>
-            <QueryProvider>
+            <QueryClientProvider client={queryClient}>
                 <SettingsSync />
                 <RouterProvider>
                     <AuthGate>
@@ -29,7 +31,7 @@ export default function App() {
                         </PageHeaderProvider>
                     </AuthGate>
                 </RouterProvider>
-            </QueryProvider>
+            </QueryClientProvider>
         </MotionProvider>
     );
 }

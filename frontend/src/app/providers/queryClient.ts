@@ -1,5 +1,4 @@
-import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode } from "react";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { USER_KEYS } from "@/entities/user";
 import { ApiError } from "@/shared/api";
@@ -13,7 +12,7 @@ const handleUnauthorized = (error: Error) => {
     if (getStatus(error) === 401) queryClient.invalidateQueries({ queryKey: USER_KEYS.me });
 };
 
-const queryClient = new QueryClient({
+export const queryClient = new QueryClient({
     queryCache: new QueryCache({
         // Кроме самого профиля: иначе он перезапрашивал бы себя по кругу
         onError: (error, query) => {
@@ -39,15 +38,3 @@ const queryClient = new QueryClient({
         },
     },
 });
-
-interface Props {
-    children: ReactNode;
-}
-
-export function QueryProvider({ children }: Props) {
-    return (
-        <QueryClientProvider client={queryClient}>
-            {children}
-        </QueryClientProvider>
-    );
-}

@@ -13,16 +13,18 @@
     <title>Kokoro</title>
     <meta name="description" content="Kokoro — личная коллекция рецептов: сохраняйте их по ссылке или фото, ИИ сам распознает ингредиенты и шаги." />
     <script>
-      // Тёмная тема и выключенные анимации до старта приложения, чтобы заставка не мигала светлой и не двигалась зря.
-      // Полная логика в shared/lib/theme и shared/lib/animations
+      // Начальные настройки до загрузки приложения. Точный язык с учётом Telegram определит initI18n.
       let savedTheme = null;
       let savedAnimations = null;
+      let savedLanguage = null;
       try {
         savedTheme = localStorage.getItem("theme");
         savedAnimations = localStorage.getItem("animations");
+        savedLanguage = localStorage.getItem("language");
       } catch {
-        // Данные сайтов запрещены в браузере: тема и анимации как у устройства
+        // Данные сайтов запрещены в браузере: используем настройки устройства
       }
+      document.documentElement.lang = savedLanguage || navigator.language;
       if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
       const isMotionOff = savedAnimations ? savedAnimations === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (isMotionOff) document.documentElement.setAttribute("data-animations", "off");
@@ -275,8 +277,43 @@
         display: none;
       }
 
+      #desktop-start { display: none; }
+
       @media (pointer: fine) and (min-width: 1025px) and (not (any-pointer: coarse)) {
         #splash { display: none; }
+
+        /* Исчезает в том же кадре, в котором React показывает меню или страницу входа. */
+        #root:empty + #desktop-start:not([hidden]) {
+          display: grid;
+          position: fixed;
+          inset: 0;
+          place-content: center;
+          gap: 14px;
+          pointer-events: none;
+          color: var(--start-ink, #78392d);
+          font: 26px/1 Georgia, serif;
+          letter-spacing: .2em;
+          text-indent: .2em;
+          text-transform: uppercase;
+        }
+
+        [data-theme="dark"] #desktop-start { --start-ink: #eed6a7; }
+
+        #desktop-start::after {
+          content: "";
+          height: 2px;
+          background: linear-gradient(90deg, transparent 30%, currentColor 50%, transparent 70%)
+            center / 250% 100% no-repeat, #b785413d;
+        }
+
+        :root:not([data-animations="off"]) #desktop-start::after {
+          animation: desktop-progress 1.5s ease-in-out infinite alternate;
+        }
+      }
+
+      @keyframes desktop-progress {
+        from { background-position: 0% center; }
+        to { background-position: 100% center; }
       }
 
       @keyframes splash-land {
@@ -358,6 +395,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="desktop-start" role="progressbar" aria-label="Kokoro" hidden>Kokoro</div>
     <!-- До готовности страницы виден её фон. Картинка в template не загружается при быстром запуске. -->
     <div id="splash" aria-hidden="true">
       <template>
@@ -390,8 +428,9 @@
       </template>
     </div>
     <script>
-      // Таймер работает и пока загружается сам JS приложения. Готовая страница сразу убирает #splash.
+      // Единый порог для индикатора и печати, даже пока загружается сам JS приложения.
       setTimeout(() => {
+        if (document.querySelector("#root:empty")) document.getElementById("desktop-start").hidden = false;
         const splash = document.getElementById("splash");
         if (!splash || getComputedStyle(splash).display === "none") return;
 
