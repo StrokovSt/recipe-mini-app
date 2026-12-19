@@ -6,7 +6,7 @@ import prisma from "../lib/prisma";
 import { parseLimiter } from "../middleware/rateLimit";
 import { requireAi } from "../middleware/requireAi";
 import { validateId } from "../middleware/validate";
-import { failStaleImports, IMPORT_SELECT, IMPORT_SUMMARY_SELECT, startImport, waitForImport } from "../services/imports";
+import { failStaleImports, IMPORT_SELECT, IMPORT_SUMMARY_SELECT, importToDraft, startImport, waitForImport } from "../services/imports";
 import { getRecipeLanguage } from "../services/user";
 import { createImportSchema } from "../validation/import";
 
@@ -32,12 +32,12 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     }
 });
 
-// POST /api/imports { url } | { base64, mimeType } — ставит рецепт на распознавание и сразу отвечает
+// POST /api/imports { url } | { base64, mimeType } | { text, sourceUrl?, image? } — ставит рецепт на распознавание и сразу отвечает
 router.post("/", parseLimiter, requireAi, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = createImportSchema.safeParse(req.body);
         if (!parsed.success) {
-            res.status(400).json(createError(ErrorCode.INVALID_URL, "Нужна ссылка на страницу или фото"));
+            res.status(400).json(createError(ErrorCode.INVALID_URL, "Нужна ссылка на страницу, фото или текст рецепта"));
             return;
         }
 
@@ -86,6 +86,17 @@ router.post("/:id/claim", validateId, async (req: Request, res: Response, next: 
         });
 
         res.json({ ok: true, claimed: count > 0 });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/imports/:id/draft — готовый рецепт в черновик. Его создаёт первый запрос (claimed: true),
+// остальные получают тот же draftId. Импорт при этом пропадает из списка, как после claim
+router.post("/:id/draft", validateId, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        res.json(await importToDraft(req.params.id as string, req.userId as string));
     }
     catch (error) {
         next(error);

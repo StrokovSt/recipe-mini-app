@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { z } from "zod";
 
-import { type Ingredient, type RecipeStep, UNIT_CODES } from "@recipe/common";
+import { EMPTY_DRAFT_VALUES, type Ingredient, type RecipeStep, UNIT_CODES } from "@recipe/common";
 
 const TITLE_MAX_LENGTH = 100;
 
@@ -62,25 +62,8 @@ export const recipeSchema = z.object({
 
 export type RecipeFormValues = z.infer<typeof recipeSchema>;
 
-// Пустая форма нового рецепта
-export const EMPTY_FORM_VALUES: RecipeFormValues = {
-    title: "",
-    description: null,
-    categoryId: null,
-    ingredients: [{ title: null, items: [EMPTY_INGREDIENT] }],
-    steps: [EMPTY_STEP],
-    prepTime: null,
-    cookTime: null,
-    // По умолчанию одна порция
-    servings: 1,
-    calories: null,
-    protein: null,
-    fat: null,
-    carbs: null,
-    tagIds: [],
-    cover: null,
-    video: null,
-};
+// Пустая форма нового рецепта: одна пустая строка ингредиента и шаг, одна порция. Общая с сервером
+export const EMPTY_FORM_VALUES: RecipeFormValues = EMPTY_DRAFT_VALUES;
 
 // Перед сохранением: без пустых строк ингредиентов, пустых групп и пустых шагов
 export const dropEmptyRows = (values: RecipeFormValues): RecipeFormValues => ({

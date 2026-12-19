@@ -6,15 +6,14 @@ import { type CreateImportDto, ErrorCode, type ParsedRecipe, type RecipeImport }
 
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
-import { DRAFT_KEYS, draftApi } from "@/entities/draft";
+import { DRAFT_KEYS } from "@/entities/draft";
 import { IMPORT_KEYS, IMPORT_WAIT_SECONDS, importApi } from "@/entities/import";
 import { ApiError } from "@/shared/api";
 import { fileToBase64 } from "@/shared/lib/file";
 import { resizeImage } from "@/shared/lib/image";
 import { showToast } from "@/shared/ui/Toast";
 
-import { parsedToFormValues } from "./parsed";
-import type { RecipeDraftData, RecipeDraftState } from "./types";
+import type { RecipeDraftState } from "./types";
 
 // Что распознаём: ссылку или фото
 export type ImportSource = { url: string } | { file: File };
@@ -63,19 +62,18 @@ async function waitForImport(id: string): Promise<RecipeImport> {
     }
 }
 
-// Готовый импорт → черновик. Сначала забираем (claim), чтобы две вкладки не создали два черновика
-async function claimImport(item: RecipeImport): Promise<ImportResult> {
-    const { claimed } = await importApi.claim(item.id);
-    if (!claimed || !item.result) return { elsewhere: true };
-
-    const parsed = item.result;
+// Готовый импорт → черновик. Его собирает сервер, и только один раз: две вкладки, другое устройство
+// или бот получат тот же черновик (claimed: false). Не вышло — открываем форму с распознанным рецептом
+async function claimImport(item: RecipeImport): Promise<{ result: ImportResult; claimed: boolean }> {
     try {
-        const data: RecipeDraftData = { values: parsedToFormValues(parsed), sourceUrl: parsed.sourceUrl };
-        const draft = await draftApi.create({ title: parsed.title, origin: "ai", source: parsed.source, data });
-        return { draftId: draft.id };
+        const { claimed, draftId } = await importApi.toDraft(item.id);
+        return { result: draftId ? { draftId } : { elsewhere: true }, claimed };
     }
     catch {
-        return { parsed };
+        if (!item.result) throw new Error("Импорт без результата");
+        // Закрываем импорт, иначе фоновая проверка соберёт из него второй черновик
+        const { claimed } = await importApi.claim(item.id);
+        return { result: claimed ? { parsed: item.result } : { elsewhere: true }, claimed };
     }
 }
 
@@ -100,7 +98,7 @@ async function importRecipe(source: ImportSource, queryClient: QueryClient): Pro
             throw new ApiError(422, { code: finished.errorCode ?? ErrorCode.PARSE_FAILED, message: i18next.t("recipeForm:import.failed") });
         }
 
-        return await claimImport(finished);
+        return (await claimImport(finished)).result;
     }
     finally {
         activeImports.delete(created.id);
@@ -156,8 +154,8 @@ export async function syncFinishedImports(items: { id: string; status: string }[
     for (const item of ready) {
         syncingImports.add(item.id);
         try {
-            const result = await claimImport(await importApi.get(item.id));
-            if (!("elsewhere" in result)) showDoneToast(result);
+            const { result, claimed } = await claimImport(await importApi.get(item.id));
+            if (claimed) showDoneToast(result);
         }
         catch {
             // Не вышло сейчас — попробуем при следующем обновлении списка

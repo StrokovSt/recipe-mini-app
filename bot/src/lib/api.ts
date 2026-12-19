@@ -1,0 +1,56 @@
+import type { CreateImportDto, ImportDraftResponse, Recipe, RecipeImport, RecipeImportSummary } from "@recipe/common";
+
+import { config } from "./config";
+
+// Бэкенд ответил ошибкой: статус и код из ErrorCode, если он есть
+export class ApiError extends Error {
+    constructor(readonly status: number, readonly code?: string) {
+        super(`API ${status}${code ? ` ${code}` : ""}`);
+    }
+}
+
+// От чьего имени запрос: Telegram id и язык Telegram. На этом языке распознаётся рецепт,
+// если в настройках Kokoro язык не выбран
+export interface ApiUser {
+    id: number;
+    language?: string;
+}
+
+// Бэкенд верит x-user-id только вместе с секретом бота
+async function request<T>(path: string, user: ApiUser, init: RequestInit = {}): Promise<T> {
+    const response = await fetch(`${config.apiUrl}${path}`, {
+        ...init,
+        headers: {
+            "Content-Type": "application/json",
+            "x-bot-secret": config.botSecret,
+            "x-user-id": String(user.id),
+            ...(user.language ? { "Accept-Language": user.language } : {}),
+        },
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null) as { code?: string } | null;
+        throw new ApiError(response.status, body?.code);
+    }
+
+    return response.json() as Promise<T>;
+}
+
+export const api = {
+    createImport: (user: ApiUser, dto: CreateImportDto) =>
+        request<RecipeImportSummary>("/api/imports", user, { method: "POST", body: JSON.stringify(dto) }),
+
+    // Сервер держит запрос до wait секунд, пока рецепт распознаётся
+    getImport: (user: ApiUser, id: string, wait: number) =>
+        request<RecipeImport>(`/api/imports/${id}?wait=${wait}`, user),
+
+    // Готовый рецепт → черновик. Если его уже забрало приложение, приходит тот же draftId
+    importToDraft: (user: ApiUser, id: string) =>
+        request<ImportDraftResponse>(`/api/imports/${id}/draft`, user, { method: "POST" }),
+
+    // Ошибку человек увидел в чате: в приложении она больше не нужна
+    dismissImport: (user: ApiUser, id: string) =>
+        request<{ claimed: boolean }>(`/api/imports/${id}/claim`, user, { method: "POST" }),
+
+    getRecipes: (user: ApiUser) => request<Recipe[]>("/api/recipes", user),
+};

@@ -113,6 +113,7 @@
         "open": "Abrir",
         "loading": "Reconhecendo a receita…",
         "photoSource": "Foto",
+        "textSource": "Texto",
         "retry": "Tentar novamente",
         "dismiss": "Fechar"
     },
@@ -123,6 +124,7 @@
             "manual": "Manual",
             "url": "Por link",
             "image": "Por foto",
+            "text": "Por texto",
             "ai": "Importado"
         },
         "title": "Rascunhos",

@@ -112,6 +112,7 @@
         "open": "Öffnen",
         "loading": "Rezept wird erkannt…",
         "photoSource": "Foto",
+        "textSource": "Text",
         "retry": "Erneut versuchen",
         "dismiss": "Schließen"
     },
@@ -122,6 +123,7 @@
             "manual": "Manuell",
             "url": "Aus Link",
             "image": "Aus Foto",
+            "text": "Aus Text",
             "ai": "Importiert"
         },
         "title": "Entwürfe",

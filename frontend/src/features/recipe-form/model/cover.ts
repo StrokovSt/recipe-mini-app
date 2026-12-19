@@ -1,12 +1,7 @@
 import type { MediaInput } from "@recipe/common";
 
-// В форме обложка — одна картинка, на сервере это первая картинка в media
-export const getCover = (media: MediaInput[]): string | null =>
-    media.find((item) => item.type === "image")?.url ?? null;
-
-// Видео у рецепта одно: первое видео в media
-export const getVideo = (media: MediaInput[]): string | null =>
-    media.find((item) => item.type === "video")?.url ?? null;
+// В форме обложка — первая картинка в media, видео — первое видео
+export { getCover, getVideo } from "@recipe/common";
 
 export const toMedia = (cover: string | null, video?: string | null): MediaInput[] => [
     ...(cover ? [{ url: cover, type: "image" as const }] : []),

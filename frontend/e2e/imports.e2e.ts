@@ -34,11 +34,6 @@ async function mockServer(page: Page, state: ServerState) {
         if (pathname === "/api/me") return json(route, ME);
         if (pathname === "/api/categories" || pathname === "/api/tags" || pathname === "/api/recipes") return json(route, []);
         if (pathname === "/api/drafts" && method === "GET") return json(route, state.drafts);
-        if (pathname === "/api/drafts" && method === "POST") {
-            const draft = { id: "d1", title: PARSED.title, origin: "ai", source: "other", createdAt: NOW, updatedAt: NOW };
-            state.drafts.push(draft);
-            return json(route, { ...draft, data: {} }, 201);
-        }
         if (pathname.startsWith("/api/drafts/")) return json(route, { ...state.drafts[0], data: {} });
 
         if (pathname === "/api/imports" && method === "GET") return json(route, state.claimed ? [] : [summary()]);
@@ -51,6 +46,14 @@ async function mockServer(page: Page, state: ServerState) {
             // Сервер держит запрос, пока распознаётся (здесь — секунду)
             if (state.status === "pending") await new Promise((resolve) => setTimeout(resolve, 1000));
             return json(route, { ...summary(), result: state.status === "done" ? PARSED : null });
+        }
+        if (pathname === "/api/imports/i1/draft") {
+            // Черновик собирает сервер, один раз: кто опоздал, получает тот же id
+            state.claims += 1;
+            const claimed = !state.claimed && state.status === "done";
+            state.claimed ||= claimed;
+            if (claimed) state.drafts.push({ id: "d1", title: PARSED.title, origin: "ai", source: "other", createdAt: NOW, updatedAt: NOW });
+            return json(route, { claimed, draftId: state.drafts[0]?.id ?? null });
         }
         if (pathname === "/api/imports/i1/claim") {
             state.claims += 1;

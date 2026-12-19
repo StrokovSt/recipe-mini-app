@@ -1,4 +1,4 @@
-import type { CreateImportDto, RecipeImport, RecipeImportSummary } from "@recipe/common";
+import type { CreateImportDto, ImportDraftResponse, RecipeImport, RecipeImportSummary } from "@recipe/common";
 
 import { api } from "@/shared/api";
 
@@ -20,7 +20,12 @@ export const importApi = {
         return api.post<RecipeImportSummary>("/api/imports", dto);
     },
 
-    // claimed: true — забрали мы, а не другая вкладка или устройство
+    // Готовый рецепт → черновик на сервере. claimed: true — черновик создали мы, а не другая вкладка, устройство или бот
+    toDraft: async (id: string): Promise<ImportDraftResponse> => {
+        return api.post<ImportDraftResponse>(`/api/imports/${id}/draft`, undefined);
+    },
+
+    // Закрыть импорт с ошибкой. claimed: true — закрыли мы, а не другая вкладка или устройство
     claim: async (id: string): Promise<{ claimed: boolean }> => {
         const response = await api.post<{ claimed?: boolean }>(`/api/imports/${id}/claim`, undefined);
         return { claimed: response?.claimed !== false };

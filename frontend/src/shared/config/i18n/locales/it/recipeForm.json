@@ -113,6 +113,7 @@
         "open": "Apri",
         "loading": "Riconoscimento della ricetta…",
         "photoSource": "Foto",
+        "textSource": "Testo",
         "retry": "Riprova",
         "dismiss": "Chiudi"
     },
@@ -123,6 +124,7 @@
             "manual": "Manuale",
             "url": "Da link",
             "image": "Da foto",
+            "text": "Da testo",
             "ai": "Importato"
         },
         "title": "Bozze",

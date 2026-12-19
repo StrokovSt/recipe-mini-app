@@ -297,6 +297,17 @@ async function storeImage(url: string | null) {
     }
 }
 
+// Фото, присланное вместе с текстом, — сразу в Cloudinary. Не вышло — рецепт остаётся без обложки
+async function storeUploadedImage({ base64, mimeType }: { base64: string; mimeType: string }) {
+    try {
+        const result = await cloudinary.uploader.upload(`data:${mimeType};base64,${base64}`, { folder: UPLOAD_FOLDER, transformation: [LIMIT_IMAGE_SIZE] });
+        return result.secure_url;
+    } catch (error) {
+        console.warn("Не удалось загрузить фото к посту:", error instanceof Error ? error.message : error);
+        return null;
+    }
+}
+
 // В форме одна обложка и одно видео
 const toMediaList = (cover: string | null, video: string | null): MediaItem[] => [
     ...(cover ? [{ url: cover, type: "image" as const }] : []),
@@ -309,10 +320,14 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
     return { ...(await complete(normalizeRecipe(raw, lists))), media: [] };
 }
 
-export async function parseRecipeFromText(text: string, userId: string, language: string) {
+// Текст поста. Фото к посту (если есть) становится обложкой, распознаём только текст
+export async function parseRecipeFromText(text: string, userId: string, language: string, image?: { base64: string; mimeType: string }) {
     const lists = await getUserLists(userId);
-    const recipe = await recognizeText(text, toPromptContext(lists, language), lists);
-    return { ...(await complete(recipe)), media: [] };
+    const [recipe, cover] = await Promise.all([
+        recognizeText(text, toPromptContext(lists, language), lists).then(complete),
+        image ? storeUploadedImage(image) : null,
+    ]);
+    return { ...recipe, media: toMediaList(cover, null) };
 }
 
 async function getUserLists(userId: string): Promise<UserLists> {

@@ -22,8 +22,9 @@ export const ImportingItem = (props: ImportingItemProps) => {
     const { item, onRetry, onDismiss } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const isFailed = item.status === "failed";
-    // Откуда рецепт: сайт из ссылки или фото
-    const from = item.kind === "url" ? getHost(item.sourceUrl) ?? item.sourceUrl : t("import.photoSource");
+    // Откуда рецепт: сайт из ссылки (у поста из Telegram — ссылка на пост, если есть), иначе фото или текст
+    const fallback = item.kind === "text" ? t("import.textSource") : t("import.photoSource");
+    const from = item.sourceUrl ? getHost(item.sourceUrl) ?? item.sourceUrl : fallback;
 
     return (
         <article className={clsx(styles.item, isFailed && styles.failed)} aria-busy={!isFailed}>

@@ -112,6 +112,7 @@
         "open": "Open",
         "loading": "Recognizing the recipe…",
         "photoSource": "Photo",
+        "textSource": "Text",
         "retry": "Try again",
         "dismiss": "Dismiss"
     },
@@ -122,6 +123,7 @@
             "manual": "Manual",
             "url": "From link",
             "image": "From photo",
+            "text": "From text",
             "ai": "Imported"
         },
         "title": "Drafts",

@@ -113,6 +113,7 @@
         "open": "Abrir",
         "loading": "Reconociendo la receta…",
         "photoSource": "Foto",
+        "textSource": "Texto",
         "retry": "Reintentar",
         "dismiss": "Cerrar"
     },
@@ -123,6 +124,7 @@
             "manual": "Manual",
             "url": "Desde enlace",
             "image": "Desde foto",
+            "text": "Desde texto",
             "ai": "Importado"
         },
         "title": "Borradores",

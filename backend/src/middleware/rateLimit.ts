@@ -1,12 +1,15 @@
 import type { Request } from "express";
 import rateLimit from "express-rate-limit";
 
+import { isBotRequest } from "./auth";
+
 // Общий лимит по IP — 1000 запросов за 15 минут. Одна загрузка приложения — около 10 запросов, а за одним IP
-// мобильного оператора сидит много людей. В разработке выключен: при проверках он кончался за пару минут
+// мобильного оператора сидит много людей. В разработке выключен: при проверках он кончался за пару минут.
+// Бота не считаем: он ходит с одного адреса за всех, его пользователей ограничивают лимиты ниже
 export const generalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 1000,
-    skip: () => process.env.NODE_ENV === "development",
+    skip: (req) => process.env.NODE_ENV === "development" || isBotRequest(req),
     message: { error: "Слишком много запросов, попробуй позже" },
     standardHeaders: true,
     legacyHeaders: false,

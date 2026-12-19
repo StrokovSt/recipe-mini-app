@@ -16,6 +16,7 @@ const SUMMARY_SELECT = {
     title: true,
     origin: true,
     source: true,
+    importKind: true,
     createdAt: true,
     updatedAt: true,
 } as const;
@@ -23,11 +24,12 @@ const SUMMARY_SELECT = {
 // GET /api/drafts
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        // Для фото распознавание сохраняет пустой sourceUrl, для ссылки — исходный адрес.
-        // Из JSON в список отдаём только тип импорта, без адреса и содержимого формы.
+        // Тип импорта сервер записывает в черновик сам. У черновиков, которые собрало приложение, его нет:
+        // для фото там пустой sourceUrl, для ссылки — исходный адрес. Из JSON отдаём только тип, без содержимого формы
         const drafts = await prisma.$queryRaw<DraftSummary[]>`
             SELECT id, title, origin, source, "createdAt", "updatedAt",
                 CASE
+                    WHEN "importKind" IS NOT NULL THEN "importKind"
                     WHEN origin = 'ai' AND data->>'sourceUrl' = '' THEN 'image'
                     WHEN origin = 'ai' AND data->>'sourceUrl' IS NOT NULL THEN 'url'
                 END AS "importKind"

@@ -113,6 +113,7 @@
         "open": "Ouvrir",
         "loading": "Reconnaissance de la recette…",
         "photoSource": "Photo",
+        "textSource": "Texte",
         "retry": "Réessayer",
         "dismiss": "Fermer"
     },
@@ -123,6 +124,7 @@
             "manual": "Saisie manuelle",
             "url": "Depuis un lien",
             "image": "Depuis une photo",
+            "text": "Depuis un texte",
             "ai": "Importé"
         },
         "title": "Brouillons",

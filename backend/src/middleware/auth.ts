@@ -53,14 +53,17 @@ function isSameSecret(value: string, secret: string): boolean {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-// Бот ходит от имени пользователя: секрет BOT_SECRET + x-user-id (Telegram id)
-function getBotUserId(req: Request): string | null {
+// Запрос от бота: в заголовке секрет BOT_SECRET
+export function isBotRequest(req: Request): boolean {
     const secret = process.env.BOT_SECRET;
     const botSecret = req.headers["x-bot-secret"] as string | undefined;
-    const userId = req.headers["x-user-id"] as string | undefined;
+    return Boolean(secret && botSecret && isSameSecret(botSecret, secret));
+}
 
-    if (!secret || !botSecret || !userId || !isSameSecret(botSecret, secret)) return null;
-    return userId;
+// Бот ходит от имени пользователя: секрет BOT_SECRET + x-user-id (Telegram id)
+function getBotUserId(req: Request): string | null {
+    const userId = req.headers["x-user-id"] as string | undefined;
+    return userId && isBotRequest(req) ? userId : null;
 }
 
 // Проверка с телефона по Wi-Fi (http://192.168.…): Google не пускает вход на адреса локальной сети.

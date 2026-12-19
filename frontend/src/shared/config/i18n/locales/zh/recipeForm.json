@@ -111,6 +111,7 @@
         "open": "打开",
         "loading": "正在识别食谱…",
         "photoSource": "照片",
+        "textSource": "文字",
         "retry": "重试",
         "dismiss": "关闭"
     },
@@ -121,6 +122,7 @@
             "manual": "手动",
             "url": "来自链接",
             "image": "来自照片",
+            "text": "来自文字",
             "ai": "导入"
         },
         "title": "草稿",

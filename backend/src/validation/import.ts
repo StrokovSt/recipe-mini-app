@@ -15,8 +15,11 @@ const isPublicUrl = (value: string) => {
 
 export const importUrlSchema = z.string().trim().max(2000).refine(isPublicUrl);
 
-// POST /api/imports: ссылка или фото
+const imageSchema = z.object({ base64: z.string().min(1), mimeType: z.string().regex(/^image\/[\w.+-]+$/) });
+
+// POST /api/imports: ссылка, фото или текст поста (с фото и ссылкой на пост, если есть)
 export const createImportSchema = z.union([
     z.object({ url: importUrlSchema }),
-    z.object({ base64: z.string().min(1), mimeType: z.string().regex(/^image\/[\w.+-]+$/) }),
+    imageSchema,
+    z.object({ text: z.string().trim().min(10).max(20_000), sourceUrl: importUrlSchema.optional(), image: imageSchema.optional() }),
 ]);

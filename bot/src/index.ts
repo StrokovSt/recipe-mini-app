@@ -1,62 +1,59 @@
 import "dotenv/config";
 
-import { conversations, createConversation } from "@grammyjs/conversations";
+import { createHash } from "node:crypto";
 import express from "express";
-import { Bot, session } from "grammy";
+import { Bot, webhookCallback } from "grammy";
 
-import { helpCommand } from "./commands/help";
-import { recipesCommand } from "./commands/recipes";
-import { startCommand } from "./commands/start";
-import { addRecipeConversation } from "./scenes/addRecipe";
-import { COMMANDS, CONVERSATIONS } from "./shared/lib/constants";
-import { MyContext } from "./shared/types";
+import { registerCommands, setCommandsMenu } from "./commands";
+import { handleRecipeMessage } from "./handlers/recipe";
+import { config } from "./lib/config";
 
-const token = process.env.TELEGRAM_TOKEN;
-if (!token) throw new Error("TELEGRAM_TOKEN не задан");
+const bot = new Bot(config.token, { client: { apiRoot: config.telegramApiRoot } });
 
-const bot = new Bot<MyContext>(token);
+registerCommands(bot);
+bot.on("message", handleRecipeMessage);
 
-// 1. Сессии (обязательно перед conversations)
-bot.use(session({ initial: () => ({}) }));
-bot.use(conversations());
-bot.use(createConversation(addRecipeConversation));
-
-// 2. Команды
-bot.command(COMMANDS.add, (ctx) => ctx.conversation.enter(CONVERSATIONS.addRecipe));
-bot.command(COMMANDS.start, startCommand);
-bot.command(COMMANDS.help, helpCommand);
-bot.command(COMMANDS.recipes, recipesCommand);
-bot.command(COMMANDS.cancel, async (ctx) => {
-    await ctx.conversation.exit(CONVERSATIONS.addRecipe); 
-    await ctx.reply("Действие отменено ✓");
+bot.catch(({ error, ctx }) => {
+    console.error(`Ошибка в обновлении ${ctx.update.update_id}:`, error instanceof Error ? error.message : error);
 });
 
-bot.catch((err) => {
-    console.error("Bot error:", err.message);
-});
-
-const PORT = Number(process.env.PORT) || 3001;
+const ALLOWED_UPDATES = ["message"] as const;
+const WEBHOOK_PATH = "/telegram";
+// Telegram присылает его в заголовке каждого обновления: чужие запросы на адрес вебхука отбрасываются.
+// Выводим из токена, чтобы не заводить ещё одну переменную
+const webhookSecret = createHash("sha256").update(`webhook:${config.token}`).digest("hex");
 
 const app = express();
-app.use(express.json());
-
-app.get("/health", (_req, res) => res.json({ ok: true }));
-
-app.listen(PORT, () => {
-    console.log(`Health check на порту ${PORT}`);
+app.get("/health", (_req, res) => {
+    res.json({ ok: true });
 });
 
-bot.start({
-    onStart: async (botInfo) => {
-        console.log(`Бот запущен: @${botInfo.username}`);
-        await bot.api.setMyCommands([
-            { command: COMMANDS.start, description: "Начать работу" },
-            { command: COMMANDS.add, description: "Добавить рецепт" },
-            { command: COMMANDS.recipes, description: "Мои рецепты" },
-            { command: COMMANDS.help, description: "Помощь" },
-        ]);
-        // Убираем webhook если он был установлен
-        await bot.api.deleteWebhook();
-    },
-    allowed_updates: ["message", "callback_query"],
+if (config.publicUrl) {
+    // Прод: Telegram сам присылает обновления, и бесплатный Render будит сервис на каждое сообщение.
+    // Распознавание идёт в фоне, поэтому ответ Telegram уходит быстро
+    app.use(express.json());
+    app.post(WEBHOOK_PATH, webhookCallback(bot, "express", { secretToken: webhookSecret, onTimeout: "return" }));
+}
+
+app.listen(config.port, async () => {
+    console.log(`Бот слушает порт ${config.port}`);
+
+    try {
+        await bot.init();
+        await setCommandsMenu(bot);
+
+        if (config.publicUrl) {
+            await bot.api.setWebhook(`${config.publicUrl}${WEBHOOK_PATH}`, { secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES });
+            console.log(`Бот @${bot.botInfo.username} получает обновления вебхуком`);
+        }
+        else {
+            // Локально: сами опрашиваем Telegram. start снимает вебхук, если он был
+            void bot.start({ allowed_updates: ALLOWED_UPDATES });
+            console.log(`Бот @${bot.botInfo.username} запущен локально`);
+        }
+    }
+    catch (error) {
+        console.error("Бот не запустился:", error instanceof Error ? error.message : error);
+        process.exit(1);
+    }
 });

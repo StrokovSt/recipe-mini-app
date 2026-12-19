@@ -111,6 +111,7 @@
         "open": "開く",
         "loading": "レシピを認識中…",
         "photoSource": "写真",
+        "textSource": "テキスト",
         "retry": "再試行",
         "dismiss": "閉じる"
     },
@@ -121,6 +122,7 @@
             "manual": "手入力",
             "url": "リンクから",
             "image": "写真から",
+            "text": "テキストから",
             "ai": "インポート"
         },
         "title": "下書き",

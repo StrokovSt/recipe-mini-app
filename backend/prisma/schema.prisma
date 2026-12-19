@@ -87,15 +87,17 @@ model RecipeTag {
 
 // Черновик формы рецепта. data — JSON значений формы, проверяется при сохранении рецепта
 model Draft {
-  id        String   @id @default(cuid())
-  userId    String
-  title     String   @default("")
+  id         String   @id @default(cuid())
+  userId     String
+  title      String   @default("")
   // "ai" | "manual"
-  origin    String   @default("manual")
-  source    String   @default("other")
-  data      Json
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  origin     String   @default("manual")
+  source     String   @default("other")
+  // Из какого импорта черновик: "url" | "image" | "text". У ручных и старых черновиков пусто
+  importKind String?
+  data       Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([userId])
 }
@@ -105,7 +107,7 @@ model Draft {
 model RecipeImport {
   id         String    @id @default(cuid())
   userId     String
-  // "url" | "image"
+  // "url" | "image" | "text"
   kind       String
   sourceUrl  String    @default("")
   // Язык, на котором нужен рецепт
@@ -120,6 +122,8 @@ model RecipeImport {
   usage      Json      @default("[]")
   // Когда приложение забрало результат в черновик или пользователь закрыл ошибку
   claimedAt  DateTime?
+  // Черновик, который сервер собрал из результата (POST /api/imports/:id/draft)
+  draftId    String?
   createdAt  DateTime  @default(now())
   finishedAt DateTime?
 

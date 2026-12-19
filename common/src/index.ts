@@ -1,7 +1,9 @@
 export type { CreateDraftDto, Draft, DraftOrigin, DraftSummary, UpdateDraftDto } from "./draft";
+export { EMPTY_DRAFT_VALUES, getCover, getVideo, parsedToDraftData, parsedToDraftValues } from "./draftData";
+export type { RecipeDraftData, RecipeDraftValues } from "./draftData";
 export { createError, ErrorCode } from "./errors";
 export type { AppError } from "./errors";
-export type { CreateImportDto, ImportKind, ImportStatus, RecipeImport, RecipeImportSummary } from "./import";
+export type { CreateImportDto, ImportDraftResponse, ImportKind, ImportStatus, RecipeImport, RecipeImportSummary } from "./import";
 export type { CreateRecipeDto, Media, ParsedRecipe, Recipe, RecipeSource, RecipeTag, Tag, MediaType, MediaInput, Category, RecipeOmitFields, Ingredient, IngredientGroup, RecipeStep } from "./recipe";
 export type { UnitCode, UnitInfo, UnitKind } from "./units";
 export { UNIT_CODES, UNITS } from "./units";

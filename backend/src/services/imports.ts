@@ -1,14 +1,17 @@
 import { Prisma } from "@prisma/client";
 
-import { ErrorCode, type ParsedRecipe, type RecipeSource } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, type ImportKind, type ParsedRecipe, parsedToDraftData, type RecipeSource } from "@recipe/common";
 
 import { type UsageEntry, usageStorage } from "../api/gemeni";
 import { toErrorCode } from "../lib/importError";
 import prisma from "../lib/prisma";
-import { parseRecipeFromImage, parseRecipeFromUrl } from "./parser";
+import { parseRecipeFromImage, parseRecipeFromText, parseRecipeFromUrl } from "./parser";
 import { isPinterestUrl } from "./pinterest";
 
-export type ImportInput = { url: string } | { base64: string; mimeType: string };
+export type ImportInput = CreateImportDto;
+
+const getKind = (input: ImportInput): ImportKind => ("url" in input ? "url" : "text" in input ? "text" : "image");
+const getSourceUrl = (input: ImportInput) => ("url" in input ? input.url : "text" in input ? input.sourceUrl ?? "" : "");
 
 // Поля для приложения: без расхода токенов и служебных отметок
 export const IMPORT_SUMMARY_SELECT = {
@@ -40,6 +43,12 @@ async function recognize(input: ImportInput, userId: string, language: string): 
         return { ...recipe, source: detectSource(input.url), sourceUrl: input.url };
     }
 
+    if ("text" in input) {
+        const sourceUrl = input.sourceUrl ?? "";
+        const recipe = await parseRecipeFromText(input.text, userId, language, input.image);
+        return { ...recipe, source: sourceUrl ? detectSource(sourceUrl) : "other", sourceUrl };
+    }
+
     const recipe = await parseRecipeFromImage(input.base64, input.mimeType, userId, language);
     return { ...recipe, source: "other", sourceUrl: "" };
 }
@@ -63,7 +72,7 @@ async function run(id: string, input: ImportInput, userId: string, language: str
 
     try {
         const result = await usageStorage.run(usage, () => recognize(input, userId, language));
-        console.info(`Импорт ${id} (${"url" in input ? input.url : "фото"}) готов за ${timing()}`);
+        console.info(`Импорт ${id} (${"url" in input ? input.url : getKind(input) === "text" ? "текст" : "фото"}) готов за ${timing()}`);
         await finish({ status: "done", result: result as unknown as Prisma.InputJsonValue });
     } catch (error) {
         const errorCode = toErrorCode(error);
@@ -77,7 +86,7 @@ async function run(id: string, input: ImportInput, userId: string, language: str
 // Создаёт запись об импорте и запускает распознавание, не дожидаясь его: ответ приложению уходит сразу
 export async function startImport(input: ImportInput, userId: string, language: string) {
     const created = await prisma.recipeImport.create({
-        data: { userId, language, kind: "url" in input ? "url" : "image", sourceUrl: "url" in input ? input.url : "" },
+        data: { userId, language, kind: getKind(input), sourceUrl: getSourceUrl(input) },
         select: IMPORT_SUMMARY_SELECT,
     });
 
@@ -113,3 +122,33 @@ export const failStaleImports = (userId: string) =>
         },
         data: { status: "failed", errorCode: ErrorCode.IMPORT_INTERRUPTED, finishedAt: new Date() },
     });
+
+// Готовый импорт → черновик. Черновик создаёт тот, кто забрал импорт первым (claimedAt), в одной транзакции:
+// так приложение на двух устройствах и бот не создадут два черновика. Кто опоздал, получает уже созданный draftId
+export async function importToDraft(id: string, userId: string): Promise<{ claimed: boolean; draftId: string | null }> {
+    return prisma.$transaction(async (tx) => {
+        const { count } = await tx.recipeImport.updateMany({
+            where: { id, userId, claimedAt: null, status: "done" },
+            data: { claimedAt: new Date() },
+        });
+
+        const found = await tx.recipeImport.findFirst({ where: { id, userId }, select: { kind: true, result: true, draftId: true } });
+        if (count === 0 || !found?.result) return { claimed: false, draftId: found?.draftId ?? null };
+
+        const parsed = found.result as unknown as ParsedRecipe;
+        const draft = await tx.draft.create({
+            data: {
+                userId,
+                title: parsed.title.slice(0, 100),
+                origin: "ai",
+                source: parsed.source,
+                importKind: found.kind,
+                data: parsedToDraftData(parsed) as unknown as Prisma.InputJsonValue,
+            },
+            select: { id: true },
+        });
+        await tx.recipeImport.update({ where: { id }, data: { draftId: draft.id } });
+
+        return { claimed: true, draftId: draft.id };
+    });
+}

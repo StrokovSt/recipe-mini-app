@@ -168,11 +168,10 @@ test("Быстрый импорт проверяет ссылку и откры�
             ingredients: [], steps: [], tags: [], media: [],
         },
     } }));
-    await page.route("**/api/imports/i1/claim", route => route.fulfill({ json: { claimed: true } }));
-    await page.route("**/api/drafts", route => {
-        if (route.request().method() !== "POST") return route.fallback();
-        draft = { id: "d1", ...route.request().postDataJSON() };
-        return route.fulfill({ json: draft });
+    // Черновик из готового импорта собирает сервер
+    await page.route("**/api/imports/i1/draft", route => {
+        draft = { id: "d1", title, origin: "ai", source: "other", data: { sourceUrl, values: { title, ingredients: [], steps: [], tagIds: [], cover: null } } };
+        return route.fulfill({ json: { claimed: true, draftId: "d1" } });
     });
     await page.route("**/api/drafts/d1", route => route.fulfill({ json: draft }));
     await page.goto("/");
@@ -185,5 +184,5 @@ test("Быстрый импорт проверяет ссылку и откры�
     await input.press("Enter");
     await expect(page).toHaveURL(/\/add\/draft\/d1$/);
     expect(requests).toEqual([sourceUrl]);
-    expect(draft).toMatchObject({ title, data: { sourceUrl, values: { title } } });
+    expect(draft).toBeDefined();
 });

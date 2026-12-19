@@ -112,6 +112,7 @@
         "open": "Aç",
         "loading": "Tarif tanınıyor…",
         "photoSource": "Fotoğraf",
+        "textSource": "Metin",
         "retry": "Tekrar dene",
         "dismiss": "Kapat"
     },
@@ -122,6 +123,7 @@
             "manual": "Elle",
             "url": "Bağlantıdan",
             "image": "Fotoğraftan",
+            "text": "Metinden",
             "ai": "İçe aktarıldı"
         },
         "title": "Taslaklar",

@@ -111,6 +111,7 @@
         "open": "Buka",
         "loading": "Mengenali resep…",
         "photoSource": "Foto",
+        "textSource": "Teks",
         "retry": "Coba lagi",
         "dismiss": "Tutup"
     },
@@ -121,6 +122,7 @@
             "manual": "Manual",
             "url": "Dari tautan",
             "image": "Dari foto",
+            "text": "Dari teks",
             "ai": "Diimpor"
         },
         "title": "Draf",
