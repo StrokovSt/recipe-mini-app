@@ -1,0 +1,21 @@
+# Переводы строк: в репозитории и в рабочей папке всегда LF, на Windows тоже.
+# Без этого git на Windows показывает сотни файлов «изменёнными», хотя в них поменялись только концы строк
+* text=auto eol=lf
+
+# Скрипты Windows — с CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Двоичные файлы не трогаем
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.mp4 binary
+*.pdf binary

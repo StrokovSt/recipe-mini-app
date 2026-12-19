@@ -162,8 +162,8 @@
 
         display: flex;
         flex-direction: column;
-        grid-row: span 2;
         justify-content: center;
+        grid-row: span 2;
         gap: var(--space-6);
         padding: 32px;
         overflow: hidden;

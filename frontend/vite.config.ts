@@ -43,6 +43,9 @@ const pwa = () => VitePWA({
   workbox: {
     // Шрифты, картинки и видео сюда не входят: качаются только те, что реально понадобились (ниже)
     globPatterns: ["**/*.{js,css,html,ico}"],
+    // Словари 13 языков (~270 КБ) заранее не качаем: на устройство попадает только тот язык, который открыли (ниже).
+    // Английский — запасной язык, русский — у большинства пользователей: их кладём сразу
+    globIgnores: ["**/dict-!(en|ru)-*.js"],
     navigateFallback: "index.html",
     navigateFallbackDenylist: [/^\/api\//, /^\/privacy\.html/],
     // Новая версия берёт управление сразу, без перезагрузки: человек увидит её при следующем запуске
@@ -69,6 +72,16 @@ const pwa = () => VitePWA({
           cacheName: "photos",
           expiration: { maxEntries: 150, maxAgeSeconds: MONTH, purgeOnQuotaError: true },
           cacheableResponse: { statuses: [0, 200] },
+        },
+      },
+      {
+        // Словарь языка: имя файла меняется с каждой версией, поэтому один раз скачанный можно брать с устройства
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && /\/assets\/dict-[\w-]+\.js$/.test(url.pathname),
+        handler: "CacheFirst",
+        options: {
+          cacheName: "dictionaries",
+          expiration: { maxEntries: 30, maxAgeSeconds: MONTH },
+          cacheableResponse: { statuses: [200] },
         },
       },
       {

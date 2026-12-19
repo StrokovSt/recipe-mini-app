@@ -31,7 +31,7 @@ test("Панель и край страницы перемещаются вме�
     await expect(page.locator("#desktop-library")).toHaveCSS("width", "256px");
     await expect(strip).toBeHidden();
     for (const width of [69, 256]) {
-        const halfway = await toggle.evaluate(async button => {
+        const halfway = await toggle.evaluate(async (button: HTMLElement) => {
             button.click();
             await new Promise(requestAnimationFrame);
             const root = document.documentElement;

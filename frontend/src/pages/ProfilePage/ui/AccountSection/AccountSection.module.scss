@@ -77,8 +77,8 @@
     gap: var(--space-3);
 
     @include media.desktop {
-        grid-column: 2;
         justify-content: flex-end;
+        grid-column: 2;
     }
 
     // Опасное действие: красная пилюля вместо винной
