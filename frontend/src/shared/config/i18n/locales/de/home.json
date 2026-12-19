@@ -23,6 +23,5 @@
     "found": "Treffer",
     "searchCookbook": "Suche im Kochbuch",
     "allRecipes": "Alle Rezepte",
-    "recipeCount": "{{count}} Rez.",
-    "noRecipes": "Leer"
+    "recipeCount": "{{count}} Rez."
 }

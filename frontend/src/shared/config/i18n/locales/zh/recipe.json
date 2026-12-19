@@ -12,8 +12,6 @@
         "ingredients": "食材",
         "steps": "做法"
     },
-    "noIngredients": "未列出食材",
-    "noSteps": "未列出步骤",
     "noContent": "未列出食材和步骤",
     "playVideo": "观看视频",
     "openPhoto": "打开照片",

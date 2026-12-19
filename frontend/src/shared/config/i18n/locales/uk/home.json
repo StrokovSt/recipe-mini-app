@@ -23,6 +23,5 @@
     "found": "Знайдено",
     "searchCookbook": "Пошук у книзі",
     "allRecipes": "Усі рецепти",
-    "recipeCount": "{{count}} рец.",
-    "noRecipes": "Порожньо"
+    "recipeCount": "{{count}} рец."
 }

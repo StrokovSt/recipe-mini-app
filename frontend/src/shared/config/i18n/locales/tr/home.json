@@ -23,6 +23,5 @@
     "found": "Sonuçlar",
     "searchCookbook": "Tarif defterinde ara",
     "allRecipes": "Tüm tarifler",
-    "recipeCount": "{{count}} tarif",
-    "noRecipes": "Boş"
+    "recipeCount": "{{count}} tarif"
 }

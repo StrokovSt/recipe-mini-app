@@ -12,8 +12,6 @@
         "ingredients": "Bahan",
         "steps": "Cara membuat"
     },
-    "noIngredients": "Bahan belum dicantumkan",
-    "noSteps": "Langkah belum dicantumkan",
     "noContent": "Bahan dan langkah belum dicantumkan",
     "playVideo": "Tonton video",
     "openPhoto": "Buka foto",

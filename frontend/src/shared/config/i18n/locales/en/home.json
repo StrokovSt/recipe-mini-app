@@ -23,6 +23,5 @@
     "found": "Found",
     "searchCookbook": "Search the cookbook",
     "allRecipes": "All recipes",
-    "recipeCount": "{{count}} rec.",
-    "noRecipes": "Empty"
+    "recipeCount": "{{count}} rec."
 }

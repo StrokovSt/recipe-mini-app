@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { useCategories } from "@/entities/category";
-import { useRecipes } from '@/entities/recipe';
+import { filtersToSearch, useRecipes } from '@/entities/recipe';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import { useTags } from '@/entities/tag';
 import { useMe } from '@/entities/user';
@@ -66,11 +66,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     const setFilters: Dispatch<SetStateAction<GetRecipesProps>> = (action) => {
         const next = typeof action === 'function' ? action(filters) : action;
-        const params = new URLSearchParams();
-
-        if (next.search) params.set('search', next.search);
-        if (next.categoryId) params.set('category', next.categoryId);
-        next.tagIds?.forEach((id) => params.append('tag', id));
+        const params = filtersToSearch(next);
 
         if (order !== 'recent') params.set('sort', order);
         if (params.toString() === searchParams.toString()) return;

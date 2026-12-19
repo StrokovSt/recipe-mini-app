@@ -32,6 +32,7 @@ interface MenuItem {
 
 export function AppMenu(props: AppMenuProps) {
     const { isOpen = false, onClose } = props;
+    // Фото не загрузилось (ссылка Google устарела, нет сети) — вместо битой картинки буква имени
     const [failedPhoto, setFailedPhoto] = useState<string>();
     const { t } = useTranslation("menu");
     const installMode = useInstallMode();
@@ -95,8 +96,8 @@ export function AppMenu(props: AppMenuProps) {
                     onClose={props.onClose}
                     header={
                         <article className={styles.greeting}>
-                            {photo ? (
-                                <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" />
+                            {photo && photo !== failedPhoto ? (
+                                <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" onError={() => setFailedPhoto(photo)} />
                             ) : (
                                 <span className={styles.avatar} aria-hidden>{name[0]}</span>
                             )}

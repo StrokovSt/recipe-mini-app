@@ -12,8 +12,6 @@
         "ingredients": "Ingrédients",
         "steps": "Préparation"
     },
-    "noIngredients": "Aucun ingrédient indiqué",
-    "noSteps": "Aucune étape indiquée",
     "noContent": "Ingrédients et étapes non indiqués",
     "playVideo": "Voir la vidéo",
     "openPhoto": "Ouvrir la photo",

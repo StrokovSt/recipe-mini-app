@@ -23,6 +23,5 @@
     "found": "搜索结果",
     "searchCookbook": "搜索食谱集",
     "allRecipes": "全部食谱",
-    "recipeCount": "{{count}} 个",
-    "noRecipes": "空"
+    "recipeCount": "{{count}} 个"
 }

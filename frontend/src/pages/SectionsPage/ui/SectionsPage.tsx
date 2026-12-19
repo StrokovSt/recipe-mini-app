@@ -105,6 +105,7 @@ const SectionsPage = () => {
     const switcher = mode === "tablet" && (
         <SegmentedControl
             className={styles.tabs}
+            label={t("footer:sections")}
             options={tabs.map(id => ({ id, label: t(`tabs.${id}`) }))}
             value={tab}
             onChange={setTab}

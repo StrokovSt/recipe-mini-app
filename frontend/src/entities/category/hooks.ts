@@ -23,15 +23,10 @@ export function useCategories() {
 export function useCreateCategory() {
     const queryClient = useQueryClient();
 
-    return useMutation({mutationFn: ({name, iconName}: {
-            name: string;
-            iconName: string;
-        }) => categoryApi.create(name, iconName),
-
+    return useMutation({
+        mutationFn: ({ name, iconName }: { name: string; iconName: string }) => categoryApi.create(name, iconName),
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: CATEGORY_KEYS.lists(),
-            });
+            queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
         },
     });
 }
@@ -39,12 +34,8 @@ export function useCreateCategory() {
 export function useUpdateCategory() {
     const queryClient = useQueryClient();
 
-    return useMutation({mutationFn: ({id,...data}: {
-            id: string;
-            name?: string;
-            iconName?: string;
-        }) => categoryApi.update(id, data),
-
+    return useMutation({
+        mutationFn: ({ id, ...data }: { id: string; name?: string; iconName?: string }) => categoryApi.update(id, data),
         onSuccess: (_, { id, ...changes }) => {
             updateRecipeReferences(queryClient, recipe => recipe.categoryId === id
                 ? { ...recipe, category: { ...recipe.category, ...changes } }

@@ -23,6 +23,5 @@
     "found": "검색 결과",
     "searchCookbook": "레시피북 검색",
     "allRecipes": "모든 레시피",
-    "recipeCount": "{{count}}개",
-    "noRecipes": "비어 있음"
+    "recipeCount": "{{count}}개"
 }

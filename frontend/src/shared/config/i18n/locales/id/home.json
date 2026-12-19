@@ -23,6 +23,5 @@
     "found": "Hasil",
     "searchCookbook": "Cari di buku resep",
     "allRecipes": "Semua resep",
-    "recipeCount": "{{count}} resep",
-    "noRecipes": "Kosong"
+    "recipeCount": "{{count}} resep"
 }

@@ -23,6 +23,5 @@
     "found": "検索結果",
     "searchCookbook": "レシピ帳を検索",
     "allRecipes": "すべてのレシピ",
-    "recipeCount": "{{count}}件",
-    "noRecipes": "なし"
+    "recipeCount": "{{count}}件"
 }

@@ -23,6 +23,5 @@
     "found": "Resultados",
     "searchCookbook": "Buscar en el recetario",
     "allRecipes": "Todas las recetas",
-    "recipeCount": "{{count}} rec.",
-    "noRecipes": "Vacío"
+    "recipeCount": "{{count}} rec."
 }

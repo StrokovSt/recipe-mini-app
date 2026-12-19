@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router/routes";
 import { useCategories } from "@/entities/category";
+import { filtersToSearch } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -32,11 +33,7 @@ function CollectionHeader() {
                     onOpenChange={setOpen}
                     setFilters={action => {
                         const next = typeof action === "function" ? action({}) : action;
-                        const params = new URLSearchParams();
-                        if (next.search) params.set("search", next.search);
-                        if (next.categoryId) params.set("category", next.categoryId);
-                        next.tagIds?.forEach(id => params.append("tag", id));
-                        navigate({ pathname: AppRoute.Home, search: params.toString() });
+                        navigate({ pathname: AppRoute.Home, search: filtersToSearch(next).toString() });
                     }}
                 />
             )}
