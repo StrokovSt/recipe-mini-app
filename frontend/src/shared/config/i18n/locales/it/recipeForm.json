@@ -2,18 +2,14 @@
     "choose": {
         "title": "Nuova ricetta",
         "subtitle": "Scelga come aggiungerla",
-        "intro": "Compili la ricetta da sé o lasci che l'IA la riconosca da un link o da una foto.",
-        "methods": "Modo di aggiunta",
         "locked": "Non disponibile",
         "manual": {
-            "title": "Crea manualmente",
-            "description": "Titolo, ingredienti e passaggi di preparazione",
-            "action": "Apri il modulo"
+            "short": "Scrivi ingredienti e passaggi",
+            "title": "Crea manualmente"
         },
         "import": {
-            "title": "Da link o foto",
-            "description": "L'IA prepara una bozza da controllare e completare",
-            "action": "Riconosci ricetta"
+            "short": "L’IA preparerà una bozza",
+            "title": "Da link o foto"
         },
         "aiLocked": {
             "title": "Riconoscimento non disponibile",
@@ -121,6 +117,14 @@
         "dismiss": "Chiudi"
     },
     "drafts": {
+        "byDate": "Ultima modifica",
+        "resume": "Continua",
+        "origin": {
+            "manual": "Manuale",
+            "url": "Da link",
+            "image": "Da foto",
+            "ai": "Importato"
+        },
         "title": "Bozze",
         "hint": "riprenda da dove aveva lasciato",
         "all": "Tutte le bozze · {{count}}",

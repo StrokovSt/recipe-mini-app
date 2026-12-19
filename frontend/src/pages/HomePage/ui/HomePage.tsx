@@ -120,7 +120,6 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     const hasFilters = Boolean(filters.search) || getActiveFilterCount(filters) > 0;
     const recipeCount = recipes && t('sections:recipeCount', { count: recipes.length });
     const title = hasFilters ? t('searchCookbook') : t('cookbook');
-    const searchTarget = <div ref={setSearchSlot} className={styles.searchSlot} />;
 
     const search = (
         <RecipeFilters
@@ -139,7 +138,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     if (reader) {
         return (
             <TabletPanes reader={reader} id={id} firstId={recipes?.[0]?.id}>
-                <PageHeader search={searchTarget}>
+                <PageHeader searchRef={setSearchSlot}>
                     <SectionHeading title={title} hint={recipeCount} />
                 </PageHeader>
                 {search}
@@ -161,7 +160,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
             className={isDesktop && hasFilters && recipes?.length === 0 ? styles.noResults : styles.page}
             header={
                 isDesktop ? (
-                    <PageHeader search={searchTarget} />
+                    <PageHeader searchRef={setSearchSlot} />
                 ) : (
                     <PageHeader>
                         <HomeHeading
@@ -185,7 +184,6 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
             {isDesktop && (
                 <>
                     <PageTitle
-                        inline
                         title={title}
                         hint={recipes?.length ? recipeCount : undefined}
                     >

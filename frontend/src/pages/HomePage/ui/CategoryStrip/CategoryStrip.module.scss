@@ -1,8 +1,23 @@
 @use "@/shared/styles/category-colors" as *;
 
 .tabs {
-    display: var(--category-tabs-display, block);
-    border-bottom: 1px solid var(--color-border-strong);
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--transition-theme), margin-bottom var(--transition-theme),
+        opacity var(--transition-base), visibility var(--transition-base);
+
+    :root:has([id="desktop-library"][data-expanded="true"]) & {
+        grid-template-rows: 0fr;
+        margin-bottom: calc(-1 * var(--space-4));
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
+.viewport {
+    min-height: 0;
+    overflow: clip;
+    box-shadow: inset 0 -1px var(--color-border-strong);
 }
 
 .strip {

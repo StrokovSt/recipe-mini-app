@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "Could not delete. Please try again.",
     "all": "All",
     "used": "With recipes",
     "unused": "No recipes",
-    "breadcrumbs": "Section path",
     "tabs": {
         "categories": "Categories",
         "tags": "Tags"
     },
     "create": {
+        "heading": "Add new",
         "categories": {
             "title": "Create your own category",
             "text": "Sort your recipes onto handy shelves"
@@ -27,7 +28,7 @@
         "noRecipes": "No recipes",
         "actions": "Actions for category “{{name}}”",
         "deleteTitle": "Delete category “{{name}}”?",
-        "deleteText": "Its recipes will stay, just without a category.",
+        "deleteText": "Recipes will move to “{{name}}”.",
         "form": {
             "name": "Category name",
             "pickIcon": "Choose icon",
@@ -39,7 +40,6 @@
         "title": "My tags",
         "hint": "Find recipes fast",
         "add": "New tag",
-        "unused": "Not used yet",
         "actions": "Actions for tag “{{name}}”",
         "deleteTitle": "Delete tag “{{name}}”?",
         "deleteText": "The tag will be removed from all recipes; the recipes themselves stay.",

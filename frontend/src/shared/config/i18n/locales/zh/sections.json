@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "删除失败，请重试。",
     "all": "全部",
     "used": "有食谱",
     "unused": "无食谱",
-    "breadcrumbs": "版块路径",
     "tabs": {
         "categories": "分类",
         "tags": "标签"
     },
     "create": {
+        "heading": "新增",
         "categories": {
             "title": "创建您的分类",
             "text": "把您的食谱放上顺手的架子"
@@ -27,7 +28,7 @@
         "noRecipes": "暂无食谱",
         "actions": "分类“{{name}}”的操作",
         "deleteTitle": "删除分类“{{name}}”？",
-        "deleteText": "其中的食谱会保留，但不再属于任何分类。",
+        "deleteText": "食谱将移至“{{name}}”分类。",
         "form": {
             "name": "分类名称",
             "pickIcon": "选择图标",
@@ -39,7 +40,6 @@
         "title": "我的标签",
         "hint": "快速查找食谱",
         "add": "新建标签",
-        "unused": "尚未使用",
         "actions": "标签“{{name}}”的操作",
         "deleteTitle": "删除标签“{{name}}”？",
         "deleteText": "该标签将从所有食谱中移除，食谱本身会保留。",

@@ -33,7 +33,9 @@
 @media (width < media.$tablet) {
     main.page {
         gap: var(--space-4);
-        padding-top: var(--size-page-header);
+
+        // Поиск с отступом от шапки, как контент на других страницах, а не вплотную к ней
+        padding-top: calc(var(--size-page-header) + var(--space-4));
 
         @media (width > media.$narrow) {
             --space-page: var(--space-4);
@@ -53,11 +55,6 @@
     }
 }
 
-// Компьютер: место под поиск, во всю зону поиска шапки
-.searchSlot {
-    flex: 1;
-    min-width: 0;
-}
 
 .reset {
     display: inline-flex;

@@ -65,7 +65,7 @@ export function Footer() {
     // Нажали «+»: вибрация и лепестки, переход обычный. Лепестки только у «+» в плашке на телефоне
     const handleAddClick = (event: MouseEvent<HTMLAnchorElement>) => {
         impactHaptic();
-        if (mode === "phone" && getAnimations()) setBurst(getBurst(event.currentTarget));
+        if (getAnimations()) setBurst(getBurst(event.currentTarget));
     };
 
     const navItems: NavItem[] = [
@@ -79,11 +79,11 @@ export function Footer() {
         return (
             <>
                 {mode === "tablet" ? (
-                    <TabletNav onAddClick={handleAddClick} />
+                    <TabletNav />
                 ) : (
                     <SideNav hasAction={hasAction} />
                 )}
-                {hasAction && bar && createPortal(<div ref={setSlot} className={styles.headerAction} />, bar)}
+                {hasAction && bar && createPortal(<div ref={setSlot} data-page-action className={styles.headerAction} />, bar)}
                 <Toast className={styles.sideToast} />
             </>
         );

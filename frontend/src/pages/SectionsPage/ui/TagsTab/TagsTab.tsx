@@ -6,22 +6,22 @@ import type { Tag } from "@recipe/common";
 import { buildRoute } from "@/app/router/routes";
 import { TagForm, TagItem, useDeleteTag, useTags } from "@/entities/tag";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
-import { AddTile } from "@/shared/ui/Buttons";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 
-import { SectionsLayout,type SectionTabProps } from "../SectionsLayout/SectionsLayout";
+import { SectionsLayout, type SectionTabProps } from "../SectionsLayout/SectionsLayout";
 
 import styles from "./TagsTab.module.scss";
 
 export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
-    const { t } = useTranslation("sections");
+    const { t } = useTranslation(["sections", "common", "onboarding"]);
+    const [editing, setEditing] = useState(false);
     const { data, isLoading, isError, isPaused, isFetching, refetch } = useTags();
     const tags = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
-    const { mutate: remove } = useDeleteTag();
+    const deletion = useDeleteTag();
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingTag, setEditingTag] = useState<Tag | null>(null);
@@ -30,6 +30,7 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
     const [deletingTag, setDeletingTag] = useState<Tag | null>(null);
 
     const openCreate = () => {
+        setEditing(false);
         setEditingTag(null);
         setIsFormOpen(true);
     };
@@ -42,6 +43,7 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
     const closeForm = () => setIsFormOpen(false);
 
     const askDelete = (tag: Tag) => {
+        deletion.reset();
         setDeletingTag(tag);
         setIsConfirmOpen(true);
     };
@@ -49,8 +51,9 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
     const closeConfirm = () => setIsConfirmOpen(false);
 
     const confirmDelete = () => {
-        if (deletingTag) remove(deletingTag.id);
-        closeConfirm();
+        if (deletingTag && !deletion.isPending) {
+            deletion.mutate(deletingTag.id, { onSuccess: closeConfirm });
+        }
     };
 
     if (isLoading || (isFailed && isFetching)) return <Spinner size="md" />;
@@ -63,12 +66,19 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
                 onlyUsed={onlyUsed}
                 onCreated={onCreated}
                 listClass={styles.list}
-                addTile={<AddTile label={t("tags.add")} onClick={openCreate} />}
+                addLabel={t("tags.add")}
+                onAdd={openCreate}
+                editAction={(
+                    <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+                        {editing ? t("onboarding:done") : t("common:edit")}
+                    </button>
+                )}
                 create={done => <TagForm inline onSuccess={done} />}
                 render={(tag, index) => (
                     <TagItem
                         key={tag.id}
                         tag={tag}
+                        editing={editing}
                         colorIndex={index}
                         to={buildRoute.homeByTag(tag.id)}
                         onEdit={openEdit}
@@ -96,6 +106,8 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
                 onConfirm={confirmDelete}
                 title={t("tags.deleteTitle", { name: deletingTag?.name })}
                 text={t("tags.deleteText")}
+                pending={deletion.isPending}
+                error={deletion.isError ? t("deleteFailed") : undefined}
             />
         </>
     );

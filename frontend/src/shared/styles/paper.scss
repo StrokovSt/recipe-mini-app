@@ -1,0 +1,15 @@
+@mixin texture {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background: url("@/shared/assets/images/textures/paper-soft.webp") repeat;
+        opacity: 0.075;
+        pointer-events: none;
+    }
+}

@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import type { Recipe } from "@recipe/common";
 
-import { AppRoute } from "@/app/router";
+import { AppRoute, buildRoute } from "@/app/router/routes";
 import { getRecipeSource, getYoutubeId, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
-import { useLoader } from "@/shared/ui/GlobalLoader";
+import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage, Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { PageTitle } from "@/shared/ui/PageTitle";
 import { Spinner } from "@/shared/ui/Spinner";
+import { BookPage } from "@/widgets/BookPage";
 
 import { RecipeActions } from "./RecipeActions/RecipeActions";
 import { RecipeContent } from "./RecipeContent/RecipeContent";
@@ -34,7 +34,8 @@ const RecipePage = () => {
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
     // «Повторить» после ошибки тоже показывает котика
-    useLoader(isLoading || (!recipe && isFetching));
+    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
+    useLoader(isLoading || (!recipe && isFetching), PAGE_LOADER);
 
     // Открыли из списка: возвращаемся в ту же запись истории, прокрутка и фильтры на месте.
     // Иначе (ссылка, после сохранения) — на главную
@@ -58,7 +59,7 @@ const RecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <PageWrapper className={styles.page} width="narrow" header={<PageHeader className={styles.header}>{!isDesktop && backButton}</PageHeader>}>
+            <BookPage className={styles.page} width="narrow" header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
                 {error instanceof ApiError && error.status === 404 ? (
                     <Message
                         illustration="warning"
@@ -74,38 +75,27 @@ const RecipePage = () => {
                 ) : (
                     <LoadErrorMessage onRetry={() => refetch()} />
                 )}
-            </PageWrapper>
+            </BookPage>
         );
     }
 
     return (
-        <PageWrapper
+        <BookPage
             className={styles.page}
             width="wide"
             header={
-                // Компьютер: путь к рецепту в шапке, кнопки рецепта в карточке.
-                // Телефон и планшет: «⋯» с действиями и «Назад» справа в шапке
                 <PageHeader className={styles.header}>
-                    {isDesktop ? (
-                        <Breadcrumbs
-                            label={t("breadcrumbs")}
-                            items={[
-                                { label: t("footer:collection"), to: AppRoute.Home },
-                                { label: recipe.category.name, to: `${AppRoute.Home}?category=${recipe.categoryId}` },
-                                { label: recipe.title },
-                            ]}
-                        />
-                    ) : (
-                        <>
-                            <RecipeActions recipe={recipe} isMenu className={styles.more} />
-                            {backButton}
-                        </>
-                    )}
+                    <div className={styles.heading}>
+                        <p className={styles.title}>{t("pageTitle")}</p>
+                        <p className={styles.subtitle}>{recipe.category.name}</p>
+                    </div>
+                    {backButton}
                 </PageHeader>
             }
         >
+            {isDesktop && <PageTitle title={recipe.title} />}
             <RecipeBody recipe={recipe} isDesktop={isDesktop} />
-        </PageWrapper>
+        </BookPage>
     );
 };
 
@@ -148,13 +138,17 @@ function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: 
                     {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
 
                     <RecipeInfo
-                        title={recipe.title}
-                        category={recipe.category.name}
+                        title={isDesktop ? undefined : recipe.title}
+                        category={isDesktop ? (
+                            <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{recipe.category.name}</Link>
+                        ) : recipe.category.name}
                         description={recipe.description}
                         time={totalTime}
                         tags={recipe.tags.map(({ tag }) => tag)}
                         nutrition={recipe}
                         actions={isDesktop && <RecipeActions recipe={recipe} />}
+                        // На планшете «⋯» уже в полосе над рецептом (TabletRecipe)
+                        menu={!isDesktop && !tablet && <RecipeActions recipe={recipe} isMenu />}
                     />
 
                     <RecipeContent

@@ -1,1 +1,1 @@
-export { DraftList } from "./ui/DraftList";
+export { DraftList, DraftPageHeader } from "./ui/DraftList";

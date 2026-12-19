@@ -10,7 +10,7 @@ interface ThemePickerProps {
     label: string;
 }
 
-// Компьютер: тема выбирается по превью — маленькая страница приложения в цветах этой темы
+// На компьютере показываем фон и логотип каждой темы.
 export const ThemePicker = (props: ThemePickerProps) => {
     const { options, value, onChange, label } = props;
 
@@ -25,17 +25,7 @@ export const ThemePicker = (props: ThemePickerProps) => {
                     className={styles.option}
                     onClick={() => onChange(option.id)}
                 >
-                    {/* data-theme пересчитывает цвета внутри превью под эту тему (app/styles/index.scss) */}
-                    <span className={styles.preview} data-theme={option.id} aria-hidden>
-                        <span className={styles.bar} />
-                        <span className={styles.line} />
-                        <span className={styles.cards}>
-                            <span className={styles.card} />
-                            <span className={styles.card} />
-                            <span className={styles.card} />
-                        </span>
-                        <span className={styles.fab} />
-                    </span>
+                    <span className={styles.preview} data-theme={option.id} aria-hidden />
                     <span className={styles.label}>
                         {option.icon}
                         {option.label}

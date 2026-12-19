@@ -31,7 +31,7 @@ const CategoryItem = (props: CategoryItemProps) => {
     // Без счётчика с бэка подпись не показываем
     const subtitle = count === undefined
         ? undefined
-        : count === 0 ? t('categories.noRecipes') : t('recipeCount', { count });
+        : t('recipeCount', { count });
 
     return (
         <Tile
@@ -40,8 +40,6 @@ const CategoryItem = (props: CategoryItemProps) => {
             title={category.name}
             subtitle={subtitle}
             to={to}
-            // Картинка слева, название с подписью, стрелка справа
-            row
             menuLabel={t('categories.actions', { name: category.name })}
             menu={[
                 { label: t('common:edit'), icon: <EditIcon />, onClick: () => onEdit(category) },

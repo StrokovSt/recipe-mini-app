@@ -1,21 +1,16 @@
-@use "sass:list";
+// Сколько форм мазка нарисовано: shared/assets/images/brush/rule-N, по очереди в shared/lib/brush.
+$shapes: 6;
 
-// Форма и цвет идут парами, в порядке shared/lib/brush.
-$inks: #CA4762, #288C80, #DB8228, #7561B4, #6B923D, #337DB5;
-
+// Форма мазка меняется от карточки к карточке, а цвет один на категорию: акцент её плитки
+// (--category-accent из category-colors.scss, в тёмной теме он уже высветлен). Без категории — цвет приложения
 @mixin brush-palette {
-    @for $i from 1 through list.length($inks) {
+    @for $i from 1 through $shapes {
         &[data-brush="#{$i}"] {
-            --brush-ink: #{list.nth($inks, $i)};
             --brush-mask: url("@/shared/assets/images/brush/rule-#{$i}.webp");
         }
     }
 
-    --brush-accent: var(--brush-ink);
-
-    [data-theme="dark"] & {
-        --brush-accent: color-mix(in srgb, var(--brush-ink) 68%, white);
-    }
+    --brush-accent: var(--category-accent, var(--color-active));
 }
 
 // Короткий возвратный мазок второй раз использует ту же маску.

@@ -1,29 +1,10 @@
 .row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--color-border-strong);
-}
-
-.title {
-    margin: 0;
-    font: var(--font-header-xl);
-    font-weight: var(--font-weight-bold);
-}
-
-.hint {
-    margin: var(--space-1) 0 0;
-    color: var(--color-text-muted);
-    font: var(--font-md);
-}
-
-.row[data-inline="true"] {
-    flex-wrap: wrap;
     min-height: 46px;
-    padding: 0;
-    border: none;
 
     > div:first-child {
         display: flex;
@@ -35,6 +16,7 @@
     }
 
     .title {
+        margin: 0;
         font: var(--font-weight-medium) 26px / 36px var(--font-family-header);
     }
 

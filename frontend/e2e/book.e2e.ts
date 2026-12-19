@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
@@ -11,6 +11,82 @@ test.beforeEach(async ({ page }) => {
         localStorage.setItem("TanstackQueryDevtools.open", "false");
     });
     await mockApi(page);
+});
+
+async function optionBounds(page: Page) {
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('main [role="radiogroup"] [role="radio"]').evaluateAll(buttons =>
+        buttons.map(button => button.getBoundingClientRect().toJSON())
+    );
+}
+
+test("Черновики сортируются по дате и названию, поиск открывает коллекцию", async ({ page }) => {
+    const drafts = ["Суп", "Борщ", "Пирог"].map((title, i) => ({
+        id: String(i), title, updatedAt: `2026-12-1${8-i}T10:00:00Z`, origin: "manual", source: "other",
+    }));
+    await page.route("**/api/drafts", route => route.fulfill({ json: drafts }));
+    await page.goto("/add/drafts");
+    const links = page.locator('main a[href*="/add/draft/"]');
+    await expect(links).toHaveText([/Суп/, /Борщ/, /Пирог/]);
+    await page.getByRole("radio", { name: /А–Я/ }).click();
+    await expect(links).toHaveText([/Борщ/, /Пирог/, /Суп/]);
+    const search = page.locator("header input");
+    await search.fill("Рамен");
+    await search.press("Enter");
+    await expect.poll(() => new URL(page.url()).searchParams.get("search")).toBe("Рамен");
+    await page.goBack();
+    await expect(page.getByRole("radio", { name: /А–Я/ })).toBeChecked();
+    await page.getByRole("radio", { name: "По дате изменения" }).click();
+    await expect(links.first()).toContainText("Суп");
+});
+
+test("У страниц единая шапка и выровненные заголовки", async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    let first;
+    for (const url of ["/sections", "/add/drafts", "/add", "/add/import", "/add/form", "/edit/r0",
+        "/recipe/r0", "/settings", "/profile", "/about"]) {
+        await page.goto(url);
+        await expect(page.locator("header input")).toBeVisible();
+        await expect(page.locator("header nav")).toHaveCount(0);
+        const title = page.locator("main h1");
+        await expect(title).toHaveCount(1);
+        await page.waitForSelector("#splash", { state: "hidden" });
+        await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
+        await page.evaluate(() => document.fonts.ready);
+        const position = await title.evaluate(el => {
+            const { x, y } = el.getBoundingClientRect();
+            return [x, y, getComputedStyle(el).fontSize];
+        });
+        first ??= position;
+        expect(position, url).toEqual(first);
+        if (url === "/add/form" || url === "/edit/r0") {
+            const save = page.locator("[data-page-action] button").last();
+            await expect(save).toBeVisible();
+            const filter = await page.locator("header [data-onboarding=filter]").boundingBox();
+            expect((await save.boundingBox())!.x).toBeGreaterThan(filter!.x + filter!.width);
+        }
+    }
+});
+
+test("Переключатель не смещается при выборе фильтра и смене числа тегов на число категорий", async ({ page }) => {
+    const tags = Array.from({ length: 17 }, (_, i) => ({
+        id: `t${i}`, name: `Тег ${i + 1}`, recipeCount: i < 3 ? 1 : 0,
+    }));
+    await page.route("**/api/tags", route => route.fulfill({ json: tags }));
+    await page.goto("/sections?tab=tags");
+    const all = page.getByRole("radio", { name: /Все/ });
+    const used = page.getByRole("radio", { name: /С рецептами/ });
+    await expect(all).toContainText("17");
+    const bounds = await optionBounds(page);
+    await used.click();
+    await expect(used).toBeChecked();
+    expect(await optionBounds(page)).toEqual(bounds);
+    await page.getByRole("button", { name: "Категории", exact: true }).click();
+    await expect(all).toContainText("6");
+    expect(await optionBounds(page)).toEqual(bounds);
+    await all.click();
+    await expect(all).toBeChecked();
+    expect(await optionBounds(page)).toEqual(bounds);
 });
 
 test("Сортировка коллекции и одинаковые поля с открытой и свёрнутой панелью", async ({ page }) => {
@@ -28,8 +104,10 @@ test("Сортировка коллекции и одинаковые поля �
         })).toBeLessThan(1);
         await fold.click();
     }
+    const bounds = await optionBounds(page);
     await page.getByRole("radio", { name: /А–Я/ }).click();
     await expect(cards.first()).toContainText("Банановый хлеб");
+    expect(await optionBounds(page)).toEqual(bounds);
     await page.getByRole("radio", { name: /По времени/ }).click();
     await expect(cards.first()).toContainText("Шакшука");
     await page.getByRole("radio", { name: /Недавние/ }).click();
@@ -77,13 +155,20 @@ test("Быстрый импорт проверяет ссылку и откры�
     const title = "Суп из тыквы";
     const requests: string[] = [];
     let draft: unknown;
-    await page.route("**/api/parse", route => {
+    const summary = { id: "i1", kind: "url", sourceUrl, errorCode: null, createdAt: new Date().toISOString() };
+    await page.route("**/api/imports", route => {
+        if (route.request().method() !== "POST") return route.fallback();
         requests.push(route.request().postDataJSON().url);
-        return route.fulfill({ json: {
+        return route.fulfill({ status: 202, json: { ...summary, status: "pending", finishedAt: null } });
+    });
+    await page.route("**/api/imports/i1?*", route => route.fulfill({ json: {
+        ...summary, status: "done", finishedAt: new Date().toISOString(),
+        result: {
             title, sourceUrl, source: "other", description: "", categoryId: "c1",
             ingredients: [], steps: [], tags: [], media: [],
-        } });
-    });
+        },
+    } }));
+    await page.route("**/api/imports/i1/claim", route => route.fulfill({ json: { claimed: true } }));
     await page.route("**/api/drafts", route => {
         if (route.request().method() !== "POST") return route.fallback();
         draft = { id: "d1", ...route.request().postDataJSON() };

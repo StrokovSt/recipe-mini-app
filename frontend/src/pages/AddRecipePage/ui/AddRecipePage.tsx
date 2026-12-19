@@ -8,23 +8,20 @@ import { useDrafts } from "@/entities/draft";
 import { IMPORT_KEYS, importApi, useImports } from "@/entities/import";
 import { useMe } from "@/entities/user";
 import { useImportDraft } from "@/features/recipe-form";
-import FormIcon from "@/shared/assets/icons/icon-form.svg?react";
-import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
-import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
+import { IconButton, RegularButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
-import { SectionCard } from "@/shared/ui/SectionCard";
-import { SectionHeading } from "@/shared/ui/SectionHeading";
 import { preloadLoader } from "@/shared/ui/Spinner";
-import { DraftList } from "@/widgets/DraftList";
+import { BookPage } from "@/widgets/BookPage";
+import { DraftList, DraftPageHeader } from "@/widgets/DraftList";
 
 import { ImportingItem } from "./ImportingItem/ImportingItem";
+import ManualIcon from "./OptionCard/manual.svg?react";
 import { OptionCard } from "./OptionCard/OptionCard";
+import RecognizeIcon from "./OptionCard/recognize.svg?react";
 
 import styles from "./AddRecipePage.module.scss";
 
@@ -35,10 +32,11 @@ const LIMIT_WARNING_LEFT = 5;
 
 // Выбор способа добавления: вручную или распознать по ссылке и фото
 const AddRecipePage = () => {
-    const { t } = useTranslation(["recipeForm", "common", "footer"]);
+    const { t } = useTranslation(["recipeForm", "common"]);
     const navigate = useNavigate();
     const goBack = useGoBack(AppRoute.Home);
     const mode = useLayoutMode();
+    const phone = mode === "phone";
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: user } = useMe({ fresh: true });
     const { data: drafts = [] } = useDrafts();
@@ -76,46 +74,12 @@ const AddRecipePage = () => {
         navigate(AppRoute.ImportRecipe);
     };
 
-    // Две карточки способов: вручную (винная) и распознать (зелёная)
-    const options = (
-        <>
-            <OptionCard
-                tone="manual"
-                icon={<FormIcon />}
-                title={t("choose.manual.title")}
-                description={t("choose.manual.description")}
-                action={t("choose.manual.action")}
-                disabled={isLimitReached}
-                onClick={() => navigate(AppRoute.CreateRecipe)}
-            />
-            <OptionCard
-                tone="import"
-                icon={<ImageIcon />}
-                title={t("choose.import.title")}
-                description={t("choose.import.description")}
-                action={isAiLocked ? t("choose.locked") : t("choose.import.action")}
-                locked={isAiLocked}
-                disabled={isLimitReached}
-                onClick={handleImport}
-            />
-        </>
-    );
-
     return (
-        <PageWrapper
-            width="narrow"
+        <BookPage
             className={styles.page}
             header={
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs
-                            label={t("common:breadcrumbs")}
-                            items={[
-                                { label: t("footer:collection"), to: AppRoute.Home },
-                                { label: t("choose.title") },
-                            ]}
-                        />
-                    </PageHeader>
+                phone ? (
+                    <DraftPageHeader title={t("choose.title")} hint={t("choose.subtitle")} />
                 ) : (
                     <PageHeader className={styles.header}>
                         <div>
@@ -134,8 +98,7 @@ const AddRecipePage = () => {
                 )
             }
         >
-            {/* Компьютер: заголовок в контенте, как на главной и в разделах */}
-            {isDesktop && <PageTitle title={t("choose.title")} hint={t("choose.subtitle")} />}
+            {isDesktop && <PageTitle title={t("choose.title")} />}
 
             {isLimitReached && (
                 <p className={styles.limit} role="status">
@@ -151,28 +114,27 @@ const AddRecipePage = () => {
                 </p>
             )}
 
-            {/* Компьютер: две большие карточки рядом, без общей рамки. Телефон: в карточке раздела одна под другой */}
-            {isDesktop ? (
-                <div className={styles.options}>{options}</div>
-            ) : (
-                <SectionCard
-                    mark="一"
-                    title={t("choose.methods")}
-                    description={t("choose.intro")}
-                    className={styles.methods}
-                >
-                    {options}
-                </SectionCard>
-            )}
+            <div className={styles.options}>
+                <OptionCard
+                    icon={<ManualIcon />}
+                    title={t("choose.manual.title")}
+                    description={t("choose.manual.short")}
+                    disabled={isLimitReached}
+                    onClick={() => navigate(AppRoute.CreateRecipe)}
+                />
+                <OptionCard
+                    icon={<RecognizeIcon />}
+                    title={t("choose.import.title")}
+                    description={isAiLocked ? t("choose.locked") : t("choose.import.short")}
+                    locked={isAiLocked}
+                    disabled={isLimitReached}
+                    onClick={handleImport}
+                />
+            </div>
 
             {(drafts.length > 0 || importing.length > 0) && (
                 <section className={styles.drafts}>
-                    <SectionHeading
-                        title={t("drafts.title")}
-                        hint={t("drafts.hint")}
-                        total={String(drafts.length)}
-                    />
-                    <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)}>
+                    <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={drafts.length}>
                         {importing.map((item) => (
                             <ImportingItem
                                 key={item.id}
@@ -182,14 +144,6 @@ const AddRecipePage = () => {
                             />
                         ))}
                     </DraftList>
-                    {drafts.length > DRAFTS_PREVIEW && (
-                        <OutlineButton
-                            type="button"
-                            className={styles.allDrafts}
-                            label={t("drafts.all", { count: drafts.length })}
-                            onClick={() => navigate(AppRoute.Drafts)}
-                        />
-                    )}
                 </section>
             )}
 
@@ -207,7 +161,7 @@ const AddRecipePage = () => {
             >
                 <p className={styles.sheetText}>{t("choose.aiLocked.text")}</p>
             </BottomSheet>
-        </PageWrapper>
+        </BookPage>
     );
 };
 

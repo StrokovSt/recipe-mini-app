@@ -1,29 +1,5 @@
-@use "@/shared/styles/media";
-
 .list {
-    --list-gap: var(--space-3);
-    --list-max-columns: 4;
-
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fill,
-        minmax(
-            max(
-                var(--size-category-min-width),
-                calc((100% - (var(--list-max-columns) - 1) * var(--list-gap)) / var(--list-max-columns))
-            ),
-            1fr
-        )
-    );
-    grid-auto-rows: 1fr;
-    gap: var(--list-gap);
-
-    // Между рядами место под пилюлю ⋯ на рамке плитки
-    row-gap: var(--space-4);
-
-    @include media.desktop {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-3);
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px var(--space-2);
 }

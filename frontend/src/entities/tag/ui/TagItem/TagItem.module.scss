@@ -1,37 +1,71 @@
 @use "sass:list";
 @use "sass:map";
 @use "@/shared/styles/category-colors" as *;
+@use "@/shared/styles/paper";
+@use "@/shared/styles/tap-area";
 
 // Цвета тегов берём из палитры категорий: семь непохожих оттенков.
 // Порядок такой, чтобы похожие (суп и ягоды, суп и паста) не стояли рядом даже на стыке круга.
 // Количество совпадает с TAG_COLOR_COUNT в config/tagColors.ts
 $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
 
-// Плитка тега: цвет по месту в списке (Tile берёт его из --tile-*)
-.tile {
-    --tile-hover-bg: color-mix(in srgb, var(--tile-accent) 8%, var(--tile-bg));
+.hash {
+    color: var(--tag-accent, var(--color-active));
+    font: var(--font-ui-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.chip {
+    @include paper.texture;
+    @include tap-area.tap-area;
 
     @each $name in $tag-palette {
         $colors: map.get($category-colors, $name);
         $accent: list.nth($colors, 3);
 
         &.color#{list.index($tag-palette, $name) - 1} {
-            --tile-bg: #{list.nth($colors, 1)};
-            --tile-border: #{list.nth($colors, 2)};
-            --tile-accent: #{$accent};
+            --tag-accent: #{$accent};
 
             // В тёмной теме тот же оттенок поверх тёмной карточки, как у категорий
             [data-theme="dark"] & {
-                --tile-bg: color-mix(in srgb, #{$accent} 24%, var(--color-surface));
-                --tile-border: color-mix(in srgb, #{$accent} 60%, var(--color-surface));
-                --tile-accent: color-mix(in srgb, #{$accent} 50%, var(--color-text));
+                --tag-accent: color-mix(in srgb, #{$accent} 50%, var(--color-text));
             }
         }
     }
-}
 
-.hash {
-    color: var(--tile-accent, var(--color-active));
-    font: var(--font-ui-sm);
-    font-weight: var(--font-weight-bold);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-height: 33px;
+    padding: 4px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: 550 13px / 17px var(--font-family-ui);
+    cursor: pointer;
+
+    .name { overflow-wrap: anywhere; }
+
+    small {
+        margin-left: 2px;
+        color: var(--color-text-muted);
+        font-size: 11px;
+        font-weight: 400;
+    }
+
+    &[aria-haspopup] { padding-right: 8px; }
+
+    svg {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        padding: 2px;
+        border-radius: 50%;
+        background: color-mix(in srgb, currentcolor 10%, transparent);
+    }
+
+    &:hover, &[data-open] { border-color: var(--tag-accent); }
+    &:focus-visible, &[data-focus] { outline: 2px solid var(--color-active); }
 }

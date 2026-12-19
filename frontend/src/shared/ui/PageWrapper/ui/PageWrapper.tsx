@@ -60,11 +60,6 @@ export function PageWrapper(props: PageWrapperProps) {
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
         >
             {header}
-            {props.book && (
-                <div className={styles.margin} aria-hidden="true" lang="ja">
-                    家庭料理の記録<span>心</span>
-                </div>
-            )}
             <m.div
                 ref={contentRef}
                 className={clsx(styles.content, width && styles[width])}

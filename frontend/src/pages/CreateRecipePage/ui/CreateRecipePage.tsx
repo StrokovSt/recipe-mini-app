@@ -4,17 +4,18 @@ import { Navigate, useLocation, useParams } from "react-router-dom";
 import { AppRoute } from "@/app/router";
 import { useDraft } from "@/entities/draft";
 import { parsedToFormValues, type RecipeDraftData, type RecipeDraftState, RecipeForm } from "@/features/recipe-form";
-import { useLoader } from "@/shared/ui/GlobalLoader";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { BookPage } from "@/widgets/BookPage";
 
 // Форма нового рецепта: пустая, открытый черновик или распознанное ИИ, если черновик создать не удалось.
 // Форма сама сохраняется в черновик
 const CreateRecipePage = () => {
-    const { t } = useTranslation(["recipeForm", "footer"]);
+    const { t } = useTranslation("recipeForm");
     const { id } = useParams<{ id: string }>();
     const { parsed, isImported } = (useLocation().state as RecipeDraftState | null) ?? {};
     const { data: draft, isLoading, isError } = useDraft<RecipeDraftData>(id);
-    useLoader(!!id && isLoading);
+    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
+    useLoader(!!id && isLoading, PAGE_LOADER);
 
     if (id && isLoading) return null;
     // Черновик удалили или он чужой: возвращаемся к выбору способа
@@ -23,7 +24,7 @@ const CreateRecipePage = () => {
     const isAi = draft ? draft.origin === "ai" : !!parsed;
 
     return (
-        <PageWrapper width="wide">
+        <BookPage width="wide">
             <RecipeForm
                 title={t("form.newTitle")}
                 subtitle={isAi ? t("form.aiSubtitle") : t("form.newSubtitle")}
@@ -31,13 +32,8 @@ const CreateRecipePage = () => {
                 source={draft ? { source: draft.source, sourceUrl: draft.data.sourceUrl } : parsed}
                 draft={{ id: draft?.id, origin: isAi ? "ai" : "manual", isImported: !!draft && isImported }}
                 submitLabel={t("submitAdd")}
-                breadcrumbs={[
-                    { label: t("footer:collection"), to: AppRoute.Home },
-                    { label: t("choose.title"), to: AppRoute.AddRecipe },
-                    { label: isAi ? t("choose.import.title") : t("choose.manual.title") },
-                ]}
             />
-        </PageWrapper>
+        </BookPage>
     );
 };
 

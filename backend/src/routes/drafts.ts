@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { NextFunction, Request, Response, Router } from "express";
 
+import type { DraftSummary } from "@recipe/common";
+
 import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
@@ -21,11 +23,18 @@ const SUMMARY_SELECT = {
 // GET /api/drafts
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const drafts = await prisma.draft.findMany({
-            where: { userId: req.userId },
-            select: SUMMARY_SELECT,
-            orderBy: { updatedAt: "desc" },
-        });
+        // Для фото распознавание сохраняет пустой sourceUrl, для ссылки — исходный адрес.
+        // Из JSON в список отдаём только тип импорта, без адреса и содержимого формы.
+        const drafts = await prisma.$queryRaw<DraftSummary[]>`
+            SELECT id, title, origin, source, "createdAt", "updatedAt",
+                CASE
+                    WHEN origin = 'ai' AND data->>'sourceUrl' = '' THEN 'image'
+                    WHEN origin = 'ai' AND data->>'sourceUrl' IS NOT NULL THEN 'url'
+                END AS "importKind"
+            FROM "Draft"
+            WHERE "userId" = ${req.userId}
+            ORDER BY "updatedAt" DESC
+        `;
 
         res.json(drafts);
     }

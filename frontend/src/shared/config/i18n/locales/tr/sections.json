@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "Silinemedi. Tekrar deneyin.",
     "all": "Tümü",
     "used": "Tarifi olanlar",
     "unused": "Tarifi olmayanlar",
-    "breadcrumbs": "Bölüm yolu",
     "tabs": {
         "categories": "Kategoriler",
         "tags": "Etiketler"
     },
     "create": {
+        "heading": "Yeni ekle",
         "categories": {
             "title": "Kendi kategorinizi oluşturun",
             "text": "Tariflerinizi kullanışlı raflara yerleştirin"
@@ -27,7 +28,7 @@
         "noRecipes": "Tarif yok",
         "actions": "“{{name}}” kategorisi için işlemler",
         "deleteTitle": "“{{name}}” kategorisi silinsin mi?",
-        "deleteText": "İçindeki tarifler kalır, ama kategorisiz olur.",
+        "deleteText": "Tarifler “{{name}}” kategorisine taşınacak.",
         "form": {
             "name": "Kategori adı",
             "pickIcon": "Simge seç",
@@ -39,7 +40,6 @@
         "title": "Etiketlerim",
         "hint": "Tarifleri hızla bul",
         "add": "Yeni etiket",
-        "unused": "Henüz kullanılmıyor",
         "actions": "“{{name}}” etiketi için işlemler",
         "deleteTitle": "“{{name}}” etiketi silinsin mi?",
         "deleteText": "Etiket tüm tariflerden kaldırılır, tarifler kalır.",

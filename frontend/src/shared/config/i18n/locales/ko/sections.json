@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "삭제하지 못했어요. 다시 시도해 주세요.",
     "all": "전체",
     "used": "레시피 있음",
     "unused": "레시피 없음",
-    "breadcrumbs": "섹션 경로",
     "tabs": {
         "categories": "카테고리",
         "tags": "태그"
     },
     "create": {
+        "heading": "새로 추가",
         "categories": {
             "title": "나만의 카테고리 만들기",
             "text": "레시피를 편리한 선반에 정리하세요"
@@ -27,7 +28,7 @@
         "noRecipes": "레시피 없음",
         "actions": "‘{{name}}’ 카테고리 작업",
         "deleteTitle": "‘{{name}}’ 카테고리를 삭제할까요?",
-        "deleteText": "레시피는 남지만 카테고리가 없어져요.",
+        "deleteText": "레시피가 ‘{{name}}’ 카테고리로 이동합니다.",
         "form": {
             "name": "카테고리 이름",
             "pickIcon": "아이콘 선택",
@@ -39,7 +40,6 @@
         "title": "내 태그",
         "hint": "레시피를 빠르게 찾기",
         "add": "새 태그",
-        "unused": "아직 사용되지 않음",
         "actions": "‘{{name}}’ 태그 작업",
         "deleteTitle": "‘{{name}}’ 태그를 삭제할까요?",
         "deleteText": "태그가 모든 레시피에서 빠지고 레시피는 그대로 남아요.",

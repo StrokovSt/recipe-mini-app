@@ -2,12 +2,10 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
-import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
 import { Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { BookPage } from "@/widgets/BookPage";
 
 import styles from "./NotFoundPage.module.scss";
 
@@ -15,19 +13,11 @@ import styles from "./NotFoundPage.module.scss";
 const NotFoundPage = () => {
     const navigate = useNavigate();
     const { t } = useTranslation(["common", "footer"]);
-    const mode = useLayoutMode();
-    const isDesktop = mode === "desktop" || mode === "wide";
 
     return (
-        <PageWrapper
+        <BookPage
             width="narrow"
             header={
-                // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs label={t("common:breadcrumbs")} items={[{ label: t("footer:collection"), to: AppRoute.Home }, { label: t("notFound.title") }]} />
-                    </PageHeader>
-                ) : (
                 <PageHeader className={styles.header}>
                     <IconButton
                         icon="back"
@@ -38,7 +28,6 @@ const NotFoundPage = () => {
                         onClick={() => navigate(AppRoute.Home)}
                     />
                 </PageHeader>
-                )
             }
         >
             {/* Сразу предлагаем, куда пойти дальше: в коллекцию или добавить рецепт */}
@@ -53,7 +42,7 @@ const NotFoundPage = () => {
                     </>
                 }
             />
-        </PageWrapper>
+        </BookPage>
     );
 };
 

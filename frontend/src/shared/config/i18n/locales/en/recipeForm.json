@@ -2,18 +2,14 @@
     "choose": {
         "title": "New recipe",
         "subtitle": "Choose how to add it",
-        "intro": "Fill in the recipe yourself or let AI recognize it from a link or photo.",
-        "methods": "How to add",
         "locked": "Unavailable",
         "manual": {
-            "title": "Create manually",
-            "description": "Title, ingredients and cooking steps",
-            "action": "Open form"
+            "short": "Write ingredients and steps",
+            "title": "Create manually"
         },
         "import": {
-            "title": "From a link or photo",
-            "description": "AI prepares a draft you can review and complete",
-            "action": "Recognize recipe"
+            "short": "AI will prepare a draft",
+            "title": "From a link or photo"
         },
         "aiLocked": {
             "title": "Recognition unavailable",
@@ -120,6 +116,14 @@
         "dismiss": "Dismiss"
     },
     "drafts": {
+        "byDate": "Last updated",
+        "resume": "Continue",
+        "origin": {
+            "manual": "Manual",
+            "url": "From link",
+            "image": "From photo",
+            "ai": "Imported"
+        },
         "title": "Drafts",
         "hint": "pick up where you left off",
         "all": "All drafts · {{count}}",

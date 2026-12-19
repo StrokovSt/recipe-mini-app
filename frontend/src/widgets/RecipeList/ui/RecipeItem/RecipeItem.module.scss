@@ -1,3 +1,4 @@
+@use "@/shared/styles/paper";
 @use "@/shared/styles/brush";
 @use "@/shared/styles/category-colors" as *;
 @use "@/shared/styles/media";
@@ -84,7 +85,8 @@
     }
 
     .paper {
-        position: relative;
+        @include paper.texture;
+
         display: flex;
         flex-direction: column;
         min-width: 0;
@@ -93,19 +95,9 @@
         clip-path: var(--paper-edge);
 
         transition: background-color var(--transition-base);
-
-        // Общая мелкая фактура для двух тем, под фото и текстом.
-        &::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            background: url("@/shared/assets/images/textures/paper-soft.webp") repeat;
-            opacity: 0.075;
-        }
     }
 
-    // Цвет категории остаётся у заглушки без фото. У соседних карточек разные чернила.
+    // Цвет категории у заглушки без фото и у мазка под временем. У соседних карточек разная только форма мазка.
     @include category-color-vars;
     @include brush.brush-palette;
 

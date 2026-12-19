@@ -6,12 +6,11 @@ import type { Category } from "@recipe/common";
 import { buildRoute } from "@/app/router/routes";
 import { CategoryForm, CategoryItem, useCategories, useDeleteCategory } from "@/entities/category";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
-import { AddTile } from "@/shared/ui/Buttons";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 
-import { SectionsLayout,type SectionTabProps } from "../SectionsLayout/SectionsLayout";
+import { SectionsLayout, type SectionTabProps } from "../SectionsLayout/SectionsLayout";
 
 import styles from "./CategoriesTab.module.scss";
 
@@ -21,7 +20,8 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
     const categories = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
-    const { mutate: remove } = useDeleteCategory();
+    const deletion = useDeleteCategory();
+    const fallback = categories.find(category => category.isDefault);
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -42,6 +42,7 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
     const closeForm = () => setIsFormOpen(false);
 
     const askDelete = (category: Category) => {
+        deletion.reset();
         setDeletingCategory(category);
         setIsConfirmOpen(true);
     };
@@ -49,8 +50,9 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
     const closeConfirm = () => setIsConfirmOpen(false);
 
     const confirmDelete = () => {
-        if (deletingCategory) remove(deletingCategory.id);
-        closeConfirm();
+        if (deletingCategory && !deletion.isPending) {
+            deletion.mutate(deletingCategory.id, { onSuccess: closeConfirm });
+        }
     };
 
     if (isLoading || (isFailed && isFetching)) return <Spinner size="md" />;
@@ -63,7 +65,8 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
                 onlyUsed={onlyUsed}
                 onCreated={onCreated}
                 listClass={styles.list}
-                addTile={<AddTile label={t("categories.add")} onClick={openCreate} />}
+                addLabel={t("categories.add")}
+                onAdd={openCreate}
                 create={done => <CategoryForm inline onSuccess={done} />}
                 render={(category) => (
                     <CategoryItem
@@ -94,7 +97,11 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
                 onClose={closeConfirm}
                 onConfirm={confirmDelete}
                 title={t("categories.deleteTitle", { name: deletingCategory?.name })}
-                text={t("categories.deleteText")}
+                text={deletingCategory?.recipeCount && fallback
+                    ? t("categories.deleteText", { name: fallback.name })
+                    : undefined}
+                pending={deletion.isPending}
+                error={deletion.isError ? t("deleteFailed") : undefined}
             />
         </>
     );

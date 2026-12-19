@@ -21,7 +21,7 @@ export function AddRecipeLink({ compact }: { compact: boolean }) {
             onClick={impactHaptic}
         >
             <AddIcon aria-hidden />
-            {!compact && <span>{t("add")}</span>}
+            <span>{t("add")}</span>
         </Link>
     );
 }

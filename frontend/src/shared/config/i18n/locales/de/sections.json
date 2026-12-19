@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "Löschen fehlgeschlagen. Bitte erneut versuchen.",
     "all": "Alle",
     "used": "Mit Rezepten",
     "unused": "Ohne Rezepte",
-    "breadcrumbs": "Pfad zum Bereich",
     "tabs": {
         "categories": "Kategorien",
         "tags": "Tags"
     },
     "create": {
+        "heading": "Neu hinzufügen",
         "categories": {
             "title": "Erstellen Sie Ihre eigene Kategorie",
             "text": "Ordnen Sie Ihre Rezepte in praktische Fächer"
@@ -27,7 +28,7 @@
         "noRecipes": "Keine Rezepte",
         "actions": "Aktionen für Kategorie „{{name}}“",
         "deleteTitle": "Kategorie „{{name}}“ löschen?",
-        "deleteText": "Die Rezepte bleiben erhalten, nur ohne Kategorie.",
+        "deleteText": "Die Rezepte werden nach „{{name}}“ verschoben.",
         "form": {
             "name": "Name der Kategorie",
             "pickIcon": "Symbol wählen",
@@ -39,7 +40,6 @@
         "title": "Meine Tags",
         "hint": "Rezepte schnell finden",
         "add": "Neuer Tag",
-        "unused": "Noch nicht verwendet",
         "actions": "Aktionen für Tag „{{name}}“",
         "deleteTitle": "Tag „{{name}}“ löschen?",
         "deleteText": "Der Tag wird aus allen Rezepten entfernt, die Rezepte bleiben.",

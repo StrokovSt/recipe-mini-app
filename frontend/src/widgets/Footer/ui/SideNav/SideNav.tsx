@@ -6,16 +6,13 @@ import { Link, NavLink, useLocation, useMatch, useSearchParams } from "react-rou
 
 import { AppRoute } from "@/app/router/routes";
 import { getCategoryIcon, useCategories } from "@/entities/category";
-import { useMe, useUpdateSettings } from "@/entities/user";
+import { useMe } from "@/entities/user";
 import { AddRecipeLink } from "@/features/add-recipe";
 import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import DraftIcon from "@/shared/assets/icons/icon-edit.svg?react";
-import MoonIcon from "@/shared/assets/icons/icon-moon.svg?react";
 import SectionsIcon from "@/shared/assets/icons/icon-sections.svg?react";
-import SunIcon from "@/shared/assets/icons/icon-sun.svg?react";
 import logo from "@/shared/assets/images/logo.webp";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
-import { getTheme, setTheme } from "@/shared/lib/theme";
 import { usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { AppMenu } from "@/widgets/AppMenu";
 
@@ -64,12 +61,14 @@ export function SideNav({ hasAction }: SideNavProps) {
                         </Link>
                     </div>
                     <div className={styles.profile}>
-                        {(pathname === AppRoute.Home || pathname === AppRoute.Sections) && <ThemeButton />}
                         <AppMenu desktop />
                     </div>
                 </>,
                 bar
             )}
+            <div className={styles.margin} aria-hidden="true" lang="ja">
+                家庭料理の記録<span>心</span>
+            </div>
             <aside id="desktop-library" data-expanded={expanded} className={styles.side}>
                 {!hasAction && pathname !== AppRoute.AddRecipe && <AddRecipeLink compact={!expanded} />}
                 <nav aria-label={t("library")}>
@@ -86,36 +85,18 @@ export function SideNav({ hasAction }: SideNavProps) {
                             )}
                         >
                             <Icon aria-hidden />
-                            {expanded && label}
-                            {expanded && target === "home" && user && <small>{user.recipeCount}</small>}
+                            <span>{label}</span>
+                            {target === "home" && user && <small>{user.recipeCount}</small>}
                         </NavLink>
                     ))}
                 </nav>
-                {expanded && <CategoryLinks search={pathname === AppRoute.Home ? params : undefined} />}
+                <CategoryLinks expanded={expanded} search={pathname === AppRoute.Home ? params : undefined} />
             </aside>
         </>
     );
 }
 
-function ThemeButton() {
-    const { t } = useTranslation("settings");
-    const { mutate } = useUpdateSettings();
-
-    const toggle = () => {
-        const theme = getTheme() === "dark" ? "light" : "dark";
-        setTheme(theme);
-        mutate({ theme });
-    };
-
-    return (
-        <button type="button" className={styles.theme} onClick={toggle} aria-label={t("appearance.title")}>
-            <SunIcon aria-hidden />
-            <MoonIcon aria-hidden />
-        </button>
-    );
-}
-
-function CategoryLinks({ search }: { search?: URLSearchParams }) {
+function CategoryLinks({ expanded, search }: { expanded: boolean; search?: URLSearchParams }) {
     const { t } = useTranslation("home");
     const { data: categories = [] } = useCategories();
     const selected = search?.get("category");
@@ -124,7 +105,7 @@ function CategoryLinks({ search }: { search?: URLSearchParams }) {
     if (!populated.length) return null;
 
     return (
-        <nav className={styles.categories} aria-label={t("categories")}>
+        <nav className={styles.categories} aria-label={t("categories")} inert={!expanded}>
             <h2>{t("categories")}</h2>
             {populated.map(({ id, name, iconName, recipeCount }) => {
                 const Icon = getCategoryIcon(iconName);

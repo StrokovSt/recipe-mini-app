@@ -1,3 +1,4 @@
+import type { ImportKind } from "./import";
 import type { RecipeSource } from "./recipe";
 
 // Откуда начат черновик: распознан ИИ или заполняется вручную
@@ -9,6 +10,8 @@ export interface DraftSummary {
     title: string;
     origin: DraftOrigin;
     source: RecipeSource;
+    // Список отличает фото от ссылки без передачи всей формы. У старых черновиков источник может быть неизвестен.
+    importKind?: ImportKind | null;
     createdAt: string;
     updatedAt: string;
 }

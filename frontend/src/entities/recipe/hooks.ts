@@ -11,7 +11,8 @@ export const RECIPE_KEYS = {
     lists: () => [...RECIPE_KEYS.all, "list"] as const,
     list: (filters: GetRecipesProps) =>
         [...RECIPE_KEYS.lists(), filters] as const,
-    detail: (id: string) => [...RECIPE_KEYS.all, "detail", id] as const,
+    details: () => [...RECIPE_KEYS.all, "detail"] as const,
+    detail: (id: string) => [...RECIPE_KEYS.details(), id] as const,
     categories: () => [...RECIPE_KEYS.all, "categories"] as const,
 };
 
@@ -33,6 +34,23 @@ const updateRecipeLists = (
         queryClient.setQueryData(queryKey, update(recipes, filters));
     }
 };
+
+// И список, и ранее открытые карточки хранят копии категорий и тегов.
+// Обновляем их вместе, не продлевая срок актуальности остальных данных рецепта.
+export function updateRecipeReferences(client: QueryClient, update: (recipe: Recipe) => Recipe) {
+    for (const key of [RECIPE_KEYS.lists(), RECIPE_KEYS.details()]) {
+        for (const [queryKey, data] of client.getQueriesData<Recipe[] | Recipe>({ queryKey: key })) {
+            if (!data) continue;
+            const state = client.getQueryState(queryKey);
+            const next = Array.isArray(data) ? data.map(update) : update(data);
+            if (next === data) continue;
+            client.setQueryData(queryKey, next, { updatedAt: state?.dataUpdatedAt });
+            if (state?.isInvalidated || state?.fetchStatus === "fetching") {
+                client.invalidateQueries({ queryKey, exact: true });
+            }
+        }
+    }
+}
 
 // Коллекция личная и небольшая: грузим её один раз целиком, а категорию, теги и поиск отбираем здесь же
 // (те же условия, что у сервера). Смена фильтров мгновенная: без запроса, без котика и без мелькания сетки

@@ -13,12 +13,14 @@ interface ConfirmModalProps {
     title: string;
     text?: string;
     confirmLabel?: string;
+    pending?: boolean;
+    error?: string;
 }
 
 // Подтверждение опасного действия: «Вы уверены?»
 export const ConfirmModal = (props: ConfirmModalProps) => {
     const { t } = useTranslation();
-    const { isOpen, onClose, onConfirm, title, text, confirmLabel = t("delete") } = props;
+    const { isOpen, onClose, onConfirm, title, text, confirmLabel = t("delete"), pending, error } = props;
 
     return (
         <Modal
@@ -28,11 +30,17 @@ export const ConfirmModal = (props: ConfirmModalProps) => {
             footer={
                 <>
                     <OutlineButton label={t("cancel")} onClick={onClose} />
-                    <RegularButton label={confirmLabel} className={styles.danger} onClick={onConfirm} />
+                    <RegularButton
+                        label={pending ? t("loading") : error ? t("loadError.retry") : confirmLabel}
+                        className={styles.danger}
+                        disabled={pending}
+                        onClick={onConfirm}
+                    />
                 </>
             }
         >
             {text && <p>{text}</p>}
+            {error && <p className={styles.error} role="alert">{error}</p>}
         </Modal>
     );
 };

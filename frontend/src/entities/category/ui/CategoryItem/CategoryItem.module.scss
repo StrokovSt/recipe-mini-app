@@ -1,20 +1,8 @@
 @use "@/shared/styles/category-colors" as *;
-@use "@/shared/styles/media";
 
-// Плитка категории: крупная картинка и свои цвета под неё (Tile берёт их из --tile-*)
 .tile {
-    --size-tile-icon: var(--size-category-picture);
-    --tile-bg: var(--category-bg);
-    --tile-border: var(--category-border);
-    --tile-accent: var(--category-accent);
-    --tile-hover-bg: color-mix(in srgb, var(--tile-accent) 8%, var(--tile-bg));
-
     @include category-color-vars;
 
-    @include media.desktop {
-        --size-tile-icon: 42px;
-        --tile-title-font: var(--font-header-md);
-        --tile-subtitle-font: var(--font-ui-sm);
-        --tile-row-padding: 14px 46px 14px 16px;
-    }
+    --tile-bg: color-mix(in srgb, var(--category-accent) 4%, var(--color-surface));
+    --tile-border: color-mix(in srgb, var(--category-accent) 11%, var(--color-border));
 }

@@ -7,11 +7,11 @@ import { LANGUAGES } from "@/shared/config/i18n";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { getTelegram } from "@/shared/lib/telegram";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { AppMenuButton } from "@/widgets/AppMenu";
+import { BookPage } from "@/widgets/BookPage";
 
 import { formatTelegramId } from "../lib/formatTelegramId";
 import { AccountSection } from "./AccountSection/AccountSection";
@@ -20,7 +20,7 @@ import styles from "./ProfilePage.module.scss";
 
 const ProfilePage = () => {
     const goBack = useGoBack(AppRoute.Home);
-    const { t, i18n } = useTranslation(["profile", "common", "menu", "footer"]);
+    const { t, i18n } = useTranslation(["profile", "common", "menu"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: categories = [] } = useCategories();
@@ -36,76 +36,78 @@ const ProfilePage = () => {
     const language = LANGUAGES.find(({ code }) => code === i18n.language) ?? LANGUAGES[0];
 
     return (
-        <PageWrapper
-            width="narrow"
+        <BookPage
+            width="wide"
             className={styles.page}
             header={
-                // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs label={t("common:breadcrumbs")} items={[{ label: t("footer:collection"), to: AppRoute.Home }, { label: t("title") }]} />
-                    </PageHeader>
-                ) : (
                 <PageHeader className={styles.header}>
                     <div>
                         <h1 className={styles.title}>{t("title")}</h1>
                         <p className={styles.subtitle}>{t("subtitle")}</p>
                     </div>
-                    <IconButton
-                        icon="back"
-                        round
-                        className={styles.back}
-                        type="button"
-                        aria-label={t("common:back")}
-                        onClick={goBack}
-                    />
+                    {/* Телефон: страница из меню, вместо «Назад» тот же бургер. Внизу остаётся навигация */}
+                    {mode === "phone" ? (
+                        <AppMenuButton className={styles.back} />
+                    ) : (
+                        <IconButton
+                            icon="back"
+                            round
+                            className={styles.back}
+                            type="button"
+                            aria-label={t("common:back")}
+                            onClick={goBack}
+                        />
+                    )}
                 </PageHeader>
-                )
             }
         >
-            {isDesktop && <PageTitle title={t("title")} hint={t("subtitle")} />}
-            <section className={styles.user}>
-                {photo ? (
-                    <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" />
-                ) : (
-                    <span className={styles.avatar} aria-hidden>{name[0]}</span>
-                )}
-                <h2 className={styles.name}>{name}</h2>
-                {user?.username && <p className={styles.username}>@{user.username}</p>}
-            </section>
+            {isDesktop && <PageTitle title={t("title")} />}
+            <div className={styles.layout}>
+                <div className={styles.identity}>
+                    <section className={styles.user}>
+                        {photo ? (
+                            <img className={styles.avatar} src={photo} alt="" referrerPolicy="no-referrer" />
+                        ) : (
+                            <span className={styles.avatar} aria-hidden>{name[0]}</span>
+                        )}
+                        <h2 className={styles.name}>{name}</h2>
+                        {user?.username && <p className={styles.username}>@{user.username}</p>}
+                    </section>
 
-            <div className={styles.stats}>
-                <p className={styles.stat}>
-                    <span className={styles.value}>{recipeCount}</span>
-                    {t("stats.recipes", { count: recipeCount })}
-                </p>
-                <p className={styles.stat}>
-                    <span className={styles.value}>{categories.length}</span>
-                    {t("stats.categories", { count: categories.length })}
-                </p>
+                    <div className={styles.stats}>
+                        <p className={styles.stat}>
+                            <span className={styles.value}>{recipeCount}</span>
+                            {t("stats.recipes", { count: recipeCount })}
+                        </p>
+                        <p className={styles.stat}>
+                            <span className={styles.value}>{categories.length}</span>
+                            {t("stats.categories", { count: categories.length })}
+                        </p>
+                    </div>
+                </div>
+
+                <dl className={styles.info}>
+                    <div className={styles.row}>
+                        <dt>{t("info.name")}</dt>
+                        <dd>{name}</dd>
+                    </div>
+                    {user && (
+                        <div className={styles.row}>
+                            <dt>{t("info.telegramId")}</dt>
+                            <dd>{formatTelegramId(user.id)}</dd>
+                        </div>
+                    )}
+                    <div className={styles.row}>
+                        <dt>{t("info.language")}</dt>
+                        <dd>{language.nativeName}</dd>
+                    </div>
+                </dl>
+
+                {me && <AccountSection user={me} isTelegram={Boolean(user)} />}
             </div>
 
-            <dl className={styles.info}>
-                <div className={styles.row}>
-                    <dt>{t("info.name")}</dt>
-                    <dd>{name}</dd>
-                </div>
-                {user && (
-                    <div className={styles.row}>
-                        <dt>{t("info.telegramId")}</dt>
-                        <dd>{formatTelegramId(user.id)}</dd>
-                    </div>
-                )}
-                <div className={styles.row}>
-                    <dt>{t("info.language")}</dt>
-                    <dd>{language.nativeName}</dd>
-                </div>
-            </dl>
-
-            {me && <AccountSection user={me} isTelegram={Boolean(user)} />}
-
             {user && <p className={styles.synced}>{t("synced")}</p>}
-        </PageWrapper>
+        </BookPage>
     );
 };
 

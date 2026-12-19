@@ -2,18 +2,14 @@
     "choose": {
         "title": "Nova receita",
         "subtitle": "Escolha como adicioná-la",
-        "intro": "Preencha a receita você mesmo ou deixe a IA reconhecê-la a partir de um link ou foto.",
-        "methods": "Forma de adicionar",
         "locked": "Indisponível",
         "manual": {
-            "title": "Criar manualmente",
-            "description": "Título, ingredientes e etapas de preparo",
-            "action": "Abrir formulário"
+            "short": "Adicione ingredientes e etapas",
+            "title": "Criar manualmente"
         },
         "import": {
-            "title": "De um link ou foto",
-            "description": "A IA prepara um rascunho para você revisar e completar",
-            "action": "Reconhecer receita"
+            "short": "A IA vai criar um rascunho",
+            "title": "De um link ou foto"
         },
         "aiLocked": {
             "title": "Reconhecimento indisponível",
@@ -121,6 +117,14 @@
         "dismiss": "Fechar"
     },
     "drafts": {
+        "byDate": "Última alteração",
+        "resume": "Continuar",
+        "origin": {
+            "manual": "Manual",
+            "url": "Por link",
+            "image": "Por foto",
+            "ai": "Importado"
+        },
         "title": "Rascunhos",
         "hint": "continue de onde parou",
         "all": "Todos os rascunhos · {{count}}",

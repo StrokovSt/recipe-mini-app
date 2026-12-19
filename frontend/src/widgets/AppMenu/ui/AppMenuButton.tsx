@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,11 +10,12 @@ import styles from "./AppMenuButton.module.scss";
 
 interface AppMenuButtonProps {
     disabled?: boolean;
+    className?: string;
 }
 
 // Бургер в шапке страницы, открывает меню приложения
 export function AppMenuButton(props: AppMenuButtonProps) {
-    const { disabled } = props;
+    const { disabled, className } = props;
     const { t } = useTranslation("menu");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -23,7 +25,7 @@ export function AppMenuButton(props: AppMenuButtonProps) {
                 icon="burger"
                 round
                 type="button"
-                className={styles.button}
+                className={clsx(styles.button, className)}
                 aria-label={t("open")}
                 aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(true)}

@@ -81,6 +81,25 @@
     .more ~ .back {
         margin-left: 0;
     }
+
+    // h1 на странице — название рецепта в карточке, здесь подпись страницы, как у заголовков других страниц
+    .heading {
+        min-width: 0;
+    }
+
+    .title {
+        font: var(--font-header-lg);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .subtitle {
+        overflow: hidden;
+        color: var(--tg-hint);
+        font: var(--font-sm);
+        font-style: italic;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }
 
 // Телефон и планшет: обёрток нет, блоки идут столбиком, как раньше
@@ -103,7 +122,7 @@
         position: sticky;
         top: 0;
         display: block;
-        height: calc(100dvh - var(--size-page-header) - 2 * var(--space-5));
+        height: calc(100dvh - var(--size-page-header) - 2 * var(--space-5) - 46px - var(--space-4));
 
         // Липкая колонка держит развёрнутое видео внутри своего слоя: шапка, меню и рецепт рисовались бы поверх него.
         // Пока видео открыто, поднимаем всю колонку над ними

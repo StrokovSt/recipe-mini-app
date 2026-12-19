@@ -232,6 +232,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
                                     label={category.name}
                                     icon={<Icon />}
                                     colorKey={getCategoryIconName(category.iconName).toLowerCase()}
+                                    variant="chip"
                                     isActive={draft.categoryId === category.id}
                                     onClick={() =>
                                         handleCategoryChange(

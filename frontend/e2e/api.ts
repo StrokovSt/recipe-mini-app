@@ -82,7 +82,7 @@ const RECIPES = TITLES.map(([title, categoryId], index) => ({
     updatedAt: "2026-10-20T10:00:00Z",
 }));
 
-const ME = { id: "u", plan: "FREE", recipeLimit: 50, recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null };
+const ME = { id: "u", providers: ["google"], plan: "FREE", recipeLimit: 50, recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null };
 
 const DRAFT = { id: "d1", title: "Том ям", origin: "ai", source: "other", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
 
@@ -109,6 +109,7 @@ export const mockApi = async (page: Page, { animations = false } = {}) => {
         if (path === "/api/me") return json(route, { ...ME, animations });
         if (path === "/api/categories") return json(route, CATEGORIES);
         if (path === "/api/tags") return json(route, TAGS);
+        if (path === "/api/imports" && route.request().method() === "GET") return json(route, []);
         if (path === "/api/drafts") return json(route, [DRAFT]);
         if (path.startsWith("/api/drafts/")) return json(route, { ...DRAFT, data: {} });
 

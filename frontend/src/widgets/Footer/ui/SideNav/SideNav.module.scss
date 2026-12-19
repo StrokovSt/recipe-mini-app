@@ -38,36 +38,7 @@
 }
 
 .profile {
-    display: flex;
     grid-area: profile;
-    align-items: center;
-    gap: var(--space-4);
-}
-
-.theme {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--color-border);
-    border-radius: 9px;
-    background: var(--color-surface);
-    color: var(--color-text-soft);
-    cursor: pointer;
-
-    svg {
-        width: 19px;
-        height: 19px;
-    }
-
-    &:hover { color: var(--color-active); }
-
-    svg:first-child { display: none; }
-
-    [data-theme="dark"] & {
-        svg:first-child { display: block; }
-        svg:last-child { display: none; }
-    }
 }
 
 .side {
@@ -79,11 +50,29 @@
     gap: var(--space-5);
     width: var(--size-side-nav);
     padding: var(--space-4) 12px;
-    overflow-y: auto;
+    overflow: hidden auto;
     border-right: 1px solid var(--color-header-border);
     isolation: isolate;
     background: var(--color-side-nav-bg);
     box-shadow: 3px 0 14px rgb(45 27 10 / 4%);
+    transition: padding-top var(--transition-theme);
+
+    > nav:first-of-type .link {
+        overflow: hidden;
+        white-space: nowrap;
+        transition: box-shadow var(--transition-base);
+    }
+
+    > nav:first-of-type :is(span, small), .categories {
+        transition: opacity var(--transition-fast), visibility var(--transition-fast);
+    }
+
+    &[data-expanded="false"] {
+        > nav:first-of-type :is(span, small), .categories {
+            visibility: hidden;
+            opacity: 0;
+        }
+    }
 
     &[data-expanded="true"] {
         padding-top: var(--space-5);
@@ -165,6 +154,7 @@
 }
 
 .categories {
+    width: calc(var(--size-sidebar) - 25px);
     min-height: 0;
     overflow-y: auto;
 
@@ -200,5 +190,42 @@
         }
 
         span { overflow-wrap: anywhere; }
+    }
+}
+
+.margin {
+    position: absolute;
+    top: calc(var(--size-page-header) + var(--space-8, 32px));
+    bottom: var(--space-6);
+    left: var(--size-side-nav);
+    z-index: -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    color: var(--color-text-muted);
+    font: 15px / 18px "Yu Mincho", "Noto Serif JP", serif;
+    padding-block: calc((var(--book-margin) - 18px) / 2);
+    writing-mode: vertical-rl;
+    letter-spacing: 0.38em;
+    pointer-events: none;
+    user-select: none;
+
+    span {
+        padding: 1px;
+        border: 1px solid;
+        border-radius: 3px;
+        color: var(--color-active);
+        font-size: 14px;
+        line-height: 16px;
+        letter-spacing: 0;
+        transform: rotate(-5deg);
+    }
+
+    &::after {
+        content: "";
+        flex: 1;
+        width: 1px;
+        background: linear-gradient(var(--color-brand-rule), transparent);
     }
 }

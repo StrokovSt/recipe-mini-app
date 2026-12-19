@@ -9,12 +9,12 @@ import SearchIcon from "@/shared/assets/icons/icon-search.svg?react";
 import seal from "@/shared/assets/images/seal.webp";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { SectionCard } from "@/shared/ui/SectionCard";
+import { AppMenuButton } from "@/widgets/AppMenu";
+import { BookPage } from "@/widgets/BookPage";
 
 import { version } from "../../../../package.json";
 
@@ -33,39 +33,37 @@ const FEATURE_ICONS: Record<(typeof FEATURES)[number], ComponentType<SVGProps<SV
 // Коротко о приложении: печать с названием, описание, версия и что умеет
 const AboutPage = () => {
     const goBack = useGoBack(AppRoute.Home);
-    const { t } = useTranslation(["about", "common", "footer"]);
+    const { t } = useTranslation(["about", "common"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
 
     return (
-        <PageWrapper
-            width="narrow"
+        <BookPage
+            width="wide"
             className={styles.page}
             header={
-                // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs label={t("common:breadcrumbs")} items={[{ label: t("footer:collection"), to: AppRoute.Home }, { label: t("title") }]} />
-                    </PageHeader>
-                ) : (
                 <PageHeader className={styles.header}>
                     <div>
                         <h1 className={styles.title}>{t("title")}</h1>
                         <p className={styles.subtitle}>{t("subtitle")}</p>
                     </div>
-                    <IconButton
-                        icon="back"
-                        round
-                        className={styles.back}
-                        type="button"
-                        aria-label={t("common:back")}
-                        onClick={goBack}
-                    />
+                    {/* Телефон: страница из меню, вместо «Назад» тот же бургер. Внизу остаётся навигация */}
+                    {mode === "phone" ? (
+                        <AppMenuButton className={styles.back} />
+                    ) : (
+                        <IconButton
+                            icon="back"
+                            round
+                            className={styles.back}
+                            type="button"
+                            aria-label={t("common:back")}
+                            onClick={goBack}
+                        />
+                    )}
                 </PageHeader>
-                )
             }
         >
-            {isDesktop && <PageTitle title={t("title")} hint={t("subtitle")} />}
+            {isDesktop && <PageTitle title={t("title")} />}
 
             {/* Компьютер: карточка, возможности плитками, фраза. Телефон и планшет: всё в колонку */}
             {isDesktop ? (
@@ -122,7 +120,7 @@ const AboutPage = () => {
                     <p className={styles.madeWith}>{t("madeWith")}</p>
                 </>
             )}
-        </PageWrapper>
+        </BookPage>
     );
 };
 

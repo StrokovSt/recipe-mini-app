@@ -1,231 +1,104 @@
-@use "@/shared/styles/brush";
 @use "@/shared/styles/media";
+@use "@/shared/styles/paper";
 @use "@/shared/styles/states";
 @use "@/shared/styles/tap-area";
 
 .tile {
-    position: relative;
+    @include paper.texture;
 
-    // Свой контекст наложения: кнопка «⋯» поднимается над ссылкой, но не над шапкой страницы
-    isolation: isolate;
-    display: grid;
-    align-items: start;
-    grid-template: "icon icon" auto "title title" auto "subtitle arrow" 1fr / 1fr auto;
-    column-gap: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
-    padding: var(--space-3);
-
-    // Свои цвета плитки (у категорий под картинку) задаёт родитель через --tile-*
+    min-height: var(--tile-height, 62px);
+    padding-right: 12px;
     border: 1px solid var(--tile-border, var(--color-border));
-    border-radius: var(--radius-md);
+    border-radius: 14px;
     background: var(--tile-bg, var(--color-surface));
+    color: var(--color-text);
+    transition: border-color var(--transition-base);
 
-    transition: var(--transition-base);
-    transition-property: border-color, background;
+    @include states.hover { border-color: var(--color-border-strong); }
+    &:focus-within { border-color: var(--color-active); }
+}
 
-    // Плитка подсвечивается только от работы с ней самой, нажатие на «⋯» её не трогает
-    &:has(.title:focus-visible) {
-        border-color: var(--tile-accent, var(--color-active));
-        background: var(--tile-hover-bg, var(--color-hover-bg));
-    }
+.link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 8px 0 8px 12px;
+    color: inherit;
+    text-decoration: none;
 
-    @include states.hover(":not(:has(.seal:hover, .seal:active))") {
-        border-color: var(--tile-hover-border, var(--tile-accent, var(--color-active)));
-        background: var(--tile-hover-bg, var(--color-hover-bg));
-    }
-
-    .icon {
-        display: flex;
-        grid-area: icon;
-        align-items: center;
-        height: var(--size-tile-icon);
-        color: var(--color-accent);
-
-        // Картинка не сжимается, когда плитка узкая: иначе её плющит
-        :is(svg, img) {
-            flex-shrink: 0;
-            width: var(--size-tile-icon);
-            height: var(--size-tile-icon);
-            object-fit: contain;
-        }
-    }
-
-    // ⋯ пилюлей на верхней рамке плитки, как у шагов рецепта. Фон плитки перекрывает рамку под пилюлей.
-    // Поверх ссылки, растянутой на всю плитку, иначе нажатие на нижнюю половину уходит в неё
-    .seal {
-        @include tap-area.tap-area;
-
-        // Место и размер может задать родитель: у категорий на компьютере ⋯ кружком внутри плитки
-        position: absolute;
-        top: var(--tile-seal-top, calc(var(--size-seal-menu-height) / -2));
-        right: var(--tile-seal-right, var(--space-3));
-        z-index: 1;
-        grid-area: auto;
-        display: grid;
-        width: var(--tile-seal-width, var(--size-seal-menu-width));
-        height: var(--tile-seal-height, var(--size-seal-menu-height));
-        padding: 0;
-        border: var(--tile-seal-border-width, 1px) solid var(--tile-seal-border, var(--tile-border, var(--color-border-strong)));
-        border-radius: var(--radius-lg);
-        outline: none;
-        background: var(--tile-bg, var(--color-surface));
-        color: var(--tile-accent, var(--color-text-muted));
-        cursor: pointer;
-        transition: var(--transition-base);
-        transition-property: border-color, background-color;
-        place-items: center;
-
-        svg {
-            width: var(--size-icon-md);
-            height: var(--size-icon-md);
-        }
-
-        @include states.hover {
-            border-color: var(--tile-accent, var(--color-active));
-        }
-
-        // Меню открыто (data-open ставит Headless UI) или фокус с клавиатуры
-        &[data-open],
-        &[data-focus] {
-            border-color: var(--tile-accent, var(--color-active));
-            background: var(--tile-hover-bg, var(--color-active-bg));
-        }
-    }
-
-    // Ссылка растянута на всю плитку
-    .title {
-        margin-top: var(--space-3);
-        overflow: hidden;
-        outline: none;
-
-        color: var(--color-text);
-
-        // Шрифт названия может задать родитель (крупные плитки категорий на компьютере)
-        font: var(--tile-title-font, var(--font-ui-sm));
-        font-weight: var(--font-weight-bold);
-        text-decoration: none;
-        white-space: nowrap;
-        grid-area: title;
-        text-overflow: ellipsis;
-
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: var(--radius-md);
-        }
-    }
-
-    .subtitle {
-        grid-area: subtitle;
-        align-self: end;
-        overflow: hidden;
-        color: var(--color-text-muted);
-        font: var(--tile-subtitle-font, var(--font-ui-xs));
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .arrow {
-        grid-area: arrow;
-        place-self: end end;
-        width: var(--size-tile-arrow);
-        height: var(--size-tile-arrow);
-        color: var(--color-active);
-    }
-
-    // В строку: картинка, название с подписью, стрелка на строке подписи. Свою раскладку может задать родитель
-    &.row {
-        align-items: center;
-        grid-template: var(--tile-row-template, "icon title ." auto "icon subtitle arrow" auto / auto minmax(0, 1fr) auto);
-        column-gap: var(--space-3);
-        padding: var(--tile-row-padding, var(--space-2) var(--space-3));
-
-        .title {
-            margin-top: 0;
-        }
-
-        .subtitle,
-        .arrow {
-            align-self: center;
-        }
-    }
-
-    // Низкая плитка: «#» и название в одной строке
-    &.compact {
-        grid-template: "icon title title" auto "subtitle subtitle arrow" auto / auto minmax(0, 1fr) auto;
-        gap: var(--space-1);
-
-        .icon {
-            height: auto;
-        }
-
-        .title {
-            margin-top: 0;
-        }
+    @include media.narrow {
+        gap: var(--space-2);
+        padding-left: var(--space-2);
     }
 }
 
-@include media.desktop {
-    .tile:is(.row, .compact) {
-        --tile-seal-border-width: 0px;
-        --tile-seal-width: 36px;
-        --tile-seal-height: 36px;
-        --tile-seal-top: calc(50% - 18px);
-        --tile-seal-right: 5px;
-        --tile-hover-bg: color-mix(in srgb, var(--tile-accent) 13%, var(--color-surface));
+.icon {
+    display: grid;
+    flex: none;
+    place-items: center;
 
-        max-width: 100%;
-        border-color: var(--section-border, color-mix(in srgb, var(--tile-accent) 45%, var(--color-border)));
-        border-radius: 9px;
-        background: var(--section-bg, color-mix(in srgb, var(--tile-accent) 6%, var(--color-surface)));
+    > img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+    }
+}
 
-        .title { color: var(--section-ink, var(--color-text)); }
-        .icon { filter: saturate(var(--section-saturation, 1)); }
-        .subtitle { color: var(--section-ink, var(--tile-accent)); }
-        .arrow { display: none; }
+.text {
+    min-width: 0;
+    overflow-wrap: anywhere;
 
-        .seal {
-            background: transparent;
-            color: var(--color-text-muted);
+    b {
+        display: -webkit-box;
+        overflow: hidden;
+        font: 700 16px/21px var(--font-family-header);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
 
-            &:hover, &[data-open], &[data-focus] {
-                background: var(--color-hover-bg);
-                color: var(--color-active);
-            }
+        @media (width < media.$tablet) {
+            font-size: 15px;
+            line-height: 20px;
         }
     }
 
-    .tile.row {
-        min-height: 84px;
-        grid-template: "icon title" auto "icon subtitle" auto / auto minmax(0, 1fr);
+    small {
+        display: block;
+        margin-top: 2px;
+        color: var(--color-text-muted);
+        font: var(--font-ui-xs);
+    }
+}
 
-        &::before {
-            content: "";
-            position: absolute;
-            inset: 15% auto 15% 0;
-            width: 3px;
-            border-radius: 0 3px 3px 0;
-            background: var(--section-border, var(--tile-accent));
-        }
+.seal {
+    @include tap-area.tap-area;
+
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+    color: var(--color-text);
+    cursor: pointer;
+
+    svg {
+        width: 21px;
+        height: 21px;
     }
 
-    .tile.compact {
-        grid-template: "icon title subtitle" auto / auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 6px;
-        min-height: 48px;
-        padding: 8px 43px 8px 14px;
-
-        .title { font: 600 16px / 22px var(--font-family-header); }
-
-        .subtitle {
-            align-self: center;
-            margin-left: 4px;
-            padding: 3px 7px;
-            border-radius: 5px;
-            background: color-mix(in srgb, var(--tile-accent) 12%, transparent);
-            font: var(--font-ui-sm);
-        }
+    &:hover, &:focus-visible, &[data-open], &[data-focus] {
+        border-color: currentcolor;
+        color: var(--color-active);
     }
 }

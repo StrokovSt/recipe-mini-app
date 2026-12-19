@@ -1,3 +1,4 @@
+@use "@/shared/styles/collection-header";
 @use "@/shared/styles/header-action";
 @use "@/shared/styles/media";
 
@@ -16,30 +17,31 @@ header.bar {
     border-bottom: 1px solid var(--color-header-border);
     background: var(--color-header-bg);
 
+    // Телефон: полупрозрачное «стекло» с тёплым отсветом. Шапка отделена от пейзажа, а прокручиваемый список под ней
+    // просвечивает размыто
     @media (width < media.$tablet) {
-        padding-top: var(--safe-top);
-        border-bottom: none;
-        background: var(--color-app-image-bg);
+        @include collection-header.glass;
 
-        // Тот же фрагмент пейзажа, что под шапкой. Непрозрачная основа скрывает прокручиваемый список.
-        &::before {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            background: var(--app-image) center top / 100dvw 100dvh no-repeat;
-            opacity: 0.45;
-            mask: var(--landscape-mask) center top / 100dvw 100dvh no-repeat;
-            pointer-events: none;
-        }
+        padding-top: var(--safe-top);
+        border-bottom-color: transparent;
 
         button:not([aria-pressed="true"])::before {
-            border: 1px solid var(--color-border);
-            background: var(--color-surface);
+            border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent);
+            background: color-mix(in srgb, var(--color-text) 6%, transparent);
+        }
+
+        // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
+        &:empty {
+            background: none;
+            box-shadow: none;
+            backdrop-filter: none;
         }
 
         &:has([data-compact="true"]) {
-            box-shadow: var(--shadow-sm);
+            --glass-opacity: 0.77;
+
+            border-bottom-color: var(--color-header-border);
+            box-shadow: 0 1px 8px rgb(16 8 3 / 7%);
         }
     }
 
@@ -87,6 +89,11 @@ header.bar {
             gap: var(--space-6);
 
             .header { display: none; }
+
+            &:has([data-page-action]:not(:empty)) {
+                grid-template-areas: "brand search actions profile";
+                grid-template-columns: 220px minmax(0, 1fr) auto auto;
+            }
         }
     }
 }
@@ -100,7 +107,7 @@ header.bar {
         &:has(> div > h1):not(:has(h1 img)) {
             display: grid;
             align-items: center;
-            grid-template-columns: minmax(0, 1fr) var(--size-menu-button);
+            grid-template-columns: minmax(0, 1fr) var(--header-actions-width, var(--size-menu-button));
             grid-template-areas:
                 "title action"
                 "hint action";
@@ -166,7 +173,6 @@ header.bar {
 }
 
 .search {
-    display: flex;
     grid-area: search;
     justify-self: center;
     width: min(100%, var(--size-header-search));

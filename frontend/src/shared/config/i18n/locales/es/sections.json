@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo.",
     "all": "Todos",
     "used": "Con recetas",
     "unused": "Sin recetas",
-    "breadcrumbs": "Ruta a la sección",
     "tabs": {
         "categories": "Categorías",
         "tags": "Etiquetas"
     },
     "create": {
+        "heading": "Añadir",
         "categories": {
             "title": "Cree su propia categoría",
             "text": "Ordene sus recetas en estantes prácticos"
@@ -27,7 +28,7 @@
         "noRecipes": "Sin recetas",
         "actions": "Acciones para la categoría «{{name}}»",
         "deleteTitle": "¿Eliminar la categoría «{{name}}»?",
-        "deleteText": "Sus recetas se quedarán, pero sin categoría.",
+        "deleteText": "Las recetas pasarán a «{{name}}».",
         "form": {
             "name": "Nombre de la categoría",
             "pickIcon": "Elegir icono",
@@ -39,7 +40,6 @@
         "title": "Mis etiquetas",
         "hint": "Encuentra recetas rápido",
         "add": "Nueva etiqueta",
-        "unused": "Aún sin usar",
         "actions": "Acciones para la etiqueta «{{name}}»",
         "deleteTitle": "¿Eliminar la etiqueta «{{name}}»?",
         "deleteText": "La etiqueta se quitará de todas las recetas; las recetas se quedan.",

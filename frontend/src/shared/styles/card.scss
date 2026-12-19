@@ -1,3 +1,5 @@
+@use "paper";
+
 // Карточка на фоне страницы, как секции настроек и формы: светлая подложка, рамка, тень.
 // Нужна, чтобы текст читался поверх фоновой картинки
 @mixin card {
@@ -6,4 +8,22 @@
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     box-shadow: var(--shadow-md);
+}
+
+// Секции настроек и способов входа на компьютере.
+@mixin panel {
+    @include paper.texture;
+
+    justify-content: space-between;
+    padding: var(--space-6);
+    border-radius: 16px;
+
+    header {
+        h2 { font: 700 20px / 26px var(--font-family-header); }
+
+        p {
+            margin-top: var(--space-1);
+            font: var(--font-ui-sm);
+        }
+    }
 }

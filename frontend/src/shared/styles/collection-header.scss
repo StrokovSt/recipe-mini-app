@@ -1,0 +1,29 @@
+// Полупрозрачная шапка телефона. Основа — цвет фона приложения (он же цвет системных панелей браузера, theme-color):
+// верхний край шапки продолжает адресную строку, а отсвет и размытие отделяют её от контента ниже
+@mixin glass {
+    --glass-base: 240 231 204;
+    --glass-warm: 229 111 67;
+    --glass-glow: 255 189 100;
+    --glass-opacity: 0.88;
+
+    [data-theme="dark"] & {
+        --glass-base: 29 24 20;
+        --glass-warm: 193 83 49;
+        --glass-glow: 214 141 82;
+    }
+
+    background:
+        radial-gradient(ellipse 230px 90px at 56px calc(44px + var(--safe-top)), rgb(var(--glass-warm) / 16%), transparent 84%),
+        radial-gradient(ellipse 150px 90px at 155px calc(40px + var(--safe-top)), rgb(var(--glass-glow) / 8%), transparent 96%),
+        rgb(var(--glass-base) / var(--glass-opacity));
+    background-repeat: no-repeat;
+    background-size: 100% calc(140px + var(--safe-top));
+    backdrop-filter: saturate(145%) blur(21px);
+
+    @media (prefers-reduced-transparency: reduce) {
+        :root & {
+            background-color: var(--color-header-bg);
+            backdrop-filter: none;
+        }
+    }
+}

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { updateRecipeReferences } from "@/entities/recipe";
+
 import { tagApi } from "./api";
 
 export const TAG_KEYS = {
@@ -32,7 +34,14 @@ export function useRenameTag() {
 
     return useMutation({
         mutationFn: ({ id, name }: { id: string; name: string }) => tagApi.rename(id, name),
-        onSuccess: () => {
+        onSuccess: (_, { id, name }) => {
+            updateRecipeReferences(queryClient, recipe => {
+                if (!recipe.tags.some(item => item.tagId === id)) return recipe;
+                const tags = recipe.tags.map(item => item.tagId === id
+                    ? { ...item, tag: { ...item.tag, name } }
+                    : item);
+                return { ...recipe, tags };
+            });
             queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
         },
     });
@@ -43,7 +52,11 @@ export function useDeleteTag() {
 
     return useMutation({
         mutationFn: (id: string) => tagApi.delete(id),
-        onSuccess: () => {
+        onSuccess: (_, id) => {
+            updateRecipeReferences(queryClient, recipe => {
+                const tags = recipe.tags.filter(item => item.tagId !== id);
+                return tags.length === recipe.tags.length ? recipe : { ...recipe, tags };
+            });
             queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
         },
     });

@@ -37,3 +37,6 @@ export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
         idRef.current = null;
     }, [handOff]);
 }
+
+// Загрузка данных всей страницы: пока их нет, страница пустая, поэтому котик без задержки
+export const PAGE_LOADER: UseLoaderOptions = { delay: 0 };

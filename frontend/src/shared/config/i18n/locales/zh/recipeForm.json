@@ -2,18 +2,14 @@
     "choose": {
         "title": "新食谱",
         "subtitle": "选择添加方式",
-        "intro": "自己填写食谱，或让 AI 从链接或照片中识别。",
-        "methods": "添加方式",
         "locked": "不可用",
         "manual": {
-            "title": "手动创建",
-            "description": "标题、食材和烹饪步骤",
-            "action": "打开表单"
+            "short": "填写食材和步骤",
+            "title": "手动创建"
         },
         "import": {
-            "title": "通过链接或照片",
-            "description": "AI 会生成草稿，您可以检查并补充",
-            "action": "识别食谱"
+            "short": "AI 将生成草稿",
+            "title": "通过链接或照片"
         },
         "aiLocked": {
             "title": "识别不可用",
@@ -119,6 +115,14 @@
         "dismiss": "关闭"
     },
     "drafts": {
+        "byDate": "按修改时间",
+        "resume": "继续编辑",
+        "origin": {
+            "manual": "手动",
+            "url": "来自链接",
+            "image": "来自照片",
+            "ai": "导入"
+        },
         "title": "草稿",
         "hint": "从上次停下的地方继续",
         "all": "全部草稿 · {{count}}",

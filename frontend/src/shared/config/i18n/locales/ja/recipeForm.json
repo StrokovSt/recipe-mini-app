@@ -2,18 +2,14 @@
     "choose": {
         "title": "新しいレシピ",
         "subtitle": "追加方法を選んでください",
-        "intro": "レシピを自分で入力するか、リンクや写真からAIに認識させましょう。",
-        "methods": "追加方法",
         "locked": "利用不可",
         "manual": {
-            "title": "手動で作成",
-            "description": "タイトル、材料、作り方",
-            "action": "フォームを開く"
+            "short": "材料と手順を入力",
+            "title": "手動で作成"
         },
         "import": {
-            "title": "リンクまたは写真から",
-            "description": "AIが下書きを作成します。確認して追記できます",
-            "action": "レシピを認識"
+            "short": "AIが下書きを作成します",
+            "title": "リンクまたは写真から"
         },
         "aiLocked": {
             "title": "認識は利用できません",
@@ -119,6 +115,14 @@
         "dismiss": "閉じる"
     },
     "drafts": {
+        "byDate": "更新日順",
+        "resume": "続きを書く",
+        "origin": {
+            "manual": "手入力",
+            "url": "リンクから",
+            "image": "写真から",
+            "ai": "インポート"
+        },
         "title": "下書き",
         "hint": "途中から再開できます",
         "all": "すべての下書き · {{count}}",

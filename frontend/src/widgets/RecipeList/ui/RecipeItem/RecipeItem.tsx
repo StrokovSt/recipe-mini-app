@@ -39,7 +39,7 @@ interface RecipeItemProps {
     isEager?: boolean;
     isPriority?: boolean;
     layout?: RecipeItemLayout;
-    // Вариант края бумаги и мазка под временем
+    // Вариант края бумаги и формы мазка под временем (цвет мазка — цвет категории)
     brush?: number;
     selection?: { id?: string; search: string };
     selected?: boolean;

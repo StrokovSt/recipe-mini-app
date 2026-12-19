@@ -10,21 +10,21 @@ import { getAnimations, setAnimations } from "@/shared/lib/animations";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { getTheme, setTheme, type Theme } from "@/shared/lib/theme";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { SectionCard } from "@/shared/ui/SectionCard";
 import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
 import { Switch } from "@/shared/ui/Switch";
+import { AppMenuButton } from "@/widgets/AppMenu";
+import { BookPage } from "@/widgets/BookPage";
 
 import { ThemePicker } from "./ThemePicker/ThemePicker";
 
 import styles from "./SettingsPage.module.scss";
 
 const SettingsPage = () => {
-    const { t } = useTranslation(["settings", "common", "footer"]);
+    const { t } = useTranslation(["settings", "common"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
     const goBack = useGoBack(AppRoute.Home);
@@ -67,54 +67,49 @@ const SettingsPage = () => {
     );
 
     return (
-        <PageWrapper
-            width="narrow"
+        <BookPage
+            width="wide"
             header={
-                // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs label={t("common:breadcrumbs")} items={[{ label: t("footer:collection"), to: AppRoute.Home }, { label: t("title") }]} />
-                    </PageHeader>
-                ) : (
                 <PageHeader className={styles.header}>
                     <div>
                         <h1 className={styles.title}>{t("title")}</h1>
                         <p className={styles.subtitle}>{t("subtitle")}</p>
                     </div>
-                    <IconButton
-                        icon="back"
-                        round
-                        className={styles.back}
-                        type="button"
-                        aria-label={t("common:back")}
-                        onClick={goBack}
-                    />
+                    {/* Телефон: страница из меню, вместо «Назад» тот же бургер. Внизу остаётся навигация */}
+                    {mode === "phone" ? (
+                        <AppMenuButton className={styles.back} />
+                    ) : (
+                        <IconButton
+                            icon="back"
+                            round
+                            className={styles.back}
+                            type="button"
+                            aria-label={t("common:back")}
+                            onClick={goBack}
+                        />
+                    )}
                 </PageHeader>
-                )
             }
         >
-            {isDesktop && <PageTitle title={t("title")} hint={t("subtitle")} />}
+            {isDesktop && <PageTitle title={t("title")} />}
 
-            {/* Компьютер: карточки в узкой колонке (оформление на всю ширину, язык и движение рядом) */}
             {isDesktop ? (
-                <div className={styles.layout}>
-                    <div className={styles.cards}>
-                        <SectionCard
-                            mark="一"
-                            title={t("appearance.title")}
-                            description={t("appearance.description")}
-                            className={styles.wide}
-                        >
-                            <ThemePicker
-                                options={themeOptions}
-                                value={theme}
-                                onChange={handleThemeChange}
-                                label={t("appearance.title")}
-                            />
-                        </SectionCard>
-                        {languageCard}
-                        {motionCard}
-                    </div>
+                <div className={styles.cards}>
+                    <SectionCard
+                        mark="一"
+                        title={t("appearance.title")}
+                        description={t("appearance.description")}
+                        className={styles.appearance}
+                    >
+                        <ThemePicker
+                            options={themeOptions}
+                            value={theme}
+                            onChange={handleThemeChange}
+                            label={t("appearance.title")}
+                        />
+                    </SectionCard>
+                    {languageCard}
+                    {motionCard}
                 </div>
             ) : (
                 <>
@@ -125,7 +120,7 @@ const SettingsPage = () => {
                     {motionCard}
                 </>
             )}
-        </PageWrapper>
+        </BookPage>
     );
 };
 

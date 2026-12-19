@@ -1,6 +1,34 @@
+@use "@/shared/styles/media";
+
 .page {
     min-height: 100%;
     font-family: var(--font-family-main);
+}
+
+@media (width < media.$tablet) {
+    main.page {
+        --space-page: min(4.2vw, var(--space-4));
+
+        gap: 14px;
+        padding-top: calc(var(--size-page-header) + var(--space-4));
+    }
+
+    .heading {
+        --header-actions-width: auto;
+    }
+
+    .count {
+        opacity: 0.9;
+        font: var(--font-ui-xs);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
 }
 
 .tabs[role="radiogroup"] {
@@ -13,9 +41,10 @@
     }
 }
 
-.search {
-    flex: 1;
-    min-width: 0;
+.total {
+    display: inline-block;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
 }
 
 .titles {

@@ -2,18 +2,14 @@
     "choose": {
         "title": "Nouvelle recette",
         "subtitle": "Choisissez comment l'ajouter",
-        "intro": "Remplissez la recette vous-même ou laissez l'IA la reconnaître à partir d'un lien ou d'une photo.",
-        "methods": "Mode d'ajout",
         "locked": "Indisponible",
         "manual": {
-            "title": "Créer manuellement",
-            "description": "Titre, ingrédients et étapes de préparation",
-            "action": "Ouvrir le formulaire"
+            "short": "Saisir les ingrédients et les étapes",
+            "title": "Créer manuellement"
         },
         "import": {
-            "title": "Depuis un lien ou une photo",
-            "description": "L'IA prépare un brouillon à vérifier et compléter",
-            "action": "Reconnaître la recette"
+            "short": "L’IA préparera un brouillon",
+            "title": "Depuis un lien ou une photo"
         },
         "aiLocked": {
             "title": "Reconnaissance indisponible",
@@ -121,6 +117,14 @@
         "dismiss": "Fermer"
     },
     "drafts": {
+        "byDate": "Dernière modification",
+        "resume": "Continuer",
+        "origin": {
+            "manual": "Saisie manuelle",
+            "url": "Depuis un lien",
+            "image": "Depuis une photo",
+            "ai": "Importé"
+        },
         "title": "Brouillons",
         "hint": "reprenez là où vous vous êtes arrêté",
         "all": "Tous les brouillons · {{count}}",

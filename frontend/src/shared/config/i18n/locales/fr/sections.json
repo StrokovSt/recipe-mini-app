@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "Échec de la suppression. Réessayez.",
     "all": "Tout",
     "used": "Avec recettes",
     "unused": "Sans recette",
-    "breadcrumbs": "Chemin vers la section",
     "tabs": {
         "categories": "Catégories",
         "tags": "Tags"
     },
     "create": {
+        "heading": "Ajouter",
         "categories": {
             "title": "Créez votre propre catégorie",
             "text": "Rangez vos recettes sur des étagères pratiques"
@@ -27,7 +28,7 @@
         "noRecipes": "Aucune recette",
         "actions": "Actions pour la catégorie « {{name}} »",
         "deleteTitle": "Supprimer la catégorie « {{name}} » ?",
-        "deleteText": "Ses recettes resteront, mais sans catégorie.",
+        "deleteText": "Les recettes seront déplacées dans « {{name}} ».",
         "form": {
             "name": "Nom de la catégorie",
             "pickIcon": "Choisir une icône",
@@ -39,7 +40,6 @@
         "title": "Mes tags",
         "hint": "Retrouvez vite vos recettes",
         "add": "Nouveau tag",
-        "unused": "Pas encore utilisé",
         "actions": "Actions pour le tag « {{name}} »",
         "deleteTitle": "Supprimer le tag « {{name}} » ?",
         "deleteText": "Le tag sera retiré de toutes les recettes, les recettes resteront.",

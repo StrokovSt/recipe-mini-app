@@ -68,25 +68,24 @@ export function RecipeContent(props: RecipeContentProps) {
         animateContentChange(contentRef.current, panelRef.current, () => setTab(next));
     };
 
-    const showIngredients = props.continuous ? totalIngredients > 0 : tab === "ingredients";
-    const showSteps = props.continuous ? steps.length > 0 : tab === "steps";
+    const showTabs = !props.continuous && totalIngredients > 0 && steps.length > 0;
+    const showIngredients = totalIngredients > 0 && (!showTabs || tab === "ingredients");
+    const showSteps = steps.length > 0 && (!showTabs || tab === "steps");
 
     return (
         <div ref={contentRef} className={styles.content}>
-            {!props.continuous && <SegmentedControl options={tabs} value={tab} onChange={switchTab} />}
+            {showTabs && <SegmentedControl options={tabs} value={tab} onChange={switchTab} />}
 
             <div ref={panelRef} className={styles.panel}>
-                {props.continuous && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
-                {showIngredients && totalIngredients > 0 && (
+                {!showTabs && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
+                {showIngredients && (
                     <div className={styles.servings}>
                         <span className={styles.servingsLabel}>{t("servings")}</span>
                         <Stepper value={servings} onChange={setServings} />
                     </div>
                 )}
 
-                {showIngredients && (totalIngredients === 0 ? (
-                    <p className={styles.empty}>{t("noIngredients")}</p>
-                ) : (
+                {showIngredients && (
                     ingredients.map((group, groupIndex) => (
                         <div key={groupIndex} className={styles.group}>
                             {group.title && <h3 className={styles.groupTitle}>{group.title}</h3>}
@@ -110,12 +109,10 @@ export function RecipeContent(props: RecipeContentProps) {
                             </ul>
                         </div>
                     ))
-                ))}
+                )}
 
-                {props.continuous && showSteps && <h2>{t("tabs.steps")}</h2>}
-                {showSteps && (steps.length === 0 ? (
-                    <p className={styles.empty}>{t("noSteps")}</p>
-                ) : (
+                {!showTabs && showSteps && <h2>{t("tabs.steps")}</h2>}
+                {showSteps && (
                     <ol className={styles.list}>
                         {steps.map((step, index) => {
                             const isDone = doneSteps.has(index);
@@ -151,7 +148,7 @@ export function RecipeContent(props: RecipeContentProps) {
                             );
                         })}
                     </ol>
-                ))}
+                )}
             </div>
         </div>
     );

@@ -34,12 +34,11 @@
         flex-grow: 1;
         gap: inherit;
 
-        // Компьютер: колонка контента по центру места правее навигации, декор фона остаётся на полях
+        // Ограничиваем длину строк, сохраняя общий левый край страниц.
         @include media.desktop {
             &.narrow,
             &.wide {
                 width: 100%;
-                margin-inline: auto;
             }
 
             &.narrow {
@@ -55,46 +54,8 @@
 
 @include media.desktop {
     main.book {
-        --book-margin: clamp(42px, 3.6vw, 64px);
-
         gap: var(--space-4);
         padding-inline: var(--book-margin);
         scrollbar-gutter: stable both-edges;
-    }
-
-    .margin {
-        position: absolute;
-        top: calc(var(--size-page-header) + var(--space-8, 32px));
-        bottom: var(--space-6);
-        left: var(--size-side-nav);
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        height: auto;
-        color: var(--color-text-muted);
-        font: 15px / 18px "Yu Mincho", "Noto Serif JP", serif;
-        padding-block: calc((var(--book-margin) - 18px) / 2);
-        writing-mode: vertical-rl;
-        letter-spacing: 0.38em;
-        pointer-events: none;
-        user-select: none;
-
-        span {
-            padding: 1px;
-            border: 1px solid;
-            border-radius: 3px;
-            color: var(--color-active);
-            font-size: 14px;
-            line-height: 16px;
-            letter-spacing: 0;
-            transform: rotate(-5deg);
-        }
-
-        &::after {
-            content: "";
-            flex: 1;
-            width: 1px;
-            background: linear-gradient(var(--color-brand-rule), transparent);
-        }
     }
 }

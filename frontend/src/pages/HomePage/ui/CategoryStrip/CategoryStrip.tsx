@@ -30,42 +30,44 @@ export function CategoryStrip(props: CategoryStripProps) {
 
     return (
         <nav className={styles.tabs} aria-label={t("categories")}>
-            <ExpandableList
-                items={populated}
-                rows={COLLAPSED_ROWS}
-                isPinned={(category) => filters.categoryId === category.id}
-                className={styles.strip}
-                leading={
-                    <button
-                        type="button"
-                        className={clsx(styles.item, styles.misc, !filters.categoryId && styles.active)}
-                        aria-pressed={!filters.categoryId}
-                        onClick={() => select(undefined)}
-                    >
-                        <span className={styles.text}>{t("allRecipes")}</span>
-                    </button>
-                }
-                renderItem={(category) => {
-                    const isActive = filters.categoryId === category.id;
-
-                    return (
+            <div className={styles.viewport}>
+                <ExpandableList
+                    items={populated}
+                    rows={COLLAPSED_ROWS}
+                    isPinned={(category) => filters.categoryId === category.id}
+                    className={styles.strip}
+                    leading={
                         <button
-                            key={category.id}
-                            title={category.name}
                             type="button"
-                            className={clsx(
-                                styles.item,
-                                styles[getCategoryIconName(category.iconName).toLowerCase()],
-                                isActive && styles.active
-                            )}
-                            aria-pressed={isActive}
-                            onClick={() => select(isActive ? undefined : category.id)}
+                            className={clsx(styles.item, styles.misc, !filters.categoryId && styles.active)}
+                            aria-pressed={!filters.categoryId}
+                            onClick={() => select(undefined)}
                         >
-                            <span className={styles.text}>{category.name}</span>
+                            <span className={styles.text}>{t("allRecipes")}</span>
                         </button>
-                    );
-                }}
-            />
+                    }
+                    renderItem={(category) => {
+                        const isActive = filters.categoryId === category.id;
+
+                        return (
+                            <button
+                                key={category.id}
+                                title={category.name}
+                                type="button"
+                                className={clsx(
+                                    styles.item,
+                                    styles[getCategoryIconName(category.iconName).toLowerCase()],
+                                    isActive && styles.active
+                                )}
+                                aria-pressed={isActive}
+                                onClick={() => select(isActive ? undefined : category.id)}
+                            >
+                                <span className={styles.text}>{category.name}</span>
+                            </button>
+                        );
+                    }}
+                />
+            </div>
         </nav>
     );
 }

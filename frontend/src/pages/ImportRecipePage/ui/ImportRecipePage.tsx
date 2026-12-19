@@ -7,14 +7,13 @@ import { AppRoute } from "@/app/router";
 import { useImportDraft } from "@/features/recipe-form";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton, RegularButton } from "@/shared/ui/Buttons";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { Input } from "@/shared/ui/Input";
 import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { BookPage } from "@/widgets/BookPage";
 
 import PhotoZone, { type Photo } from "./PhotoZone/PhotoZone";
 
@@ -23,7 +22,7 @@ import styles from "./ImportRecipePage.module.scss";
 // Распознавание по ссылке или фото. Запускается только кнопкой, чтобы не тратить запрос на случайный файл.
 // Черновик открывается в обычной форме создания. С экрана можно уйти: распознавание идёт дальше (useImportRecipe)
 const ImportRecipePage = () => {
-    const { t } = useTranslation(["recipeForm", "common", "footer"]);
+    const { t } = useTranslation(["recipeForm", "common"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
     const goBack = useGoBack(AppRoute.Home);
@@ -42,15 +41,9 @@ const ImportRecipePage = () => {
     };
 
     return (
-        <PageWrapper
+        <BookPage
             width="narrow"
             header={
-                // Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке
-                isDesktop ? (
-                    <PageHeader>
-                        <Breadcrumbs label={t("common:breadcrumbs")} items={[{ label: t("footer:collection"), to: AppRoute.Home }, { label: t("choose.title"), to: AppRoute.AddRecipe }, { label: t("import.title") }]} />
-                    </PageHeader>
-                ) : (
                 <PageHeader className={styles.header}>
                     <div>
                         <h1 className={styles.title}>{t("import.title")}</h1>
@@ -65,18 +58,18 @@ const ImportRecipePage = () => {
                         onClick={goBack}
                     />
                 </PageHeader>
-                )
             }
         >
-            {isDesktop && <PageTitle title={t("import.title")} hint={t("import.subtitle")} />}
-            <form id={formId} className={clsx(styles.form, isParsing && styles.parsing)} onSubmit={handleSubmit}>
+            {isDesktop && <PageTitle title={t("import.title")} />}
+            <form id={formId} className={clsx(styles.form, isParsing && styles.parsing)} noValidate onSubmit={handleSubmit}>
                 <div className={styles.card}>
                     <Input
                         label={t("import.link")}
                         type="url"
                         inputMode="url"
                         value={url}
-                        error={urlError}
+                        aria-invalid={!!urlError}
+                        aria-describedby={urlError ? `${formId}-error` : undefined}
                         disabled={!!photo || isParsing}
                         onChange={(event) => {
                             setUrl(event.target.value);
@@ -84,6 +77,7 @@ const ImportRecipePage = () => {
                             resetErrors();
                         }}
                     />
+                    {urlError && <p role="alert" className={styles.urlError} id={`${formId}-error`}>{urlError}</p>}
                 </div>
 
                 <p className={styles.or}>{t("import.or")}</p>
@@ -124,7 +118,7 @@ const ImportRecipePage = () => {
                     />
                 </PageFooter>
             )}
-        </PageWrapper>
+        </BookPage>
     );
 };
 

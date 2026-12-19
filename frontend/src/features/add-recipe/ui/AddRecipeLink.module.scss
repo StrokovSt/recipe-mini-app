@@ -1,22 +1,31 @@
+@use "@/shared/styles/paper";
+
 .add {
+    @include paper.texture;
+
     --sheet: #352c26;
     --ink: #fff2da;
 
-    position: relative;
-    isolation: isolate;
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--space-3);
     min-height: 50px;
     padding: 8px 12px 8px 9px;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: 9px;
     background: var(--sheet);
     color: var(--ink);
     font: 600 15px / 20px var(--font-family-header);
     overflow-wrap: anywhere;
-    transition: box-shadow var(--transition-base);
+    transition: box-shadow var(--transition-base), padding var(--transition-theme), min-height var(--transition-theme);
+
+    span {
+        flex: none;
+        max-width: calc(var(--size-sidebar) - 94px);
+        transition: opacity var(--transition-fast);
+    }
 
     [data-theme="dark"] & {
         --sheet: #ede2ce;
@@ -24,12 +33,8 @@
     }
 
     &::before {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        inset: 0;
-        border-radius: inherit;
-        background: url("@/shared/assets/images/textures/paper-soft.webp") center / var(--size-paper-texture);
+        background-position: center;
+        background-size: cover;
         opacity: 0.1;
     }
 
@@ -44,9 +49,10 @@
     }
 
     &[data-compact-link="true"] {
-        justify-content: center;
         min-height: 44px;
-        padding: 0;
+        padding: 0 5px;
+
+        span { opacity: 0; }
     }
 
     &:hover, &:focus-visible {

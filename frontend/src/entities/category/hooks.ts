@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { RECIPE_KEYS } from "@/entities/recipe";
+import type { Category } from "@recipe/common";
+
+import { RECIPE_KEYS, updateRecipeReferences } from "@/entities/recipe";
 
 import { categoryApi } from "./api";
 
@@ -43,14 +45,11 @@ export function useUpdateCategory() {
             iconName?: string;
         }) => categoryApi.update(id, data),
 
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: CATEGORY_KEYS.lists(),
-            });
-
-            queryClient.invalidateQueries({
-                queryKey: RECIPE_KEYS.lists(),
-            });
+        onSuccess: (_, { id, ...changes }) => {
+            updateRecipeReferences(queryClient, recipe => recipe.categoryId === id
+                ? { ...recipe, category: { ...recipe.category, ...changes } }
+                : recipe);
+            queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
         },
     });
 }
@@ -60,9 +59,17 @@ export function useDeleteCategory() {
 
     return useMutation({
         mutationFn: (id: string) => categoryApi.delete(id),
-        onSuccess: () => {
+        onSuccess: (_, id) => {
+            const categories = queryClient.getQueryData<Category[]>(CATEGORY_KEYS.lists());
+            const fallback = categories?.find(category => category.isDefault);
+            if (fallback) {
+                updateRecipeReferences(queryClient, recipe => recipe.categoryId === id
+                    ? { ...recipe, categoryId: fallback.id, category: fallback }
+                    : recipe);
+            } else {
+                queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.all });
+            }
             queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
-            queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.lists() });
         },
     });
 }

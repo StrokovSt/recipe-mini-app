@@ -1,0 +1,94 @@
+import { expect, test } from "@playwright/test";
+
+import { mockApi } from "./api";
+
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem("animations", "off");
+        localStorage.setItem("onboardingDone", "true");
+    });
+    await mockApi(page);
+});
+
+test("Сетка черновиков зависит от ширины списка, включая неполный ряд", async ({ page }) => {
+    const drafts = ["Пирог", "Суп", "Борщ"].map((title, i) => ({
+        id: String(i), title, updatedAt: "2026-12-18T10:00:00Z", origin: "manual", source: "other",
+    }));
+    await page.route("**/api/drafts", route => route.fulfill({ json: drafts }));
+    for (const url of ["/add", "/add/drafts"]) {
+        await page.goto(url);
+        const cards = page.locator("main article:has(> a)");
+        await expect(cards).toHaveCount(3);
+        for (const [width, columns] of [[390, 1], [764, 2], [768, 2], [1024, 3]]) {
+            await page.setViewportSize({ width, height: 960 });
+            await expect.poll(() => cards.evaluateAll(items => {
+                const boxes = items.map(item => item.getBoundingClientRect());
+                return new Set(boxes.map(box => box.x)).size;
+            })).toBe(columns);
+            const widths = await cards.evaluateAll(items => items.map(item => item.clientWidth));
+            expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+        }
+    }
+});
+
+test("На маленьком телефоне видны три черновика и ссылка на полный список", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const titles = ["Курица по-китайски в кисло-сладком соусе", "Том ям", "Булочки с корицей", "Рамен"];
+    const drafts = titles.map((title, i) => ({
+        id: "d" + i, title, updatedAt: "2026-12-10T08:00:00Z", source: "other",
+        origin: i === 1 ? "manual" : "ai", importKind: ["url", null, "image", null][i],
+    }));
+    await page.route("**/api/drafts", route => route.fulfill({ json: drafts }));
+    await page.goto("/add");
+    const rows = page.locator("main article");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText("По ссылке");
+    await expect(rows.nth(1)).toContainText("Вручную");
+    await expect(rows.nth(2)).toContainText("По фото");
+    const bottom = await rows.last().evaluate(row => row.getBoundingClientRect().bottom);
+    const plus = await page.locator('[data-onboarding="add"]').evaluate(el => el.getBoundingClientRect().top);
+    expect(bottom).toBeLessThan(plus);
+    await page.getByRole("link", { name: /Все черновики/ }).tap();
+    await expect(rows).toHaveCount(4);
+    await expect(rows.last()).toContainText("Импорт");
+    await page.getByRole("button", { name: /Назад/ }).tap();
+    await expect(page).toHaveURL(/\/add$/);
+    await page.getByRole("link", { name: "Том ям" }).tap();
+    await expect(page).toHaveURL(/\/add\/draft\/d1$/);
+});
+
+test("Меню черновика позволяет продолжить, отменить удаление и повторить после сбоя", async ({ page }) => {
+    let attempts = 0;
+    await page.route("**/api/drafts/d1", route => {
+        if (route.request().method() !== "DELETE") return route.fallback();
+        return route.fulfill({ status: ++attempts === 1 ? 500 : 200, json: { ok: attempts > 1 } });
+    });
+    await page.route("**/api/drafts", route => attempts > 1 ? route.fulfill({ json: [] }) : route.fallback());
+    await page.goto("/add/drafts");
+    const menu = page.getByRole("button", { name: /Действия с черновиком/ });
+    await menu.tap();
+    await page.getByRole("menuitem", { name: "Продолжить" }).tap();
+    await expect(page).toHaveURL(/\/add\/draft\/d1$/);
+    await page.goto("/add/drafts");
+    const dialog = page.getByRole("dialog");
+    for (const label of ["Отмена", "Удалить"]) {
+        await menu.tap();
+        await page.getByRole("menuitem", { name: "Удалить" }).tap();
+        await expect(dialog).toContainText("Том ям");
+        expect(attempts).toBe(0);
+        await dialog.getByRole("button", { name: label }).tap();
+    }
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await dialog.getByRole("button", { name: "Повторить" }).tap();
+    await expect(page.getByText("Черновиков нет")).toBeVisible();
+    expect(attempts).toBe(2);
+});
+
+test("Оба способа добавления ведут на прежние страницы", async ({ page }) => {
+    await page.goto("/add");
+    await page.getByRole("button", { name: /Создать вручную/ }).tap();
+    await expect(page).toHaveURL(/\/add\/form$/);
+    await page.goto("/add");
+    await page.getByRole("button", { name: /По ссылке или фото/ }).tap();
+    await expect(page).toHaveURL(/\/add\/import$/);
+});

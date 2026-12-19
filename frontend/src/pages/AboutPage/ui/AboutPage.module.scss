@@ -1,4 +1,5 @@
 @use "@/shared/styles/card";
+@use "@/shared/styles/paper";
 
 .header {
     flex-direction: row;
@@ -74,76 +75,72 @@
         }
     }
 
-    // Компьютер: всё в колонку, ширину задаёт узкая колонка страницы (PageWrapper width="narrow")
     .layout {
         display: grid;
-        align-items: start;
-        grid-template:
-            "intro" auto
-            "features" auto
-            "quote" 1fr / minmax(0, 1fr);
-        gap: var(--space-6);
-        width: 100%;
-        max-width: var(--size-content-max-width);
-        margin-inline: auto;
+        grid-template-columns: minmax(280px, 36%) minmax(0, 1fr);
+        gap: var(--space-5);
     }
 
-    // Печать слева, название, описание и версия справа
     .intro {
         @include card.card;
+        @include paper.texture;
 
         display: flex;
-        grid-area: intro;
+        flex-direction: column;
         align-items: center;
-        gap: var(--space-6);
-        padding: var(--space-6);
+        justify-content: center;
+        gap: 18px;
+        padding: 32px;
+        border-radius: 16px;
+        text-align: center;
 
         .stamp {
-            flex-shrink: 0;
+            width: 132px;
             margin: 0;
         }
 
-        .description {
-            max-width: none;
-            font: var(--font-md);
-        }
-
-        .version {
-            margin-top: var(--space-1);
-        }
+        .description { font: var(--font-md); }
+        .version { margin-top: var(--space-1); }
     }
 
     .introText {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-2);
+        align-items: center;
+        gap: var(--space-3);
     }
 
     .appName {
         margin: 0;
-        font: var(--font-header-lg);
-        font-weight: var(--font-weight-bold);
+        font: 700 30px / 36px var(--font-family-header);
     }
 
-    // Возможности плитками два на два, ровно на ширину карточки над ними
     .featuresBlock {
         display: flex;
         flex-direction: column;
-        grid-area: features;
-        gap: var(--space-3);
+        gap: var(--space-4);
     }
 
     .featuresTitle {
+        display: flex;
+        align-items: center;
+        gap: 14px;
         margin: 0;
-        font: var(--font-header-md);
-        font-weight: var(--font-weight-bold);
+        padding-top: var(--space-1);
+        font: 700 20px / 26px var(--font-family-header);
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--color-border-strong);
+        }
     }
 
     .featureTiles {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-4);
+        flex: 1;
+        gap: 10px;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -151,11 +148,14 @@
 
     .featureTile {
         @include card.card;
+        @include paper.texture;
 
         display: flex;
         align-items: center;
-        gap: var(--space-3);
-        font: var(--font-ui-sm);
+        gap: var(--space-4);
+        padding: 12px 18px;
+        border-radius: 16px;
+        font: 500 15px / 21px var(--font-family-ui);
     }
 
     // Иконка в круге цвета акцента
@@ -175,17 +175,14 @@
         }
     }
 
-    // Фраза с печатью отдельным блоком, как под сеткой разделов
     .quote {
         display: flex;
         align-items: center;
+        justify-content: center;
+        grid-column: 1 / -1;
         gap: var(--space-3);
         margin: 0;
-        grid-area: quote;
         padding: var(--space-3) var(--space-5);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        background: color-mix(in srgb, var(--color-surface) 70%, transparent);
         color: var(--color-text-soft);
         font: var(--font-md);
         font-style: italic;

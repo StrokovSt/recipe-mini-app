@@ -14,7 +14,6 @@ import { getAnimations } from "@/shared/lib/animations";
 import { getErrorMessage } from "@/shared/lib/errors";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { Breadcrumbs } from "@/shared/ui/Breadcrumbs";
 import { IconButton, RegularButton } from "@/shared/ui/Buttons";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { ImageInput } from "@/shared/ui/ImageInput";
@@ -45,7 +44,6 @@ const RecipeForm = (props: RecipeFormProps) => {
         isPending: isPendingProp,
         source,
         draft,
-        breadcrumbs,
     } = props;
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
@@ -190,29 +188,24 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     return (
         <FormProvider {...methods}>
-            {/* Компьютер: путь к странице в шапке, заголовок в контенте. Телефон и планшет: заголовок в шапке */}
             {isDesktop ? (
-                <PageHeader>
-                    <Breadcrumbs label={t("common:breadcrumbs")} items={breadcrumbs} />
-                </PageHeader>
+                <PageTitle title={title} />
             ) : (
-            <PageHeader className={styles.header}>
-                <div className={styles.heading}>
-                    <h1 className={styles.title}>{title}</h1>
-                    {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-                </div>
-                <IconButton
-                    icon="back"
-                    round
-                    className={styles.back}
-                    type="button"
-                    aria-label={t("common:back")}
-                    onClick={goBack}
-                />
-            </PageHeader>
+                <PageHeader className={styles.header}>
+                    <div className={styles.heading}>
+                        <h1 className={styles.title}>{title}</h1>
+                        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+                    </div>
+                    <IconButton
+                        icon="back"
+                        round
+                        className={styles.back}
+                        type="button"
+                        aria-label={t("common:back")}
+                        onClick={goBack}
+                    />
+                </PageHeader>
             )}
-
-            {isDesktop && <PageTitle title={title} hint={subtitle} />}
 
             {/* Проверяет схема, а не браузер: иначе недописанная ссылка на обложку (поле type="url")
                 останавливала бы сохранение всплывающей подсказкой браузера */}

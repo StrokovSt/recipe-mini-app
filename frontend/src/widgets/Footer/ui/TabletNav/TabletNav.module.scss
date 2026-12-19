@@ -28,7 +28,7 @@
         .dark { display: block; }
     }
 
-    a {
+    .tab {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -42,25 +42,14 @@
             outline-offset: var(--space-1);
         }
 
-        &:not(.add):is([aria-current], .selected, :hover) {
+        &:is([aria-current], .selected, :hover) {
             border-color: var(--color-active);
             color: var(--color-active);
         }
     }
 
-    .add {
-        gap: var(--space-1);
-        margin-left: auto;
-        padding-inline: var(--space-4);
-        border: none;
-        border-radius: 14px;
-        background: var(--color-active);
-        color: var(--color-active-text);
-        font-weight: var(--font-weight-bold);
-
-        &:hover {
-            background: var(--color-active-hover);
-        }
+    .tab + .tab {
+        margin-right: auto;
     }
 
     button {

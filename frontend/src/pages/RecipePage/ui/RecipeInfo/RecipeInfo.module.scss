@@ -6,6 +6,23 @@
 .info {
     @include card.card;
 
+    // Категория слева, «⋯» справа. Кнопка выше строки категории, отрицательные поля не раздвигают карточку
+    .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        margin-block: calc(-1 * var(--space-2));
+
+        > button {
+            --icon-button-bg: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+        }
+    }
+
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

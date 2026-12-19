@@ -1,4 +1,6 @@
 @use "@/shared/styles/card";
+@use "@/shared/styles/media";
+@use "@/shared/styles/paper";
 
 .header {
     flex-direction: row;
@@ -137,4 +139,78 @@
     font: var(--font-xs);
     font-style: italic;
     text-align: center;
+}
+
+.layout,
+.identity {
+    display: contents;
+}
+
+@include media.desktop {
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 36%) minmax(0, 1fr);
+        gap: var(--space-5);
+
+        > section {
+            @include card.panel;
+        }
+    }
+
+    .identity {
+        @include paper.texture;
+
+        display: flex;
+        flex-direction: column;
+        grid-row: span 2;
+        justify-content: center;
+        gap: var(--space-6);
+        padding: 32px;
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        background:
+            linear-gradient(transparent 45%, var(--color-surface)),
+            var(--app-image) center 65% / cover;
+        text-align: center;
+        overflow-wrap: anywhere;
+
+        .user, .stat {
+            padding: 0;
+            border: none;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+        }
+
+        .user::before { content: none; }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            margin-bottom: var(--space-4);
+            box-shadow: 0 0 0 5px var(--color-surface), 0 0 0 6px var(--color-border);
+            font-size: 40px;
+        }
+
+        .name { font: 700 28px / 36px var(--font-family-header); }
+
+        .stats {
+            gap: 0;
+            padding-top: 18px;
+            border-top: 1px solid var(--color-border-strong);
+        }
+
+        .stat + .stat { border-left: 1px solid var(--color-border-strong); }
+        .value { font: 600 27px / 36px var(--font-family-header); }
+    }
+
+    .info {
+        @include paper.texture;
+
+        padding-inline: var(--space-6);
+        border-radius: 16px;
+
+        .row { padding-block: 19px; }
+    }
 }

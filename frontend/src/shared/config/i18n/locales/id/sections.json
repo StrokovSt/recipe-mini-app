@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "Gagal menghapus. Coba lagi.",
     "all": "Semua",
     "used": "Dengan resep",
     "unused": "Tanpa resep",
-    "breadcrumbs": "Jalur bagian",
     "tabs": {
         "categories": "Kategori",
         "tags": "Tag"
     },
     "create": {
+        "heading": "Tambah baru",
         "categories": {
             "title": "Buat kategori Anda sendiri",
             "text": "Susun resep Anda di rak yang praktis"
@@ -27,7 +28,7 @@
         "noRecipes": "Tidak ada resep",
         "actions": "Tindakan untuk kategori “{{name}}”",
         "deleteTitle": "Hapus kategori “{{name}}”?",
-        "deleteText": "Resepnya tetap ada, tetapi tanpa kategori.",
+        "deleteText": "Resep akan dipindahkan ke kategori “{{name}}”.",
         "form": {
             "name": "Nama kategori",
             "pickIcon": "Pilih ikon",
@@ -39,7 +40,6 @@
         "title": "Tag saya",
         "hint": "Cari resep dengan cepat",
         "add": "Tag baru",
-        "unused": "Belum digunakan",
         "actions": "Tindakan untuk tag “{{name}}”",
         "deleteTitle": "Hapus tag “{{name}}”?",
         "deleteText": "Tag akan dihapus dari semua resep, resepnya tetap ada.",

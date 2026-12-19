@@ -2,18 +2,14 @@
     "choose": {
         "title": "Yeni tarif",
         "subtitle": "Nasıl ekleyeceğinizi seçin",
-        "intro": "Tarifi kendiniz doldurun ya da yapay zekânın bir bağlantıdan veya fotoğraftan tanımasına izin verin.",
-        "methods": "Ekleme yöntemi",
         "locked": "Kullanılamıyor",
         "manual": {
-            "title": "Elle oluştur",
-            "description": "Ad, malzemeler ve hazırlanış adımları",
-            "action": "Formu aç"
+            "short": "Malzemeleri ve adımları yaz",
+            "title": "Elle oluştur"
         },
         "import": {
-            "title": "Bağlantı veya fotoğraftan",
-            "description": "Yapay zekâ kontrol edip tamamlayabileceğiniz bir taslak hazırlar",
-            "action": "Tarifi tanı"
+            "short": "Yapay zekâ taslak hazırlayacak",
+            "title": "Bağlantı veya fotoğraftan"
         },
         "aiLocked": {
             "title": "Tanıma kullanılamıyor",
@@ -120,6 +116,14 @@
         "dismiss": "Kapat"
     },
     "drafts": {
+        "byDate": "Son güncelleme",
+        "resume": "Devam et",
+        "origin": {
+            "manual": "Elle",
+            "url": "Bağlantıdan",
+            "image": "Fotoğraftan",
+            "ai": "İçe aktarıldı"
+        },
         "title": "Taslaklar",
         "hint": "kaldığınız yerden devam edin",
         "all": "Tüm taslaklar · {{count}}",

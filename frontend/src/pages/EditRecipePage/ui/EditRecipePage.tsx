@@ -1,34 +1,35 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { AppRoute, buildRoute } from "@/app/router/routes";
+import { buildRoute } from "@/app/router/routes";
 import { useRecipe, useUpdateRecipe } from "@/entities/recipe";
 import { EMPTY_FORM_VALUES, getCover, getVideo, RecipeForm, type RecipeFormValues, toMedia } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
-import { useLoader } from "@/shared/ui/GlobalLoader";
+import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage, Message } from "@/shared/ui/Message";
-import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { BookPage } from "@/widgets/BookPage";
 
 const EditRecipePage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { t } = useTranslation(["recipeForm", "recipe", "footer"]);
+    const { t } = useTranslation(["recipeForm", "recipe"]);
 
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
-    useLoader(isLoading || (!recipe && isFetching));
+    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
+    useLoader(isLoading || (!recipe && isFetching), PAGE_LOADER);
     const { mutate: updateRecipe, isPending } = useUpdateRecipe();
 
     if (isLoading) return null;
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <PageWrapper width="narrow">
+            <BookPage width="narrow">
                 {error instanceof ApiError && error.status === 404 ? (
                     <Message illustration="warning" title={t("recipe:notFound.title")} text={t("recipe:notFound.text")} />
                 ) : (
                     <LoadErrorMessage onRetry={() => refetch()} />
                 )}
-            </PageWrapper>
+            </BookPage>
         );
     }
 
@@ -56,15 +57,10 @@ const EditRecipePage = () => {
     };
 
     return (
-        <PageWrapper width="wide">
+        <BookPage width="wide">
             <RecipeForm
                 title={t("form.editTitle")}
                 subtitle={recipe.title}
-                breadcrumbs={[
-                    { label: t("footer:collection"), to: AppRoute.Home },
-                    { label: recipe.title, to: buildRoute.recipe(recipe.id) },
-                    { label: t("form.editTitle") },
-                ]}
                 defaultValues={{
                     title: recipe.title,
                     description: recipe.description,
@@ -87,7 +83,7 @@ const EditRecipePage = () => {
                 isPending={isPending}
                 submitLabel={t("submitEdit")}
             />
-        </PageWrapper>
+        </BookPage>
     );
 };
 

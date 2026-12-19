@@ -1,13 +1,14 @@
 {
+    "deleteFailed": "削除できませんでした。もう一度お試しください。",
     "all": "すべて",
     "used": "レシピあり",
     "unused": "レシピなし",
-    "breadcrumbs": "セクションへのパス",
     "tabs": {
         "categories": "カテゴリー",
         "tags": "タグ"
     },
     "create": {
+        "heading": "新規追加",
         "categories": {
             "title": "自分のカテゴリーを作成",
             "text": "レシピを使いやすい棚に分けましょう"
@@ -27,7 +28,7 @@
         "noRecipes": "レシピなし",
         "actions": "カテゴリー「{{name}}」の操作",
         "deleteTitle": "カテゴリー「{{name}}」を削除しますか？",
-        "deleteText": "レシピは残りますが、カテゴリーなしになります。",
+        "deleteText": "レシピは「{{name}}」に移動します。",
         "form": {
             "name": "カテゴリー名",
             "pickIcon": "アイコンを選ぶ",
@@ -39,7 +40,6 @@
         "title": "マイタグ",
         "hint": "レシピをすばやく検索",
         "add": "新しいタグ",
-        "unused": "まだ使われていません",
         "actions": "タグ「{{name}}」の操作",
         "deleteTitle": "タグ「{{name}}」を削除しますか？",
         "deleteText": "タグはすべてのレシピから外れますが、レシピ自体は残ります。",

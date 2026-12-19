@@ -35,55 +35,19 @@
     }
 }
 
-// Маленькая страница: шапка, заголовок, три плитки и кнопка «+», всё в цветах своей темы
 .preview {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    height: var(--size-theme-preview);
-    padding: var(--space-2);
-    overflow: hidden;
+    height: clamp(156px, 12vw, 210px);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-app-bg);
-}
+    background:
+        url("@/shared/assets/images/logo.webp") center 32% / 65% auto no-repeat,
+        url("@/shared/assets/images/background_list_wide.webp") center / cover;
 
-.bar {
-    height: var(--space-4);
-    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-surface);
-}
-
-.line {
-    width: 40%;
-    height: var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--color-text);
-}
-
-.cards {
-    display: grid;
-    flex: 1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
-}
-
-.card {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-}
-
-.fab {
-    position: absolute;
-    right: var(--space-3);
-    bottom: var(--space-3);
-    width: var(--space-5);
-    height: var(--space-5);
-    border-radius: 50%;
-    background: var(--color-active);
+    &[data-theme="dark"] {
+        background-image:
+            url("@/shared/assets/images/logo-dark.webp"),
+            url("@/shared/assets/images/background_list_wide_dark.webp");
+    }
 }
 
 .label {

@@ -95,7 +95,7 @@ for (const theme of THEMES) {
 
         test("recipe actions", async ({ page }) => {
             await open(page, "/recipe/r0", theme);
-            await page.locator("header button").first().click();
+            await page.getByRole("button", { name: "Действия с рецептом" }).click();
             await expect(page.getByRole("menu")).toBeVisible();
             await expect(page).toHaveScreenshot(`${theme}-recipe-actions.png`);
         });

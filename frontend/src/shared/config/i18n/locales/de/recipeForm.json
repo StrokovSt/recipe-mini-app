@@ -2,18 +2,14 @@
     "choose": {
         "title": "Neues Rezept",
         "subtitle": "Wählen Sie, wie Sie es hinzufügen",
-        "intro": "Füllen Sie das Rezept selbst aus oder lassen Sie die KI es aus einem Link oder Foto erkennen.",
-        "methods": "Art des Hinzufügens",
         "locked": "Nicht verfügbar",
         "manual": {
-            "title": "Manuell erstellen",
-            "description": "Titel, Zutaten und Zubereitungsschritte",
-            "action": "Formular öffnen"
+            "short": "Zutaten und Schritte eintragen",
+            "title": "Manuell erstellen"
         },
         "import": {
-            "title": "Aus Link oder Foto",
-            "description": "Die KI erstellt einen Entwurf, den Sie prüfen und ergänzen können",
-            "action": "Rezept erkennen"
+            "short": "KI erstellt einen Entwurf",
+            "title": "Aus Link oder Foto"
         },
         "aiLocked": {
             "title": "Erkennung nicht verfügbar",
@@ -120,6 +116,14 @@
         "dismiss": "Schließen"
     },
     "drafts": {
+        "byDate": "Zuletzt geändert",
+        "resume": "Fortsetzen",
+        "origin": {
+            "manual": "Manuell",
+            "url": "Aus Link",
+            "image": "Aus Foto",
+            "ai": "Importiert"
+        },
         "title": "Entwürfe",
         "hint": "machen Sie dort weiter, wo Sie aufgehört haben",
         "all": "Alle Entwürfe · {{count}}",

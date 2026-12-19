@@ -1,10 +1,13 @@
-// Та же строка, что у черновика (Tile row): высота как у строки с кнопкой «⋯»
+@use "@/shared/styles/paper";
+
 .item {
+    @include paper.texture;
+
     display: grid;
     align-content: center;
     grid-template: "icon title" auto "icon subtitle" auto "icon actions" auto / auto minmax(0, 1fr);
     column-gap: var(--space-3);
-    min-height: calc(var(--size-tile-action) + 2 * var(--space-2));
+    min-height: 71px;
     padding: var(--space-2) var(--space-3);
 
     border: 1px dashed var(--color-border);

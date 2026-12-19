@@ -1,19 +1,48 @@
-@use "@/shared/styles/media";
+@use "@/shared/styles/card-grid";
+
+.header {
+    --header-actions-width: auto;
+
+    p::first-letter { text-transform: uppercase; }
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    gap: 10px;
+    min-height: var(--size-tap-area);
+    color: var(--color-text-muted);
+
+    h2 {
+        font: var(--font-ui-xs);
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: color-mix(in srgb, currentcolor 30%, transparent);
+    }
+
+    a, button {
+        display: flex;
+        align-items: center;
+        order: 1;
+        min-height: var(--size-tap-area);
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--color-active);
+        font: 650 13px/18px var(--font-family-ui);
+        text-decoration: none;
+        cursor: pointer;
+    }
+}
 
 .list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-
-    // Компьютер: черновики — листки бумаги в сетке, а не полосы во всю ширину
-    @include media.desktop {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(var(--size-draft-card-min-width), 1fr));
-        gap: var(--space-4);
-
-        > * {
-            min-height: var(--size-draft-card-min-height);
-            padding: var(--space-4);
-        }
-    }
+    @include card-grid.grid;
 }

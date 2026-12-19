@@ -42,6 +42,12 @@
         box-shadow: none;
     }
 
+    // Кнопка формы ещё не пришла (страница грузит данные): пустую винную плашку не показываем
+    &Action:has(> .action:empty) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
     // Страница спрятала своё действие (PageFooter isHidden): плашки не видно, нажать на неё нельзя
     &:has([data-footer-hidden]) {
         opacity: 0;
@@ -166,6 +172,8 @@
     @include media.desktop {
         grid-area: actions;
         justify-self: end;
+
+        &:empty { display: none; }
     }
 
     // Страница спрятала своё действие (PageFooter isHidden)

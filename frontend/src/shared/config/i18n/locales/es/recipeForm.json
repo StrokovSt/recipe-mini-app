@@ -2,18 +2,14 @@
     "choose": {
         "title": "Nueva receta",
         "subtitle": "Elija cómo añadirla",
-        "intro": "Complete la receta usted mismo o deje que la IA la reconozca a partir de un enlace o una foto.",
-        "methods": "Forma de añadir",
         "locked": "No disponible",
         "manual": {
-            "title": "Crear manualmente",
-            "description": "Título, ingredientes y pasos de preparación",
-            "action": "Abrir formulario"
+            "short": "Anota ingredientes y pasos",
+            "title": "Crear manualmente"
         },
         "import": {
-            "title": "Desde un enlace o una foto",
-            "description": "La IA prepara un borrador que puede revisar y completar",
-            "action": "Reconocer receta"
+            "short": "La IA creará un borrador",
+            "title": "Desde un enlace o una foto"
         },
         "aiLocked": {
             "title": "Reconocimiento no disponible",
@@ -121,6 +117,14 @@
         "dismiss": "Cerrar"
     },
     "drafts": {
+        "byDate": "Última modificación",
+        "resume": "Continuar",
+        "origin": {
+            "manual": "Manual",
+            "url": "Desde enlace",
+            "image": "Desde foto",
+            "ai": "Importado"
+        },
         "title": "Borradores",
         "hint": "continúe donde lo dejó",
         "all": "Todos los borradores · {{count}}",

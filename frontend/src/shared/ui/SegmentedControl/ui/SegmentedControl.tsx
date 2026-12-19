@@ -5,7 +5,7 @@ import styles from "./SegmentedControl.module.scss";
 
 export interface SegmentedOption<T extends string> {
     id: T;
-    label: string;
+    label: ReactNode;
     icon?: ReactNode;
 }
 

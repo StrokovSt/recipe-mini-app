@@ -12,8 +12,8 @@ import { TagComponent } from "@/shared/ui/Tag";
 import styles from "./RecipeInfo.module.scss";
 
 interface RecipeInfoProps {
-    title: string;
-    category: string;
+    title?: string;
+    category: ReactNode;
     description: string | null;
     // Общее время в минутах
     time: number;
@@ -21,6 +21,8 @@ interface RecipeInfoProps {
     nutrition: Pick<Recipe, Nutrient>;
     // Кнопки рецепта внизу карточки
     actions?: ReactNode;
+    // Телефон: «⋯» с действиями в правом верхнем углу карточки, в строке категории
+    menu?: ReactNode;
 }
 
 type Nutrient = "calories" | "protein" | "fat" | "carbs";
@@ -30,7 +32,7 @@ const NUTRIENTS: Nutrient[] = ["calories", "protein", "fat", "carbs"];
 // Под обложкой: категория, название, описание, время, КБЖУ на порцию, теги и кнопки рецепта.
 // Длинное описание свёрнуто до трёх строк, чтобы не отодвигать ингредиенты
 export function RecipeInfo(props: RecipeInfoProps) {
-    const { title, category, description, time, tags, nutrition, actions } = props;
+    const { title, category, description, time, tags, nutrition, actions, menu } = props;
     const { t } = useTranslation(["recipe", "common"]);
     const descriptionRef = useRef<HTMLParagraphElement>(null);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -48,8 +50,15 @@ export function RecipeInfo(props: RecipeInfoProps) {
 
     return (
         <div className={styles.info}>
-            <span className={styles.category}>{category}</span>
-            <h1 className={styles.title}>{title}</h1>
+            {menu ? (
+                <div className={styles.top}>
+                    <span className={styles.category}>{category}</span>
+                    {menu}
+                </div>
+            ) : (
+                <span className={styles.category}>{category}</span>
+            )}
+            {title && <h1 className={styles.title}>{title}</h1>}
 
             {description && (
                 <div className={styles.descriptionWrap}>

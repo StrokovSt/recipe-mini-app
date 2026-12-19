@@ -80,17 +80,13 @@
     --color-media-badge-hover-bg: color-mix(in srgb, var(--color-shadow) 75%, transparent);
     --color-video-bg: rgb(0 0 0); /* фон развёрнутого видео, страница под ним не просвечивает */
     --color-scrollbar-thumb: color-mix(in srgb, var(--color-brand-ink-muted) 40%, transparent);
-    --texture-paper: url("@/shared/assets/images/textures/parchment-light.webp"); /* текстура бумаги для плиток */
     --login-bg-phone: url("@/shared/assets/images/login/phone-light.webp"); /* фон экрана входа 9:16: горы и пиала */
     --login-bg-tablet: url("@/shared/assets/images/login/tablet-light.webp"); /* 3:4 */
     --login-bg-desktop: url("@/shared/assets/images/login/desktop-light.webp"); /* 16:9 */
     --color-login-bg: #F3E1C6; /* цвет бумаги, пока картинка грузится */
-    --tile-scene: url("@/shared/assets/images/tile/sakura-wide.webp"); /* пейзаж за плитками категорий на компьютере */
 }
 
 [data-theme="dark"] {
-    --texture-paper: url("@/shared/assets/images/textures/paper-dark.webp");
-    --tile-scene: url("@/shared/assets/images/tile/sakura-wide-dark.webp");
     --login-bg-phone: url("@/shared/assets/images/login/phone-dark.webp");
     --login-bg-tablet: url("@/shared/assets/images/login/tablet-dark.webp");
     --login-bg-desktop: url("@/shared/assets/images/login/desktop-dark.webp");
@@ -180,15 +176,16 @@ button, input, textarea, select {
     font-family: var(--font-family-ui);
 }
 
+// Приложение закреплено на видимом экране: прокручивается только main внутри, сама страница никогда.
+// Раньше высота шла от 100dvh, и в мобильных браузерах она бывала больше видимой области:
+// у документа появлялась прокрутка, а нижняя плашка уезжала под край экрана
 #root {
-    position: relative;
+    position: fixed;
+    inset: 0;
     display: grid;
     width: 100vw;
     width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right));
     max-width: var(--size-app-max-width);
-    height: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
     margin: 0 auto;
     overflow: hidden;
 
