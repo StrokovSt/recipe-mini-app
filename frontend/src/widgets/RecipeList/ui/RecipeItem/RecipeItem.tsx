@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import type { Recipe } from '@recipe/common';
 
 import { getCategoryIcon, getCategoryIconName } from '@/entities/category';
-import { getYoutubeId } from '@/entities/recipe';
+import { getYoutubeId, resolveVideo } from '@/entities/recipe';
 import ClockIcon from '@/shared/assets/icons/icon-clock.svg?react';
 import { getImageSrcSet, getImageUrl } from '@/shared/lib/image';
 
@@ -51,7 +51,8 @@ const RecipeItem = (props: RecipeItemProps) => {
     const { id, title, description, steps, prepTime, cookTime, servings, source, media, category } = recipe;
 
     const cover = media.find((item) => item.type === 'image');
-    const isShorts = recipe.sourceUrl?.includes('/shorts/') && !!getYoutubeId(recipe.sourceUrl);
+    const video = resolveVideo(media.find(item => item.type === 'video')?.url, recipe.sourceUrl, recipe.hideSourceVideo);
+    const isShorts = video?.includes('/shorts/') && !!getYoutubeId(video);
     const coverSizes = layout === 'regular' ? COVER_SIZES : BENTO_COVER_SIZES[layout];
     const PlaceholderIcon = getCategoryIcon(category.iconName);
     const summary = layout === 'wide' || layout === 'tall' ? description ?? steps[0]?.text : null;

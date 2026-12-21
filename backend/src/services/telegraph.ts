@@ -24,6 +24,7 @@ export interface RecipePageData {
     carbs?: number | null;
     media?: MediaInput[];
     sourceUrl?: string;
+    hideSourceVideo?: boolean;
 }
 
 // Подписи страницы на языке пользователя
@@ -125,7 +126,8 @@ function buildContent(recipe: RecipePageData, language: LabelLanguage, pageUrl?:
     const nutrition = buildNutrition(recipe, labels);
     const image = recipe.media?.find((item) => isMedia(item, "image"));
     const video = recipe.media?.find((item) => isMedia(item, "video"));
-    const youtubeUrl = recipe.sourceUrl && getYoutubeId(recipe.sourceUrl) ? recipe.sourceUrl : null;
+    const candidate = video?.url ?? (recipe.hideSourceVideo ? undefined : recipe.sourceUrl);
+    const youtubeUrl = candidate && getYoutubeId(candidate) ? candidate : null;
 
     if (image) {
         content.push({

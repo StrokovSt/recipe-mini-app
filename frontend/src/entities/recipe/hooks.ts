@@ -157,6 +157,7 @@ export function useShareRecipe() {
 
 export function useUploadMedia() {
     return useMutation({
+        mutationKey: ["recipe", "uploadMedia"],
         mutationFn: (file: File) => recipeApi.uploadMedia(file),
     });
 }

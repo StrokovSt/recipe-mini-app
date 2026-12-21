@@ -5,3 +5,4 @@ export { getHost, getRecipeSource, type RecipeSourceInfo } from "./lib/getRecipe
 export { getYoutubeId } from "./lib/getYoutubeId";
 export { scaleAmount } from "./lib/scaleAmount";
 export { useFormatQuantity } from "./lib/useFormatQuantity";
+export { isVideoLink, resolveVideo } from "./lib/video";

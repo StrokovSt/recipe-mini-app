@@ -10,7 +10,7 @@ import styles from "./YoutubePlayer.module.scss";
 
 const LOAD_TIMEOUT = 12_000;
 
-export function YoutubePlayer({ id, onClose }: { id: string; onClose: () => void }) {
+export function YoutubePlayer({ id, shorts, onClose }: { id: string; shorts?: boolean; onClose: () => void }) {
     const { t } = useTranslation(["recipe", "common"]);
     const [attempt, setAttempt] = useState(0);
     const [state, setState] = useState<"loading" | "loaded" | "timeout">("loading");
@@ -42,7 +42,7 @@ export function YoutubePlayer({ id, onClose }: { id: string; onClose: () => void
                 {state === "timeout" ? (
                     <p className={styles.status} role="alert">{t("common:loadError.title")} · YouTube</p>
                 ) : (
-                    <div className={styles.stage}>
+                    <div className={styles.stage} data-shorts={shorts}>
                         {state === "loading" && (
                             <p className={styles.status} role="status">
                                 <SpinnerIcon aria-hidden /> {t("common:loading")}

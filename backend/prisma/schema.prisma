@@ -44,6 +44,7 @@ model Recipe {
   fat          Int?
   carbs        Int?
   sourceUrl    String
+  hideSourceVideo Boolean @default(false)
   source       String    @default("other")
   telegraphUrl String?
   createdAt    DateTime  @default(now())

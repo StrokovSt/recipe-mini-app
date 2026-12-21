@@ -18,6 +18,7 @@ export interface RecipeDraftValues {
     tagIds: string[];
     cover: string | null;
     video: string | null;
+    hideSourceVideo?: boolean;
 }
 
 // Что лежит в черновике на сервере

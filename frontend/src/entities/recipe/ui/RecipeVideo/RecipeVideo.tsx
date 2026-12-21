@@ -1,11 +1,12 @@
 import clsx from "clsx";
 import { m, type TargetAndTransition } from "motion/react";
-import { useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import PlayIcon from "@/shared/assets/icons/icon-play.svg?react";
 import { TRANSITION_BASE } from "@/shared/config/animation";
 import { useCloseOnBack } from "@/shared/lib/hooks";
+import { VideoLayoutContext } from "@/shared/lib/layout/VideoLayoutContext";
 import { IconButton } from "@/shared/ui/Buttons";
 
 import { YoutubePlayer } from "./YoutubePlayer";
@@ -17,6 +18,7 @@ interface RecipeVideoProps {
     url?: string;
     // Ролик YouTube: открывается встроенный плеер YouTube, а не наш
     youtubeId?: string;
+    shorts?: boolean;
     // Заставка; без неё в превью первый кадр видео (у YouTube — его превью)
     poster?: string;
     className?: string;
@@ -42,6 +44,13 @@ export function RecipeVideo(props: RecipeVideoProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [phase, setPhase] = useState<Phase>("preview");
     const isOpen = phase !== "preview";
+    const setPlaying = useContext(VideoLayoutContext);
+
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+        setPlaying(true);
+        return () => setPlaying(false);
+    }, [isOpen, setPlaying]);
 
     const close = useCloseOnBack(phase === "open", () => setPhase(youtubeId ? "preview" : "closing"));
 
@@ -68,7 +77,7 @@ export function RecipeVideo(props: RecipeVideoProps) {
             {poster && <img src={poster} alt="" className={styles.poster} />}
 
             {youtubeId ? (
-                isOpen && <YoutubePlayer key={youtubeId} id={youtubeId} onClose={close} />
+                isOpen && <YoutubePlayer key={youtubeId} id={youtubeId} shorts={props.shorts} onClose={close} />
             ) : (
                 <m.div
                     className={clsx(styles.screen, isOpen && styles.open)}

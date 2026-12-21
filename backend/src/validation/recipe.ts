@@ -55,6 +55,7 @@ const recipeShape = {
     protein: nutritionSchema,
     fat: nutritionSchema,
     carbs: nutritionSchema,
+    hideSourceVideo: z.boolean().optional(),
     sourceUrl: z.string().max(500).optional(),
     source: z.enum(["pinterest", "telegram", "other"]).optional(),
     media: z.array(mediaItemSchema).max(10),

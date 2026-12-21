@@ -172,6 +172,7 @@ router.post("/", checkRecipeLimit, async (req: Request, res: Response, next: Nex
                 fat: fat ?? null,
                 carbs: carbs ?? null,
                 sourceUrl: sourceUrl || "",
+                hideSourceVideo: parsed.data.hideSourceVideo ?? false,
                 source: source || "other",
                 media: {
                     create: media.map((m, i) => ({
@@ -229,6 +230,7 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
             where: { id },
             data: {
                 ...(title && { title }),
+                hideSourceVideo: parsed.data.hideSourceVideo,
                 ...(description !== undefined && { description: description || null }),
                 ...(categoryId !== undefined && { categoryId: await resolveCategoryId(categoryId, userId) }),
                 ...(ingredients && { ingredients }),

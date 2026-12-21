@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import type { RecipeSourceInfo } from "@/entities/recipe";
+import { RecipeVideo } from "@/entities/recipe/ui/RecipeVideo/RecipeVideo";
 import { FULL_IMAGE_WIDTH, getImageUrl } from "@/shared/lib/image";
 
-import { RecipeVideo } from "../RecipeVideo/RecipeVideo";
 import { SourceBadge } from "../SourceBadge/SourceBadge";
 
 import styles from "./RecipeHero.module.scss";
@@ -14,6 +14,7 @@ interface RecipeHeroProps {
     videoUrl?: string;
     // Ролик YouTube, вместо видеофайла
     youtubeId?: string;
+    shorts?: boolean;
     source: RecipeSourceInfo | null;
     onImageClick: () => void;
 }
@@ -32,7 +33,7 @@ export function RecipeHero(props: RecipeHeroProps) {
     return (
         <div className={styles.hero}>
             {videoUrl || youtubeId ? (
-                <RecipeVideo url={videoUrl} youtubeId={youtubeId} poster={cover} className={styles.media} />
+                <RecipeVideo url={videoUrl} youtubeId={youtubeId} shorts={props.shorts} poster={cover} className={styles.media} />
             ) : (
                 <button type="button" className={styles.media} aria-label={t("openPhoto")} onClick={onImageClick}>
                     <img src={cover} alt={title} className={styles.image} />

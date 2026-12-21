@@ -79,6 +79,7 @@ export interface Recipe {
     fat: number | null;
     carbs: number | null;
     sourceUrl: string;
+    hideSourceVideo?: boolean;
     source: RecipeSource;
     telegraphUrl: string | null;
     media: Media[];

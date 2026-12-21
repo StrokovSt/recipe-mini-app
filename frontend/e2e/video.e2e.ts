@@ -38,8 +38,16 @@ test("Мобильный YouTube можно перезагрузить и зак
     const frame = dialog.locator("iframe");
     await expect(frame).toHaveAttribute("src", /playsinline=1/);
     await expect(frame).toHaveCSS("opacity", "1");
-    await page.setViewportSize({ width: 680, height: 320 });
-    await expect.poll(async () => (await frame.boundingBox())?.height).toBeGreaterThanOrEqual(200);
+    for (const [width, height] of [[390, 844], [814, 948], [1920, 1080], [680, 320]]) {
+        await page.setViewportSize({ width, height });
+        const rect = await frame.boundingBox();
+        const stage = await frame.locator("..").boundingBox();
+        expect(rect!.height).toBeGreaterThanOrEqual(200);
+        expect(rect!.x + rect!.width / 2).toBeCloseTo(width / 2, 0);
+        expect(rect!.y + rect!.height / 2).toBeCloseTo(stage!.y + stage!.height / 2, 0);
+        expect(rect!.height).toBeCloseTo(Math.min(stage!.height, width * 16 / 9), 0);
+        expect(rect!.width).toBeCloseTo(Math.max(200, rect!.height * 9 / 16), 0);
+    }
     await page.goBack();
     await expect(frame).toHaveCount(0);
     await expect(page).toHaveURL(/\/recipe\/r0$/);

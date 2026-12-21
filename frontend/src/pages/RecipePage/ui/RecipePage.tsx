@@ -5,17 +5,17 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Recipe } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
-import { getRecipeSource, getYoutubeId, useRecipe } from "@/entities/recipe";
+import { getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
+import { IconButton } from "@/shared/ui/Buttons";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
-import { LoadErrorMessage, Message } from "@/shared/ui/Message";
+import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { Spinner } from "@/shared/ui/Spinner";
-import { BookPage } from "@/widgets/BookPage";
+import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
 import { RecipeActions } from "./RecipeActions/RecipeActions";
 import { RecipeContent } from "./RecipeContent/RecipeContent";
@@ -29,7 +29,7 @@ const RecipePage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const location = useLocation();
-    const { t } = useTranslation(["recipe", "common", "footer"]);
+    const { t } = useTranslation(["recipe", "common"]);
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
@@ -61,17 +61,7 @@ const RecipePage = () => {
         return (
             <BookPage className={styles.page} header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
                 {error instanceof ApiError && error.status === 404 ? (
-                    <Message
-                        illustration="warning"
-                        title={t("notFound.title")}
-                        text={t("notFound.text")}
-                        action={
-                            <>
-                                <RegularButton type="button" label={t("footer:collection")} onClick={() => navigate(AppRoute.Home)} />
-                                <OutlineButton type="button" label={t("footer:add")} onClick={() => navigate(AppRoute.AddRecipe)} />
-                            </>
-                        }
-                    />
+                    <BookNotFound kind="recipe" />
                 ) : (
                     <LoadErrorMessage error={error} onRetry={() => refetch()} />
                 )}
@@ -107,7 +97,8 @@ function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: 
     const images = recipe.media.filter((m) => m.type === "image");
     const video = recipe.media.find((m) => m.type === "video");
     // Ролик YouTube: из поля видео или из ссылки на оригинал (импорт с YouTube сохраняет только обложку)
-    const youtubeId = getYoutubeId(video?.url) ?? getYoutubeId(recipe.sourceUrl) ?? undefined;
+    const youtubeUrl = resolveVideo(video?.url, recipe.sourceUrl, recipe.hideSourceVideo);
+    const youtubeId = getYoutubeId(youtubeUrl) ?? undefined;
     const cover = images[0];
     const source = getRecipeSource(recipe);
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
@@ -129,6 +120,7 @@ function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: 
                         imageUrl={cover?.url}
                         videoUrl={youtubeId ? undefined : video?.url}
                         youtubeId={youtubeId}
+                        shorts={youtubeUrl?.includes("/shorts/")}
                         source={source}
                         onImageClick={() => openLightbox(images.map((image) => image.url), 0)}
                     />
@@ -183,7 +175,7 @@ export function TabletRecipe({ id }: { id: string }) {
     };
 
     return (
-        <div className={styles.reader}>
+        <div className={recipe ? styles.reader : styles.readerState}>
             <div className={styles.tools}>
                 <button type="button" className={styles.returnLink} onClick={back}>
                     <span aria-hidden>←</span> {t("footer:collection")}
@@ -193,7 +185,7 @@ export function TabletRecipe({ id }: { id: string }) {
             {recipe ? <RecipeBody recipe={recipe} isDesktop={false} tablet />
                 : isLoading ? <Spinner inline />
                     : error instanceof ApiError && error.status === 404
-                        ? <Message illustration="warning" title={t("notFound.title")} text={t("notFound.text")} />
+                        ? <BookNotFound kind="recipe" />
                         : <LoadErrorMessage error={error} onRetry={() => refetch()} />}
         </div>
     );
