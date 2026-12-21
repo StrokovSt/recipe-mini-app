@@ -2,6 +2,7 @@ import { matchPath } from "react-router-dom";
 
 import { lazyWithPreload } from "@/shared/lib/lazy";
 
+import { ImportRedirect } from "./ImportRedirect";
 import { AppRoute, type RouteConfig } from "./routes";
 
 // Вход не входит в фоновую загрузку страниц авторизованного пользователя.
@@ -45,7 +46,7 @@ export const routeConfig: RouteConfig[] = [
     },
     {
         path: AppRoute.ImportRecipe,
-        page: PAGES.AddRecipePage,
+        page: { Component: ImportRedirect, preload: () => Promise.resolve() },
     },
     {
         path: AppRoute.CreateRecipe,

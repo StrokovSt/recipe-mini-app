@@ -14,15 +14,10 @@ export const EmptyActions = () => {
     const navigate = useNavigate();
     const { data: user } = useMe();
 
+    // Импорт — на странице «Новый рецепт». Если распознавание выключено, там это объяснено
     const handleImport = () => {
-        // Распознавание выключено: на странице «Новый рецепт» это объяснено
-        if (user?.aiEnabled === false) {
-            navigate(AppRoute.AddRecipe);
-            return;
-        }
-
-        preloadLoader("catMagnifier");
-        navigate(AppRoute.ImportRecipe);
+        if (user?.aiEnabled !== false) preloadLoader("catMagnifier");
+        navigate(AppRoute.AddRecipe);
     };
 
     return (

@@ -12,7 +12,6 @@ export function AddRecipeLink({ compact }: { compact: boolean }) {
 
     const current = useMatch(AppRoute.AddRecipe);
     const creating = useMatch(AppRoute.CreateRecipe);
-    const importing = useMatch(AppRoute.ImportRecipe);
 
     return (
         <Link
@@ -22,7 +21,7 @@ export function AddRecipeLink({ compact }: { compact: boolean }) {
             data-compact-link={compact}
             to={AppRoute.AddRecipe}
             data-onboarding="add"
-            aria-current={current ? "page" : creating || importing ? "step" : undefined}
+            aria-current={current ? "page" : creating ? "step" : undefined}
             onClick={event => current ? event.preventDefault() : impactHaptic()}
         >
             <AddIcon aria-hidden />
