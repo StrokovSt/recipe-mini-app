@@ -1,5 +1,3 @@
-@use "@/shared/styles/category-colors" as *;
-
 .tabs {
     display: grid;
     grid-template-rows: 1fr;
@@ -37,16 +35,12 @@
     font: var(--font-ui-md);
     font-weight: var(--font-weight-medium);
     cursor: pointer;
+    transition: color var(--transition-base);
 
-    @include category-color-vars;
-
-    &::before {
-        content: "";
+    img, svg {
         flex: none;
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--category-accent);
+        width: 26px;
+        height: 26px;
     }
 
     &:hover, &.active { color: var(--color-active); }

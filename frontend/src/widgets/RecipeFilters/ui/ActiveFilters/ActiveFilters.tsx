@@ -8,7 +8,7 @@ import { getCategoryIcon } from '@/entities/category';
 import type { GetRecipesProps } from '@/entities/recipe/types';
 import CloseIcon from '@/shared/assets/icons/icon-close.svg?react';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
-import { TRANSITION_BASE } from '@/shared/config/animation';
+import { TRANSITION_BASE, TRANSITION_PAGE } from '@/shared/config/animation';
 
 import styles from './ActiveFilters.module.scss';
 
@@ -22,6 +22,7 @@ const CHIP_VISIBLE = { opacity: 1, scale: 1 };
 
 interface ActiveFiltersProps {
     desktop: boolean;
+    preserveHeight?: boolean;
     categories: Category[];
     tags: Tag[];
     filters: GetRecipesProps;
@@ -71,7 +72,8 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
                     className={styles.collapse}
                     initial={COLLAPSED}
                     animate={EXPANDED}
-                    exit={COLLAPSED}
+                    // Пока гаснет пустая выдача, сохраняем её центр на прежнем месте.
+                    exit={props.preserveHeight ? { opacity: 0, transition: TRANSITION_PAGE } : COLLAPSED}
                     transition={TRANSITION_BASE}
                 >
                     <div className={styles.list}>

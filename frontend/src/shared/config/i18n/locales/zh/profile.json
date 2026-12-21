@@ -6,6 +6,7 @@
         "categories_other": "分类"
     },
     "info": {
+        "title": "个人资料",
         "name": "名字",
         "telegramId": "Telegram ID",
         "language": "语言"
@@ -23,6 +24,7 @@
         "taken": "此 Google 账号已关联到其他账号",
         "failed": "操作失败，请您重试"
     },
+    "manage": "账号管理",
     "signOut": "退出登录",
     "deleteAccount": "删除账号",
     "deleteConfirm": {

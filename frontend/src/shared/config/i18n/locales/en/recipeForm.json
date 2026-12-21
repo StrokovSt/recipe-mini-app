@@ -158,5 +158,35 @@
             "save": "Save",
             "discard": "Leave without saving"
         }
+    },
+    "editor": {
+        "paste": "Paste",
+        "background": "Your recipe will appear in drafts. You can leave this page.",
+        "video": "Video",
+        "addVideo": "Add video",
+        "changeVideo": "Edit video",
+        "removeVideo": "Remove video?",
+        "confirmRemove": "The cover and source link will stay.",
+        "attach": "Attach",
+        "file": "File",
+        "selectVideo": "Choose video",
+        "fileLimit": "Up to {{size}} MB",
+        "videoNote": "Play the video from the cover.",
+        "preview": "Preview",
+        "verify": "Compare",
+        "enterTitle": "Enter a title",
+        "mainHint": "Title, time and servings",
+        "ingredientsHint": "Add ingredients",
+        "stepsHint": "Describe steps",
+        "products": "Ingredients · {{count}}",
+        "stepCount": "Steps · {{count}}",
+        "photos": "Photos · {{count}}",
+        "example": "E.g. mushroom ramen",
+        "media": "Cover and video",
+        "later": "Add them later",
+        "photoLimit": "Up to 5 photos per step",
+        "order": "Fill in any order",
+        "choose": "Choose",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

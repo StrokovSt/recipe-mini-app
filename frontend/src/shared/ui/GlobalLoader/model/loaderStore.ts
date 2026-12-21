@@ -6,6 +6,7 @@ import type { LoaderName } from "@/shared/ui/Spinner";
 export interface LoaderOptions {
     // Подпись под котиком, например «Распознаём рецепт…»
     label?: string;
+    description?: string;
     // Через сколько мс показать котика: быстрые загрузки проходят без него. 0 — сразу
     delay?: number;
     // Какой котик, по умолчанию обычный
@@ -17,11 +18,13 @@ export interface LoaderState {
     // Котик уже скрыт, но ещё гаснет: контент страницы ждёт, чтобы не просвечивать сквозь него
     isLeaving: boolean;
     label?: string;
+    description?: string;
     loader?: LoaderName;
 }
 
 interface Task {
     label?: string;
+    description?: string;
     loader?: LoaderName;
     isDue: boolean;
     isHandedOff: boolean;
@@ -44,6 +47,7 @@ function setState(next: LoaderState) {
         next.isVisible === state.isVisible
         && next.isLeaving === state.isLeaving
         && next.label === state.label
+        && next.description === state.description
         && next.loader === state.loader
     ) return;
     state = next;
@@ -59,9 +63,9 @@ function update() {
         if (!state.isVisible) shownAt = Date.now();
         // Подпись и котик последней задачи, у которой они есть
         const latest = due.reverse();
-        const label = latest.find((task) => task.label)?.label;
+        const { label, description } = latest.find((task) => task.label) ?? {};
         const loader = latest.find((task) => task.loader)?.loader;
-        setState({ isVisible: true, isLeaving: false, label, loader });
+        setState({ isVisible: true, isLeaving: false, label, description, loader });
         return;
     }
 
@@ -74,9 +78,9 @@ function update() {
     }, Math.max(0, MIN_VISIBLE_MS - (Date.now() - shownAt)));
 }
 
-export function startLoading({ label, delay = DEFAULT_DELAY, loader }: LoaderOptions = {}): number {
+export function startLoading({ label, description, delay = DEFAULT_DELAY, loader }: LoaderOptions = {}): number {
     const id = nextId++;
-    const task: Task = { label, loader, isDue: delay === 0, isHandedOff: false };
+    const task: Task = { label, description, loader, isDue: delay === 0, isHandedOff: false };
 
     const markDue = () => {
         if (!tasks.has(id)) return;

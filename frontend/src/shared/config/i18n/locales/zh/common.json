@@ -37,6 +37,7 @@
     "loadError": {
         "title": "加载失败",
         "text": "请检查您的网络连接后重试。",
+        "server": "服务暂时不可用，请稍后再试。",
         "retry": "重试"
     },
     "errorBoundary": {

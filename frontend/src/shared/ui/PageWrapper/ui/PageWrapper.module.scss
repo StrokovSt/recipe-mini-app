@@ -36,17 +36,13 @@
 
         // Ограничиваем длину строк, сохраняя общий левый край страниц.
         @include media.desktop {
-            &.narrow,
-            &.wide {
+            &.wide, &.overview {
                 width: 100%;
-            }
-
-            &.narrow {
-                max-width: var(--size-content-narrow);
-            }
-
-            &.wide {
                 max-width: var(--size-content-wide);
+            }
+
+            @include media.wide {
+                &.overview { max-width: 2060px; }
             }
         }
     }

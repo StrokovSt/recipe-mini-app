@@ -37,6 +37,7 @@
     "loadError": {
         "title": "Échec du chargement",
         "text": "Vérifiez votre connexion et réessayez.",
+        "server": "Le service est temporairement indisponible. Réessayez dans une minute.",
         "retry": "Réessayer"
     },
     "errorBoundary": {

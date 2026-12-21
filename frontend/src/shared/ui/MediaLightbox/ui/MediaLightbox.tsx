@@ -55,7 +55,7 @@ const MediaLightbox = (props: MediaLightboxProps) => {
                 onKeyDown={panelKeyDownHandler}
             >
                 {current?.type === "video" ? (
-                    <video key={current.url} src={current.url} className={styles.media} controls playsInline />
+                    <video key={current.url} src={current.url} className={styles.media} controls autoPlay playsInline />
                 ) : (
                     current && <img src={getImageUrl(current.url, FULL_IMAGE_WIDTH)} className={styles.media} alt="" />
                 )}

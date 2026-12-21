@@ -1,4 +1,5 @@
 import { type ComponentProps, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router/routes";
@@ -6,6 +7,7 @@ import { useCategories } from "@/entities/category";
 import { filtersToSearch } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
 import { useLayoutMode } from "@/shared/lib/layout";
+import { Message, MessageButton } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { RecipeFilters } from "@/widgets/RecipeFilters";
@@ -38,6 +40,26 @@ function CollectionHeader() {
                 />
             )}
         </>
+    );
+}
+
+export function BookNotFound({ kind }: { kind: "page" | "recipe" }) {
+    const { t } = useTranslation(["common", "recipe", "footer"]);
+    const navigate = useNavigate();
+    const isRecipe = kind === "recipe";
+
+    return (
+        <Message
+            illustration={isRecipe ? "warning" : "lost"}
+            title={isRecipe ? t("recipe:notFound.title") : t("notFound.title")}
+            text={isRecipe ? t("recipe:notFound.text") : t("notFound.text")}
+            action={
+                <>
+                    <MessageButton label={t("footer:collection")} onClick={() => navigate(AppRoute.Home)} />
+                    <MessageButton secondary label={t("footer:add")} onClick={() => navigate(AppRoute.AddRecipe)} />
+                </>
+            }
+        />
     );
 }
 

@@ -14,9 +14,9 @@ import { SectionsLayout, type SectionTabProps } from "../SectionsLayout/Sections
 
 import styles from "./CategoriesTab.module.scss";
 
-const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
+const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
     const { t } = useTranslation("sections");
-    const { data, isLoading, isError, isPaused, isFetching, refetch } = useCategories();
+    const { data, isLoading, error, isError, isPaused, isFetching, refetch } = useCategories();
     const categories = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
@@ -55,15 +55,16 @@ const CategoriesTab = ({ onlyUsed, onCreated }: SectionTabProps) => {
         }
     };
 
-    if (isLoading || (isFailed && isFetching)) return <Spinner size="md" />;
-    if (isFailed) return <LoadErrorMessage onRetry={() => refetch()} />;
+    if (isLoading || (isFailed && isFetching)) return <Spinner inline />;
+    if (isFailed) return <LoadErrorMessage error={error} onRetry={() => refetch()} />;
 
     return (
         <>
             <SectionsLayout
+                kind="categories"
                 items={categories}
                 onlyUsed={onlyUsed}
-                onCreated={onCreated}
+                onShowAll={onShowAll}
                 listClass={styles.list}
                 addLabel={t("categories.add")}
                 onAdd={openCreate}

@@ -158,5 +158,35 @@
             "save": "Kaydet",
             "discard": "Kaydetmeden çık"
         }
+    },
+    "editor": {
+        "paste": "Yapıştır",
+        "background": "Tarif taslaklarda görünecek. Sayfadan ayrılabilirsiniz.",
+        "video": "Video",
+        "addVideo": "Video ekle",
+        "changeVideo": "Videoyu düzenle",
+        "removeVideo": "Video kaldırılsın mı?",
+        "confirmRemove": "Kapak ve kaynak bağlantısı korunur.",
+        "attach": "Ekle",
+        "file": "Dosya",
+        "selectVideo": "Video seç",
+        "fileLimit": "En fazla {{size}} MB",
+        "videoNote": "Videoyu kapaktan oynatın.",
+        "preview": "Önizleme",
+        "verify": "Karşılaştır",
+        "enterTitle": "Başlık girin",
+        "mainHint": "Başlık, süre ve porsiyon",
+        "ingredientsHint": "Malzeme ekle",
+        "stepsHint": "Adımları açıkla",
+        "products": "Malzeme · {{count}}",
+        "stepCount": "Adım · {{count}}",
+        "photos": "Fotoğraf · {{count}}",
+        "example": "Ör. mantarlı ramen",
+        "media": "Kapak ve video",
+        "later": "Sonra eklenebilir",
+        "photoLimit": "Her adıma en fazla 5 fotoğraf",
+        "order": "İstediğiniz sırayla doldurun",
+        "choose": "Seç",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

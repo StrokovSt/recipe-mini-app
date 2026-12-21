@@ -28,6 +28,7 @@
 .groups {
     display: flex;
     flex-direction: column;
+    flex-grow: 1;
     gap: var(--space-4);
 }
 
@@ -63,16 +64,5 @@
         cursor: pointer;
 
         &:hover, &[aria-pressed="true"] { color: var(--color-text); }
-
-        &[aria-pressed="true"]::after {
-            content: "";
-            position: absolute;
-            right: 0;
-            bottom: -5px;
-            left: 0;
-            height: 6px;
-            background: var(--color-active);
-            mask: url("@/shared/assets/images/brush/rule-1.webp") center / 100% 100% no-repeat;
-        }
     }
 }

@@ -50,13 +50,13 @@ interface BookHeadingProps {
 
 function BookHeading({ tab, onChange, onlyUsed, onUsage }: BookHeadingProps) {
     const { t } = useTranslation(["sections", "footer"]);
-    const { data: categories = [] } = useCategories();
-    const { data: tags = [] } = useTags();
+    const { data: categories } = useCategories();
+    const { data: tags } = useTags();
     const items = tab === "categories" ? categories : tags;
-    const used = items.filter(item => (item.recipeCount ?? 0) > 0).length;
-    const digits = Math.max(2, String(categories.length).length, String(tags.length).length);
-    const usageLabel = (label: string, count: number) => (
-        <span>{label} · <span className={styles.total} style={{ width: `${digits}ch` }}>{count}</span></span>
+    const used = items?.filter(item => (item.recipeCount ?? 0) > 0).length;
+    const digits = Math.max(2, String(categories?.length ?? 0).length, String(tags?.length ?? 0).length);
+    const usageLabel = (label: string, count: number | undefined) => (
+        <span>{label} · <span className={styles.total} style={{ width: `${digits}ch` }}>{count ?? "–"}</span></span>
     );
 
     return (
@@ -78,7 +78,7 @@ function BookHeading({ tab, onChange, onlyUsed, onUsage }: BookHeadingProps) {
                 label={t("footer:sections")}
                 value={onlyUsed ? "used" : "all"}
                 options={[
-                    { id: "all", label: usageLabel(t("all"), items.length) },
+                    { id: "all", label: usageLabel(t("all"), items?.length) },
                     { id: "used", label: usageLabel(t("used"), used) },
                 ]}
                 onChange={value => onUsage(value === "used")}
@@ -112,8 +112,8 @@ const SectionsPage = () => {
         />
     );
     const content = tab === "categories"
-        ? <CategoriesTab onlyUsed={desktop && onlyUsed} onCreated={() => setOnlyUsed(false)} />
-        : <TagsTab onlyUsed={desktop && onlyUsed} onCreated={() => setOnlyUsed(false)} />;
+        ? <CategoriesTab onlyUsed={desktop && onlyUsed} onShowAll={() => setOnlyUsed(false)} />
+        : <TagsTab onlyUsed={desktop && onlyUsed} onShowAll={() => setOnlyUsed(false)} />;
 
     return (
         <BookPage

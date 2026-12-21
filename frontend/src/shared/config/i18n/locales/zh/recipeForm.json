@@ -157,5 +157,35 @@
             "save": "保存",
             "discard": "不保存并离开"
         }
+    },
+    "editor": {
+        "paste": "粘贴",
+        "background": "食谱会出现在草稿中。可以离开此页面。",
+        "video": "视频",
+        "addVideo": "添加视频",
+        "changeVideo": "更改视频",
+        "removeVideo": "移除视频？",
+        "confirmRemove": "封面和来源链接将保留。",
+        "attach": "附加",
+        "file": "文件",
+        "selectVideo": "选择视频",
+        "fileLimit": "最大 {{size}} MB",
+        "videoNote": "可直接从封面播放视频。",
+        "preview": "预览",
+        "verify": "核对",
+        "enterTitle": "请输入名称",
+        "mainHint": "名称、时间和份量",
+        "ingredientsHint": "添加食材",
+        "stepsHint": "描述步骤",
+        "products": "食材 · {{count}}",
+        "stepCount": "步骤 · {{count}}",
+        "photos": "照片 · {{count}}",
+        "example": "例如蘑菇拉面",
+        "media": "封面和视频",
+        "later": "可稍后添加",
+        "photoLimit": "每步最多 5 张照片",
+        "order": "可按任意顺序填写",
+        "choose": "选择",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

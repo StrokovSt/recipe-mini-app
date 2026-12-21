@@ -37,7 +37,7 @@ const ProfilePage = () => {
 
     return (
         <BookPage
-            width="wide"
+            width="overview"
             className={styles.page}
             header={
                 <PageHeader className={styles.header}>
@@ -86,22 +86,25 @@ const ProfilePage = () => {
                     </div>
                 </div>
 
-                <dl className={styles.info}>
-                    <div className={styles.row}>
-                        <dt>{t("info.name")}</dt>
-                        <dd>{name}</dd>
-                    </div>
-                    {user && (
+                <div className={styles.info}>
+                    {mode === "wide" && <h2>{t("info.title")}</h2>}
+                    <dl>
                         <div className={styles.row}>
-                            <dt>{t("info.telegramId")}</dt>
-                            <dd>{formatTelegramId(user.id)}</dd>
+                            <dt>{t("info.name")}</dt>
+                            <dd>{name}</dd>
                         </div>
-                    )}
-                    <div className={styles.row}>
-                        <dt>{t("info.language")}</dt>
-                        <dd>{language.nativeName}</dd>
-                    </div>
-                </dl>
+                        {user && (
+                            <div className={styles.row}>
+                                <dt>{t("info.telegramId")}</dt>
+                                <dd>{formatTelegramId(user.id)}</dd>
+                            </div>
+                        )}
+                        <div className={styles.row}>
+                            <dt>{t("info.language")}</dt>
+                            <dd>{language.nativeName}</dd>
+                        </div>
+                    </dl>
+                </div>
 
                 {me && <AccountSection user={me} isTelegram={Boolean(user)} />}
             </div>

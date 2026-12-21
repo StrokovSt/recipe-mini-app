@@ -6,6 +6,7 @@
         "categories_other": "카테고리"
     },
     "info": {
+        "title": "개인 정보",
         "name": "이름",
         "telegramId": "텔레그램 ID",
         "language": "언어"
@@ -23,6 +24,7 @@
         "taken": "이 Google 계정은 이미 다른 계정에 연결되어 있습니다",
         "failed": "실패했습니다. 다시 시도해 주세요"
     },
+    "manage": "계정 관리",
     "signOut": "로그아웃",
     "deleteAccount": "계정 삭제",
     "deleteConfirm": {

@@ -2,21 +2,19 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
-import { IconButton, OutlineButton, RegularButton } from "@/shared/ui/Buttons";
-import { Message } from "@/shared/ui/Message";
+import { IconButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { BookPage } from "@/widgets/BookPage";
+import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
 import styles from "./NotFoundPage.module.scss";
 
 // Неверная ссылка: адрес не совпал ни с одной страницей
 const NotFoundPage = () => {
     const navigate = useNavigate();
-    const { t } = useTranslation(["common", "footer"]);
+    const { t } = useTranslation("common");
 
     return (
         <BookPage
-            width="narrow"
             header={
                 <PageHeader className={styles.header}>
                     <IconButton
@@ -30,18 +28,7 @@ const NotFoundPage = () => {
                 </PageHeader>
             }
         >
-            {/* Сразу предлагаем, куда пойти дальше: в коллекцию или добавить рецепт */}
-            <Message
-                illustration="lost"
-                title={t("notFound.title")}
-                text={t("notFound.text")}
-                action={
-                    <>
-                        <RegularButton type="button" label={t("footer:collection")} onClick={() => navigate(AppRoute.Home)} />
-                        <OutlineButton type="button" label={t("footer:add")} onClick={() => navigate(AppRoute.AddRecipe)} />
-                    </>
-                }
-            />
+            <BookNotFound kind="page" />
         </BookPage>
     );
 };

@@ -1,4 +1,6 @@
 {
+    "loadingTitle": "Chargement des recettes",
+    "loadingText": "Ouverture de votre livre de recettes…",
     "sorting": "Trier par",
     "recent": "Récents",
     "time": "Durée",

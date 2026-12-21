@@ -1,108 +1,215 @@
 @use "@/shared/styles/media";
+@use "@/shared/styles/states";
 
-// Занимает всё свободное место страницы (не выше --message-max-height), содержимое по центру.
-// Прокрутки нет, пока всё влезает
 .message {
+    --notice-title: #50232b;
+    --notice-body: #663533;
+    --notice-action: #a62b4f;
+    --notice-label: #fff4db;
+    --notice-wash: #fff3da;
+    --notice-edge: #fff0cfef;
+
     display: flex;
-    flex-direction: column;
-    flex-grow: 1;
+    flex: 1 0 auto;
     align-items: center;
     justify-content: center;
-    max-height: var(--message-max-height, none);
+    width: 100%;
+    min-width: 0;
+    overflow: clip;
     text-align: center;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
 
-    // С картинкой: она ровно посередине, как котик загрузки до неё, текст под ней не сдвигает её
-    &.illustrated {
-        display: grid;
-        grid-template-rows: 1fr auto 1fr;
-        justify-items: center;
+    [data-theme="dark"] & {
+        --notice-title: #ffedca;
+        --notice-body: #f6dec5;
+        --notice-action: #ffc091;
+        --notice-label: #491b28;
+        --notice-wash: #321f25;
+        --notice-edge: #331d23f5;
+    }
+}
 
-        .image {
-            grid-row: 2;
-        }
+.panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 500px);
+    padding: 12px min(4cqi, 21px) 24px;
 
-        .body {
-            align-self: start;
-            grid-row: 3;
-            padding-top: var(--space-2);
-        }
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 clamp(-60px, 250px - 50cqi, 0px);
+        z-index: -1;
+        background: radial-gradient(ellipse closest-side, var(--notice-wash) 26%, var(--notice-edge) 52%, transparent);
+        pointer-events: none;
+    }
+}
+
+.title {
+    margin: 10px 0 0;
+    color: var(--notice-title);
+    font: 740 clamp(24px, 4.5cqi, 31px) / 1.17 var(--font-family-header);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.text {
+    max-width: 340px;
+    margin: 10px 0 0;
+    color: var(--notice-body);
+    font: 450 15px / 1.5 var(--font-family-ui);
+    text-wrap: balance;
+
+    @container (width < 535px) {
+        font-size: 14px;
+    }
+}
+
+.action, .end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 46px;
+    margin-top: 26px;
+}
+
+.action {
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.end {
+    gap: 10px;
+    color: var(--notice-action);
+
+    svg {
+        width: 20px;
+        height: 20px;
     }
 
-    // Телефон и планшет: обёртки нет, картинка и текст сами встают в сетку сообщения
-    .panel {
-        display: contents;
+    &::before, &::after {
+        content: "";
+        width: 62px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, currentcolor);
+        opacity: 0.6;
     }
 
-    // Место под картинку занято сразу: текст не прыгает, когда она догрузится
-    .image {
-        width: var(--size-message-image);
-        aspect-ratio: 1;
-        object-fit: contain;
-    }
+    &::after { scale: -1 1; }
+}
 
-    .body {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--space-2);
-    }
+// Короткий экран с несколькими рядами фильтров. Сохраняем высоту кнопки.
+@media (width < media.$tablet) and (height < 780px) {
+    .panel { padding-block: 0 8px; }
 
     .title {
-        font: var(--font-header-lg);
-        font-weight: var(--font-weight-bold);
+        margin-top: 6px;
+        font-size: 21px;
     }
 
     .text {
-        max-width: var(--size-message-text);
-        color: var(--color-text-muted);
-        font: var(--font-sm);
+        margin-top: 6px;
+        font: 450 13px / 18px var(--font-family-ui);
     }
 
-    // Одна или несколько кнопок в ряд
-    .action {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--space-3);
-        margin-top: var(--space-3);
+    .action, .end {
+        gap: 12px;
+        margin-top: 14px;
+    }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: 46px;
+    padding: 8px 24px;
+    border: 1px solid #ffefc34d;
+    border-radius: 24px 9px;
+    outline: 1px solid #da995c;
+    outline-offset: 3px;
+    background: var(--notice-action);
+    box-shadow: 0 5px 18px #ef6a812e, inset 0 1px 0 #fff3;
+    color: var(--notice-label);
+    font: 680 15px / 1.35 var(--font-family-ui);
+    cursor: pointer;
+    transition: var(--transition-base);
+    transition-property: filter, box-shadow, outline-color;
+
+    svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
     }
 
-    // Компьютер: карточка по центру свободного места, картинка и текст крупнее
-    @include media.desktop {
-        &.illustrated {
-            display: flex;
+    @container (width < 380px) {
+        &:not(:only-child) {
+            width: min(100%, 240px);
         }
+    }
 
+    &.secondary {
+        background: var(--notice-wash);
+        box-shadow: none;
+        color: var(--notice-title);
+    }
+
+    @include states.hover {
+        box-shadow: 0 0 0 3px #ef6a812e, 0 5px 22px #ef6a812e;
+        filter: brightness(1.09);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--notice-title);
+        outline-offset: 4px;
+    }
+}
+
+// В альбомной ориентации телефона под поиском и фильтрами остаётся одна строка.
+@media (height <= 500px) {
+    @container (width >= 500px) {
         .panel {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: var(--message-panel-gap, var(--space-4));
-            width: 100%;
-            max-width: var(--size-message-card);
-            padding: var(--space-6) calc(2 * var(--space-6));
-            border: var(--message-panel-border, 1px solid var(--color-border));
-            border-radius: var(--radius-lg);
-            background: var(--message-panel-background, var(--color-surface));
-            box-shadow: var(--message-panel-shadow, var(--shadow-md));
-        }
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr) auto;
+            column-gap: 12px;
+            width: min(100%, 690px);
+            padding: 0 8px;
 
-        .body {
-            padding-top: 0;
-        }
+            &::before { inset: 0; }
 
-        .image {
-            width: var(--size-message-image-desktop);
+            [data-cat] {
+                grid-row: 1 / 3;
+                margin-block: 12px;
+            }
         }
 
         .title {
-            font: var(--message-heading, var(--font-header-xl));
-            font-weight: var(--font-weight-bold);
+            align-self: end;
+            margin: 0;
+            font-size: 19px;
         }
 
         .text {
-            max-width: none;
-            font: var(--message-description, var(--font-md));
+            align-self: start;
+            margin-top: 4px;
+            font: 450 13px / 17px var(--font-family-ui);
         }
+
+        .action, .end {
+            flex-direction: column;
+            grid-area: 1 / 3 / 3;
+            margin: 0;
+        }
+
+        .end::before, .end::after { display: none; }
+
+        .button { padding-inline: 15px; }
     }
 }

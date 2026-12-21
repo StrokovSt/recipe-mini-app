@@ -1,4 +1,6 @@
 {
+    "loadingTitle": "레시피 불러오는 중",
+    "loadingText": "요리책을 열고 있어요…",
     "sorting": "정렬",
     "recent": "최신순",
     "time": "조리 시간순",

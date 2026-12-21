@@ -59,7 +59,7 @@ const RecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <BookPage className={styles.page} width="narrow" header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
+            <BookPage className={styles.page} header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
                 {error instanceof ApiError && error.status === 404 ? (
                     <Message
                         illustration="warning"
@@ -73,7 +73,7 @@ const RecipePage = () => {
                         }
                     />
                 ) : (
-                    <LoadErrorMessage onRetry={() => refetch()} />
+                    <LoadErrorMessage error={error} onRetry={() => refetch()} />
                 )}
             </BookPage>
         );
@@ -194,7 +194,7 @@ export function TabletRecipe({ id }: { id: string }) {
                 : isLoading ? <Spinner inline />
                     : error instanceof ApiError && error.status === 404
                         ? <Message illustration="warning" title={t("notFound.title")} text={t("notFound.text")} />
-                        : <LoadErrorMessage onRetry={() => refetch()} />}
+                        : <LoadErrorMessage error={error} onRetry={() => refetch()} />}
         </div>
     );
 }

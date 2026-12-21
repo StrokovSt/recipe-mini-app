@@ -39,7 +39,7 @@ const AboutPage = () => {
 
     return (
         <BookPage
-            width="wide"
+            width="overview"
             className={styles.page}
             header={
                 <PageHeader className={styles.header}>

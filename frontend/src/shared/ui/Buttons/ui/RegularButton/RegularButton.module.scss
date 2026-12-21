@@ -23,7 +23,8 @@
     font: var(--font-ui-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition: var(--transition-base);
+    transition-property: border-color, background-color, color, box-shadow, transform;
 
     svg {
         color: currentcolor;
@@ -36,11 +37,11 @@
     }
 
     &:focus-visible {
-        box-shadow: 0 0 0 3px var(--color-accent-shadow);
+        box-shadow: var(--interaction-ring);
     }
 
     @include states.active(":not(:disabled)") {
-        transform: scale(0.97);
+        transform: scale(0.98);
     }
 
     &:disabled {

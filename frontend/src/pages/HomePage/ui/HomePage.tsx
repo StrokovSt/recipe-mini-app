@@ -12,7 +12,7 @@ import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { useIsHiddenBehind } from '@/shared/lib/hooks';
 import { useLayoutMode } from '@/shared/lib/layout';
 import { useLoader } from '@/shared/ui/GlobalLoader';
-import { LoadErrorMessage } from '@/shared/ui/Message';
+import { LoadErrorMessage, MessageButton } from '@/shared/ui/Message';
 import { PageHeader, usePageHeaderBar } from '@/shared/ui/PageHeader';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { PageWrapper } from '@/shared/ui/PageWrapper';
@@ -79,7 +79,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     const mode = useLayoutMode();
     const isDesktop = mode === 'desktop' || mode === 'wide';
     const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null);
-    const { data: recipes, isLoading: isRecipesLoading, isError, isPaused, isFetching, refetch } = useRecipes(filters);
+    const { data: recipes, isLoading: isRecipesLoading, error, isError, isPaused, isFetching, refetch } = useRecipes(filters);
     const orderedRecipes = useMemo(() => {
         if (!recipes || !isDesktop || order === 'recent') return recipes;
         if (order === 'time') {
@@ -104,7 +104,10 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     // Глобальный котик: первая загрузка списка (страница ждёт за ним) и «Повторить» после ошибки.
     // Фильтры отбирают рецепты из уже загруженного списка, им котик не нужен
-    useLoader(isLoading || (isFailed && isFetching));
+    useLoader(isLoading || (isFailed && isFetching), {
+        label: t('loadingTitle'),
+        description: t('loadingText'),
+    });
     if (isLoading) {
         return isDesktop || reader ? null : (
             <PageHeader>
@@ -117,6 +120,10 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     const recipeCount = recipes && t('sections:recipeCount', { count: recipes.length });
     const title = hasFilters ? t('searchCookbook') : t('cookbook');
 
+    const resetFilters = (
+        <MessageButton icon={<ResetIcon aria-hidden />} label={t('allRecipes')} onClick={() => setFilters({})} />
+    );
+
     const search = (
         <RecipeFilters
             ref={mode === 'phone' ? setSearchBar : undefined}
@@ -128,6 +135,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
             onOpenChange={setIsFiltersOpen}
             barContainer={searchSlot}
             desktop={isDesktop}
+            preserveFilterHeight={recipes?.length === 0}
         />
     );
 
@@ -138,11 +146,12 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
                     <SectionHeading title={title} hint={recipeCount} />
                 </PageHeader>
                 {search}
-                {isFailed ? <LoadErrorMessage onRetry={() => refetch()} /> : (
+                {isFailed ? <LoadErrorMessage error={error} onRetry={() => refetch()} /> : (
                     <RecipeList
                         recipes={recipes ?? []}
                         isFiltered={hasFilters}
                         emptyAction={EMPTY_ACTIONS}
+                        filteredAction={resetFilters}
                         selection={{ id, search: searchParams.toString() }}
                     />
                 )}
@@ -153,7 +162,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     return (
         <PageWrapper
             book={isDesktop}
-            className={isDesktop && hasFilters && recipes?.length === 0 ? styles.noResults : styles.page}
+            className={styles.page}
             header={
                 isDesktop ? (
                     <PageHeader searchRef={setSearchSlot} />
@@ -202,19 +211,14 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
             )}
             {search}
             {isFailed ? (
-                <LoadErrorMessage onRetry={() => refetch()} />
+                <LoadErrorMessage error={error} onRetry={() => refetch()} />
             ) : (
                 <RecipeList
                     recipes={orderedRecipes ?? []}
                     isFiltered={hasFilters}
                     emptyAction={EMPTY_ACTIONS}
                     isBento={isDesktop}
-                    filteredAction={isDesktop && (
-                        <button type="button" className={styles.reset} onClick={() => setFilters({})}>
-                            <ResetIcon aria-hidden />
-                            {t('allRecipes')}
-                        </button>
-                    )}
+                    filteredAction={resetFilters}
                 />
             )}
             <Onboarding />

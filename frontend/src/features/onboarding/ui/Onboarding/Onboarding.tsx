@@ -93,7 +93,7 @@ export function Onboarding() {
                             </header>
 
                             <div className={styles.body}>
-                                {!step.target && <RecipeCat className={styles.image} scene="idea" />}
+                                {!step.target && <RecipeCat scene="idea" />}
                                 <p className={styles.text}>{t(`${step.id}.text`)}</p>
 
                                 <div className={styles.actions}>

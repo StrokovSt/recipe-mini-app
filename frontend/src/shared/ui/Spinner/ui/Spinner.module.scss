@@ -1,63 +1,22 @@
-.wrapper {
+.overlay, .inline {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
+    pointer-events: none;
 }
 
-.spinner {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
-    color: var(--color-accent);
-}
-
-// По центру места под контент: слева от него боковая навигация (на телефоне её нет, --size-side-nav = 0)
 .overlay {
     position: fixed;
-    inset: 0 0 0 var(--size-side-nav);
+    inset: var(--size-page-header) 0 var(--size-page-footer) var(--size-side-nav);
     z-index: var(--z-above);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    pointer-events: none;
 }
 
-// На месте содержимого: по центру родителя (у него задана высота), но не ниже середины первого экрана.
-// При прокрутке остаётся на виду под шапкой
 .inline {
-    position: sticky;
-    top: var(--size-page-header);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    height: min(100%, var(--size-inline-loader-area));
-    pointer-events: none;
+    flex: 1 0 auto;
+    width: 100%;
 }
 
-.label {
-    color: var(--color-text-muted);
-    font: var(--font-md);
-    font-style: italic;
-}
-
-.md {
-    width: var(--size-loader-md);
-}
-
-.lg {
-    width: var(--size-loader-lg);
-}
-
-.xl {
-    width: var(--size-loader-xl);
-}
-
-// Верхний правый край латунной оправы.
 .shine {
     position: absolute;
     top: 26%;

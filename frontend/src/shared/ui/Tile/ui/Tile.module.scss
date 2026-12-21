@@ -16,9 +16,12 @@
     border-radius: 14px;
     background: var(--tile-bg, var(--color-surface));
     color: var(--color-text);
-    transition: border-color var(--transition-base);
+    transition: border-color var(--transition-base), box-shadow var(--transition-base);
 
-    @include states.hover { border-color: var(--color-border-strong); }
+    @include states.hover {
+        border-color: var(--color-active);
+        box-shadow: var(--shadow-sm);
+    }
     &:focus-within { border-color: var(--color-active); }
 }
 
@@ -97,8 +100,27 @@
         height: 21px;
     }
 
+    svg.ring {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        pointer-events: none;
+        stroke: currentcolor;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        stroke-linecap: round;
+        opacity: 0;
+        transition: stroke-dashoffset var(--transition-slow), opacity var(--transition-base);
+        transform: rotate(-105deg);
+    }
+
     &:hover, &:focus-visible, &[data-open], &[data-focus] {
         border-color: currentcolor;
         color: var(--color-active);
+
+        .ring {
+            opacity: 0.85;
+            stroke-dashoffset: 0.06;
+        }
     }
 }

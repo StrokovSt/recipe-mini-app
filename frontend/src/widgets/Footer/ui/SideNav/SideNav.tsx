@@ -18,11 +18,7 @@ import { AppMenu } from "@/widgets/AppMenu";
 
 import styles from "./SideNav.module.scss";
 
-interface SideNavProps {
-    hasAction: boolean;
-}
-
-export function SideNav({ hasAction }: SideNavProps) {
+export function SideNav() {
     const { t } = useTranslation(["footer", "common", "recipeForm", "home"]);
     const [expanded, setExpanded] = useState(true);
     const { data: user } = useMe();
@@ -70,7 +66,7 @@ export function SideNav({ hasAction }: SideNavProps) {
                 家庭料理の記録<span>心</span>
             </div>
             <aside id="desktop-library" data-expanded={expanded} className={styles.side}>
-                {!hasAction && pathname !== AppRoute.AddRecipe && <AddRecipeLink compact={!expanded} />}
+                <AddRecipeLink compact={!expanded} />
                 <nav aria-label={t("library")}>
                     {links.map(({ to, icon: Icon, label, target, active }) => (
                         <NavLink

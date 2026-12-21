@@ -42,7 +42,7 @@ const ImportRecipePage = () => {
 
     return (
         <BookPage
-            width="narrow"
+           
             header={
                 <PageHeader className={styles.header}>
                     <div>

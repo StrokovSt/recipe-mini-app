@@ -60,7 +60,7 @@
     > nav:first-of-type .link {
         overflow: hidden;
         white-space: nowrap;
-        transition: box-shadow var(--transition-base);
+        transition: box-shadow var(--transition-base), color var(--transition-base), background-color var(--transition-base);
     }
 
     > nav:first-of-type :is(span, small), .categories {

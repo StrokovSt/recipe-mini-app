@@ -7,7 +7,9 @@ import type { AuthProvider, User } from "@recipe/common";
 
 import { useUnlinkProvider } from "@/entities/user";
 import { deleteAccount, linkProvider, signOut } from "@/features/auth";
+import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
+import SignOutIcon from "@/shared/assets/icons/icon-sign-out.svg?react";
 import TelegramIcon from "@/shared/assets/icons/source/icon-telegram.svg?react";
 import { OutlineButton } from "@/shared/ui/Buttons";
 import { ConfirmModal } from "@/shared/ui/Modal";
@@ -73,7 +75,11 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
 
     return (
         <>
-            <SectionCard title={t("accounts.title")} description={t("accounts.description")}>
+            <SectionCard
+                className={styles.providers}
+                title={t("accounts.title")}
+                description={t("accounts.description")}
+            >
                 <ul className={styles.list}>
                     {PROVIDERS.map(({ provider, name, Icon }) => (
                         <li key={provider} className={styles.row}>
@@ -98,18 +104,25 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
                 )}
             </SectionCard>
 
-            <div className={styles.actions}>
-                {!isTelegram && (
-                    <OutlineButton label={t("signOut")} type="button" disabled={isBusy} onClick={() => leave.mutate()} />
-                )}
-                <OutlineButton
-                    label={t("deleteAccount")}
-                    type="button"
-                    className={styles.danger}
-                    disabled={isBusy}
-                    onClick={() => setIsDeleteOpen(true)}
-                />
-            </div>
+            <SectionCard title={t("manage")} className={styles.management}>
+                <div className={styles.actions}>
+                    {!isTelegram && (
+                        <button type="button" disabled={isBusy} onClick={() => leave.mutate()}>
+                            <SignOutIcon aria-hidden />
+                            {t("signOut")}
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className={styles.danger}
+                        disabled={isBusy}
+                        onClick={() => setIsDeleteOpen(true)}
+                    >
+                        <DeleteIcon aria-hidden />
+                        {t("deleteAccount")}
+                    </button>
+                </div>
+            </SectionCard>
 
             <ConfirmModal
                 isOpen={isDeleteOpen}

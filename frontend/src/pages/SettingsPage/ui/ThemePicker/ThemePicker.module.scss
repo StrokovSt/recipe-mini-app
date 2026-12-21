@@ -1,3 +1,4 @@
+@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
 .picker {
@@ -26,7 +27,7 @@
 
     &[aria-checked="true"] {
         border-color: var(--color-active);
-        box-shadow: 0 0 0 1px var(--color-active);
+        box-shadow: var(--interaction-ring);
     }
 
     &:focus-visible {
@@ -42,6 +43,11 @@
     background:
         url("@/shared/assets/images/logo.webp") center 32% / 65% auto no-repeat,
         url("@/shared/assets/images/background_list_wide.webp") center / cover;
+
+    @include media.wide {
+        height: auto;
+        aspect-ratio: 1.7;
+    }
 
     &[data-theme="dark"] {
         background-image:

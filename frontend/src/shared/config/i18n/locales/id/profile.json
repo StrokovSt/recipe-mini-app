@@ -6,6 +6,7 @@
         "categories_other": "kategori"
     },
     "info": {
+        "title": "Data pribadi",
         "name": "Nama",
         "telegramId": "ID Telegram",
         "language": "Bahasa"
@@ -23,6 +24,7 @@
         "taken": "Akun Google ini sudah tertaut ke akun lain",
         "failed": "Gagal. Silakan coba lagi"
     },
+    "manage": "Kelola akun",
     "signOut": "Keluar",
     "deleteAccount": "Hapus akun",
     "deleteConfirm": {

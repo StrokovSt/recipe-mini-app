@@ -200,3 +200,41 @@ button, input, textarea, select {
         z-index: -1;
     }
 }
+
+// Общий мазок под названием страницы и активной вкладкой «Разделов».
+h1:not(:has(button, img, svg)),
+h1 button[aria-pressed] {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+}
+
+h1:not(:has(button, img, svg))::after,
+h1 button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -5px;
+    left: 0;
+    height: 6px;
+    background: var(--color-active);
+    pointer-events: none;
+    mask: url("@/shared/assets/images/brush/rule-1.webp") center / 100% 100% no-repeat;
+}
+
+@media (width < media.$desktop) {
+    h1:not(:has(button, img, svg))::after {
+        bottom: 0;
+        height: 3px;
+    }
+}
+
+:where(button, a, input, select, textarea, [role="button"]) {
+    transition: var(--transition-base);
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+}
+
+:where(button, a, [role="button"]):focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 3px;
+}

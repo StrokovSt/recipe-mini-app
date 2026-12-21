@@ -23,11 +23,11 @@ const EditRecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <BookPage width="narrow">
+            <BookPage>
                 {error instanceof ApiError && error.status === 404 ? (
                     <Message illustration="warning" title={t("recipe:notFound.title")} text={t("recipe:notFound.text")} />
                 ) : (
-                    <LoadErrorMessage onRetry={() => refetch()} />
+                    <LoadErrorMessage error={error} onRetry={() => refetch()} />
                 )}
             </BookPage>
         );

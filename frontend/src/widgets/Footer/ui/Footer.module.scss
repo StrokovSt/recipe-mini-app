@@ -27,18 +27,10 @@
     pointer-events: auto;
     transition-property: max-width, padding, background-color, border-color, box-shadow, opacity;
 
-    // На форме плашка сама становится винной кнопкой и сужается до максимума
     &Action {
-        max-width: var(--size-footer-action-max-width);
         padding: 0;
-        border-color: var(--color-active);
-        background-color: var(--color-active);
-    }
-
-    // Действие неактивно: плашка прозрачная, видна только бледная кнопка, как неактивные кнопки в шторках
-    &Action:has(:disabled) {
-        border-color: transparent;
-        background-color: transparent;
+        border: 0;
+        background: none;
         box-shadow: none;
     }
 
@@ -159,27 +151,6 @@
         width: var(--size-nav-add-icon);
         height: var(--size-nav-add-icon);
         transition: transform var(--transition-base);
-    }
-}
-
-// Планшет и компьютер: кнопка формы последней в полосе шапки, справа от заголовка страницы
-.headerAction {
-    display: flex;
-    flex-shrink: 0;
-    order: 1;
-
-    // Компьютер: в зоне кнопок шапки
-    @include media.desktop {
-        grid-area: actions;
-        justify-self: end;
-
-        &:empty { display: none; }
-    }
-
-    // Страница спрятала своё действие (PageFooter isHidden)
-    &:has([data-footer-hidden]) {
-        opacity: 0;
-        pointer-events: none;
     }
 }
 

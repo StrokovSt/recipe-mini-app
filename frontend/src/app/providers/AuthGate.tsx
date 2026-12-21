@@ -4,6 +4,9 @@ import { loginPage } from "@/app/router/config";
 import { useMe } from "@/entities/user";
 import { ApiError } from "@/shared/api";
 import { getTelegram } from "@/shared/lib/telegram";
+import { LoadErrorMessage } from "@/shared/ui/Message";
+import { PageWrapper } from "@/shared/ui/PageWrapper";
+import { Spinner } from "@/shared/ui/Spinner";
 
 const LoginPage = loginPage.Component;
 // Экран ошибки нужен только в Telegram и редко: его код качается, только когда он понадобился
@@ -15,7 +18,7 @@ interface Props {
 
 // Сайт без входа видит только страницу входа. В мини-аппе запросы подписаны initData
 export function AuthGate({ children }: Props) {
-    const { data, error } = useMe();
+    const { data, error, isLoading, refetch } = useMe();
 
     // 401 важнее уже загруженного профиля: сессия могла истечь, пока приложение открыто
     const isUnauthorized = error instanceof ApiError && error.status === 401;
@@ -39,6 +42,14 @@ export function AuthGate({ children }: Props) {
         );
     }
 
-    // Нет сети или бэкенд недоступен: приложение само покажет ошибку. Пока ждём ответа, на экране заставка
-    return data || error ? children : null;
+    if (data) return children;
+
+    // Пока неизвестно, кто вошёл, не запускаем запросы к остальным разделам.
+    return (
+        <PageWrapper>
+            {isLoading ? <Spinner inline delay={0} /> : (
+                <LoadErrorMessage error={error} onRetry={() => refetch()} />
+            )}
+        </PageWrapper>
+    );
 }

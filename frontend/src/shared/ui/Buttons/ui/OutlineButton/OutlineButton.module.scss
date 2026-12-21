@@ -16,7 +16,8 @@
     font: var(--font-ui-sm);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition: all var(--transition-base);
+    transition: var(--transition-base);
+    transition-property: border-color, background-color, color, box-shadow, transform;
 
     @include states.hover(":not(:disabled)") {
         border-color: var(--color-active);
@@ -24,14 +25,14 @@
     }
 
     &:focus-visible {
-        box-shadow: 0 0 0 3px var(--color-accent-shadow);
+        box-shadow: var(--interaction-ring);
         border-color: var(--color-active);
     }
 
     @include states.active(":not(:disabled)") {
         border-color: var(--color-active);
         background: var(--color-active-bg);
-        transform: scale(0.97);
+        transform: scale(0.98);
     }
 
     &:disabled {

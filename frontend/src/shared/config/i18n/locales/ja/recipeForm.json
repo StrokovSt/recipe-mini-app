@@ -157,5 +157,35 @@
             "save": "保存",
             "discard": "保存せずに閉じる"
         }
+    },
+    "editor": {
+        "paste": "貼り付け",
+        "background": "レシピは下書きに表示されます。このページを離れても大丈夫です。",
+        "video": "動画",
+        "addVideo": "動画を追加",
+        "changeVideo": "動画を変更",
+        "removeVideo": "動画を削除しますか？",
+        "confirmRemove": "表紙と元のリンクは残ります。",
+        "attach": "添付",
+        "file": "ファイル",
+        "selectVideo": "動画を選択",
+        "fileLimit": "最大 {{size}} MB",
+        "videoNote": "表紙から動画を再生できます。",
+        "preview": "プレビュー",
+        "verify": "比較",
+        "enterTitle": "名前を入力",
+        "mainHint": "名前、時間、人数",
+        "ingredientsHint": "材料を追加",
+        "stepsHint": "手順を書く",
+        "products": "材料 · {{count}}",
+        "stepCount": "手順 · {{count}}",
+        "photos": "写真 · {{count}}",
+        "example": "例：きのこラーメン",
+        "media": "表紙と動画",
+        "later": "後から追加できます",
+        "photoLimit": "手順ごとに写真5枚まで",
+        "order": "どの順番でも入力できます",
+        "choose": "選択",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

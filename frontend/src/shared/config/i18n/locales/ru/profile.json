@@ -12,6 +12,7 @@
         "categories_other": "категории"
     },
     "info": {
+        "title": "Личные данные",
         "name": "Имя",
         "telegramId": "Telegram ID",
         "language": "Язык"
@@ -29,6 +30,7 @@
         "taken": "Этот Google уже привязан к другому аккаунту",
         "failed": "Не получилось. Попробуйте ещё раз"
     },
+    "manage": "Управление аккаунтом",
     "signOut": "Выйти",
     "deleteAccount": "Удалить аккаунт",
     "deleteConfirm": {

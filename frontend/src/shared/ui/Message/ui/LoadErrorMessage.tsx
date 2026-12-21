@@ -1,24 +1,27 @@
 import { useTranslation } from "react-i18next";
 
-import { OutlineButton } from "@/shared/ui/Buttons";
+import { ApiError } from "@/shared/api";
+import ResetIcon from "@/shared/assets/icons/icon-reset.svg?react";
 
-import { Message } from "./Message";
+import { Message, MessageButton } from "./Message";
 
 interface LoadErrorMessageProps {
+    error: unknown;
     onRetry: () => void;
 }
 
-// Данные не загрузились (сервер не ответил, нет сети): котик и «Повторить» вместо пустого списка или «не найдено»
-export function LoadErrorMessage(props: LoadErrorMessageProps) {
-    const { onRetry } = props;
+export function LoadErrorMessage({ error, onRetry }: LoadErrorMessageProps) {
     const { t } = useTranslation();
+    const text = error instanceof ApiError
+        ? t(error.status >= 500 ? "loadError.server" : "errors.INTERNAL_ERROR")
+        : t("loadError.text");
 
     return (
         <Message
             illustration="error"
             title={t("loadError.title")}
-            text={t("loadError.text")}
-            action={<OutlineButton type="button" label={t("loadError.retry")} onClick={onRetry} />}
+            text={text}
+            action={<MessageButton icon={<ResetIcon aria-hidden />} label={t("loadError.retry")} onClick={onRetry} />}
         />
     );
 }

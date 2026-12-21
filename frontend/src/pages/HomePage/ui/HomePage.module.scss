@@ -1,33 +1,8 @@
 @use "@/shared/styles/book-entry";
 @use "@/shared/styles/media";
-@use "@/shared/styles/states";
-
-// «Ничего не найдено» и ошибка загрузки: картинка там же и того же размера, что котик с лупой на месте сетки
-.page,
-.noResults {
-    --message-max-height: var(--size-inline-loader-area);
-    --size-message-image: var(--size-loader-lg);
-
-    @include media.desktop {
-        --message-max-height: none;
-        --message-panel-background: transparent;
-        --message-panel-border: none;
-        --message-panel-shadow: none;
-        --size-message-image-desktop: 160px;
-        --message-heading: var(--font-xl);
-        --message-description: var(--font-ui-md);
-
-        gap: var(--space-4);
-    }
-}
 
 @include media.desktop {
-    .noResults {
-        --message-panel-background: var(--color-side-nav-bg);
-        --message-panel-border: 1px solid var(--color-border);
-        --size-message-card: 480px;
-        --message-panel-gap: var(--space-1);
-    }
+    .page { gap: var(--space-4); }
 }
 
 @media (width < media.$tablet) {
@@ -36,6 +11,20 @@
 
         // Поиск с отступом от шапки, как контент на других страницах, а не вплотную к ней
         padding-top: calc(var(--size-page-header) + var(--space-4));
+
+        @media (height < 780px) {
+            padding-bottom: calc(var(--size-page-footer) + var(--space-2));
+        }
+
+        @media (height < 620px) {
+            gap: var(--space-2);
+            padding-block: calc(var(--size-page-header) + var(--space-2)) var(--size-page-footer);
+        }
+
+        @media (height < 350px) {
+            gap: var(--space-1);
+            padding-top: calc(var(--size-page-header) + var(--space-1));
+        }
 
         @media (width > media.$narrow) {
             --space-page: var(--space-4);
@@ -55,34 +44,33 @@
     }
 }
 
-
-.reset {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 42px;
-    padding-inline: var(--space-5);
-    border: 1px solid var(--color-side-active-border);
-    border-radius: 12px;
-    background: var(--color-active-bg);
-    color: var(--color-active);
-    font: var(--font-ui-md);
-    font-weight: 600;
-    cursor: pointer;
-
-    svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    @include states.hover {
-        border-color: var(--color-active);
-        background: var(--color-surface);
-    }
-}
-
 .importRow {
     @include book-entry.entry;
+
+    button[type="submit"] {
+        position: relative;
+        padding-inline: var(--space-3);
+        border: 0;
+        background: transparent;
+        color: var(--color-active);
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 1px;
+            height: 20px;
+            background: var(--color-border);
+        }
+
+        &:not(:disabled):is(:hover, :focus-visible) {
+            background: var(--color-active-bg);
+        }
+
+        svg { transition: transform var(--transition-base); }
+
+        &:enabled:hover svg { transform: translateX(2px); }
+    }
 }
 
 // Высота поля вместе с отступами и рамкой, чтобы при загрузке формы сетка не сдвигалась.

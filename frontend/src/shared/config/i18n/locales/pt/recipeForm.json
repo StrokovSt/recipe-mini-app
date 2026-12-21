@@ -159,5 +159,35 @@
             "save": "Salvar",
             "discard": "Sair sem salvar"
         }
+    },
+    "editor": {
+        "paste": "Colar",
+        "background": "A receita aparecerá nos rascunhos. Pode sair desta página.",
+        "video": "Vídeo",
+        "addVideo": "Adicionar vídeo",
+        "changeVideo": "Editar vídeo",
+        "removeVideo": "Remover vídeo?",
+        "confirmRemove": "A capa e o link da fonte serão mantidos.",
+        "attach": "Anexar",
+        "file": "Arquivo",
+        "selectVideo": "Escolher vídeo",
+        "fileLimit": "Até {{size}} MB",
+        "videoNote": "Reproduza o vídeo a partir da capa.",
+        "preview": "Prévia",
+        "verify": "Comparar",
+        "enterTitle": "Informe o título",
+        "mainHint": "Título, tempo e porções",
+        "ingredientsHint": "Adicionar ingredientes",
+        "stepsHint": "Descrever passos",
+        "products": "Ingredientes · {{count}}",
+        "stepCount": "Passos · {{count}}",
+        "photos": "Fotos · {{count}}",
+        "example": "Ex. ramen com cogumelos",
+        "media": "Capa e vídeo",
+        "later": "Adicione depois se quiser",
+        "photoLimit": "Até 5 fotos por passo",
+        "order": "Preencha em qualquer ordem",
+        "choose": "Escolher",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

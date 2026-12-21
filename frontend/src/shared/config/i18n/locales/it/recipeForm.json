@@ -159,5 +159,35 @@
             "save": "Salva",
             "discard": "Esci senza salvare"
         }
+    },
+    "editor": {
+        "paste": "Incolla",
+        "background": "La ricetta apparirà nelle bozze. Puoi lasciare la pagina.",
+        "video": "Video",
+        "addVideo": "Aggiungi video",
+        "changeVideo": "Modifica video",
+        "removeVideo": "Rimuovere il video?",
+        "confirmRemove": "La copertina e la fonte resteranno.",
+        "attach": "Allega",
+        "file": "File",
+        "selectVideo": "Scegli video",
+        "fileLimit": "Fino a {{size}} MB",
+        "videoNote": "Riproduci il video dalla copertina.",
+        "preview": "Anteprima",
+        "verify": "Confronta",
+        "enterTitle": "Inserisci un titolo",
+        "mainHint": "Titolo, tempo e porzioni",
+        "ingredientsHint": "Aggiungi ingredienti",
+        "stepsHint": "Descrivi i passaggi",
+        "products": "Ingredienti · {{count}}",
+        "stepCount": "Passaggi · {{count}}",
+        "photos": "Foto · {{count}}",
+        "example": "Es. ramen ai funghi",
+        "media": "Copertina e video",
+        "later": "Puoi aggiungerli più tardi",
+        "photoLimit": "Fino a 5 foto per passaggio",
+        "order": "Compila in qualsiasi ordine",
+        "choose": "Scegli",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

@@ -1,9 +1,9 @@
 import i18next from "i18next";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
-import { RegularButton } from "@/shared/ui/Buttons";
-
-import styles from "./ErrorBoundary.module.scss";
+import ResetIcon from "@/shared/assets/icons/icon-reset.svg?react";
+import { Message, MessageButton } from "@/shared/ui/Message";
+import { PageWrapper } from "@/shared/ui/PageWrapper";
 
 interface Props {
     children: ReactNode;
@@ -12,14 +12,13 @@ interface Props {
 
 interface State {
     hasError: boolean;
-    error: Error | null;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
-    state: State = { hasError: false, error: null };
+    state: State = { hasError: false };
 
-    static getDerivedStateFromError(error: Error): State {
-        return { hasError: true, error };
+    static getDerivedStateFromError(): State {
+        return { hasError: true };
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
@@ -27,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     reset = () => {
-        this.setState({ hasError: false, error: null });
+        this.setState({ hasError: false });
     };
 
     render() {
@@ -35,15 +34,13 @@ export class ErrorBoundary extends Component<Props, State> {
             if (this.props.fallback) return this.props.fallback;
 
             return (
-                <div className={styles.wrapper}>
-                    <p className={styles.text}>
-                        {i18next.t("errorBoundary.title")}
-                    </p>
-                    <p className={styles.subtext}>
-                        {this.state.error?.message}
-                    </p>
-                    <RegularButton label={i18next.t("errorBoundary.retry")} onClick={this.reset} />
-                </div>
+                <PageWrapper>
+                    <Message
+                        illustration="warning"
+                        title={i18next.t("errorBoundary.title")}
+                        action={<MessageButton icon={<ResetIcon aria-hidden />} label={i18next.t("errorBoundary.retry")} onClick={this.reset} />}
+                    />
+                </PageWrapper>
             );
         }
 

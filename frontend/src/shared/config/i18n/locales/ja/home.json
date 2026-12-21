@@ -1,4 +1,6 @@
 {
+    "loadingTitle": "レシピを読み込み中",
+    "loadingText": "レシピブックを開いています…",
     "sorting": "並べ替え",
     "recent": "新着順",
     "time": "調理時間順",

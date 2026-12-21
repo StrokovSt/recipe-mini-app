@@ -37,6 +37,7 @@
     "loadError": {
         "title": "Laden fehlgeschlagen",
         "text": "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+        "server": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einer Minute erneut.",
         "retry": "Erneut versuchen"
     },
     "errorBoundary": {

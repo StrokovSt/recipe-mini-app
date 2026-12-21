@@ -14,10 +14,10 @@ import { SectionsLayout, type SectionTabProps } from "../SectionsLayout/Sections
 
 import styles from "./TagsTab.module.scss";
 
-export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
+export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
     const { t } = useTranslation(["sections", "common", "onboarding"]);
     const [editing, setEditing] = useState(false);
-    const { data, isLoading, isError, isPaused, isFetching, refetch } = useTags();
+    const { data, isLoading, error, isError, isPaused, isFetching, refetch } = useTags();
     const tags = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
@@ -56,15 +56,16 @@ export function TagsTab({ onlyUsed, onCreated }: SectionTabProps) {
         }
     };
 
-    if (isLoading || (isFailed && isFetching)) return <Spinner size="md" />;
-    if (isFailed) return <LoadErrorMessage onRetry={() => refetch()} />;
+    if (isLoading || (isFailed && isFetching)) return <Spinner inline />;
+    if (isFailed) return <LoadErrorMessage error={error} onRetry={() => refetch()} />;
 
     return (
         <>
             <SectionsLayout
+                kind="tags"
                 items={tags}
                 onlyUsed={onlyUsed}
-                onCreated={onCreated}
+                onShowAll={onShowAll}
                 listClass={styles.list}
                 addLabel={t("tags.add")}
                 onAdd={openCreate}

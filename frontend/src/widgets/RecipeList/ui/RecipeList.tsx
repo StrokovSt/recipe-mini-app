@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Recipe } from '@recipe/common';
 
-import { TRANSITION_BASE } from '@/shared/config/animation';
+import { TRANSITION_BASE, TRANSITION_PAGE } from '@/shared/config/animation';
 import { getBrushShape } from '@/shared/lib/brush';
 import { Message } from '@/shared/ui/Message';
 
@@ -95,7 +95,7 @@ const RecipeList = (props: RecipeListProps) => {
                         initial={HIDDEN}
                         animate={VISIBLE}
                         exit={HIDDEN}
-                        transition={TRANSITION_BASE}
+                        transition={TRANSITION_PAGE}
                     >
                         <Message
                             illustration={isFiltered ? "search" : "empty"}

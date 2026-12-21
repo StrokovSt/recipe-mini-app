@@ -3,28 +3,28 @@ import { useTranslation } from "react-i18next";
 
 import { useLayoutMode } from "@/shared/lib/layout";
 import { AddTile } from "@/shared/ui/Buttons";
+import { Message, MessageButton } from "@/shared/ui/Message";
 
 import styles from "./SectionsLayout.module.scss";
 
 export interface SectionTabProps {
     onlyUsed: boolean;
-    onCreated: () => void;
+    onShowAll: () => void;
 }
 
-interface SectionsLayoutProps<T> {
+interface SectionsLayoutProps<T> extends SectionTabProps {
+    kind: "categories" | "tags";
     items: T[];
-    onlyUsed: boolean;
     listClass: string;
     addLabel: string;
     onAdd: () => void;
     editAction?: ReactNode;
     create: (done: () => void) => ReactNode;
-    onCreated: () => void;
     render: (item: T, index: number) => ReactNode;
 }
 
 export function SectionsLayout<T extends { recipeCount?: number }>({
-    items, onlyUsed, listClass, addLabel, onAdd, editAction, create, onCreated, render,
+    kind, items, onlyUsed, listClass, addLabel, onAdd, editAction, create, onShowAll, render,
 }: SectionsLayoutProps<T>) {
     const { t } = useTranslation("sections");
     const mode = useLayoutMode();
@@ -41,7 +41,7 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                 <h2 className={styles.label}>{t("create.heading")}</h2>
                 {desktop ? create(() => {
                     setCollapsed(false);
-                    onCreated();
+                    onShowAll();
                 }) : (
                     <AddTile className={styles.add} label={addLabel} onClick={() => {
                         setCollapsed(false);
@@ -49,14 +49,20 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                     }} />
                 )}
             </section>
-            {(used.length > 0 || onlyUsed || (desktop && !items.length)) && (
+            {!used.length && (onlyUsed || !items.length) ? (
+                <Message
+                    illustration={items.length ? "search" : "empty"}
+                    title={items.length ? t("categories.noRecipes") : t(`create.${kind}.title`)}
+                    text={items.length ? undefined : t(`create.${kind}.text`)}
+                    action={items.length > 0 && <MessageButton label={t("all")} onClick={onShowAll} />}
+                />
+            ) : used.length > 0 && (
                 <section>
                     <h2 className={styles.label}>
                         {t("used")} {desktop && <span>{used.length}</span>}
                         {used.length > 0 && editAction}
                     </h2>
                     <div className={listClass}>{used.map(({ item, index }) => render(item, index))}</div>
-                    {!used.length && <p className={styles.empty}>{t("categories.noRecipes")}</p>}
                 </section>
             )}
             {!onlyUsed && unused.length > 0 && (

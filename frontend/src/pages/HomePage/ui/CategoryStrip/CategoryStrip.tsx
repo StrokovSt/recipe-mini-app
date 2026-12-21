@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import type { Category } from "@recipe/common";
 
-import { getCategoryIconName } from "@/entities/category";
+import { getCategoryIcon } from "@/entities/category";
 import type { GetRecipesProps } from "@/entities/recipe/types";
+import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import { ExpandableList } from "@/shared/ui/ExpandableList";
 
 import styles from "./CategoryStrip.module.scss";
@@ -39,14 +40,16 @@ export function CategoryStrip(props: CategoryStripProps) {
                     leading={
                         <button
                             type="button"
-                            className={clsx(styles.item, styles.misc, !filters.categoryId && styles.active)}
+                            className={clsx(styles.item, !filters.categoryId && styles.active)}
                             aria-pressed={!filters.categoryId}
                             onClick={() => select(undefined)}
                         >
+                            <CollectionIcon aria-hidden />
                             <span className={styles.text}>{t("allRecipes")}</span>
                         </button>
                     }
                     renderItem={(category) => {
+                        const Icon = getCategoryIcon(category.iconName);
                         const isActive = filters.categoryId === category.id;
 
                         return (
@@ -54,14 +57,11 @@ export function CategoryStrip(props: CategoryStripProps) {
                                 key={category.id}
                                 title={category.name}
                                 type="button"
-                                className={clsx(
-                                    styles.item,
-                                    styles[getCategoryIconName(category.iconName).toLowerCase()],
-                                    isActive && styles.active
-                                )}
+                                className={clsx(styles.item, isActive && styles.active)}
                                 aria-pressed={isActive}
                                 onClick={() => select(isActive ? undefined : category.id)}
                             >
+                                <Icon aria-hidden />
                                 <span className={styles.text}>{category.name}</span>
                             </button>
                         );

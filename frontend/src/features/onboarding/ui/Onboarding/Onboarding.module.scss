@@ -38,7 +38,9 @@
         top: 0;
         bottom: 0;
         height: fit-content;
+        max-height: calc(100dvh - 2 * var(--space-page));
         margin: auto;
+        overflow-y: auto;
     }
 }
 
@@ -74,12 +76,6 @@
     .text {
         margin: 0;
         font: var(--font-md);
-    }
-
-    // Котик в приветствии
-    .image {
-        width: var(--size-onboarding-image);
-        margin: 0 auto;
     }
 }
 

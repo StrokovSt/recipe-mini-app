@@ -1,4 +1,8 @@
+@use "states";
+
 @mixin entry {
+    @include states.field;
+
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -8,8 +12,6 @@
     background: var(--color-side-nav-bg);
     color: var(--color-text);
     font: var(--font-ui-md);
-
-    &:focus-within { border-color: var(--color-active); }
 
     > svg, > span {
         flex: none;
@@ -46,7 +48,13 @@
         font-weight: 600;
         cursor: pointer;
 
-        &:not(:disabled):hover { border-color: var(--color-active); }
+        transition: border-color var(--transition-base), color var(--transition-base), background-color var(--transition-base);
+
+        &:not(:disabled):is(:hover, :focus-visible) {
+            border-color: var(--color-active);
+            background: var(--color-hover-bg);
+            color: var(--color-active);
+        }
 
         &:disabled {
             color: var(--color-text-muted);

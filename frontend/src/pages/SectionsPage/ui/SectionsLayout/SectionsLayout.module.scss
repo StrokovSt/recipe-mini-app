@@ -70,11 +70,6 @@
     }
 }
 
-.empty {
-    color: var(--color-text-muted);
-    font: var(--font-ui-md);
-}
-
 @media (width < media.$desktop) {
     .creation {
         @include card-grid.grid;

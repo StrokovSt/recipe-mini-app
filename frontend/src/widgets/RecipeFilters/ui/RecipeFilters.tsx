@@ -40,6 +40,7 @@ interface RecipeFiltersProps {
     // На планшете и компьютере поиск в шапке, выбранные фильтры остаются в списке.
     barContainer?: HTMLElement | null;
     desktop: boolean;
+    preserveFilterHeight?: boolean;
     // На странице разделов переход в коллекцию только по Enter или выбору из истории.
     submitOnly?: boolean;
     ref?: Ref<HTMLDivElement>;
@@ -174,9 +175,10 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     );
 
     return (
-        <article className={clsx(barContainer && styles.portalled)}>
+        <article className={barContainer ? styles.portalled : styles.filters}>
             {barContainer ? createPortal(bar, barContainer) : bar}
             <ActiveFilters
+                preserveHeight={props.preserveFilterHeight}
                 desktop={desktop}
                 categories={categories}
                 tags={tags}

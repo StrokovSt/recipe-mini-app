@@ -159,5 +159,35 @@
             "save": "Enregistrer",
             "discard": "Quitter sans enregistrer"
         }
+    },
+    "editor": {
+        "paste": "Coller",
+        "background": "La recette sera dans vos brouillons. Vous pouvez quitter cette page.",
+        "video": "Vidéo",
+        "addVideo": "Ajouter une vidéo",
+        "changeVideo": "Modifier la vidéo",
+        "removeVideo": "Retirer la vidéo ?",
+        "confirmRemove": "La couverture et le lien source seront conservés.",
+        "attach": "Joindre",
+        "file": "Fichier",
+        "selectVideo": "Choisir une vidéo",
+        "fileLimit": "Jusqu’à {{size}} Mo",
+        "videoNote": "Lancez la vidéo depuis la couverture.",
+        "preview": "Aperçu",
+        "verify": "Comparer",
+        "enterTitle": "Saisir un titre",
+        "mainHint": "Titre, durée et portions",
+        "ingredientsHint": "Ajouter des ingrédients",
+        "stepsHint": "Décrire les étapes",
+        "products": "Ingrédients · {{count}}",
+        "stepCount": "Étapes · {{count}}",
+        "photos": "Photos · {{count}}",
+        "example": "Ex. ramen aux champignons",
+        "media": "Couverture et vidéo",
+        "later": "Ajout possible plus tard",
+        "photoLimit": "5 photos par étape maximum",
+        "order": "Remplissez dans l’ordre souhaité",
+        "choose": "Choisir",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

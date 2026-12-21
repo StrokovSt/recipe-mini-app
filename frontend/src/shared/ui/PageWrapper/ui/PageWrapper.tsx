@@ -16,9 +16,9 @@ interface PageWrapperProps {
     header?: ReactNode;
     book?: boolean;
     className?: string;
-    // Компьютер: ширина колонки контента. narrow — формы, настройки, сообщения; wide — сетки и рецепт.
+    // Компьютер: ширина колонки контента. wide — формы, сетки и рецепт, overview — профиль, настройки и о приложении.
     // Без неё контент на всю ширину (главная с лентой рецептов)
-    width?: "narrow" | "wide";
+    width?: "wide" | "overview";
 }
 
 // transform строкой, а не y: так motion отдаёт анимацию браузеру (WAAPI) и она идёт мимо основного потока

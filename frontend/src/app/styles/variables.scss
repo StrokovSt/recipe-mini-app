@@ -58,7 +58,6 @@
     // Планшет и компьютер (shared/styles/media): ширина контента по центру и навигация сбоку.
     // --size-side-nav — сколько места навигация занимает сейчас: на телефоне 0, она внизу
     --size-content-max-width: 1200px;
-    --size-content-narrow: 800px; /* компьютер: колонка форм, настроек и сообщений */
     --size-content-wide: 1280px; /* компьютер: колонка сеток и страницы рецепта */
     --size-inline-submit: 280px; /* компьютер: кнопка «Распознать» под полями импорта */
     --size-side-nav: 0px;
@@ -92,12 +91,9 @@
     --size-brush-bleed: 8px; /* мазок под фото карточки выходит за обёртку фото, чуть дальше края карточки */
     --size-sheet-close: clamp(28px, 8vw, 40px);
 
-    /* Котики загрузки и картинки сообщений растут с экраном (по меньшей стороне), на телефоне как раньше */
-    --size-loader-md: clamp(120px, 14vmin, 200px);
-    --size-loader-lg: clamp(180px, 24vmin, 320px);
-    --size-loader-xl: clamp(240px, 30vmin, 400px);
+    // Один размер иллюстрации для загрузки и сообщений в каждой раскладке.
+    --size-cat: clamp(70px, 40dvh - 158px, 136px);
     --size-onboarding-card: 340px;
-    --size-onboarding-image: 120px;
     --size-onboarding-hole-padding: 6px;
     --size-onboarding-hole-ring: 2px;
     --size-nav-action: 56px;
@@ -138,10 +134,6 @@
     --font-size-login-title-tablet: 44px;
     --font-size-login-title-desktop: clamp(48px, 4vw, 80px);
     --blur-login-card: 8px; /* карточка входа поверх картины: фон под ней размыт */
-    --size-message-image: clamp(160px, 20vmin, 280px); /* картинка в сообщении по центру страницы */
-    --size-message-text: clamp(280px, 30vmin, 400px); /* ширина текста сообщения */
-    --size-message-card: 600px; /* компьютер: карточка сообщения */
-    --size-message-image-desktop: 220px; /* компьютер: картинка на карточке сообщения */
 
     // Цветная полоса слева у плашки-предупреждения
     --size-banner-stripe: 3px;
@@ -156,7 +148,6 @@
     --size-dialog-max-width: clamp(560px, 42vw, 960px); /* шторка на компьютере — окно по центру: растёт с шириной экрана (1440 → 605px, 1920 → 806px) */
     --size-tile-icon: 32px;
     --size-quote-seal: 40px; /* печать у фразы под сеткой разделов */
-    --size-inline-loader-area: 60dvh; /* котик на месте содержимого центруется в этой высоте: середина первого экрана */
     --size-bento-column: 300px; /* колонка живой сетки: на широком экране колонок больше, широкая карточка не шире 800px */
     --size-bento-min-columns: 4; /* меньше колонок не бывает: узор сетки держится на четырёх */
     --size-bento-row: 332px; /* строка живой сетки: высокая карточка на две строки — 680px */
@@ -184,7 +175,6 @@
     --size-sheet-top: calc(var(--space-6) + var(--space-1));
 
     // Главная кнопка в футере шторки не растягивается шире этого на больших экранах
-    --size-footer-action-max-width: 320px; /* кнопка формы в футере на широком экране */
     --size-card-min-width: 160px;
 
     // Плитка-чип категории в шторке фильтров и в форме рецепта
@@ -261,13 +251,13 @@
     --opacity-crossed: 0.45; // вычеркнутый ингредиент или шаг
 
     // ─── Transitions ──────────────────────────────────────────
-    --transition-fast: 0.15s ease;
-    --transition-base: 0.2s ease;
-    --transition-slow: 0.4s ease;
-    --transition-theme: 0.3s ease;
-
-    // Появление шторки и модалки
-    --transition-overlay: 0.3s ease;
+    --ease-ui: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --transition-fast: 160ms var(--ease-ui);
+    --transition-base: 240ms var(--ease-ui);
+    --transition-slow: 400ms var(--ease-ui);
+    --transition-theme: 320ms var(--ease-ui);
+    --transition-overlay: 320ms var(--ease-ui);
+    --interaction-ring: 0 0 0 1px var(--color-active), 0 0 0 5px color-mix(in srgb, var(--color-active) 14%, transparent);
 
     // ─── Z-index ──────────────────────────────────────────────
     --z-dropdown: 5;
@@ -287,6 +277,7 @@
 // На планшете над заголовками внутренних страниц остаётся общая навигация.
 @include media.tablet {
     :root {
+        --size-cat: 148px;
         --size-tablet-nav: calc(76px + var(--safe-top));
         --size-page-header: calc(var(--size-tablet-nav) + var(--size-menu-button) + 2 * var(--space-3) + 1px);
         --size-page-footer: env(safe-area-inset-bottom);
@@ -308,6 +299,7 @@
 
 @include media.desktop {
     :root {
+        --size-cat: 168px;
         --book-margin: clamp(42px, 3.6vw, 64px);
         --size-tablet-nav: 0px;
         --size-side-nav: var(--size-sidebar);
@@ -320,6 +312,10 @@
             --size-side-nav: var(--size-rail);
         }
     }
+}
+
+@media (height <= 500px) {
+    :root { --size-cat: clamp(54px, 50dvh - 106px, 70px); }
 }
 
 // Анимации выключены в настройках (shared/lib/animations): переходы и CSS-анимации без длительности

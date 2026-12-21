@@ -157,5 +157,35 @@
             "save": "저장",
             "discard": "저장하지 않고 나가기"
         }
+    },
+    "editor": {
+        "paste": "붙여넣기",
+        "background": "레시피가 임시 저장됩니다. 페이지를 떠나도 됩니다.",
+        "video": "동영상",
+        "addVideo": "동영상 추가",
+        "changeVideo": "동영상 변경",
+        "removeVideo": "동영상을 삭제할까요?",
+        "confirmRemove": "표지와 출처 링크는 유지됩니다.",
+        "attach": "첨부",
+        "file": "파일",
+        "selectVideo": "동영상 선택",
+        "fileLimit": "최대 {{size}}MB",
+        "videoNote": "표지에서 동영상을 재생하세요.",
+        "preview": "미리보기",
+        "verify": "비교",
+        "enterTitle": "제목을 입력하세요",
+        "mainHint": "제목, 시간, 인분",
+        "ingredientsHint": "재료 추가",
+        "stepsHint": "단계 설명",
+        "products": "재료 · {{count}}",
+        "stepCount": "단계 · {{count}}",
+        "photos": "사진 · {{count}}",
+        "example": "예: 버섯 라멘",
+        "media": "표지와 동영상",
+        "later": "나중에 추가 가능",
+        "photoLimit": "단계별 사진 최대 5장",
+        "order": "원하는 순서대로 작성하세요",
+        "choose": "선택",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

@@ -37,6 +37,7 @@
     "loadError": {
         "title": "Yüklenemedi",
         "text": "İnternet bağlantınızı kontrol edip tekrar deneyin.",
+        "server": "Hizmet geçici olarak kullanılamıyor. Bir dakika sonra tekrar deneyin.",
         "retry": "Tekrar dene"
     },
     "errorBoundary": {

@@ -158,5 +158,35 @@
             "save": "Speichern",
             "discard": "Ohne Speichern verlassen"
         }
+    },
+    "editor": {
+        "paste": "Einfügen",
+        "background": "Das Rezept erscheint in den Entwürfen. Du kannst die Seite verlassen.",
+        "video": "Video",
+        "addVideo": "Video hinzufügen",
+        "changeVideo": "Video ändern",
+        "removeVideo": "Video entfernen?",
+        "confirmRemove": "Titelbild und Quelle bleiben erhalten.",
+        "attach": "Anhängen",
+        "file": "Datei",
+        "selectVideo": "Video auswählen",
+        "fileLimit": "Bis {{size}} MB",
+        "videoNote": "Video direkt über das Titelbild abspielen.",
+        "preview": "Vorschau",
+        "verify": "Vergleichen",
+        "enterTitle": "Titel eingeben",
+        "mainHint": "Titel, Dauer und Portionen",
+        "ingredientsHint": "Zutaten hinzufügen",
+        "stepsHint": "Schritte beschreiben",
+        "products": "Zutaten · {{count}}",
+        "stepCount": "Schritte · {{count}}",
+        "photos": "Fotos · {{count}}",
+        "example": "Z. B. Ramen mit Pilzen",
+        "media": "Titelbild und Video",
+        "later": "Auch später möglich",
+        "photoLimit": "Bis zu 5 Fotos pro Schritt",
+        "order": "Reihenfolge frei wählbar",
+        "choose": "Auswählen",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

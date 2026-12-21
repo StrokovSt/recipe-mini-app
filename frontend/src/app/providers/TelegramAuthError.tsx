@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { getTelegram } from "@/shared/lib/telegram";
-import { OutlineButton } from "@/shared/ui/Buttons";
-import { Message } from "@/shared/ui/Message";
+import { Message, MessageButton } from "@/shared/ui/Message";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 
 // Мини-апп открыт, но сервер не принял вход через Telegram: подпись устарела (приложение открыто больше суток)
@@ -16,7 +15,7 @@ export function TelegramAuthError() {
                 illustration="warning"
                 title={t("telegramError.title")}
                 text={t("telegramError.text")}
-                action={<OutlineButton type="button" label={t("telegramError.close")} onClick={() => getTelegram()?.close()} />}
+                action={<MessageButton label={t("telegramError.close")} onClick={() => getTelegram()?.close()} />}
             />
         </PageWrapper>
     );

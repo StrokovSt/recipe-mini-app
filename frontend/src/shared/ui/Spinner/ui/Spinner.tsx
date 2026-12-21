@@ -3,9 +3,9 @@ import { type SyntheticEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import SpinnerIcon from "@/shared/assets/spinner.svg?react";
 import { TRANSITION_BASE } from "@/shared/config/animation";
 import { getAnimations } from "@/shared/lib/animations";
+import { Message } from "@/shared/ui/Message";
 import { CatFrame } from "@/shared/ui/RecipeCat";
 
 import { DEFAULT_LOADER, type LoaderName } from "../config/loaders";
@@ -13,12 +13,10 @@ import { getLoaderPoster, getLoaderSrc } from "../lib/getLoaderSrc";
 
 import styles from "./Spinner.module.scss";
 
-type SpinnerSize = "sm" | "md" | "lg" | "xl";
-
 interface SpinnerProps {
-    size?: SpinnerSize;
     // Подпись под котиком, например «Распознаём рецепт…»
     label?: string;
+    description?: string;
     // Через сколько мс показать котика. Быстрая загрузка проходит без него, иначе он мелькает на долю секунды.
     // 0 — сразу, например когда пользователь сам запустил долгое действие
     delay?: number;
@@ -41,7 +39,7 @@ function syncLens({ currentTarget }: SyntheticEvent<HTMLVideoElement>) {
 }
 
 export function Spinner(props: SpinnerProps) {
-    const { size = "md", label, delay = DEFAULT_DELAY, loader = DEFAULT_LOADER, inline = false } = props;
+    const { label, description, delay = DEFAULT_DELAY, loader = DEFAULT_LOADER, inline = false } = props;
     const { t } = useTranslation();
     const [isVisible, setIsVisible] = useState(delay === 0);
 
@@ -51,15 +49,27 @@ export function Spinner(props: SpinnerProps) {
         return () => clearTimeout(timer);
     }, [delay]);
 
-    if (size === "sm") {
-        return (
-            <div className={styles.wrapper}>
-                <SpinnerIcon className={styles.spinner} />
-            </div>
-        );
-    }
-
     if (!isVisible) return null;
+
+    const illustration = (
+        <CatFrame key={loader} scene={loader === "cat" ? "read" : "inspect"}>
+            {getAnimations() ? (
+                <video
+                    src={getLoaderSrc(loader)}
+                    poster={getLoaderPoster(loader)}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    onTimeUpdate={loader === "catMagnifier" ? syncLens : undefined}
+                    aria-hidden
+                />
+            ) : (
+                <img src={getLoaderPoster(loader)} alt="" />
+            )}
+            {loader === "catMagnifier" && <span aria-hidden className={styles.shine} />}
+        </CatFrame>
+    );
 
     const content = (
         <m.div
@@ -69,24 +79,7 @@ export function Spinner(props: SpinnerProps) {
             exit={HIDDEN}
             transition={TRANSITION_BASE}
         >
-            <CatFrame key={loader} className={styles[size]} scene={loader === "cat" ? "read" : "inspect"}>
-                {getAnimations() ? (
-                    <video
-                        src={getLoaderSrc(loader)}
-                        poster={getLoaderPoster(loader)}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        onTimeUpdate={loader === "catMagnifier" ? syncLens : undefined}
-                        aria-label={t("loading")}
-                    />
-                ) : (
-                    <img src={getLoaderPoster(loader)} alt={t("loading")} />
-                )}
-                {loader === "catMagnifier" && <span aria-hidden className={styles.shine} />}
-            </CatFrame>
-            {label && <p className={styles.label}>{label}</p>}
+            <Message illustration={illustration} title={label ?? t("loading")} text={description} />
         </m.div>
     );
 

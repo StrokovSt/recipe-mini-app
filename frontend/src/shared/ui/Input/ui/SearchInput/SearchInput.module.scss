@@ -1,6 +1,8 @@
 @use "@/shared/styles/states";
 
 .wrap {
+    @include states.field;
+
     position: relative;
     display: block;
     flex-grow: 1;
@@ -13,11 +15,6 @@
     color: var(--tg-hint);
 
     cursor: text;
-    transition: all var(--transition-base);
-
-    @include states.hover(":not(:has(.input:disabled))") {
-        border-color: var(--tg-hint);
-    }
 
     &:has(.input:disabled) {
         @include states.disabled;
@@ -28,8 +25,7 @@
     }
 
     &:focus-within {
-        border-color: var(--color-accent);
-        color: var(--color-accent);
+        color: var(--color-active);
     }
 
     .clear {
@@ -45,7 +41,7 @@
         }
 
         @include states.active(":not(:disabled)") {
-            transform: translateY(-50%) scale(0.85);
+            transform: translateY(-50%) scale(0.96);
         }
 
         svg {
@@ -69,7 +65,6 @@
 .input {
     width: 100%;
     height: calc(var(--size-control-height) - 2px);
-    padding: var(--space-4);
     padding: calc(var(--space-4) + 10px) 48px calc(var(--space-4) / 2) calc(var(--space-4) + 20px + var(--space-3));
     border: none;
     outline: none;
@@ -77,7 +72,6 @@
     color: var(--tg-text);
     font: var(--font-ui-md);
 
-    transition: all var(--transition-base);
     appearance: none;
 
     &::placeholder {
@@ -87,19 +81,6 @@
 
     &::-webkit-search-cancel-button {
         appearance: none;
-    }
-
-    &:not(:placeholder-shown) {
-        background: color-mix(in srgb, var(--color-surface) 95%, black);
-    }
-
-    @include states.hover(":not(:placeholder-shown)") {
-        background: color-mix(in srgb, var(--color-surface) 90%, black);
-    }
-
-    &:focus,
-    &:not(:placeholder-shown):focus {
-        background: var(--color-surface);
     }
 
     &:placeholder-shown ~ .label {
@@ -118,7 +99,7 @@
 
     &:focus ~ .label {
         top: var(--space-1);
-        color: var(--color-accent);
+        color: var(--color-active);
         font-size: var(--font-size-xs);
         transform: none;
     }
@@ -131,6 +112,7 @@
     color: var(--tg-hint);
     font: var(--font-ui-md);
     white-space: nowrap;
-    transition: all var(--transition-base);
+    transition: var(--transition-base);
+    transition-property: top, color, font-size, transform;
     pointer-events: none;
 }

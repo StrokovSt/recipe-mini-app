@@ -1,4 +1,6 @@
+@use "@/shared/styles/card";
 @use "@/shared/styles/media";
+@use "@/shared/styles/paper";
 @use "@/shared/styles/states";
 
 .list {
@@ -46,6 +48,7 @@
     flex-direction: column;
     flex-grow: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .name {
@@ -61,7 +64,10 @@
 
 .hint {
     flex-shrink: 0;
+    max-width: 50%;
     font-style: italic;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 .error {
@@ -70,25 +76,136 @@
     font: var(--font-ui-xs);
 }
 
+section.management {
+    @include paper.texture;
+
+    gap: 14px;
+    border-radius: 16px;
+
+    header {
+        --font-header-md: 18px / 24px var(--font-family-header);
+        margin: 0;
+    }
+}
+
 .actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3);
+    gap: 10px;
 
-    @include media.desktop {
-        justify-content: flex-end;
-        grid-column: 2;
-    }
-
-    // Опасное действие: красная пилюля вместо винной
-    .danger {
-        border-color: color-mix(in srgb, var(--color-error) 30%, transparent);
-        color: var(--color-error);
+    button {
+        display: inline-flex;
+        flex: 1 1 auto;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 46px;
+        padding: 10px;
+        border: 1px solid var(--color-border-strong);
+        border-radius: 11px;
+        background: color-mix(in srgb, currentcolor 8%, var(--color-surface));
+        color: var(--color-text);
+        font: 600 14px / 20px var(--font-family-ui);
+        cursor: pointer;
 
         @include states.hover(":not(:disabled)") {
-            border-color: var(--color-error);
-            background: var(--color-error-light);
+            border-color: currentcolor;
+            background: color-mix(in srgb, currentcolor 16%, var(--color-surface));
         }
+
+        &:focus-visible {
+            outline: 2px solid currentcolor;
+            outline-offset: 3px;
+        }
+
+        &:disabled { @include states.disabled; }
+    }
+
+    svg {
+        flex-shrink: 0;
+        width: 21px;
+        height: 21px;
+    }
+
+    .danger {
+        border-color: color-mix(in srgb, currentcolor 55%, transparent);
+        background: color-mix(in srgb, currentcolor 10%, var(--color-surface));
+        color: color-mix(in srgb, var(--color-error) 82%, var(--color-text));
+    }
+}
+
+@media (width < media.$tablet) {
+    section.providers,
+    section.management {
+        gap: var(--space-2);
+        padding-block: var(--space-3);
+    }
+
+    .row { padding-block: var(--space-2); }
+}
+
+@include media.tablet {
+    section.management { padding: var(--space-5) var(--space-6); }
+
+    .actions {
+        gap: var(--space-3);
+
+        button {
+            gap: var(--space-2);
+            padding-inline: var(--space-4);
+            font-size: 15px;
+        }
+    }
+}
+
+@include media.desktop {
+    section.providers header,
+    section.management header {
+        --font-header-md: 20px / 26px var(--font-family-header);
+    }
+
+    section.providers {
+        @include card.panel;
+    }
+
+    section.management {
+        flex-flow: row wrap;
+        align-items: center;
+        justify-content: space-between;
+        grid-column: 2 / -1;
+    }
+
+    .actions {
+        flex-grow: 1;
+        justify-content: flex-end;
+
+        button { flex-grow: 0; }
+    }
+}
+
+@include media.wide {
+    section.providers header,
+    section.management header {
+        --font-header-md: 23px / 30px var(--font-family-header);
+        --font-ui-xs: 15px / 22px var(--font-family-ui);
+    }
+
+    section.providers {
+        padding: 38px 34px;
+    }
+
+    .row { padding-block: var(--space-6); }
+
+    .name, .status, .hint {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    section.management { padding: 32px 34px; }
+
+    .actions button {
+        min-height: 52px;
+        padding: var(--space-3) var(--space-6);
+        font-size: 16px;
     }
 }

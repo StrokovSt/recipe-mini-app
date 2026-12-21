@@ -20,6 +20,14 @@ interface TileProps {
 // Ссылка и меню разделены, чтобы действия с карточкой не открывали её.
 export const Tile = (props: TileProps) => {
     const { icon, title, to, subtitle, menu, menuLabel, className } = props;
+    const trigger = (
+        <>
+            <MoreIcon aria-hidden />
+            <svg className={styles.ring} viewBox="0 0 40 40" fill="none" aria-hidden>
+                <circle cx="20" cy="20" r="18.5" pathLength="1" />
+            </svg>
+        </>
+    );
     const single = menu.length === 1 ? menu[0] : undefined;
 
     return (
@@ -39,7 +47,7 @@ export const Tile = (props: TileProps) => {
                 <Dropdown
                     trigger={
                         <button type="button" className={styles.seal} aria-label={menuLabel}>
-                            <MoreIcon aria-hidden />
+                            {trigger}
                         </button>
                     }
                     items={menu}

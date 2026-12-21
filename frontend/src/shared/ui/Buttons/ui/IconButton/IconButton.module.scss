@@ -2,7 +2,7 @@
 
 .btn {
     --icon-button-bg: var(--color-surface);
-    --icon-button-hover-bg: color-mix(in srgb, var(--icon-button-bg) 92%, black);
+    --icon-button-hover-bg: color-mix(in srgb, var(--icon-button-bg) 90%, var(--color-active));
 
     display: flex;
     align-items: center;
@@ -14,7 +14,7 @@
     background: var(--icon-button-bg);
     cursor: pointer;
     transition: var(--transition-base);
-    transition-property: border-color, background, color, transform, filter;
+    transition-property: border-color, background-color, color, transform, filter, box-shadow;
 
     svg {
         width: var(--size-icon-lg);
@@ -26,11 +26,11 @@
     }
 
     @include states.hover(":not(:disabled)") {
-        filter: brightness(1.05);
+        box-shadow: 0 0 0 3px var(--color-accent-shadow);
     }
 
     @include states.active(":not(:disabled)") {
-        transform: scale(0.85);
+        transform: scale(0.96);
         filter: brightness(1.1);
     }
 

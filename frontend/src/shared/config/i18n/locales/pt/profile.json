@@ -10,6 +10,7 @@
         "categories_other": "categorias"
     },
     "info": {
+        "title": "Dados pessoais",
         "name": "Nome",
         "telegramId": "ID do Telegram",
         "language": "Idioma"
@@ -27,6 +28,7 @@
         "taken": "Esta conta Google já está associada a outra conta",
         "failed": "Não foi possível. Tente novamente"
     },
+    "manage": "Gerir conta",
     "signOut": "Terminar sessão",
     "deleteAccount": "Eliminar conta",
     "deleteConfirm": {

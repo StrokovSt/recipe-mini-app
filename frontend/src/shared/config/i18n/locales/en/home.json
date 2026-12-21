@@ -1,4 +1,6 @@
 {
+    "loadingTitle": "Loading recipes",
+    "loadingText": "Opening your cookbook…",
     "sorting": "Sort by",
     "recent": "Recent",
     "time": "Time",

@@ -157,5 +157,35 @@
             "save": "Simpan",
             "discard": "Keluar tanpa menyimpan"
         }
+    },
+    "editor": {
+        "paste": "Tempel",
+        "background": "Resep akan muncul di draf. Anda bisa meninggalkan halaman ini.",
+        "video": "Video",
+        "addVideo": "Tambah video",
+        "changeVideo": "Ubah video",
+        "removeVideo": "Hapus video?",
+        "confirmRemove": "Sampul dan tautan sumber tetap disimpan.",
+        "attach": "Lampirkan",
+        "file": "Berkas",
+        "selectVideo": "Pilih video",
+        "fileLimit": "Maks. {{size}} MB",
+        "videoNote": "Putar video dari sampul.",
+        "preview": "Pratinjau",
+        "verify": "Bandingkan",
+        "enterTitle": "Isi judul",
+        "mainHint": "Judul, waktu, dan porsi",
+        "ingredientsHint": "Tambah bahan",
+        "stepsHint": "Jelaskan langkah",
+        "products": "Bahan · {{count}}",
+        "stepCount": "Langkah · {{count}}",
+        "photos": "Foto · {{count}}",
+        "example": "Mis. ramen jamur",
+        "media": "Sampul dan video",
+        "later": "Bisa ditambahkan nanti",
+        "photoLimit": "Maks. 5 foto tiap langkah",
+        "order": "Isi dalam urutan apa pun",
+        "choose": "Pilih",
+        "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
     }
 }

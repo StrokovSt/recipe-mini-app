@@ -31,6 +31,7 @@
     flex-grow: 1;
 }
 
+// Плашка остаётся внутри AnimatePresence до конца затухания, даже когда фильтры уже сброшены.
 .list {
     display: grid;
     grid-template-columns: repeat(

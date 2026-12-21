@@ -37,6 +37,7 @@
     "loadError": {
         "title": "No se pudo cargar",
         "text": "Compruebe su conexión e inténtelo de nuevo.",
+        "server": "El servicio no está disponible temporalmente. Vuelve a intentarlo en un minuto.",
         "retry": "Reintentar"
     },
     "errorBoundary": {

@@ -1,4 +1,6 @@
 {
+    "loadingTitle": "正在加载食谱",
+    "loadingText": "正在打开你的食谱集…",
     "sorting": "排序",
     "recent": "最近添加",
     "time": "按时间",

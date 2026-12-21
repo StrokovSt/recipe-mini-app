@@ -89,11 +89,6 @@ header.bar {
             gap: var(--space-6);
 
             .header { display: none; }
-
-            &:has([data-page-action]:not(:empty)) {
-                grid-template-areas: "brand search actions profile";
-                grid-template-columns: 220px minmax(0, 1fr) auto auto;
-            }
         }
     }
 }

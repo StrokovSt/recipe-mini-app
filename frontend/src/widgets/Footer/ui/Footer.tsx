@@ -1,7 +1,6 @@
 import clsx from "clsx";
 import { AnimatePresence, m } from "motion/react";
 import { type MouseEvent, type ReactNode, useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
 
@@ -14,7 +13,6 @@ import { getAnimations } from "@/shared/lib/animations";
 import { impactHaptic } from "@/shared/lib/haptic";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { useSetPageFooterSlot } from "@/shared/ui/PageFooter";
-import { usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { Toast } from "@/shared/ui/Toast";
 
 import { type Burst, createPetals } from "./PetalBurst/createPetals";
@@ -24,8 +22,8 @@ import { TabletNav } from "./TabletNav/TabletNav";
 
 import styles from "./Footer.module.scss";
 
-// На формах вместо навигации в плашке кнопка страницы (сохранить, распознать), её кладёт PageFooter
-const ACTION_ON: AppRoute[] = [AppRoute.CreateRecipe, AppRoute.Draft, AppRoute.ImportRecipe, AppRoute.EditRecipe];
+// На формах вместо навигации в плашке кнопка страницы сохранения, её кладёт PageFooter
+const ACTION_ON: AppRoute[] = [AppRoute.CreateRecipe, AppRoute.Draft, AppRoute.EditRecipe];
 
 const HIDDEN = { opacity: 0 };
 const VISIBLE = { opacity: 1 };
@@ -55,7 +53,6 @@ export function Footer() {
     const { t } = useTranslation("footer");
     const { pathname } = useLocation();
     const setSlot = useSetPageFooterSlot();
-    const bar = usePageHeaderBar();
     const mode = useLayoutMode();
 
     const hasAction = ACTION_ON.some((path) => matchPath(path, pathname));
@@ -74,16 +71,14 @@ export function Footer() {
         { to: AppRoute.Sections, icon: <SectionsIcon />, label: t("sections"), onboarding: "sections" },
     ];
 
-    // Кнопка формы остаётся справа в полосе заголовка страницы.
     if (mode !== "phone") {
         return (
             <>
                 {mode === "tablet" ? (
                     <TabletNav />
                 ) : (
-                    <SideNav hasAction={hasAction} />
+                    <SideNav />
                 )}
-                {hasAction && bar && createPortal(<div ref={setSlot} data-page-action className={styles.headerAction} />, bar)}
                 <Toast className={styles.sideToast} />
             </>
         );

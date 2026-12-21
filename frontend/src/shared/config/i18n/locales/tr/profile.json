@@ -8,6 +8,7 @@
         "categories_other": "kategori"
     },
     "info": {
+        "title": "Kişisel bilgiler",
         "name": "Ad",
         "telegramId": "Telegram kimliği",
         "language": "Dil"
@@ -25,6 +26,7 @@
         "taken": "Bu Google hesabı zaten başka bir hesaba bağlı",
         "failed": "Olmadı. Lütfen tekrar deneyin"
     },
+    "manage": "Hesap yönetimi",
     "signOut": "Çıkış yap",
     "deleteAccount": "Hesabı sil",
     "deleteConfirm": {

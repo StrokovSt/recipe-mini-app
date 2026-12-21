@@ -37,6 +37,7 @@
     "loadError": {
         "title": "Gagal memuat",
         "text": "Periksa koneksi Anda dan coba lagi.",
+        "server": "Layanan sementara tidak tersedia. Coba lagi dalam satu menit.",
         "retry": "Coba lagi"
     },
     "errorBoundary": {

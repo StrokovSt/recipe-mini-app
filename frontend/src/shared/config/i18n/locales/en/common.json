@@ -37,6 +37,7 @@
     "loadError": {
         "title": "Couldn't load",
         "text": "Check your connection and try again.",
+        "server": "The service is temporarily unavailable. Try again in a minute.",
         "retry": "Retry"
     },
     "errorBoundary": {
