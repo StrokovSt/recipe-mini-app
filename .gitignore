@@ -8,6 +8,8 @@ playwright-report/
 # Build
 dist/
 build/
+# Кэш инкрементальной сборки tsc -b: меняется при каждой проверке типов
+*.tsbuildinfo
 figma/
 
 # Database
