@@ -4,7 +4,7 @@
 
 // Уже этой ширины группы строка ингредиента делится на две: название и количество с единицей.
 // В @container нельзя подставить CSS-переменную, поэтому граница здесь, а не в variables.scss
-$row-split-width: 300px;
+$row-split-width: 540px;
 
 // Группы отделены друг от друга заметнее, чем строки внутри
 .groups {
@@ -37,56 +37,122 @@ $row-split-width: 300px;
         min-width: 0;
     }
 
-    .list {
+    .summary {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: var(--space-1);
+        min-height: 42px;
+        border-bottom: 1px solid var(--color-border);
 
-        // Строки в две линии разделены шире, чтобы ингредиенты не сливались
-        @container (width < #{$row-split-width}) {
-            gap: var(--space-4);
+        button {
+            display: flex;
+            align-items: center;
+            min-height: 41px;
+            padding: 0;
+            border: none;
+            background: none;
+            color: var(--color-text-muted);
+            font: var(--font-ui-sm);
+            transition: color var(--transition-base);
+
+            @include states.hover { color: var(--color-active); }
+        }
+
+        svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
         }
     }
 
-    // Название, количество, единица и крестик в одну строку. Крестик стоит вплотную к единице,
-    // а между полями отступ шире (margin), чтобы их линии не сливались: так названию остаётся больше места
+    .edit {
+        flex: 1;
+        gap: var(--space-3);
+        min-width: 0;
+        text-align: left;
+        cursor: pointer;
+
+        strong {
+            margin-right: auto;
+            color: var(--tg-text);
+            font-weight: 600;
+        }
+
+        span { flex-shrink: 0; }
+    }
+
+    .handle {
+        width: 24px;
+        cursor: grab;
+        touch-action: none;
+    }
+
     .row {
         display: grid;
         align-items: end;
-        grid-template-columns: minmax(0, 1fr) var(--size-amount-field) var(--size-unit-field) var(--size-row-remove);
-        column-gap: var(--space-1);
+        grid-template-columns: minmax(0, 1fr) 86px 86px 42px 28px;
+        grid-template-areas: "name amount unit done remove";
+        gap: var(--space-2);
+        padding: var(--space-2) 0;
 
-        // В узкой группе название на всю строку, количество и единица делят вторую пополам
         @container (width < #{$row-split-width}) {
             grid-template-areas:
-                "name name remove"
-                "amount unit .";
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--size-row-remove);
-
-            .name {
-                grid-area: name;
-            }
-
-            .amount {
-                grid-area: amount;
-                margin-left: 0;
-            }
-
-            .unit {
-                grid-area: unit;
-            }
-
-            .remove {
-                grid-area: remove;
-            }
+                "name name name remove"
+                "amount unit done done";
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6px 28px;
         }
     }
 
-    .amount,
-    .unit {
-        margin-left: var(--space-1);
+    .name { grid-area: name; }
+    .amount { grid-area: amount; }
+    .unit { grid-area: unit; }
+    .row .remove { grid-area: remove; }
+
+    .name, .amount, .unit {
+        --color-border-field: transparent;
+        --field-focus-bleed: 0px;
+        min-width: 0;
+        height: 44px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-app-bg);
+
+        input {
+            height: 100%;
+            padding: 0 var(--space-3);
+            border-radius: inherit;
+        }
+
+        &:focus-within { border-color: var(--color-active); }
     }
 
-    .remove {
+    .done {
+        display: grid;
+        grid-area: done;
+        height: 44px;
+        border: none;
+        border-radius: var(--radius-md);
+        background: var(--color-active);
+        color: var(--color-app-bg);
+        cursor: pointer;
+        transition: box-shadow var(--transition-base);
+        place-items: center;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:disabled {
+            background: var(--color-category-bg);
+            color: var(--color-text-muted);
+            cursor: default;
+        }
+
+        @include states.hover(":enabled") { box-shadow: var(--interaction-ring); }
+    }
+
+        .remove {
         @include compact.remove;
     }
 

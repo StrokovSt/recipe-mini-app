@@ -1,0 +1,250 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { mockApi } from "./api";
+
+const youtube = "https://www.youtube.com/shorts/M7lc1UVf-VE";
+const movie = "https://example.org/video.mp4";
+const photo = "https://example.org/photo.png";
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
+const image = { name: "step.png", mimeType: "image/png", buffer: png };
+const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const save = (page: Page) => page.locator('button[form][type="submit"]:visible').last();
+
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem("animations", "off");
+        localStorage.setItem("onboardingDone", "true");
+    });
+    await mockApi(page);
+    await page.route("https://i.ytimg.com/**", route => route.fulfill({ body: png, contentType: "image/png" }));
+    await page.route("https://www.youtube-nocookie.com/**", route => route.fulfill({ body: "<button>Play</button>", contentType: "text/html" }));
+    await page.route(photo, route => route.fulfill({ body: png, contentType: "image/png" }));
+    await page.route(movie, route => route.fulfill({ body: "", contentType: "video/mp4" }));
+    await page.route("**/api/upload", route => {
+        const video = route.request().postDataJSON().mimeType.startsWith("video/");
+        return route.fulfill({ json: { url: video ? movie : photo, type: video ? "video" : "image" } });
+    });
+});
+
+for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
+    test.describe(`Редактор ${width}`, () => {
+        test.use({ viewport: { width, height }, hasTouch: width < 1200, isMobile: width < 768 });
+
+        test("Создание, переходы внутри формы, фото, проверка и сохранение", async ({ page }) => {
+            const writes: unknown[] = [];
+            const drafts: unknown[] = [];
+            await page.route(/\/api\/drafts(\/draft1)?$/, route => {
+                if (route.request().method() === "GET") return route.fallback();
+                drafts.push(route.request().postDataJSON());
+                return route.fulfill({ json: { id: "draft1" } });
+            });
+            await page.route("**/api/recipes", route => {
+                if (route.request().method() !== "POST") return route.fallback();
+                writes.push(route.request().postDataJSON());
+                return route.fulfill({ json: { id: "r1" } });
+            });
+            await page.goto("/add/form");
+            await expect(save(page)).toBeDisabled();
+            if (width > 390) {
+                const side = await page.locator("main aside").boundingBox();
+                const main = await page.locator("main form section:visible").first().boundingBox();
+                expect(side!.y).toBeCloseTo(main!.y, 0);
+                expect(side!.x + side!.width).toBeLessThan(main!.x);
+            }
+            await btn(page, "Добавить видео").click();
+            const dialog = page.getByRole("dialog");
+            await dialog.locator('input[type="url"]').fill("example");
+            await expect(btn(page, "Прикрепить")).toBeDisabled();
+            await dialog.locator('input[type="url"]').fill(youtube);
+            await btn(page, "Прикрепить").click();
+            await btn(page, "Смотреть видео").click();
+            await expect(dialog.locator("iframe")).toHaveAttribute("src", /embed\/M7lc1UVf-VE/);
+            await dialog.getByRole("button", { name: "Закрыть" }).click();
+            await btn(page, "Основное").click();
+            await page.locator('input[name="title"]').fill("Рамен");
+            await btn(page, "Ингредиенты →").click();
+            await page.getByLabel("Ингредиент", { exact: true }).first().fill("Яйцо");
+            await btn(page, "Приготовление →").click();
+            await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles(Array(6).fill(image));
+            await expect(page.getByRole("alert")).toContainText("До 5 фото");
+            await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles([image, image]);
+            await expect(btn(page, "Фото 2")).toBeVisible();
+            await btn(page, "← Ингредиенты").click();
+            await expect(page.getByLabel("Ингредиент", { exact: true }).first()).toHaveValue("Яйцо");
+            await save(page).click();
+            await expect(page.getByText("Шаг не может быть пустым")).toBeVisible();
+            expect(writes).toHaveLength(0);
+            await page.locator("main textarea:visible").first().fill("Отварить яйцо");
+            await btn(page, "Предпросмотр →").click();
+            await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
+            await expect(page.locator("p").filter({ hasText: "Отварить яйцо" })).toBeVisible();
+            await expect(btn(page, "Открыть фото")).toHaveCount(2);
+            await expect.poll(() => drafts.at(-1)).toMatchObject({ data: { values: { title: "Рамен", video: youtube } } });
+            await save(page).click();
+            await expect(page).toHaveURL(/\/$/);
+            expect(writes).toEqual([expect.objectContaining({
+                title: "Рамен", draftId: "draft1", media: [{ type: "video", url: youtube }],
+                ingredients: [expect.objectContaining({ items: [expect.objectContaining({ name: "Яйцо" })] })],
+                steps: [{ text: "Отварить яйцо", images: [photo, photo] }],
+            })]);
+        });
+
+        test("Файл и удаление исходного видео не меняют обложку или источник", async ({ page }) => {
+            const media = [{ url: photo, type: "image" }, { url: photo + "?2", type: "image" }];
+            let recipe = { id: "r0", title: "Рамен", source: "other", sourceUrl: youtube, media,
+                ingredients: [], steps: [], tags: [], servings: 1, category: null };
+            const changes: unknown[] = [];
+            await page.route("**/api/recipes/r0", route => {
+                if (route.request().method() === "PATCH") {
+                    const data = route.request().postDataJSON();
+                    changes.push(data);
+                    recipe = { ...recipe, ...data };
+                }
+                return route.fulfill({ json: recipe });
+            });
+            await page.goto("/edit/r0");
+            await expect(btn(page, "Смотреть видео")).toBeVisible();
+            await page.getByRole("button", { name: /Сверить/ }).click();
+            await expect(page.getByRole("link", { name: /Открыть оригинал/ })).toHaveAttribute("href", youtube);
+            await page.locator("main form").getByRole("button", { name: /Назад/ }).click();
+            await btn(page, "Видео").click();
+            await btn(page, "Файл").click();
+            const upload = page.getByRole("dialog").locator('input[type="file"]');
+            await upload.setInputFiles({ name: "test.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(8 * 1024 * 1024) });
+            await expect(btn(page, "Прикрепить")).toBeDisabled();
+            await upload.setInputFiles({ name: "test.mp4", mimeType: "video/mp4", buffer: Buffer.from("sample") });
+            await btn(page, "Прикрепить").click();
+            await save(page).click();
+            await expect(page).toHaveURL(/\/recipe\/r0$/);
+            expect(changes[0]).toMatchObject({ hideSourceVideo: false, media: [media[0], { url: movie, type: "video" }, media[1]] });
+            await page.goto("/edit/r0");
+            await btn(page, "Видео").click();
+            await btn(page, "Удалить").click();
+            await expect(page.getByText("Убрать видео?")).toBeVisible();
+            await btn(page, "Удалить").click();
+            await expect(btn(page, "Смотреть видео")).toHaveCount(0);
+            await save(page).click();
+            await expect(page).toHaveURL(/\/recipe\/r0$/);
+            expect(changes[1]).toMatchObject({ hideSourceVideo: true, media });
+            expect(recipe.sourceUrl).toBe(youtube);
+            await expect(btn(page, "Смотреть видео")).toHaveCount(0);
+        });
+    });
+}
+
+test("Ввод с телефона, порядок, выход и восстановление черновика", async ({ page }) => {
+    const drafts: unknown[] = [];
+    await page.route(/\/api\/drafts(\/draft1)?$/, route => {
+        if (route.request().method() !== "GET") drafts.push(route.request().postDataJSON());
+        return route.fulfill({ json: { id: "draft1", origin: "manual", source: "other", ...drafts.at(-1) as object } });
+    });
+    await page.goto("/add/form");
+    await btn(page, "Ингредиенты").click();
+    await btn(page, "Основное").click();
+    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    await page.waitForTimeout(1200);
+    expect(drafts).toHaveLength(0);
+    await page.getByPlaceholder("Например, рамен с грибами").first().fill("Суп");
+    await btn(page, "Ингредиенты").click();
+    for (const ingredient of ["Морковь", "Лук"]) {
+        await page.getByLabel("Ингредиент", { exact: true }).last().fill(ingredient);
+        await btn(page, "Ингредиент · Сохранить").last().click();
+    }
+    await btn(page, "Лук").press("ArrowUp");
+    await btn(page, "Изменить Лук").click();
+    await page.getByLabel("Ингредиент", { exact: true }).first().fill("Лук-порей");
+    await btn(page, "Ингредиент · Сохранить").first().click();
+    await btn(page, "Основное").click();
+    await expect(page.locator('input[name="title"]')).toHaveValue("Суп");
+    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    await btn(page, "Оставить в черновиках").click();
+    await expect.poll(() => drafts.at(-1)).toMatchObject({
+        title: "Суп", data: { values: { ingredients: [{ items: [
+            expect.objectContaining({ name: "Лук-порей" }), expect.objectContaining({ name: "Морковь" }), expect.objectContaining({ name: "" }),
+        ] }] } },
+    });
+    await page.goto("/add/draft/draft1");
+    await btn(page, "Ингредиенты").click();
+    await expect(btn(page, "Изменить Лук-порей")).toBeVisible();
+});
+
+test("Импорт по фото при заполненной ссылке, оригинал и ошибочный ответ", async ({ page }) => {
+    const requests: unknown[] = [];
+    const summary = { id: "photo", kind: "image", sourceUrl: "", status: "pending", createdAt: new Date().toISOString() };
+    const values = { title: "Пирог", ingredients: [], steps: [], tagIds: [], cover: null };
+    await page.route("**/api/imports", route => {
+        if (route.request().method() !== "POST") return route.fallback();
+        requests.push(route.request().postDataJSON());
+        if (requests.length === 1) return route.fulfill({ status: 400, json: { error: "Ошибка" } });
+        return route.fulfill({ status: 202, json: summary });
+    });
+    await page.route("**/api/imports/photo?*", route => route.fulfill({ json: {
+        ...summary, status: "done", result: { ...values, source: "other", sourceUrl: "", tags: [], media: [] },
+    } }));
+    await page.route("**/api/imports/photo/draft", route => route.fulfill({ json: { claimed: true, draftId: "photo1" } }));
+    await page.route("**/api/drafts/photo1", route => route.fulfill({ json: {
+        id: "photo1", origin: "ai", source: "other", data: { values, sourceUrl: "" },
+    } }));
+    await page.goto("/add");
+    await page.getByLabel("Ссылка на рецепт").fill("https://example.org/soup");
+    await btn(page, "По фото").click();
+    await page.locator('main input[type="file"]').setInputFiles(image);
+    await btn(page, "Распознать рецепт").click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await btn(page, "Распознать рецепт").click();
+    await expect(page).toHaveURL(/\/add\/draft\/photo1$/);
+    expect(requests).toHaveLength(2);
+    for (const request of requests) {
+        expect(request).toMatchObject({ base64: expect.any(String), mimeType: expect.stringMatching(/^image\//) });
+        expect(request).not.toHaveProperty("url");
+    }
+    await page.getByRole("button", { name: /Сверить/ }).click();
+    await expect(btn(page, "Открыть фото")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Пирог" })).toBeVisible();
+});
+test("Обложка и ролик меняются независимо, отмена не стирает видео", async ({ page }) => {
+    const committed: unknown[] = [];
+    await page.route("**/api/recipes", route => {
+        if (route.request().method() !== "POST") return route.fallback();
+        committed.push(route.request().postDataJSON());
+        return route.fulfill({ json: { id: "new" } });
+    });
+    await page.route("**/api/drafts", route => route.fulfill({ json: { id: "temp" } }));
+    await page.goto("/add/form");
+    await page.getByPlaceholder("Например, рамен с грибами").first().fill("Суп");
+    await btn(page, "Добавить видео").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator('input[type="url"]').fill(youtube);
+    await btn(page, "Прикрепить").click();
+    await btn(page, "Обложка").click();
+    await dialog.getByLabel("Ссылка на картинку").fill(photo);
+    await btn(page, "Применить ссылку").click();
+    await btn(page, "Сохранить").click();
+    await btn(page, "Видео").click();
+    await btn(page, "Удалить").click();
+    await btn(page, "Отмена").click();
+    await expect(btn(page, "Смотреть видео").locator("img")).toHaveAttribute("src", photo);
+    await save(page).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(committed).toEqual([expect.objectContaining({
+        title: "Суп", media: [{ type: "image", url: photo }, { type: "video", url: youtube }],
+    })]);
+});
+
+test("Переход через три размера окна сохраняет введённые данные, панели не выходят за экран", async ({ page }) => {
+    await page.goto("/add/form");
+    await btn(page, "Основное").click();
+    const title = page.locator('input[name="title"]');
+    await title.fill("Лапша");
+    for (const width of [320, 768, 1600, 900, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(title).toHaveValue("Лапша");
+        for (const section of ["Ингредиенты", "Приготовление", "Основное"]) {
+            await btn(page, section).click();
+            await expect(page.getByRole("heading", { name: section, exact: true })).toBeVisible();
+            const diff = await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth);
+            expect(diff).toBe(0);
+        }
+    }
+});

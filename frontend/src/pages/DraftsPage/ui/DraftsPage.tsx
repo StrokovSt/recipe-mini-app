@@ -7,7 +7,7 @@ import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
-import { Message } from "@/shared/ui/Message";
+import { LoadErrorMessage, Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
@@ -23,7 +23,8 @@ const DraftsPage = () => {
     const mode = useLayoutMode();
     const isDesktop = mode === "desktop" || mode === "wide";
     const goBack = useGoBack(AppRoute.Home);
-    const { data: drafts = [], isLoading } = useDrafts();
+    const { data, isLoading, error, refetch } = useDrafts();
+    const drafts = data ?? [];
 
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
     useLoader(isLoading, PAGE_LOADER);
@@ -59,7 +60,7 @@ const DraftsPage = () => {
             }
         >
             {isDesktop && (
-                <PageTitle title={t("drafts.title")} hint={String(drafts.length)}>
+                <PageTitle title={t("drafts.title")} hint={data && String(data.length)}>
                     {drafts.length > 1 && (
                         <SegmentedControl
                             variant="book"
@@ -79,7 +80,9 @@ const DraftsPage = () => {
                     )}
                 </PageTitle>
             )}
-            {drafts.length > 0 ? (
+            {!data ? (
+                <LoadErrorMessage error={error} onRetry={() => refetch()} />
+            ) : drafts.length > 0 ? (
                 <DraftList drafts={sorted} />
             ) : (
                 <Message illustration="drafts" title={t("drafts.empty.title")} text={t("drafts.empty.text")} />

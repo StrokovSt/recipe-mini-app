@@ -10,6 +10,7 @@ const TITLE_MAX_LENGTH = 100;
 // ошибка только у начатой строки — количество без названия или фото без текста
 const ingredientSchema = z.object({
     name: z.string(),
+    approx: z.boolean().optional(),
     amount: z.number().positive({ error: () => i18next.t("recipeForm:validation.amountInvalid") }).nullable(),
     unit: z.enum(UNIT_CODES).nullable(),
 }).refine(
@@ -38,7 +39,7 @@ export const isEmptyIngredient = (item: Ingredient) =>
     item.name.trim() === "" && item.amount === null && item.unit === null;
 
 export const recipeSchema = z.object({
-    title: z.string()
+    title: z.string().trim()
         .min(1, { error: () => i18next.t("recipeForm:validation.titleRequired") })
         .max(TITLE_MAX_LENGTH, { error: () => i18next.t("recipeForm:validation.titleTooLong", { max: TITLE_MAX_LENGTH }) }),
     description: z.string().nullable().optional(),
@@ -56,7 +57,7 @@ export const recipeSchema = z.object({
     carbs: z.number().int().min(0).nullable().optional(),
     tagIds: z.array(z.string()).default([]),
     cover: z.string().nullable(),
-    // Видео из импорта (Pinterest). В форме не показывается, но сохраняется вместе с рецептом
+    hideSourceVideo: z.boolean().optional(),
     video: z.string().nullable().optional(),
 });
 
@@ -66,7 +67,7 @@ export type RecipeFormValues = z.infer<typeof recipeSchema>;
 export const EMPTY_FORM_VALUES: RecipeFormValues = EMPTY_DRAFT_VALUES;
 
 // Перед сохранением: без пустых строк ингредиентов, пустых групп и пустых шагов
-export const dropEmptyRows = (values: RecipeFormValues): RecipeFormValues => ({
+export const dropEmptyRows = <T extends Pick<RecipeFormValues, "ingredients" | "steps">>(values: T): T => ({
     ...values,
     ingredients: values.ingredients
         .map((group) => ({ ...group, items: group.items.filter((item) => item.name.trim() !== "") }))

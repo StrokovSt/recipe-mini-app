@@ -5,8 +5,7 @@ import type { RecipeFormValues } from "./schema";
 // Откуда рецепт, если его распознал ИИ; без него «other» и пустая ссылка
 export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl">;
 
-// Вкладка карточки «Ингредиенты | Приготовление», совпадает с именем поля формы
-export type ContentTab = keyof Pick<RecipeFormValues, "ingredients" | "steps">;
+export type FormSectionId = "main" | "ingredients" | "steps";
 
 // Черновик, в который форма сохраняется сама. id нет, пока черновик не создан
 export interface RecipeFormDraft {
@@ -32,6 +31,7 @@ export interface RecipeFormProps {
     onSubmit?: (values: RecipeFormValues, onError: (error: unknown) => void) => void;
     isPending?: boolean;
     source?: RecipeFormSource;
+    sourceImage?: File;
     // Только для нового рецепта: форма автоматически сохраняется в черновик
     draft?: RecipeFormDraft;
 }
@@ -39,6 +39,7 @@ export interface RecipeFormProps {
 // Состояние роутера при переходе с импорта на форму создания, если черновик создать не удалось
 export interface RecipeDraftState {
     parsed?: ParsedRecipe;
+    sourceImage?: File;
     // Переход с импорта в созданный черновик
     isImported?: boolean;
 }

@@ -1,16 +1,16 @@
 import { AnimatePresence, m } from "motion/react";
 import { memo, useId, useState } from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { getCategoryIcon, useCategories } from "@/entities/category";
+import { useTags } from "@/entities/tag";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
 import { TRANSITION_BASE } from "@/shared/config/animation";
-import { InputController, TextareaController } from "@/shared/ui/Input";
 
 import { NUTRITION_FIELDS } from "../../model/constants";
 import type { RecipeFormValues } from "../../model/schema";
 import CategorySelect from "../CategorySelect/CategorySelect";
-import FormSection from "../FormSection/FormSection";
 import NutritionFields from "../NutritionFields/NutritionFields";
 import ServingsField from "../ServingsField/ServingsField";
 import TagsSelect from "../TagsSelect/TagsSelect";
@@ -20,11 +20,15 @@ import styles from "./MainFields.module.scss";
 const COLLAPSED = { height: 0, opacity: 0 };
 const EXPANDED = { height: "auto", opacity: 1 };
 
-// Секция «Основное», как лист бумаги: поля «строкой» с подписями капсом. Название, описание,
-// порции и время готовки, категория, теги, внизу сворачиваемое КБЖУ на порцию
 const MainFields = () => {
     const { t } = useTranslation("recipeForm");
-    const { control, getValues, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { control, register, getValues, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { data: categories } = useCategories();
+    const { data: tags } = useTags();
+    const [categoryId, tagIds] = useWatch({ control, name: ["categoryId", "tagIds"] });
+    const category = categories?.find(c => c.id === categoryId);
+    const CategoryIcon = category && getCategoryIcon(category.iconName);
+    const selected = tags?.filter(tag => tagIds.includes(tag.id)).map(tag => "#" + tag.name).join(" ");
     const nutritionId = useId();
 
     // КБЖУ вручную вводят редко: строка свёрнута, пока чисел нет (у импортированного рецепта они обычно есть).
@@ -35,21 +39,16 @@ const MainFields = () => {
     const isNutritionShown = isNutritionOpen || NUTRITION_FIELDS.some((name) => errors[name]);
 
     return (
-        <FormSection mark="二" title={t("sections.main")}>
-            <InputController
-                name="title"
-                control={control}
-                label={t("recipe.title")}
-                variant="line"
-                className={styles.title}
-            />
-            <TextareaController
-                name="description"
-                control={control}
-                label={t("recipe.description")}
-                variant="line"
-                className={styles.description}
-            />
+        <>
+            <label className={styles.field}>
+                {t("recipe.title")}
+                <input {...register("title")} placeholder={t("editor.example")} aria-invalid={!!errors.title} />
+                {errors.title && <span role="alert">{errors.title.message}</span>}
+            </label>
+            <label className={styles.field}>
+                {t("recipe.description")}
+                <textarea {...register("description")} rows={3} />
+            </label>
 
             <div className={styles.numbers}>
                 <Controller
@@ -57,33 +56,41 @@ const MainFields = () => {
                     name="servings"
                     render={({ field }) => <ServingsField value={field.value ?? 1} onChange={field.onChange} />}
                 />
-                <InputController
-                    name="cookTime"
+                <Controller
                     control={control}
-                    label={t("recipe.cookTime")}
-                    type="number"
-                    suffix={t("recipe.timeSuffix")}
-                    variant="line"
+                    name="cookTime"
+                    render={({ field }) => (
+                        <label className={styles.field}>
+                            {t("recipe.cookTime")}
+                            <span className={styles.time}>
+                                <input {...field} inputMode="numeric" value={field.value ?? ""} placeholder="—"
+                                    onChange={event => {
+                                        const digits = event.target.value.replace(/\D/g, "");
+                                        field.onChange(digits ? Number(digits) : null);
+                                    }} />
+                                <span>{t("recipe.timeSuffix")}</span>
+                            </span>
+                        </label>
+                    )}
                 />
             </div>
 
-            <h3 className={styles.label}>{t("recipe.category")}</h3>
-            <Controller
-                control={control}
-                name="categoryId"
-                render={({ field }) => (
-                    <CategorySelect value={field.value ?? null} onChange={field.onChange} />
-                )}
-            />
-
-            <h3 className={styles.label}>{t("tags")}</h3>
-            <Controller
-                control={control}
-                name="tagIds"
-                render={({ field }) => (
-                    <TagsSelect value={field.value} onChange={field.onChange} />
-                )}
-            />
+            <details className={styles.picker}>
+                <summary>{t("recipe.category")}<span>{CategoryIcon && <CategoryIcon />}{category?.name ?? t("editor.choose")}</span><ChevronIcon /></summary>
+                <Controller
+                    control={control}
+                    name="categoryId"
+                    render={({ field }) => <CategorySelect value={field.value ?? null} onChange={field.onChange} />}
+                />
+            </details>
+            <details className={styles.picker}>
+                <summary>{t("tags")}<span>{selected || t("editor.choose")}</span><ChevronIcon /></summary>
+                <Controller
+                    control={control}
+                    name="tagIds"
+                    render={({ field }) => <TagsSelect value={field.value} onChange={field.onChange} />}
+                />
+            </details>
 
             <div className={styles.nutrition}>
                 <button
@@ -111,7 +118,7 @@ const MainFields = () => {
                     )}
                 </AnimatePresence>
             </div>
-        </FormSection>
+        </>
     );
 };
 

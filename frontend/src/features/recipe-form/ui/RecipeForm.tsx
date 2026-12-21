@@ -1,35 +1,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
-import clsx from "clsx";
-import { useEffect, useId, useRef, useState } from "react";
-import { Controller, type FieldErrors, FormProvider, type Resolver, useForm } from "react-hook-form";
+import { useIsMutating, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type FieldErrors, FormProvider, type Resolver, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useBlocker, useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { DRAFT_KEYS } from "@/entities/draft";
-import { useCreateRecipe, useUploadMedia } from "@/entities/recipe";
+import { useCreateRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { getAnimations } from "@/shared/lib/animations";
 import { getErrorMessage } from "@/shared/lib/errors";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
-import { IconButton, RegularButton } from "@/shared/ui/Buttons";
+import { IconButton } from "@/shared/ui/Buttons";
 import { useLoader } from "@/shared/ui/GlobalLoader";
-import { ImageInput } from "@/shared/ui/ImageInput";
 import { Modal } from "@/shared/ui/Modal";
-import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 
 import { toMedia } from "../model/cover";
-import { dropEmptyRows, EMPTY_FORM_VALUES, type RecipeFormValues, recipeSchema } from "../model/schema";
-import type { ContentTab, RecipeFormProps } from "../model/types";
+import { dropEmptyRows, EMPTY_FORM_VALUES, EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues, recipeSchema } from "../model/schema";
+import type { FormSectionId, RecipeFormProps } from "../model/types";
 import { useDraftAutosave } from "../model/useDraftAutosave";
-import ContentFields from "./ContentFields/ContentFields";
-import FormSection from "./FormSection/FormSection";
 import LeaveSheet, { type LeaveAction } from "./LeaveSheet/LeaveSheet";
-import MainFields from "./MainFields/MainFields";
+import { type EditorView, RecipeEditor } from "./RecipeEditor";
 
 import styles from "./RecipeForm.module.scss";
 
@@ -49,18 +44,39 @@ const RecipeForm = (props: RecipeFormProps) => {
     const isDesktop = mode === "desktop" || mode === "wide";
     const navigate = useNavigate();
     const goBack = useGoBack(AppRoute.Home);
+    const [initial] = useState(() => {
+        const values = { ...EMPTY_FORM_VALUES, ...defaultValues };
+        const groups = values.ingredients.length ? values.ingredients : EMPTY_FORM_VALUES.ingredients;
+        return {
+            ...values,
+            ingredients: groups.map(group => ({
+                ...group,
+                items: group.items.some(isEmptyIngredient) ? group.items : [...group.items, EMPTY_INGREDIENT],
+            })),
+        };
+    });
     const methods = useForm<RecipeFormValues>({
         resolver: zodResolver(recipeSchema) as Resolver<RecipeFormValues>,
         // Фокус сразу открыл бы клавиатуру и сбил прокрутку, к ошибке ведём сами
         shouldFocusError: false,
-        defaultValues: { ...EMPTY_FORM_VALUES, ...defaultValues },
+        defaultValues: initial,
     });
 
-    const { handleSubmit, control, formState: { submitCount, isDirty } } = methods;
-    const formRef = useRef<HTMLFormElement>(null);
-    // Кнопка сохранения в футере, вне формы: связана с ней через атрибут form
+    const { handleSubmit, formState: { submitCount, isDirty } } = methods;
     const formId = useId();
-    const [contentTab, setContentTab] = useState<ContentTab>("ingredients");
+    const formRef = useRef<HTMLFormElement>(null);
+    const [section, setSection] = useState<FormSectionId | null>(null);
+    const [view, setView] = useState<EditorView>("edit");
+    const heading = view === "edit" ? title : t(`editor.${view}`);
+    const back = () => {
+        if (view !== "edit") setView("edit");
+        else if (mode === "phone" && section) setSection(null);
+        else goBack();
+    };
+    const uploads = useIsMutating({ mutationKey: ["recipe", "uploadMedia"] });
+    useLayoutEffect(() => {
+        formRef.current?.closest("main")?.scrollTo({ top: 0 });
+    }, [view, section]);
 
     // Не сохранилось из-за ошибок: прокручиваем к самой верхней, как по якорю
     useEffect(() => {
@@ -74,7 +90,6 @@ const RecipeForm = (props: RecipeFormProps) => {
     const autosave = useDraftAutosave({ form: methods, draft, source });
 
     const { mutate: createRecipe, isPending: isSaving } = useCreateRecipe();
-    const { mutateAsync: uploadMedia } = useUploadMedia();
     const isPending = isPendingProp ?? isSaving;
     // Пока рецепт сохраняется — котик
     useLoader(isPending);
@@ -83,8 +98,6 @@ const RecipeForm = (props: RecipeFormProps) => {
     const [saveError, setSaveError] = useState({ isOpen: false, message: "" });
     const showSaveError = (error: unknown) =>
         setSaveError({ isOpen: true, message: getErrorMessage(error instanceof ApiError ? error.code : undefined) });
-
-    const uploadCover = async (file: File) => (await uploadMedia(file)).url;
 
     // Уход с изменённой формы (или из только что импортированного черновика) спрашиваем в шторке.
     // Не спрашиваем, когда рецепт сохраняется или пользователь уже выбрал действие в шторке
@@ -133,6 +146,7 @@ const RecipeForm = (props: RecipeFormProps) => {
         ];
 
     const handleSave = async (formValues: RecipeFormValues) => {
+        if (uploads || isPending || isLeavingRef.current) return;
         const values = dropEmptyRows(formValues);
         isLeavingRef.current = true;
 
@@ -160,6 +174,7 @@ const RecipeForm = (props: RecipeFormProps) => {
                 tags: values.tagIds,
                 source: source?.source ?? "other",
                 sourceUrl: source?.sourceUrl ?? "",
+                hideSourceVideo: values.hideSourceVideo,
                 media: toMedia(values.cover, values.video),
                 draftId,
             },
@@ -177,11 +192,10 @@ const RecipeForm = (props: RecipeFormProps) => {
         );
     };
 
-    // Ошибки только на скрытой вкладке: открываем её, иначе к ошибке не прокрутить
     const handleInvalid = (errors: FieldErrors<RecipeFormValues>) => {
-        if (errors[contentTab]) return;
-        if (errors.ingredients) setContentTab("ingredients");
-        else if (errors.steps) setContentTab("steps");
+        setView("edit");
+        if (Object.keys(errors).some(name => name !== "ingredients" && name !== "steps")) setSection("main");
+        else setSection(errors.ingredients ? "ingredients" : "steps");
     };
 
     const submit = handleSubmit(handleSave, handleInvalid);
@@ -189,11 +203,13 @@ const RecipeForm = (props: RecipeFormProps) => {
     return (
         <FormProvider {...methods}>
             {isDesktop ? (
-                <PageTitle title={title} />
+                <PageTitle title={heading}>
+                    <button className={styles.back} type="button" onClick={back}>← {t("common:back")}</button>
+                </PageTitle>
             ) : (
                 <PageHeader className={styles.header}>
                     <div className={styles.heading}>
-                        <h1 className={styles.title}>{title}</h1>
+                        <h1 className={styles.title}>{heading}</h1>
                         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
                     </div>
                     <IconButton
@@ -202,61 +218,26 @@ const RecipeForm = (props: RecipeFormProps) => {
                         className={styles.back}
                         type="button"
                         aria-label={t("common:back")}
-                        onClick={goBack}
+                        onClick={back}
                     />
                 </PageHeader>
             )}
 
-            {/* Проверяет схема, а не браузер: иначе недописанная ссылка на обложку (поле type="url")
-                останавливала бы сохранение всплывающей подсказкой браузера */}
-            <form
-                ref={formRef}
-                id={formId}
-                className={styles.form}
-                noValidate
-                onSubmit={submit}
-            >
-                {/* Компьютер: слева обложка и основное, справа ингредиенты и шаги. На телефоне обёрток нет */}
-                <div className={styles.aside}>
-                    <FormSection mark="一" title={t("sections.cover")}>
-                        <Controller
-                            control={control}
-                            name="cover"
-                            render={({ field }) => (
-                                <ImageInput
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                    onUpload={uploadCover}
-                                />
-                            )}
-                        />
-                    </FormSection>
-
-                    <MainFields />
-                </div>
-
-                <div className={styles.main}>
-                    <ContentFields tab={contentTab} onTabChange={setContentTab} />
-                </div>
-            </form>
-
-            <PageFooter className={styles.footer}>
-                {autosave.status !== "idle" && (
-                    <p
-                        className={clsx(styles.draftStatus, autosave.status === "error" && styles.draftError)}
-                        role="status"
-                    >
-                        {t(`draftStatus.${autosave.status}`)}
-                    </p>
-                )}
-                <RegularButton
-                    className={styles.submit}
-                    type="submit"
-                    form={formId}
-                    label={submitLabel}
-                    disabled={isPending}
+            <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
+                <RecipeEditor
+                    formId={formId}
+                    phone={mode === "phone"}
+                    section={section}
+                    setSection={setSection}
+                    view={view}
+                    setView={setView}
+                    sourceUrl={source?.sourceUrl}
+                    sourceImage={props.sourceImage}
+                    status={autosave.status}
+                    pending={isPending || uploads > 0}
+                    submitLabel={submitLabel}
                 />
-            </PageFooter>
+            </form>
 
             <LeaveSheet
                 isOpen={blocker.state === "blocked"}

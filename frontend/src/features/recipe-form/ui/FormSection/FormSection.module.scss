@@ -1,3 +1,29 @@
+@use "@/shared/styles/media";
+@use "@/shared/styles/paper";
+
+.section.section {
+    @include paper.texture;
+
+    @media (width < 768px) {
+        gap: 9px;
+        padding: 12px;
+        > header { margin-bottom: 0; }
+    }
+
+    @include media.desktop { padding: var(--space-6); }
+
+    > header {
+        align-items: center;
+        padding-bottom: var(--space-3);
+        border-bottom: 1px solid var(--color-border);
+
+        > span {
+            order: -1;
+            border-radius: 5px;
+        }
+    }
+}
+
 // Поля и плитки внутри карточки лежат на цвете фона приложения, чтобы не сливаться с ней (как в шторке)
 .section > :not(header) {
     --color-surface: var(--color-app-bg);

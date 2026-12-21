@@ -6,13 +6,13 @@ import { useRecipe, useUpdateRecipe } from "@/entities/recipe";
 import { EMPTY_FORM_VALUES, getCover, getVideo, RecipeForm, type RecipeFormValues, toMedia } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
-import { LoadErrorMessage, Message } from "@/shared/ui/Message";
-import { BookPage } from "@/widgets/BookPage";
+import { LoadErrorMessage } from "@/shared/ui/Message";
+import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
 const EditRecipePage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { t } = useTranslation(["recipeForm", "recipe"]);
+    const { t } = useTranslation("recipeForm");
 
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
@@ -25,7 +25,7 @@ const EditRecipePage = () => {
         return (
             <BookPage>
                 {error instanceof ApiError && error.status === 404 ? (
-                    <Message illustration="warning" title={t("recipe:notFound.title")} text={t("recipe:notFound.text")} />
+                    <BookNotFound kind="recipe" />
                 ) : (
                     <LoadErrorMessage error={error} onRetry={() => refetch()} />
                 )}
@@ -50,7 +50,8 @@ const EditRecipePage = () => {
                 fat: values.fat ?? null,
                 carbs: values.carbs ?? null,
                 tags: values.tagIds,
-                media: toMedia(values.cover, values.video),
+                media: toMedia(values.cover, values.video, recipe.media),
+                hideSourceVideo: values.hideSourceVideo,
             },
             { onSuccess: () => navigate(buildRoute.recipe(recipe.id)), onError }
         );
@@ -59,6 +60,8 @@ const EditRecipePage = () => {
     return (
         <BookPage width="wide">
             <RecipeForm
+                key={recipe.id}
+                source={{ source: recipe.source, sourceUrl: recipe.sourceUrl }}
                 title={t("form.editTitle")}
                 subtitle={recipe.title}
                 defaultValues={{
@@ -78,6 +81,7 @@ const EditRecipePage = () => {
                     tagIds: recipe.tags.map((t) => t.tagId),
                     cover: getCover(recipe.media),
                     video: getVideo(recipe.media),
+                    hideSourceVideo: recipe.hideSourceVideo,
                 }}
                 onSubmit={handleSubmit}
                 isPending={isPending}

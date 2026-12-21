@@ -13,8 +13,6 @@ interface ServingsFieldProps {
     onChange: (value: number) => void;
 }
 
-// Порции кнопками «−» и «+», как счётчик на странице рецепта. Выглядит как поле «строкой» рядом со временем:
-// подпись мелко сверху, как поднятая подпись поля, под ней число между кнопками и линия
 const ServingsField = ({ value, onChange }: ServingsFieldProps) => {
     const { t } = useTranslation(["recipeForm", "common"]);
     const labelId = useId();

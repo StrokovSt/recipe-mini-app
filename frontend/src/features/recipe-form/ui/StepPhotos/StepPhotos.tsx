@@ -1,12 +1,15 @@
 import clsx from "clsx";
-import { type ChangeEvent, type DragEvent, useState } from "react";
+import { type ChangeEvent, type DragEvent, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import CloseIcon from "@/shared/assets/icons/icon-close.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import SpinnerIcon from "@/shared/assets/spinner.svg?react";
+import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 
 import styles from "./StepPhotos.module.scss";
+
+const MAX_IMAGES = 5;
 
 interface StepPhotosProps {
     images: string[];
@@ -20,15 +23,25 @@ interface StepPhotosProps {
 // Пока фото нет, вместо плитки небольшая кнопка «Фото», чтобы шаг не вырастал
 const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
     const { t } = useTranslation(["recipeForm", "common"]);
+    const [open, setOpen] = useState<number | null>(null);
+    const [overLimit, setOverLimit] = useState(false);
     const [uploading, setUploading] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
     const [hasError, setHasError] = useState(false);
+    // После перестановки шага загрузка должна записать фото по новому индексу.
+    const addRef = useRef(onAdd);
+    useLayoutEffect(() => {
+        addRef.current = onAdd;
+        return () => { addRef.current = () => undefined; };
+    }, [onAdd]);
     const isEmpty = images.length === 0 && uploading === 0;
 
     // Файлы грузятся параллельно, пока идут — на их месте плитки со спиннером
     const uploadFiles = async (files: File[]) => {
         const imageFiles = files.filter((file) => file.type.startsWith("image/"));
-        if (imageFiles.length === 0) return;
+        const over = images.length + uploading + imageFiles.length > MAX_IMAGES;
+        setOverLimit(over);
+        if (imageFiles.length === 0 || over) return;
 
         setHasError(false);
         setUploading((count) => count + imageFiles.length);
@@ -36,7 +49,7 @@ const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
         setUploading((count) => count - imageFiles.length);
 
         const urls = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
-        if (urls.length > 0) onAdd(urls);
+        if (urls.length > 0) addRef.current(urls);
         if (urls.length < results.length) setHasError(true);
     };
 
@@ -62,7 +75,9 @@ const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
             <ul className={styles.list}>
                 {images.map((url, index) => (
                     <li key={`${index}:${url}`} className={styles.photo}>
-                        <img src={url} alt="" />
+                        <button type="button" className={styles.zoom} aria-label={t("steps.photo") + " " + (index + 1)} onClick={() => setOpen(index)}>
+                            <img src={url} alt="" />
+                        </button>
                         <button
                             type="button"
                             className={styles.remove}
@@ -80,19 +95,21 @@ const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
                     </li>
                 ))}
 
-                <li>
+                {images.length + uploading < MAX_IMAGES && <li>
                     <label
                         className={clsx(styles.add, isEmpty && styles.chip, isDragging && styles.dragging)}
                         onDragOver={handleDragOver}
                         onDragLeave={() => setIsDragging(false)}
                         onDrop={handleDrop}
                     >
-                        <input type="file" accept="image/*" multiple className={styles.file} onChange={handleFiles} />
-                        <ImageIcon aria-hidden />
-                        {t("steps.photo")}
+                        <input type="file" aria-label={t("steps.photo")} accept="image/*" multiple className={styles.file} onChange={handleFiles} />
+                        {isEmpty ? <><ImageIcon aria-hidden />{t("steps.photo")}</> : <span aria-hidden>＋</span>}
                     </label>
-                </li>
+                </li>}
             </ul>
+            {open !== null && <MediaLightbox isOpen media={images.map(url => ({ type: "image", url }))}
+                index={open} onClose={() => setOpen(null)} onChange={setOpen} />}
+            {overLimit && <p role="alert" className={styles.error}>{t("editor.photoLimit")}</p>}
 
             {hasError && <p className={styles.error}>{t("common:imageInput.uploadFailed")}</p>}
         </div>

@@ -1,28 +1,99 @@
 @use "@/shared/styles/states";
 
-// Название крупно, шрифтом заголовков
-.title {
-    --field-font: var(--font-weight-bold) var(--font-size-xl) / var(--font-line-xl) var(--font-family-header);
+.field {
+    display: grid;
+    gap: 7px;
+    font: 600 14px / 19px var(--font-family-ui);
+
+    input, textarea {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-app-bg);
+        color: var(--tg-text);
+        font: var(--font-ui-md);
+        transition: border-color var(--transition-base), box-shadow var(--transition-base);
+
+        @include states.hover { border-color: var(--color-text-muted); }
+
+        &:focus {
+            border-color: var(--color-active);
+            outline: none;
+            box-shadow: var(--interaction-ring);
+        }
+    }
+
+    textarea {
+        min-height: 84px;
+        field-sizing: content;
+        resize: vertical;
+    }
+    [role="alert"] { color: var(--color-error); }
 }
 
-// Описание курсивом, основным шрифтом
-.description {
-    --field-font: italic var(--font-md);
+.time {
+    position: relative;
+    input { padding-right: 52px; }
+
+    span {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+    }
 }
 
 // Порции и время в одну строку
 .numbers {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--space-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
 }
 
-// Подпись над списком, как заголовки разделов в шторке фильтров
-.label {
-    margin-top: var(--space-2);
-    color: var(--tg-hint);
-    font: var(--font-ui-sm);
-    font-weight: var(--font-weight-bold);
+.picker {
+    border-top: 1px solid var(--color-border);
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        font: var(--font-ui-sm);
+        font-weight: 600;
+        cursor: pointer;
+        transition: color var(--transition-base);
+
+        @include states.hover { color: var(--color-active); }
+        &::-webkit-details-marker { display: none; }
+    }
+
+    span {
+        margin-left: auto;
+        overflow: hidden;
+        color: var(--color-text-muted);
+        font-weight: 400;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    svg {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        transition: transform var(--transition-base);
+    }
+    &[open] summary { margin-bottom: var(--space-3); }
+
+    summary span svg {
+        width: 24px;
+        height: 20px;
+        margin-right: 6px;
+        vertical-align: middle;
+    }
+    &[open] summary > svg { transform: rotate(180deg); }
 }
 
 // КБЖУ отделено линией: строка с подписью нажимается целиком, плитки под ней

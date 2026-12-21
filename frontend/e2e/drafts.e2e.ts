@@ -24,14 +24,14 @@ test("Сетка черновиков зависит от ширины спис�
             await expect.poll(() => cards.evaluateAll(items => {
                 const boxes = items.map(item => item.getBoundingClientRect());
                 return new Set(boxes.map(box => box.x)).size;
-            })).toBe(columns);
+            })).toBe(url === "/add" && width >= 768 ? 1 : columns);
             const widths = await cards.evaluateAll(items => items.map(item => item.clientWidth));
             expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
         }
     }
 });
 
-test("На маленьком телефоне видны три черновика и ссылка на полный список", async ({ page }) => {
+test("На маленьком телефоне можно прокрутить до последнего черновика и открыть полный список", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const titles = ["Курица по-китайски в кисло-сладком соусе", "Том ям", "Булочки с корицей", "Рамен"];
     const drafts = titles.map((title, i) => ({
@@ -45,6 +45,7 @@ test("На маленьком телефоне видны три чернови�
     await expect(rows.nth(0)).toContainText("По ссылке");
     await expect(rows.nth(1)).toContainText("Вручную");
     await expect(rows.nth(2)).toContainText("По фото");
+    await page.locator("main").evaluate(el => { el.scrollTop = el.scrollHeight; });
     const bottom = await rows.last().evaluate(row => row.getBoundingClientRect().bottom);
     const plus = await page.locator('[data-onboarding="add"]').evaluate(el => el.getBoundingClientRect().top);
     expect(bottom).toBeLessThan(plus);
@@ -84,11 +85,16 @@ test("Меню черновика позволяет продолжить, от�
     expect(attempts).toBe(2);
 });
 
-test("Оба способа добавления ведут на прежние страницы", async ({ page }) => {
+test("Ручное создание открывает редактор, импорт доступен прямо на старте", async ({ page }) => {
     await page.goto("/add");
     await page.getByRole("button", { name: /Создать вручную/ }).tap();
     await expect(page).toHaveURL(/\/add\/form$/);
     await page.goto("/add");
-    await page.getByRole("button", { name: /По ссылке или фото/ }).tap();
-    await expect(page).toHaveURL(/\/add\/import$/);
+    const link = page.getByLabel("Ссылка на рецепт");
+    await link.fill("https://example.com/soup");
+    await page.getByRole("button", { name: "По фото" }).tap();
+    await expect(link).toBeHidden();
+    await page.getByRole("button", { name: "По ссылке" }).tap();
+    await expect(link).toHaveValue("https://example.com/soup");
+    await expect(page).toHaveURL(/\/add$/);
 });

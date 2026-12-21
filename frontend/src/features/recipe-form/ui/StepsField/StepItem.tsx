@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import ArrowIcon from "@/shared/assets/icons/icon-back.svg?react";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
-import GripIcon from "@/shared/assets/icons/icon-grip.svg?react";
 import MoreIcon from "@/shared/assets/icons/icon-more.svg?react";
 import { Dropdown, type DropdownItem } from "@/shared/ui/Dropdown";
 import { TextareaController } from "@/shared/ui/Input";
@@ -27,7 +26,6 @@ interface StepItemProps {
     onRemove: (step: HTMLElement) => void;
 }
 
-// Шаг карточкой: «Шаг N» печатью на рамке, ⋯ с меню «Выше / Ниже / Удалить», текст, под ним фото.
 // За печать шаг перетаскивают, с клавиатуры двигают стрелками вверх и вниз
 const StepItem = ({ index, count, reorder, onUpload, onRemove }: StepItemProps) => {
     const { t } = useTranslation("recipeForm");
@@ -81,8 +79,7 @@ const StepItem = ({ index, count, reorder, onUpload, onRemove }: StepItemProps) 
                 onPointerDown={(event) => dragControls.start(event)}
                 onKeyDown={handleSealKeyDown}
             >
-                <GripIcon aria-hidden />
-                {t("steps.item", { number })}
+                {number}
             </button>
             <Dropdown
                 trigger={

@@ -1,11 +1,18 @@
-import { type KeyboardEvent, useRef } from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import { Reorder, useDragControls } from "motion/react";
+import { type KeyboardEvent, useRef, useState } from "react";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { useFormatQuantity } from "@/entities/recipe";
+import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
+import EditIcon from "@/shared/assets/icons/icon-edit.svg?react";
+import GripIcon from "@/shared/assets/icons/icon-grip.svg?react";
 import { IconButton } from "@/shared/ui/Buttons";
 import { Input } from "@/shared/ui/Input";
 
+import { getArrowMove } from "../../model/reorder";
 import type { RecipeFormValues } from "../../model/schema";
+import type { ReorderItem } from "../../model/useReorderList";
 import AmountInput from "../AmountInput/AmountInput";
 import UnitSelect from "../UnitSelect/UnitSelect";
 
@@ -15,57 +22,104 @@ interface IngredientRowProps {
     groupIndex: number;
     index: number;
     onRemove: (row: HTMLElement) => void;
-    onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => void;
+    count: number;
+    reorder: ReorderItem;
+    onDone: () => void;
 }
 
-// Строка ингредиента: название, количество, единица и крестик
 const IngredientRow = (props: IngredientRowProps) => {
-    const { groupIndex, index, onRemove, onKeyDown } = props;
-    const { t } = useTranslation("recipeForm");
-    const { control, register, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { groupIndex, index, onRemove, onDone, count, reorder } = props;
+    const { t } = useTranslation(["recipeForm", "common"]);
+    const { control, register, setFocus, formState: { errors } } = useFormContext<RecipeFormValues>();
     const rowRef = useRef<HTMLLIElement>(null);
     const name = `ingredients.${groupIndex}.items.${index}` as const;
 
+    const item = useWatch({ control, name });
+    const format = useFormatQuantity();
+    const drag = useDragControls();
+    const [editing, setEditing] = useState(() => !item.name.trim());
+    const invalid = errors.ingredients?.[groupIndex]?.items?.[index];
+    const done = () => {
+        if (!item.name.trim() || (item.amount !== null && item.amount <= 0)) return;
+        setEditing(false);
+        onDone();
+    };
+    const onKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
+        if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || event.defaultPrevented) return;
+        event.preventDefault();
+        const [first, amount] = event.currentTarget.querySelectorAll("input");
+        if (event.target === first) amount.focus();
+        else done();
+    };
+
     return (
-        <li ref={rowRef} className={styles.row} onKeyDown={onKeyDown}>
-            <Input
-                variant="line"
-                hideLabel
-                register={register(`${name}.name`)}
-                label={t("ingredients.name")}
-                error={errors.ingredients?.[groupIndex]?.items?.[index]?.name?.message}
-                className={styles.name}
-            />
-            <Controller
-                control={control}
-                name={`${name}.amount`}
-                render={({ field: amount, fieldState }) => (
-                    <AmountInput
-                        value={amount.value}
-                        onChange={amount.onChange}
-                        onBlur={amount.onBlur}
-                        label={t("ingredients.amount")}
-                        className={styles.amount}
-                        error={fieldState.error?.message}
+        <Reorder.Item ref={rowRef} as="li" {...reorder.props} dragControls={drag} onKeyDown={onKeyDown}>
+            {!editing && !invalid && item.name.trim() ? (
+                <div className={styles.summary}>
+                    <button type="button" className={styles.handle} aria-label={item.name} aria-keyshortcuts="ArrowUp ArrowDown"
+                        onPointerDown={event => drag.start(event)}
+                        onKeyDown={event => {
+                            const to = getArrowMove(event.key, index, count);
+                            if (to === undefined) return;
+                            event.preventDefault();
+                            const handle = event.currentTarget;
+                            reorder.move(to);
+                            requestAnimationFrame(() => handle.focus());
+                        }}>
+                        <GripIcon />
+                    </button>
+                    <button type="button" className={styles.edit} aria-label={t("common:edit") + " " + item.name}
+                        onClick={() => {
+                            setEditing(true);
+                            requestAnimationFrame(() => setFocus(`${name}.name`));
+                        }}>
+                        <strong>{item.name}</strong><span>{format(item)}</span><EditIcon />
+                    </button>
+                </div>
+            ) : (
+                <div className={styles.row}>
+                    <Input
+                        variant="line"
+                        hideLabel
+                        register={register(`${name}.name`)}
+                        label={t("ingredients.name")}
+                        error={errors.ingredients?.[groupIndex]?.items?.[index]?.name?.message}
+                        className={styles.name}
                     />
-                )}
-            />
-            <Controller
-                control={control}
-                name={`${name}.unit`}
-                render={({ field: unit }) => (
-                    <UnitSelect value={unit.value} onChange={unit.onChange} className={styles.unit} />
-                )}
-            />
-            <IconButton
-                icon="close"
-                variant="empty"
-                type="button"
-                className={styles.remove}
-                aria-label={t("ingredients.remove")}
-                onClick={() => rowRef.current && onRemove(rowRef.current)}
-            />
-        </li>
+                    <Controller
+                        control={control}
+                        name={`${name}.amount`}
+                        render={({ field: amount, fieldState }) => (
+                            <AmountInput
+                                value={amount.value}
+                                onChange={amount.onChange}
+                                onBlur={amount.onBlur}
+                                label={t("ingredients.amount")}
+                                className={styles.amount}
+                                error={fieldState.error?.message}
+                            />
+                        )}
+                    />
+                    <Controller
+                        control={control}
+                        name={`${name}.unit`}
+                        render={({ field: unit }) => (
+                            <UnitSelect value={unit.value} onChange={unit.onChange} className={styles.unit} />
+                        )}
+                    />
+                    <button type="button" className={styles.done} disabled={!item.name.trim() || (item.amount !== null && item.amount <= 0)}
+                        aria-label={t("ingredients.add") + " · " + t("common:save")} onClick={done}><CheckIcon /></button>
+                    <IconButton
+                        icon="close"
+                        variant="empty"
+                        type="button"
+                        className={styles.remove}
+                        aria-label={t("ingredients.remove")}
+                        onClick={() => rowRef.current && onRemove(rowRef.current)}
+                    />
+                </div>
+            )}
+        </Reorder.Item>
     );
 };
 

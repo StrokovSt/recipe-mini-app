@@ -2,72 +2,64 @@
 @use "@/shared/styles/tap-area";
 @use "../compact";
 
-// Сверху место под печать первого шага, между шагами под печать следующего
 .list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    margin-top: var(--space-2);
+    gap: 6px;
 }
 
-// Шаг в рамке: «Шаг N» и ⋯ сидят на верхней рамке, текст на всю ширину, под ним фото
 .step {
+    --size-step-photo-width: clamp(52px, 9vw, 66px);
+    --size-step-photo-height: var(--size-step-photo-width);
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    gap: 2px;
+    padding: 0 0 6px 36px;
+    border-bottom: 1px solid var(--color-border);
     transition: box-shadow var(--transition-base);
 
     // Шаг тянут: он приподнят над остальными
     &.dragging {
+        background: var(--color-app-bg);
         box-shadow: var(--shadow-md);
     }
 
-    // Рамка карточки заменяет линию под полем, линия видна только в фокусе и при ошибке.
-    // Фон в фокусе выходит за текст шире, чем у мелких полей
     .text {
         --color-border-field: transparent;
-        --field-font: var(--font-md);
+        --field-font: 500 14px / 20px var(--font-family-ui);
         --field-focus-bleed: var(--space-2);
+        width: calc(100% - 40px);
+        textarea { padding-bottom: 4px; }
     }
 }
 
-// «⋮⋮ Шаг N» печатью на рамке, как номера секций; фон карточки перекрывает рамку под ней.
 // За печать шаг перетаскивают: прокрутка страницы на ней выключена, чтобы тянуть пальцем
 .seal {
     @include tap-area.tap-area;
 
     position: absolute;
-    top: calc(var(--size-seal-sm) / -2);
-    left: var(--space-4);
-    display: flex;
-    align-items: center;
-    gap: calc(var(--space-1) / 2);
-    height: var(--size-seal-sm);
-    padding: 0 var(--space-2) 0 var(--space-1);
+    top: 5px;
+    left: 0;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
     border: 1px solid var(--color-active);
+    border-radius: 5px;
     outline: none;
     background: var(--color-surface);
     color: var(--color-active);
     font: var(--font-header-sm);
-    font-style: italic;
     font-weight: var(--font-weight-bold);
     cursor: grab;
+    transition: var(--transition-base);
+    transform: rotate(-3deg);
+    place-items: center;
     touch-action: none;
     user-select: none;
-    transition: var(--transition-base);
     transition-property: box-shadow, background-color;
-    transform: rotate(-3deg);
 
-    svg {
-        flex-shrink: 0;
-        width: var(--size-row-icon);
-        height: var(--size-row-icon);
-    }
 
     @include states.hover {
         background: var(--color-active-bg);
@@ -88,10 +80,10 @@
     @include tap-area.tap-area;
 
     position: absolute;
-    top: calc(var(--size-seal-menu-height) / -2);
-    right: var(--space-4);
+    top: 4px;
+    right: 0;
     display: grid;
-    width: var(--size-seal-menu-width);
+    width: 34px;
     height: var(--size-seal-menu-height);
     padding: 0;
     border: 1px solid var(--color-border-strong);
@@ -132,14 +124,13 @@
     transform: rotate(-90deg);
 }
 
-// «+ Шаг» пунктиром на всю ширину, как место под следующий шаг
 .add {
     justify-content: center;
     width: 100%;
-    height: var(--size-line-field-height);
-    border-style: dashed;
-    border-color: var(--color-border-field);
+    height: 40px;
+    border: none;
     border-radius: var(--radius-md);
+    background: none;
 }
 
 .error {

@@ -43,6 +43,33 @@
     }
 }
 
+.preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+
+    @media (width >= 768px) { grid-template-columns: minmax(0, 1fr); }
+    gap: 10px;
+
+    .heading {
+        &::after { background: none; }
+
+        h2 {
+            color: var(--color-text);
+            font: 700 19px/26px var(--font-family-header);
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        span {
+            padding: 2px 8px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            background: var(--color-surface);
+            font: var(--font-ui-sm);
+        }
+    }
+}
+
 .list {
     @include card-grid.grid;
 }

@@ -1,4 +1,5 @@
-import { type KeyboardEvent, useRef, useState } from "react";
+import { Reorder } from "motion/react";
+import { useRef, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +10,7 @@ import { collapseAndRemove, insertAndExpand } from "@/shared/lib/animations";
 import { AddButton } from "@/shared/ui/Buttons";
 
 import { EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues } from "../../model/schema";
+import { useReorderList } from "../../model/useReorderList";
 import { useUndoToast } from "../../model/useUndoToast";
 import PasteSheet from "../PasteSheet/PasteSheet";
 import IngredientRow from "./IngredientRow";
@@ -17,19 +19,21 @@ import styles from "./IngredientsField.module.scss";
 
 interface GroupItemsProps {
     groupIndex: number;
+    onGroup: () => void;
 }
 
 // Строки ингредиентов группы с «+ Ингредиент» и «Вставить списком» под ними
-const GroupItems = ({ groupIndex }: GroupItemsProps) => {
+const GroupItems = ({ groupIndex, onGroup }: GroupItemsProps) => {
     const { t } = useTranslation("recipeForm");
-    const { control, setFocus, getValues } = useFormContext<RecipeFormValues>();
-    const { fields, append, insert, update, remove, replace } = useFieldArray({
+    const { control, getValues } = useFormContext<RecipeFormValues>();
+    const { fields, move, append, insert, update, remove, replace } = useFieldArray({
         control,
         name: `ingredients.${groupIndex}.items`,
     });
     const showUndo = useUndoToast();
     const [isPasteOpen, setIsPasteOpen] = useState(false);
     const listRef = useRef<HTMLUListElement>(null);
+    const { groupProps, getItem } = useReorderList(fields, move, listRef);
 
     // Строка плавно схлопывается и удаляется, непустую можно вернуть из уведомления.
     // Единственная строка группы не пропадает, а очищается
@@ -59,40 +63,30 @@ const GroupItems = ({ groupIndex }: GroupItemsProps) => {
     // Вставленный список встаёт в конец группы, пустые строки группы он заменяет
     const addPasted = (items: Ingredient[]) => {
         const rows = getValues(`ingredients.${groupIndex}.items`);
-        replace([...rows.filter((row) => !isEmptyIngredient(row)), ...items]);
+        replace([...rows.filter((row) => !isEmptyIngredient(row)), ...items, EMPTY_INGREDIENT]);
     };
 
-    // Enter не отправляет форму, а ведёт дальше: из названия в количество, из количества в название следующей строки.
-    // В последней строке добавляет новую, фокус в неё ставит сам append
-    const handleRowKeyDown = (event: KeyboardEvent<HTMLLIElement>, index: number) => {
-        if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return;
-        event.preventDefault();
-
-        const [name, amount] = event.currentTarget.querySelectorAll("input");
-        if (event.target === name) {
-            amount.focus();
-        } else if (index < fields.length - 1) {
-            setFocus(`ingredients.${groupIndex}.items.${index + 1}.name`);
-        } else {
-            append(EMPTY_INGREDIENT);
-        }
-    };
-
+    const hasBlank = fields.some(isEmptyIngredient);
     return (
         <>
-            <ul ref={listRef} className={styles.list}>
+            <Reorder.Group as="ul" {...groupProps} ref={listRef}>
                 {fields.map((field, index) => (
                     <IngredientRow
                         key={field.id}
                         groupIndex={groupIndex}
                         index={index}
                         onRemove={removeRow}
-                        onKeyDown={(event) => handleRowKeyDown(event, index)}
+                        reorder={getItem(field, index)}
+                        count={fields.length}
+                        onDone={() => {
+                            if (index === fields.length - 1) append(EMPTY_INGREDIENT);
+                        }}
                     />
                 ))}
-            </ul>
+            </Reorder.Group>
             <div className={styles.actions}>
-                <AddButton label={t("ingredients.add")} onClick={() => append(EMPTY_INGREDIENT)} />
+                <AddButton label={t("ingredients.addGroup")} onClick={onGroup} />
+                {!hasBlank && <AddButton label={t("ingredients.add")} onClick={() => append(EMPTY_INGREDIENT)} />}
                 <button type="button" className={styles.paste} onClick={() => setIsPasteOpen(true)}>
                     <FormIcon aria-hidden />
                     {t("ingredients.paste")}

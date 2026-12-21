@@ -3,7 +3,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { collapseAndRemove, insertAndExpand } from "@/shared/lib/animations";
-import { AddButton, IconButton } from "@/shared/ui/Buttons";
+import { IconButton } from "@/shared/ui/Buttons";
 import { Input } from "@/shared/ui/Input";
 
 import { EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues } from "../../model/schema";
@@ -46,7 +46,7 @@ const IngredientsField = () => {
             <div ref={listRef} className={styles.groups}>
                 {groups.map((group, groupIndex) => (
                     <div key={group.id} className={styles.group}>
-                        <div className={styles.groupHeader}>
+                        {(groups.length > 1 || group.title) && <div className={styles.groupHeader}>
                             {/* Enter в названии группы ведёт к первому ингредиенту, а не отправляет форму */}
                             <Input
                                 variant="line"
@@ -70,16 +70,11 @@ const IngredientsField = () => {
                                     onClick={() => removeGroup(groupIndex)}
                                 />
                             )}
-                        </div>
-                        <GroupItems groupIndex={groupIndex} />
+                        </div>}
+                        <GroupItems groupIndex={groupIndex} onGroup={() => append({ title: null, items: [EMPTY_INGREDIENT] })} />
                     </div>
                 ))}
             </div>
-
-            <AddButton
-                label={t("ingredients.addGroup")}
-                onClick={() => append({ title: null, items: [EMPTY_INGREDIENT] })}
-            />
 
             {errors.ingredients?.message && <p className={styles.error} role="alert">{errors.ingredients.message}</p>}
         </>

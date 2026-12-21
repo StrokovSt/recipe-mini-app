@@ -1,4 +1,6 @@
-@use "@/shared/styles/footer-action";
+@use "@/shared/styles/card";
+@use "@/shared/styles/paper";
+@use "@/shared/styles/states";
 @use "@/shared/styles/media";
 
 .header {
@@ -33,66 +35,362 @@
     }
 }
 
-.form {
+.layout {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    font: var(--font-ui-md);
+    overflow-wrap: anywhere;
+
+    &[hidden], [hidden] { display: none; }
+
+    small {
+        display: block;
+        color: var(--color-text-muted);
+        font: var(--font-ui-sm);
+    }
+
+    @include media.tablet {
+        grid-template-columns: minmax(258px, 36fr) minmax(0, 64fr);
+    }
+
+    @include media.desktop { gap: var(--space-5); }
+}
+
+.aside, .body, .sections, .fields {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-3);
+    min-width: 0;
 }
 
-// Телефон и планшет: обёрток нет, секции идут столбиком, как раньше
-.aside,
-.main {
-    display: contents;
+.aside {
+    @include media.tablet {
+        position: sticky;
+        top: 0;
+    }
+
+    @include media.desktop { gap: var(--space-5); }
 }
 
-// Компьютер: две колонки, как у страницы рецепта. Слева обложка и основное, справа ингредиенты и шаги
-@include media.desktop {
-    .form {
-        display: grid;
-        align-items: start;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+.compact {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.body {
+    @include media.tablet { gap: var(--space-4); }
+}
+
+.back, .textAction, .mediaActions button, .identity button, .navigation button, .source, .sections button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 38px;
+    padding: var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-active);
+    font: 600 14px/19px var(--font-family-ui);
+    cursor: pointer;
+    transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base), box-shadow var(--transition-base);
+
+    > svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        color: var(--color-active);
     }
 
-    .aside,
-    .main {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-6);
-        min-width: 0;
+    &:focus-visible {
+        outline: 2px solid var(--color-active);
+        outline-offset: 2px;
+    }
+
+    @include states.hover {
+        border-color: color-mix(in srgb, var(--color-active) 52%, transparent);
+        background-color: var(--color-hover-bg);
+        box-shadow: var(--interaction-ring);
     }
 }
 
-// Кнопка сохранения на всю плашку футера
-.footer {
-    .submit {
-        @include footer-action.footer-action;
-    }
+.mediaCard, .source, .sections button, .save {
+    @include card.card;
+    @include paper.texture;
+}
 
-    // Подпись автосохранения висит над плашкой, в отступе футера: высота плашки не меняется.
-    // Под ней прокручивается форма, поэтому у подписи своя подложка
-    .draftStatus {
-        position: absolute;
-        right: 0;
-        bottom: 100%;
-        left: 0;
-        width: fit-content;
-        margin: 0 auto var(--space-1);
-        padding: 0 var(--space-2);
-        border-radius: var(--radius-lg);
-        background: var(--color-surface);
+.mediaCard {
+    padding: 0;
+    overflow: hidden;
+    > button { border-radius: 0; }
+}
+
+.identity, .mediaActions, .save {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+
+    @include media.desktop { padding: var(--space-4); }
+}
+
+.identity {
+    padding-bottom: 0;
+
+    > svg {
+        flex: none;
+        width: 52px;
+        height: 60px;
+    }
+    h3 { font: 700 18px/24px var(--font-family-header); }
+
+    label {
+        flex: 1;
+        font: 600 13px/18px var(--font-family-ui);
+
+        input {
+            width: 100%;
+            margin-top: var(--space-1);
+            padding: 11px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-app-bg);
+            color: var(--tg-text);
+            font: var(--font-ui-md);
+            &:focus { outline: 1px solid var(--color-active); }
+        }
+    }
+    button { margin-left: auto; }
+
+    &.landscape {
+        min-height: clamp(96px, 9vw, 140px);
+        padding-bottom: var(--space-3);
+        background: linear-gradient(105deg, color-mix(in srgb, var(--color-surface) 65%, transparent), transparent), var(--app-image) center 70% / cover;
+    }
+}
+
+.mediaActions {
+    align-items: stretch;
+
+    @include media.tablet { padding-inline: 8px; }
+
+    button {
+        flex: 1 1 0;
+        gap: 5px;
+        min-height: 44px;
+        background-color: var(--color-app-bg);
+        color: var(--tg-text);
+        font-size: 13px;
+        padding-inline: 3px;
+        border-color: var(--color-border);
+    }
+}
+
+.source {
+    padding: var(--space-3);
+    text-decoration: none;
+
+    span {
+        margin-right: auto;
+        overflow: hidden;
         color: var(--color-text-muted);
-        font: var(--font-ui-xs);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+.sections {
+    gap: var(--space-2);
+
+    button {
+        justify-content: start;
+        gap: var(--space-3);
+        min-height: 70px;
+        padding: var(--space-3);
+        color: var(--tg-text);
+        text-align: left;
+
+        img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+        strong { font: 700 17px/23px var(--font-family-header); }
+
+        > svg {
+            margin-left: auto;
+            color: var(--color-text-muted);
+            transform: rotate(-90deg);
+        }
+
+        &[aria-current] {
+            border-color: color-mix(in srgb, var(--color-active) 65%, var(--color-border));
+            background-color: color-mix(in srgb, var(--color-active) 13%, var(--color-surface));
+            color: var(--color-active);
+        }
+
+        @include media.desktop {
+            gap: var(--space-4);
+            min-height: 84px;
+            padding: var(--space-4);
+
+            img {
+                width: 48px;
+                height: 48px;
+            }
+            strong { font-size: 19px; }
+        }
+    }
+}
+
+.tabs {
+    @include card.card;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.18fr;
+    gap: 2px;
+    padding: 4px;
+
+    button {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+        min-height: 56px;
+        padding: 4px 0;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        box-shadow: none;
         text-align: center;
 
-        // Планшет и компьютер: подпись в полосе шапки слева от кнопки
-        @include media.tablet {
-            position: static;
-            margin: 0;
-            background: none;
+        img {
+            width: 27px;
+            height: 24px;
+        }
+        strong { font: 600 clamp(10px, 3vw, 14px) / 16px var(--font-family-ui); }
+
+        b {
+            position: absolute;
+            top: 2px;
+            right: 5px;
+        }
+    }
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+
+    button {
+        padding-inline: 4px;
+        font-size: clamp(12px, 3.4vw, 14px);
+
+        &:nth-child(2) {
+            padding-inline: var(--space-2);
+            border-color: var(--color-border);
+            background-color: var(--color-active-bg);
+        }
+    }
+    small { max-width: 60%; }
+}
+
+.save {
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-3);
+    color: var(--color-text-muted);
+    font: var(--font-ui-xs);
+
+    @include media.tablet {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+
+    button {
+        width: auto;
+        max-width: 67%;
+        height: auto;
+        min-height: 44px;
+        padding: 8px 13px;
+        border-radius: var(--radius-md);
+        white-space: normal;
+
+        &:disabled {
+            background: var(--color-category-bg);
+            opacity: 1;
+            color: var(--color-text-muted);
+            border-color: transparent;
+        }
+    }
+}
+
+@media (width < 768px) {
+    main:has(.compact, .info) {
+        margin-bottom: calc(80px + env(safe-area-inset-bottom));
+        padding-bottom: var(--space-4);
+    }
+    .layout { gap: 10px; }
+
+    .body .navigation {
+        margin-top: 0;
+        padding-top: var(--space-2);
+    }
+
+    .save {
+        padding: var(--space-2);
+
+        button {
+            padding-inline: 10px;
+            font-size: 13px;
         }
     }
 
-    .draftError {
-        color: var(--color-error);
+    .fields :is(input, textarea, button) { scroll-margin-block: 90px; }
+}
+
+.saved { color: var(--color-success); }
+.error { color: var(--color-error); }
+
+.info {
+    padding: var(--space-4);
+    h2 { font: var(--font-header-md); }
+
+    p {
+        margin: var(--space-3) 0;
+        white-space: pre-wrap;
+    }
+    button { margin: var(--space-2) 0 0 auto; }
+}
+
+.product {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    strong { flex: none; }
+}
+
+.step {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: var(--space-2);
+    b { color: var(--color-active); }
+    p { white-space: pre-wrap; }
+
+    div {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 2;
+        gap: var(--space-2);
     }
 }

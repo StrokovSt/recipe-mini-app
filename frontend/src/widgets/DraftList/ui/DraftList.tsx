@@ -18,7 +18,8 @@ import styles from "./DraftList.module.scss";
 interface DraftListProps {
     drafts: DraftSummary[];
     // В превью передаём число всех черновиков. На отдельной странице список уже полный.
-    total?: number;
+    // null — количество недоступно, например при ошибке загрузки.
+    total?: number | null;
     // Строки над черновиками, например рецепты, которые ещё распознаются
     children?: ReactNode;
 }
@@ -31,21 +32,22 @@ export function DraftPageHeader({ title, hint }: { title: string; hint: string }
     );
 }
 
-function DraftListHeading({ total, visible }: { total?: number; visible: number }) {
+function DraftListHeading({ total }: { total?: number | null }) {
     const { t } = useTranslation(["recipeForm", "common", "sections"]);
     const mode = useLayoutMode();
     const goBack = useGoBack(AppRoute.AddRecipe);
 
-    if (total == null && (mode === "desktop" || mode === "wide")) return null;
+    if (total === undefined && (mode === "desktop" || mode === "wide")) return null;
 
     return (
         <div className={styles.heading}>
-            <h2>{total == null ? t("drafts.byDate") : t("drafts.title")}</h2>
-            {total == null ? (
+            <h2>{total === undefined ? t("drafts.byDate") : t("drafts.title")}</h2>
+            {total != null && <span>{total}</span>}
+            {total === undefined ? (
                 mode === "phone" && <button type="button" onClick={goBack}>← {t("common:back")}</button>
-            ) : total > visible && (
+            ) : total != null && total > 0 && (
                 <Link to={AppRoute.Drafts} aria-label={t("drafts.all", { count: total })}>
-                    {t("sections:all")} ({total}) →
+                    {t("sections:all")} →
                 </Link>
             )}
         </div>
@@ -76,8 +78,8 @@ export const DraftList = ({ drafts, children, total }: DraftListProps) => {
 
     return (
         <>
-            <div className={styles.list}>
-                <DraftListHeading total={total} visible={drafts.length} />
+            <div className={total === undefined ? styles.list : styles.preview}>
+                <DraftListHeading total={total} />
                 {children}
                 {drafts.map((draft) => (
                     <DraftItem key={draft.id} draft={draft} to={buildRoute.draft(draft.id)} onDelete={askDelete} />

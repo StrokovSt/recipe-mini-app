@@ -4,7 +4,9 @@ import { Navigate, useLocation, useParams } from "react-router-dom";
 import { AppRoute } from "@/app/router";
 import { useDraft } from "@/entities/draft";
 import { parsedToFormValues, type RecipeDraftData, type RecipeDraftState, RecipeForm } from "@/features/recipe-form";
+import { ApiError } from "@/shared/api";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { LoadErrorMessage } from "@/shared/ui/Message";
 import { BookPage } from "@/widgets/BookPage";
 
 // Форма нового рецепта: пустая, открытый черновик или распознанное ИИ, если черновик создать не удалось.
@@ -12,20 +14,30 @@ import { BookPage } from "@/widgets/BookPage";
 const CreateRecipePage = () => {
     const { t } = useTranslation("recipeForm");
     const { id } = useParams<{ id: string }>();
-    const { parsed, isImported } = (useLocation().state as RecipeDraftState | null) ?? {};
-    const { data: draft, isLoading, isError } = useDraft<RecipeDraftData>(id);
+    const { parsed, isImported, sourceImage } = (useLocation().state as RecipeDraftState | null) ?? {};
+    const { data: draft, isLoading, error, refetch } = useDraft<RecipeDraftData>(id);
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
     useLoader(!!id && isLoading, PAGE_LOADER);
 
     if (id && isLoading) return null;
-    // Черновик удалили или он чужой: возвращаемся к выбору способа
-    if (id && (isError || !draft)) return <Navigate to={AppRoute.AddRecipe} replace />;
+    if (id && !draft) {
+        if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
+            return <Navigate to={AppRoute.AddRecipe} replace />;
+        }
+        return (
+            <BookPage>
+                <LoadErrorMessage error={error} onRetry={() => refetch()} />
+            </BookPage>
+        );
+    }
 
     const isAi = draft ? draft.origin === "ai" : !!parsed;
 
     return (
         <BookPage width="wide">
             <RecipeForm
+                key={id ?? "new"}
+                sourceImage={sourceImage}
                 title={t("form.newTitle")}
                 subtitle={isAi ? t("form.aiSubtitle") : t("form.newSubtitle")}
                 defaultValues={draft ? draft.data.values : parsed && parsedToFormValues(parsed)}
