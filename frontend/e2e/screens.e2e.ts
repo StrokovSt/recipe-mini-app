@@ -23,7 +23,7 @@ const SCREENS = [
 ] as const;
 
 // Длинные экраны снимаем ещё раз, прокрутив вниз
-const LONG_SCREENS = new Set(["home", "recipe", "form", "edit"]);
+const LONG_SCREENS = new Set(["home", "recipe"]);
 
 const THEMES = ["light", "dark"] as const;
 
@@ -57,7 +57,14 @@ for (const theme of THEMES) {
         for (const [name, url] of SCREENS) {
             test(name, async ({ page }) => {
                 await open(page, url, theme);
+                if (name === "import") await page.getByRole("button", { name: "По фото" }).click();
                 await expect(page).toHaveScreenshot(`${theme}-${name}.png`);
+
+                if (name === "form" || name === "edit") {
+                    const section = name === "form" ? "Основное" : "Ингредиенты";
+                    await page.getByRole("button", { name: section, exact: true }).click();
+                    await expect(page).toHaveScreenshot(`${theme}-${name}-section.png`);
+                }
 
                 if (LONG_SCREENS.has(name)) {
                     await scrollDown(page);
@@ -102,8 +109,8 @@ for (const theme of THEMES) {
 
         test("steps tab", async ({ page }) => {
             await open(page, "/edit/r0", theme);
-            await page.getByRole("radio", { name: "Приготовление" }).click();
-            await page.getByRole("radio", { name: "Приготовление" }).scrollIntoViewIfNeeded();
+            await page.getByRole("button", { name: "Приготовление", exact: true }).click();
+            await expect(page.getByRole("heading", { name: "Приготовление" })).toBeVisible();
             await expect(page).toHaveScreenshot(`${theme}-steps.png`);
         });
 

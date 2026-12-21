@@ -84,9 +84,10 @@ const refreshLists = (queryClient: QueryClient) => {
 
 // Распознавание идёт на сервере: ставим импорт, ждём результат и сразу сохраняем его в черновик.
 // Закрыли вкладку или перезагрузили страницу — импорт остаётся на сервере, его подхватит syncFinishedImports
-async function importRecipe(source: ImportSource, queryClient: QueryClient): Promise<ImportResult> {
+async function importRecipe(source: ImportSource, queryClient: QueryClient, onCreated?: (id: string) => void): Promise<ImportResult> {
     const created = await importApi.create(await toImportDto(source));
     activeImports.add(created.id);
+    onCreated?.(created.id);
     queryClient.invalidateQueries({ queryKey: IMPORT_KEYS.lists() });
 
     try {
@@ -121,7 +122,7 @@ const showDoneToast = (result: ImportResult) =>
 
 // Распознавание не зависит от страницы: с неё можно уйти, рецепт всё равно ляжет в черновики.
 // Пока страница открыта, результат открывает она сама (onSuccess в mutate), ушли — сообщаем уведомлением
-export function useImportRecipe() {
+export function useImportRecipe(onCreated?: (id: string) => void) {
     const queryClient = useQueryClient();
     const isPageOpenRef = useRef(true);
 
@@ -135,7 +136,7 @@ export function useImportRecipe() {
 
     return useMutation({
         mutationKey: IMPORT_KEY,
-        mutationFn: (source: ImportSource) => importRecipe(source, queryClient),
+        mutationFn: (source: ImportSource) => importRecipe(source, queryClient, onCreated),
         onSuccess: (result) => {
             if (!isPageOpenRef.current) showDoneToast(result);
         },

@@ -13,6 +13,48 @@ test.beforeEach(async ({ page }) => {
     await mockApi(page);
 });
 
+test("Рамка поиска в фокусе не зависит от положения курсора", async ({ page }) => {
+    await page.goto("/");
+    const input = page.locator("header input[type=search]");
+    const frame = () => input.evaluate(el => {
+        const style = getComputedStyle(el.parentElement!);
+        return [style.borderColor, style.boxShadow];
+    });
+    await input.click();
+    const focused = await frame();
+    await page.mouse.move(0, 0);
+    expect(await frame()).toEqual(focused);
+    await input.hover();
+    expect(await frame()).toEqual(focused);
+});
+
+test("При сбросе поиска плашка затухает на месте, сохраняя фон", async ({ page }) => {
+    await mockApi(page, { animations: true });
+    await page.goto("/?search=unmatched999");
+    const reset = page.locator("main").getByRole("button", { name: "Все рецепты", exact: true });
+    await expect(reset).toBeVisible();
+    await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
+    await page.evaluate(() => document.fonts.ready);
+    const frames = await reset.evaluate(async button => {
+        const panel = document.querySelector('[data-cat="search"]')!.parentElement!;
+        const snapshot = () => {
+            const { x, y, width, height } = panel.getBoundingClientRect();
+            return [x, y, width, height, getComputedStyle(panel).backgroundColor];
+        };
+        const samples = [snapshot()];
+        if (!(button instanceof HTMLButtonElement)) throw new Error("Expected reset button");
+        button.click();
+        while (panel.isConnected && samples.length < 90) {
+            await new Promise(requestAnimationFrame);
+            if (panel.isConnected) samples.push(snapshot());
+        }
+        return samples;
+    });
+    expect(frames.length).toBeGreaterThan(1);
+    for (const frame of frames) expect(frame).toEqual(frames[0]);
+    await expect(page.locator('[data-cat="search"]')).toHaveCount(0);
+});
+
 async function optionBounds(page: Page) {
     await page.evaluate(() => document.fonts.ready);
     return page.locator('main [role="radiogroup"] [role="radio"]').evaluateAll(buttons =>
@@ -60,10 +102,12 @@ test("У страниц единая шапка и выровненные заг
         first ??= position;
         expect(position, url).toEqual(first);
         if (url === "/add/form" || url === "/edit/r0") {
-            const save = page.locator("[data-page-action] button").last();
+            const save = page.locator('main form button[type="submit"]:visible').last();
             await expect(save).toBeVisible();
-            const filter = await page.locator("header [data-onboarding=filter]").boundingBox();
-            expect((await save.boundingBox())!.x).toBeGreaterThan(filter!.x + filter!.width);
+            const panel = await page.locator("main form section:visible").first().boundingBox();
+            const button = (await save.boundingBox())!;
+            expect(button.x).toBeGreaterThan(panel!.x);
+            expect(button.x + button.width).toBeLessThanOrEqual(panel!.x + panel!.width);
         }
     }
 });

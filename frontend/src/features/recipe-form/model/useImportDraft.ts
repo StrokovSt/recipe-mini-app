@@ -9,14 +9,15 @@ import { useLoader } from "@/shared/ui/GlobalLoader";
 import { getImportRoute, type ImportSource, useImportRecipe } from "./useImportRecipe";
 
 // Обе точки входа открывают один и тот же черновик. С главной можно вернуться к списку.
-export function useImportDraft({ replace = false } = {}) {
+export function useImportDraft({ inline = false } = {}) {
     const { t } = useTranslation(["recipeForm", "common"]);
     const navigate = useNavigate();
     const [urlError, setUrlError] = useState("");
     const [opening, setOpening] = useState(false);
-    const { mutate, isPending, error, reset } = useImportRecipe();
+    const [importId, setImportId] = useState<string>();
+    const { mutate, isPending, error, reset } = useImportRecipe(setImportId);
     const isParsing = isPending || opening;
-    useLoader(isParsing, { label: t("import.loading"), delay: 0, handOff: true, loader: "catMagnifier" });
+    useLoader(isParsing && !inline, { label: t("import.loading"), delay: 0, handOff: true, loader: "catMagnifier" });
 
     const resetErrors = () => {
         setUrlError("");
@@ -31,11 +32,12 @@ export function useImportDraft({ replace = false } = {}) {
             return;
         }
 
+        setImportId(undefined);
         mutate(source, {
             onSuccess(result) {
                 const { to, state } = getImportRoute(result);
                 setOpening(true);
-                navigate(to, { state, replace });
+                navigate(to, { state: "file" in source && state ? { ...state, sourceImage: source.file } : state });
             },
         });
     };
@@ -44,5 +46,5 @@ export function useImportDraft({ replace = false } = {}) {
         ? getErrorMessage(error instanceof ApiError ? error.code : undefined, error.message)
         : null;
 
-    return { startImport, isParsing, urlError, errorMessage, resetErrors };
+    return { startImport, isParsing, urlError, errorMessage, resetErrors, activeId: isParsing ? importId : undefined };
 }

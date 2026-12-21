@@ -1,25 +1,27 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { useDrafts } from "@/entities/draft";
 import { IMPORT_KEYS, importApi, useImports } from "@/entities/import";
 import { useMe } from "@/entities/user";
 import { useImportDraft } from "@/features/recipe-form";
+import ManualIcon from "@/shared/assets/icons/manual.svg?react";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { IconButton, RegularButton } from "@/shared/ui/Buttons";
+import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { preloadLoader } from "@/shared/ui/Spinner";
+import { Spinner } from "@/shared/ui/Spinner";
 import { BookPage } from "@/widgets/BookPage";
 import { DraftList, DraftPageHeader } from "@/widgets/DraftList";
 
 import { ImportingItem } from "./ImportingItem/ImportingItem";
-import ManualIcon from "./OptionCard/manual.svg?react";
+import { ImportPanel } from "./ImportPanel";
 import { OptionCard } from "./OptionCard/OptionCard";
 import RecognizeIcon from "./OptionCard/recognize.svg?react";
 
@@ -39,12 +41,19 @@ const AddRecipePage = () => {
     const phone = mode === "phone";
     const isDesktop = mode === "desktop" || mode === "wide";
     const { data: user } = useMe({ fresh: true });
-    const { data: drafts = [] } = useDrafts();
+    const draftQuery = useDrafts();
+    const drafts = draftQuery.data ?? [];
     const queryClient = useQueryClient();
     // Распознавания на сервере: идут или закончились ошибкой. Готовые сами становятся черновиками (ImportsSync)
-    const { data: imports = [] } = useImports();
-    const importing = imports.filter((item) => item.status !== "done");
-    const { startImport } = useImportDraft();
+    const importQuery = useImports();
+    const imports = importQuery.data ?? [];
+    const sources = [draftQuery, importQuery];
+    const failed = sources.filter(query => !query.data && (query.isError || query.isPaused));
+    const retrying = sources.some(query => query.isFetched && query.isLoading);
+    const showDrafts = drafts.length > 0 || failed.length > 0 || retrying;
+    const [search] = useSearchParams();
+    const importer = useImportDraft({ inline: true });
+    const importing = imports.filter(item => item.status !== "done" && item.id !== importer.activeId);
     const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
 
     const isAiLocked = user?.aiEnabled === false;
@@ -59,19 +68,10 @@ const AddRecipePage = () => {
     };
 
     const retryImport = (id: string, url: string) => {
+        if (isLimitReached || importer.isParsing) return;
+        if (isAiLocked) return setIsAiSheetOpen(true);
         dismissImport(id);
-        startImport({ url });
-    };
-
-    const handleImport = () => {
-        if (isAiLocked) {
-            setIsAiSheetOpen(true);
-            return;
-        }
-
-        // Котик с лупой нужен только при распознавании: подгружаем его, пока пользователь вставляет ссылку
-        preloadLoader("catMagnifier");
-        navigate(AppRoute.ImportRecipe);
+        importer.startImport({ url });
     };
 
     return (
@@ -114,39 +114,51 @@ const AddRecipePage = () => {
                 </p>
             )}
 
-            <div className={styles.options}>
-                <OptionCard
-                    icon={<ManualIcon />}
-                    title={t("choose.manual.title")}
-                    description={t("choose.manual.short")}
-                    disabled={isLimitReached}
-                    onClick={() => navigate(AppRoute.CreateRecipe)}
-                />
-                <OptionCard
-                    icon={<RecognizeIcon />}
-                    title={t("choose.import.title")}
-                    description={isAiLocked ? t("choose.locked") : t("choose.import.short")}
-                    locked={isAiLocked}
-                    disabled={isLimitReached}
-                    onClick={handleImport}
-                />
+            <div className={styles.layout}>
+                <div className={styles.options}>
+                    <OptionCard
+                        icon={<ManualIcon />}
+                        title={t("choose.manual.title")}
+                        description={t("choose.manual.short")}
+                        disabled={isLimitReached}
+                        onClick={() => navigate(AppRoute.CreateRecipe)}
+                    />
+                    {isAiLocked ? (
+                        <OptionCard
+                            icon={<RecognizeIcon />}
+                            title={t("choose.import.title")}
+                            description={t("choose.locked")}
+                            locked
+                            disabled={isLimitReached}
+                            onClick={() => setIsAiSheetOpen(true)}
+                        />
+                    ) : (
+                        <ImportPanel importer={importer} initialUrl={search.get("url") ?? ""} disabled={isLimitReached} />
+                    )}
+                </div>
+
+                {(showDrafts || importing.length > 0) && (
+                    <section className={styles.drafts}>
+                        <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
+                            {retrying ? <Spinner inline /> : failed.length > 0 && (
+                                <LoadErrorMessage
+                                    error={failed[0].error}
+                                    onRetry={() => failed.forEach(query => void query.refetch())}
+                                />
+                            )}
+                            {importing.map((item) => (
+                                <ImportingItem
+                                    key={item.id}
+                                    item={item}
+                                    onRetry={(url) => retryImport(item.id, url)}
+                                    onDismiss={dismissImport}
+                                />
+                            ))}
+                        </DraftList>
+                    </section>
+                )}
+
             </div>
-
-            {(drafts.length > 0 || importing.length > 0) && (
-                <section className={styles.drafts}>
-                    <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={drafts.length}>
-                        {importing.map((item) => (
-                            <ImportingItem
-                                key={item.id}
-                                item={item}
-                                onRetry={(url) => retryImport(item.id, url)}
-                                onDismiss={dismissImport}
-                            />
-                        ))}
-                    </DraftList>
-                </section>
-            )}
-
             <BottomSheet
                 isOpen={isAiSheetOpen}
                 onClose={() => setIsAiSheetOpen(false)}

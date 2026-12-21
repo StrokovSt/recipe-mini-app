@@ -53,5 +53,31 @@ test("Панель и край страницы перемещаются вме�
         expect(halfway.margin).toBeCloseTo(halfway.edge);
         await expect(page.locator("#desktop-library")).toHaveCSS("width", width + "px");
         await expect(strip).toBeVisible({ visible: width === 69 });
+        if (width === 69) {
+            await expect(strip.locator("img").first()).toHaveCSS("width", "26px");
+        }
     }
+});
+
+test("При сворачивании карточки сохраняют ширину, переход к созданию не сдвигает меню", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("onboardingDone", "true"));
+    await mockApi(page, { animations: true });
+    const nav = page.locator("#desktop-library");
+    const toggle = page.locator('[aria-controls="desktop-library"]');
+    for (const path of ["/sections", "/add/drafts"]) {
+        await page.goto(path);
+        const card = page.locator("main article:has(a)").first();
+        await expect(card).toBeVisible();
+        const width = (await card.boundingBox())!.width;
+        for (const size of [69, 256]) {
+            await toggle.click();
+            await expect(nav).toHaveCSS("width", size + "px");
+            expect((await card.boundingBox())!.width).toBeCloseTo(width);
+        }
+    }
+    const home = nav.locator('a[href="/"]');
+    const top = (await home.boundingBox())!.y;
+    await nav.locator('a[href="/add"]').click();
+    await expect(nav.locator('a[href="/add"]')).toHaveAttribute("aria-current", "page");
+    expect((await home.boundingBox())!.y).toBeCloseTo(top);
 });

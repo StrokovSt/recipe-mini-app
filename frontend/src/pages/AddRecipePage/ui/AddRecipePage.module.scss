@@ -1,4 +1,3 @@
-@use "@/shared/styles/card-grid";
 @use "@/shared/styles/media";
 
 .header {
@@ -34,7 +33,11 @@
     padding-bottom: calc(var(--size-page-footer) + var(--space-6));
 
     .options {
-        @include card-grid.grid;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: var(--space-4);
+        min-width: 0;
     }
 
     // Плашка с винной полосой слева
@@ -51,7 +54,31 @@
         }
     }
 
-    .drafts { margin-top: var(--space-4); }
+    .drafts { min-width: 0; }
+}
+
+.layout {
+    display: grid;
+    align-items: start;
+    gap: var(--space-5);
+
+    @include media.tablet {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+
+        &:not(:has(.drafts)) {
+            grid-template-columns: 1fr;
+
+            .options {
+                align-items: start;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+            }
+        }
+    }
+
+    @include media.desktop {
+        grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+        gap: 32px;
+    }
 }
 
 .sheetText {

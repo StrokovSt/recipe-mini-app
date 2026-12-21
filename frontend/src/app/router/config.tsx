@@ -11,7 +11,6 @@ const PAGES = {
     HomePage: lazyWithPreload(() => import("@/pages/HomePage").then(m => ({ default: m.HomePage }))),
     RecipePage: lazyWithPreload(() => import("@/pages/RecipePage").then(m => ({ default: m.RecipePage }))),
     AddRecipePage: lazyWithPreload(() => import("@/pages/AddRecipePage").then(m => ({ default: m.AddRecipePage }))),
-    ImportRecipePage: lazyWithPreload(() => import("@/pages/ImportRecipePage").then(m => ({ default: m.ImportRecipePage }))),
     CreateRecipePage: lazyWithPreload(() => import("@/pages/CreateRecipePage").then(m => ({ default: m.CreateRecipePage }))),
     DraftsPage: lazyWithPreload(() => import("@/pages/DraftsPage").then(m => ({ default: m.DraftsPage }))),
     SectionsPage: lazyWithPreload(() => import("@/pages/SectionsPage").then(m => ({ default: m.SectionsPage }))),
@@ -46,7 +45,7 @@ export const routeConfig: RouteConfig[] = [
     },
     {
         path: AppRoute.ImportRecipe,
-        page: PAGES.ImportRecipePage,
+        page: PAGES.AddRecipePage,
     },
     {
         path: AppRoute.CreateRecipe,
