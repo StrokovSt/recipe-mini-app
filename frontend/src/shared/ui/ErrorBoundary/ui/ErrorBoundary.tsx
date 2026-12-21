@@ -12,21 +12,28 @@ interface Props {
 
 interface State {
     hasError: boolean;
+    // Не загрузился код страницы: после нового деплоя старых файлов на сервере уже нет
+    isStaleCode: boolean;
 }
 
-export class ErrorBoundary extends Component<Props, State> {
-    state: State = { hasError: false };
+// Тексты Chrome, Safari и Firefox для несработавшего import()
+const STALE_CODE = /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
 
-    static getDerivedStateFromError(): State {
-        return { hasError: true };
+export class ErrorBoundary extends Component<Props, State> {
+    state: State = { hasError: false, isStaleCode: false };
+
+    static getDerivedStateFromError(error: unknown): State {
+        return { hasError: true, isStaleCode: error instanceof Error && STALE_CODE.test(error.message) };
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
         console.error("[ErrorBoundary]", error, info.componentStack);
     }
 
+    // Повторный рендер не скачает исчезнувший файл, поэтому перезагружаем страницу целиком
     reset = () => {
-        this.setState({ hasError: false });
+        if (this.state.isStaleCode) window.location.reload();
+        else this.setState({ hasError: false, isStaleCode: false });
     };
 
     render() {
