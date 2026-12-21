@@ -42,9 +42,12 @@ export function AuthGate({ children }: Props) {
         );
     }
 
-    if (data) return children;
+    // Без сети и без сохранённого профиля приложение всё равно открываем:
+    // разделы возьмут последние ответы из кэша service worker и сами покажут ошибку, если их нет
+    const isOffline = !!error && !(error instanceof ApiError);
+    if (data || isOffline) return children;
 
-    // Пока неизвестно, кто вошёл, не запускаем запросы к остальным разделам.
+    // Сервер ответил ошибкой: пока неизвестно, кто вошёл, не запускаем запросы к остальным разделам
     return (
         <PageWrapper>
             {isLoading ? <Spinner inline delay={0} /> : (

@@ -82,3 +82,10 @@ test("На странице добавления доступные чернов
     await expect(retry).toHaveCount(0);
     await expect(page.getByText("Том ям")).toBeVisible();
 });
+
+test("Без сети приложение открывается и показывает сохранённые данные разделов", async ({ page }) => {
+    await page.route("**/api/me", route => route.abort("internetdisconnected"));
+    await page.goto("/add/drafts");
+    await expect(page.getByText("Том ям")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Повторить" })).toHaveCount(0);
+});
