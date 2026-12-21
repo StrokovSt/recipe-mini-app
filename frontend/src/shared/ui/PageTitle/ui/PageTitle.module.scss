@@ -1,3 +1,5 @@
+@use "@/shared/styles/title-brush";
+
 .row {
     display: flex;
     flex-wrap: wrap;
@@ -16,6 +18,8 @@
     }
 
     .title {
+        @include title-brush.page;
+
         margin: 0;
         font: var(--font-weight-medium) 26px / 36px var(--font-family-header);
     }

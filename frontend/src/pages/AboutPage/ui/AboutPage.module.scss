@@ -1,5 +1,6 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/paper";
+@use "@/shared/styles/title-brush";
 
 .header {
     flex-direction: row;
@@ -14,6 +15,8 @@
     }
 
     .title {
+        @include title-brush.page;
+
         font: var(--font-header-lg);
         font-weight: var(--font-weight-bold);
     }

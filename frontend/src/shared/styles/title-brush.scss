@@ -1,0 +1,50 @@
+@use "@/shared/styles/media";
+
+// Мазок кистью под названием страницы. Подключается в класс заголовка h1.
+// Заголовок с картинкой (логотип) или кнопками (вкладки «Разделов») мазок не получает:
+// у вкладок мазок под активной кнопкой, см. title-brush.tab
+@mixin page {
+    &:not(:has(button, img, svg)) {
+        @include line;
+    }
+}
+
+// Активная вкладка-кнопка внутри заголовка
+@mixin tab {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+
+    &[aria-pressed="true"]::after {
+        @include stroke;
+    }
+}
+
+@mixin line {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+
+    &::after {
+        @include stroke;
+    }
+
+    @media (width < media.$desktop) {
+        &::after {
+            bottom: 0;
+            height: 3px;
+        }
+    }
+}
+
+@mixin stroke {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -5px;
+    left: 0;
+    height: 6px;
+    background: var(--color-active);
+    pointer-events: none;
+    mask: url("@/shared/assets/images/brush/rule-1.webp") center / 100% 100% no-repeat;
+}

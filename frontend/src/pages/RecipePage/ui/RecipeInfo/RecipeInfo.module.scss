@@ -2,6 +2,7 @@
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
 @use "@/shared/styles/tap-area";
+@use "@/shared/styles/title-brush";
 
 .info {
     @include card.card;
@@ -60,6 +61,8 @@
 }
 
 .title {
+    @include title-brush.page;
+
     margin: 0;
     color: var(--color-text);
     font: var(--font-header-2xl);

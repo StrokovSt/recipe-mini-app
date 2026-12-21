@@ -1,3 +1,5 @@
+@use "@/shared/styles/title-brush";
+
 .heading {
     display: grid;
     align-items: center;
@@ -8,6 +10,8 @@
         "hint total action";
 
     .title {
+        @include title-brush.page;
+
         grid-area: title;
         overflow: hidden;
         color: var(--color-text);
