@@ -13,13 +13,15 @@ interface ImportingItemProps {
     item: RecipeImportSummary;
     // Только для ошибки: распознать ту же ссылку ещё раз (для фото не бывает — фото на сервере не хранится)
     onRetry?: (url: string) => void;
+    // Повтор недоступен, пока идёт другое распознавание или исчерпан лимит
+    retryDisabled?: boolean;
     onDismiss?: (id: string) => void;
 }
 
 // Рецепт, который распознаётся на сервере: строка как у черновика. Видна и после перезагрузки страницы.
 // Когда распознавание закончится, на её месте появится сам черновик. Ошибка остаётся, пока её не закроют
 export const ImportingItem = (props: ImportingItemProps) => {
-    const { item, onRetry, onDismiss } = props;
+    const { item, onRetry, retryDisabled, onDismiss } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const isFailed = item.status === "failed";
     // Откуда рецепт: сайт из ссылки (у поста из Telegram — ссылка на пост, если есть), иначе фото или текст
@@ -35,7 +37,7 @@ export const ImportingItem = (props: ImportingItemProps) => {
             {isFailed && (
                 <div className={styles.actions}>
                     {item.kind === "url" && onRetry && (
-                        <button type="button" className={styles.action} onClick={() => onRetry(item.sourceUrl)}>
+                        <button type="button" className={styles.action} disabled={retryDisabled} onClick={() => onRetry(item.sourceUrl)}>
                             {t("import.retry")}
                         </button>
                     )}

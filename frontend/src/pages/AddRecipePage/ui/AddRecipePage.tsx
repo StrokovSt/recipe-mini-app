@@ -151,6 +151,7 @@ const AddRecipePage = () => {
                                     key={item.id}
                                     item={item}
                                     onRetry={(url) => retryImport(item.id, url)}
+                                    retryDisabled={isLimitReached || importer.isParsing}
                                     onDismiss={dismissImport}
                                 />
                             ))}
