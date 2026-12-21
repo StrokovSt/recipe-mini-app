@@ -96,6 +96,10 @@ export function RecipeEditor(props: Props) {
         servings ? t("common:servingsShort", { count: servings }) : "",
     ].filter(Boolean).join(" · ");
     const hasTitle = !!title.trim();
+    // В «Основном» все поля, кроме ингредиентов и шагов: название, время, порции, КБЖУ
+    const hasError = (id: FormSectionId) => id === "main"
+        ? Object.keys(errors).some(key => key !== "ingredients" && key !== "steps")
+        : !!errors[id];
     const edit = (id: FormSectionId) => {
         setView("edit");
         setSection(id);
@@ -165,7 +169,7 @@ export function RecipeEditor(props: Props) {
                                     <strong>{t(`sections.${id}`)}</strong>
                                     {!compact && <small>{captions[id]}</small>}
                                 </span>
-                                {errors[id === "main" ? "title" : id] && <b className={styles.error}>!</b>}
+                                {hasError(id) && <b className={styles.error}>!</b>}
                                 {!compact && <Chevron aria-hidden />}
                             </button>
                         ))}
