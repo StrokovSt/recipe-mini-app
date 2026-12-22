@@ -6,13 +6,14 @@ import { useTranslation } from 'react-i18next';
 import type { Category, Tag } from '@recipe/common';
 
 import { getCategoryIcon, getCategoryIconName } from '@/entities/category';
-import type { GetRecipesProps } from '@/entities/recipe/types';
+import type { CollectionFilters } from '@/entities/recipe/types';
 import { addToSearchHistory, SearchHistory } from '@/features/search-history';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
 import { CategoryComponent } from '@/shared/ui/CategoryComponent';
 import { ExpandableList } from '@/shared/ui/ExpandableList';
 import { SearchInput } from '@/shared/ui/Input';
+import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { TagComponent } from '@/shared/ui/Tag';
 
 import { getActiveFilterCount } from '../lib/getActiveFilterCount';
@@ -30,8 +31,8 @@ const SEARCH_DELAY = 800;
 interface RecipeFiltersProps {
     categories: Category[];
     tags: Tag[];
-    filters: GetRecipesProps;
-    setFilters: Dispatch<SetStateAction<GetRecipesProps>>;
+    filters: CollectionFilters;
+    setFilters: Dispatch<SetStateAction<CollectionFilters>>;
     // Шторка фильтров управляется снаружи: её открывает и кнопка в шапке страницы
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
@@ -48,13 +49,13 @@ interface RecipeFiltersProps {
 
 const RecipeFilters = (props: RecipeFiltersProps) => {
     const {categories, tags, filters, setFilters, isOpen, onOpenChange, disabled, barContainer, desktop, ref} = props;
-    const { t } = useTranslation('filters');
+    const { t } = useTranslation(['filters', 'home']);
 
     const activeCount = getActiveFilterCount(filters);
     const [query, setQuery] = useState(filters.search ?? '');
 
     // В шторке правится черновик, в фильтры он попадает только по кнопке «Применить»
-    const [draft, setDraft] = useState<GetRecipesProps>(filters);
+    const [draft, setDraft] = useState<CollectionFilters>(filters);
     const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
 
     // Каждое открытие начинается с применённых фильтров, незакрытые правки прошлого раза теряются
@@ -103,13 +104,6 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     const handleHistoryPick = (search: string) => {
         handleSearchChange(search);
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    };
-
-    const handleDraftSearchChange = (search: string) => {
-        setDraft((prev) => ({
-            ...prev,
-            search: search || undefined,
-        }));
     };
 
     const handleCategoryChange = (categoryId: string | undefined) => {
@@ -189,6 +183,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
             <BottomSheet
                 isOpen={isOpen}
                 onClose={() => onOpenChange(false)}
+                className={styles.sheet}
                 title={t('title')}
                 subtitle={t('subtitle')}
                 footer={
@@ -196,7 +191,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
                         <OutlineButton
                             label={t('reset')}
                             onClick={handleReset}
-                            disabled={getActiveFilterCount(draft) === 0}
+                            disabled={getActiveFilterCount(draft) === 0 && !draft.sort}
                         />
                         <RegularButton
                             label={t('apply')}
@@ -207,16 +202,18 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
                     </>
                 }
             >
-                <section className={styles.section}>
-                    <h3 className={styles.sectionTitle}>{t('search')}</h3>
-                    <SearchInput
-                        value={draft.search ?? ""}
-                        onChange={handleDraftSearchChange}
-                        placeholder={t('searchPlaceholder')}
-                        // Черновику задержка не нужна: запрос уйдёт только по «Применить»
-                        delay={0}
-                    />
-                </section>
+                {/* На компьютере сортировка стоит рядом с заголовком страницы */}
+                {!desktop && (
+                    <section className={styles.section}>
+                        <h3 className={styles.sectionTitle}>{t('home:sorting')}</h3>
+                        <SegmentedControl
+                            label={t('home:sorting')}
+                            options={(['recent', 'time', 'name'] as const).map((id) => ({ id, label: t(`home:${id}`) }))}
+                            value={draft.sort ?? 'recent'}
+                            onChange={(sort) => setDraft((prev) => ({ ...prev, sort: sort === 'recent' ? undefined : sort }))}
+                        />
+                    </section>
+                )}
 
                 <section className={styles.section}>
                     <h3 className={styles.sectionTitle}>{t('categories')}</h3>

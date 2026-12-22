@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { Category } from "@recipe/common";
 
 import { getCategoryIcon } from "@/entities/category";
-import type { GetRecipesProps } from "@/entities/recipe/types";
+import type { CollectionFilters } from "@/entities/recipe/types";
 import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import { ExpandableList } from "@/shared/ui/ExpandableList";
 
@@ -16,8 +16,8 @@ const COLLAPSED_ROWS = 1;
 
 interface CategoryStripProps {
     categories: Category[];
-    filters: GetRecipesProps;
-    setFilters: Dispatch<SetStateAction<GetRecipesProps>>;
+    filters: CollectionFilters;
+    setFilters: Dispatch<SetStateAction<CollectionFilters>>;
 }
 
 export function CategoryStrip(props: CategoryStripProps) {

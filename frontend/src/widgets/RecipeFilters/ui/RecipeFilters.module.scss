@@ -141,6 +141,11 @@
     }
 }
 
+// Категорий и тегов много: шторка выше обычной, чтобы меньше прокручивать
+.sheet.sheet {
+    @media (width < media.$desktop) { max-height: 92dvh; }
+}
+
 .section {
     & + & {
         margin-top: var(--space-5);

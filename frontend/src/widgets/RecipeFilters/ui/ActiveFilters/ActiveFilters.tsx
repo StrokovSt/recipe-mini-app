@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { Category, Tag } from '@recipe/common';
 
 import { getCategoryIcon } from '@/entities/category';
-import type { GetRecipesProps } from '@/entities/recipe/types';
+import type { CollectionFilters } from '@/entities/recipe/types';
 import CloseIcon from '@/shared/assets/icons/icon-close.svg?react';
 import ResetIcon from '@/shared/assets/icons/icon-reset.svg?react';
 import { TRANSITION_BASE, TRANSITION_PAGE } from '@/shared/config/animation';
@@ -25,8 +25,8 @@ interface ActiveFiltersProps {
     preserveHeight?: boolean;
     categories: Category[];
     tags: Tag[];
-    filters: GetRecipesProps;
-    setFilters: Dispatch<SetStateAction<GetRecipesProps>>;
+    filters: CollectionFilters;
+    setFilters: Dispatch<SetStateAction<CollectionFilters>>;
 }
 
 // Применённые категория и теги под поиском: нажатие на чипс сразу убирает фильтр
@@ -54,7 +54,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
     };
 
     const handleClearAll = () => {
-        setFilters((prev) => desktop ? {} : { search: prev.search });
+        setFilters((prev) => ({ search: desktop ? undefined : prev.search, sort: prev.sort }));
     };
 
     const chipMotion = {

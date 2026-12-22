@@ -21,7 +21,7 @@ test("Телефон сохраняет доступ к фильтрам при 
     await main.evaluate(node => { node.scrollTop = 200; });
     await expect(count).toBeHidden();
     await filters.click();
-    await expect(page.locator('[role="dialog"] input').first()).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Применить" })).toBeVisible();
     await page.keyboard.press("Escape");
 
     await main.locator("a[data-brush]").nth(2).click();

@@ -24,5 +24,6 @@ describe('isSameFilters', () => {
         expect(isSameFilters({ categoryId: 'c1' }, { categoryId: 'c2' })).toBe(false);
         expect(isSameFilters({ search: 'суп' }, { search: 'борщ' })).toBe(false);
         expect(isSameFilters({ tagIds: ['t1'] }, { tagIds: ['t1', 't2'] })).toBe(false);
+        expect(isSameFilters({ sort: 'name' }, {})).toBe(false);
     });
 });

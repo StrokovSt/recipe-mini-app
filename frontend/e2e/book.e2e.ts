@@ -160,6 +160,39 @@ test("Сортировка коллекции и одинаковые поля �
     await expect(cards.first()).toContainText("Борщ");
 });
 
+for (const [width, height] of [[390, 844], [820, 1180]]) {
+    test(`Сортировка в шторке фильтров, ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        const cards = page.locator("main a[data-brush]");
+        const sheet = page.getByRole("dialog");
+        const filters = page.getByRole("button", { name: "Открыть фильтры" });
+        await filters.click();
+        // Поиск есть на самой странице, второй в шторке не нужен
+        await expect(sheet.getByRole("textbox")).toHaveCount(0);
+        await sheet.getByRole("radio", { name: "А–Я" }).click();
+        await expect(cards.first()).toContainText("Борщ");
+        await sheet.getByRole("button", { name: "Применить" }).click();
+        await expect(cards.first()).toContainText("Банановый хлеб");
+        await expect(page).toHaveURL(/sort=name/);
+
+        await filters.click();
+        await expect(sheet.getByRole("radio", { name: "А–Я" })).toBeChecked();
+        await sheet.getByRole("button", { name: "Супы" }).click();
+        await sheet.getByRole("button", { name: "Применить" }).click();
+        await expect(page).toHaveURL(/category=c1&sort=name/);
+        await expect(cards.first()).toContainText("Борщ");
+        // Убрали категорию: порядок остаётся
+        await page.getByRole("button", { name: "Убрать фильтр «Супы»" }).click();
+        await expect(cards.first()).toContainText("Банановый хлеб");
+
+        await filters.click();
+        await sheet.getByRole("button", { name: "Сбросить" }).click();
+        await sheet.getByRole("button", { name: "Применить" }).click();
+        await expect(cards.first()).toContainText("Борщ");
+    });
+}
+
 test("Разделы фильтруются по заполненности, поиск открывает коллекцию по Enter", async ({ page }) => {
     await page.goto("/sections");
     const empty = page.getByText("Десерты", { exact: true });
