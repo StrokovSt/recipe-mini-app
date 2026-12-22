@@ -80,7 +80,8 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
 
         const { name, iconName } = parsed.data;
 
-        const category = await prisma.category.updateMany({
+        // Категорию уже удалили на другом устройстве: update сообщит об этом, и ответ будет 404
+        const category = await prisma.category.update({
             where: { id, userId },
             data: {
                 name,

@@ -69,7 +69,8 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
 
         const { name } = parsed.data;
 
-        const tag = await prisma.tag.updateMany({
+        // Тег уже удалили на другом устройстве: update сообщит об этом, и ответ будет 404
+        const tag = await prisma.tag.update({
             where: { id, userId },
             data: { name },
         });
