@@ -9,6 +9,10 @@ const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const image = { name: "step.png", mimeType: "image/png", buffer: png };
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const field = (page: Page) => page.getByLabel("Ингредиент", { exact: true }).last();
+// На компьютере разделы — вкладки над полями, уже — кнопки
+const openSection = (page: Page, name: string) => page.viewportSize()!.width < 1200
+    ? btn(page, name).click()
+    : page.locator("main").getByRole("radio", { name }).click();
 const save = (page: Page) => page.locator('button[form][type="submit"]:visible').last();
 
 test.beforeEach(async ({ page }) => {
@@ -47,7 +51,7 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await page.goto("/add/form");
             if (width > 390) {
                 const side = await page.locator("main aside").boundingBox();
-                const main = await page.locator("main form section:visible").first().boundingBox();
+                const main = await page.locator("main aside + div").boundingBox();
                 expect(side!.y).toBeCloseTo(main!.y, 0);
                 expect(side!.x + side!.width).toBeLessThan(main!.x);
             }
@@ -64,21 +68,22 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(dialog.locator("iframe")).toHaveAttribute("src", /embed\/M7lc1UVf-VE/);
             await dialog.getByRole("button", { name: "Закрыть" }).click();
             await page.locator('input[name="title"]').fill("Рамен");
-            await btn(page, "Следующее · Ингредиенты").click();
+            const isDesktop = width >= 1200;
+            await (isDesktop ? openSection(page, "Ингредиенты") : btn(page, "Следующее · Ингредиенты").click());
             await field(page).fill("Яйцо 2 шт.");
-            await btn(page, "Следующее · Приготовление").click();
+            await (isDesktop ? openSection(page, "Приготовление") : btn(page, "Следующее · Приготовление").click());
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles(Array(6).fill(image));
             await expect(page.getByRole("alert")).toContainText("До 5 фото");
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles([image, image]);
             await expect(btn(page, "Фото 2")).toBeVisible();
             // Галочку не нажимали: строка добавилась сама при переходе
-            await btn(page, "Ингредиенты").click();
+            await openSection(page, "Ингредиенты");
             await expect(btn(page, "Изменить Яйцо")).toContainText("2 шт.");
             await save(page).click();
             await expect(page.getByText("Шаг не может быть пустым")).toBeVisible();
             expect(writes).toHaveLength(0);
             await page.locator("main textarea:visible").first().fill("Отварить яйцо");
-            await btn(page, width > 390 ? "Следующее · Предпросмотр" : "Предпросмотр").click();
+            await btn(page, width === 900 ? "Следующее · Предпросмотр" : "Предпросмотр").click();
             await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
             await expect(page.locator("p").filter({ hasText: "Отварить яйцо" })).toBeVisible();
             await expect(btn(page, "Открыть фото")).toHaveCount(2);
@@ -270,7 +275,7 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
         await expect(reset).toHaveCount(0);
 
         await title.fill("Шакшука с перцем");
-        await btn(page, "Ингредиенты").click();
+        await openSection(page, "Ингредиенты");
         await field(page).fill("Перец 2 шт.");
         await field(page).press("Enter");
         await expect(btn(page, "Изменить Перец")).toBeVisible();
@@ -286,7 +291,7 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
         await reset.click();
 
         // Правок больше нет: выходим без вопроса
-        await btn(page, "Основное").click();
+        await openSection(page, "Основное");
         await expect(title).toHaveValue("Шакшука");
         await btn(page, "Назад").click();
         await expect(page).not.toHaveURL(/\/edit\//);
@@ -364,8 +369,9 @@ test("Переход через три размера окна сохраняе�
         await page.setViewportSize({ width, height: 900 });
         await expect(title).toHaveValue("Лапша");
         for (const section of ["Ингредиенты", "Приготовление", "Основное"]) {
-            await btn(page, section).click();
-            await expect(btn(page, section)).toHaveAttribute("aria-current", "step");
+            await openSection(page, section);
+            if (width < 1200) await expect(btn(page, section)).toHaveAttribute("aria-current", "step");
+            else await expect(page.locator("main").getByRole("radio", { name: section })).toBeChecked();
             const diff = await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth);
             expect(diff).toBe(0);
         }
@@ -388,4 +394,55 @@ test("Черновик из фото сверяют с оригиналом и �
     await btn(page, "Основное").click();
     await page.locator('input[name="title"]').fill("Яблочный пирог");
     await expect.poll(() => updates.at(-1)).toMatchObject({ title: "Яблочный пирог", data: { sourceImage: photo } });
+});
+
+test("На компьютере редактор повторяет страницу рецепта: фото на том же месте, прокрутка внутри карточки", async ({ page }) => {
+    const main = page.locator("main");
+    const tabs = main.getByRole("radiogroup");
+    const heading = (name: string) => main.getByRole("heading", { name, exact: true });
+    const getPhoto = async () => {
+        await page.waitForSelector("#splash", { state: "hidden" });
+        await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
+        return (await btn(page, "Открыть фото").first().boundingBox())!;
+    };
+    const expectStill = async () => {
+        expect(await main.evaluate(el => [el.scrollTop, el.scrollHeight - el.clientHeight])).toEqual([0, 0]);
+    };
+
+    for (const [width, height] of [[1440, 700], [1920, 1000]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto("/recipe/r0");
+        const place = await getPhoto();
+        await page.goto("/edit/r0");
+        const photo = await getPhoto();
+        // Разница только в рамке карточки
+        for (const side of ["x", "y", "width"] as const) expect(Math.abs(photo[side] - place[side])).toBeLessThanOrEqual(2);
+        await expectStill();
+    }
+
+    // Очень широкий экран: всё сразу, переключать нечего
+    await expect(tabs).toHaveCount(0);
+    for (const name of ["Основное", "Ингредиенты", "Приготовление"]) await expect(heading(name)).toBeInViewport();
+    await page.locator('input[name="title"]').fill("Борщ");
+    await btn(page, "Шаг").click();
+    await page.locator("main textarea:visible").last().fill("Подать со сметаной");
+
+    // Окно уже: введённое на месте, вкладки на виду при прокрутке, новая вкладка с начала
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await expect(page.locator('input[name="title"]')).toHaveValue("Борщ");
+    await openSection(page, "Приготовление");
+    const last = page.locator("main textarea:visible").last();
+    await expect(last).toHaveValue("Подать со сметаной");
+    await expect(last).not.toBeInViewport();
+    await tabs.hover();
+    await page.mouse.wheel(0, 3000);
+    await expect(last).toBeInViewport();
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+    await expectStill();
+    await openSection(page, "Ингредиенты");
+    await expect(btn(page, "Изменить Говядина на кости")).toBeInViewport();
+
+    await btn(page, "Предпросмотр").click();
+    await expect(heading("Предпросмотр")).toBeVisible();
+    await expectStill();
 });

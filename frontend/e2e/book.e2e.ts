@@ -106,7 +106,7 @@ test("У страниц единая шапка и выровненные заг
             // Сохранение в строке названия, вровень с правым краем формы
             const save = page.locator('main button[type="submit"]:visible');
             await expect(save).toBeVisible();
-            const panel = await page.locator("main form section:visible").first().boundingBox();
+            const panel = await page.locator("main aside + div").boundingBox();
             const button = (await save.boundingBox())!;
             expect(button.y + button.height).toBeLessThanOrEqual(panel!.y);
             expect(button.x + button.width).toBeCloseTo(panel!.x + panel!.width, 0);

@@ -60,7 +60,7 @@ const EditRecipePage = () => {
     };
 
     return (
-        <BookPage width="wide">
+        <BookPage width="overview" fill>
             <RecipeForm
                 key={recipe.id}
                 source={{ source: recipe.source, sourceUrl: recipe.sourceUrl }}

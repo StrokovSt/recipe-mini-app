@@ -254,7 +254,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             submitLabel={submitLabel}
             floating={phone}
             onReset={phone ? undefined : onReset}
-            onPreview={phone && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
+            onPreview={mode !== "tablet" && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
         />
     );
 
@@ -290,11 +290,11 @@ const RecipeForm = (props: RecipeFormProps) => {
             )}
             {phone && <PageFooter>{saveBar}</PageFooter>}
 
-            <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
+            <form id={formId} ref={formRef} className={styles.form} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
                 <PendingInputContext value={pending}>
                     <RecipeEditor
                         isNew={!!props.draft}
-                        phone={phone}
+                        mode={mode}
                         section={section}
                         view={view}
                         open={open}

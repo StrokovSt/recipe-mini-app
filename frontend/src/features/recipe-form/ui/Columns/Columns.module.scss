@@ -1,0 +1,33 @@
+@use "@/shared/styles/media";
+@use "@/shared/styles/recipe-columns";
+
+// Телефон и планшет: разделы друг под другом
+.scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    @include media.tablet { gap: var(--space-4); }
+}
+
+// Компьютер: всё в одной карточке с вкладками. Обёртки колонок в раскладке не участвуют
+@media (media.$desktop <= width < media.$wide) {
+    .card { @include recipe-columns.column; }
+    .scroll { @include recipe-columns.scroll; }
+    .tabs { @include recipe-columns.tabs; }
+
+    .column, .content { display: contents; }
+
+    // Вкладки прижаты к верху карточки, как в просмотре
+    .scroll:has(> .tabs) { padding-top: 0; }
+    .tabs { top: 0; }
+}
+
+// Очень широкий экран: каждая колонка — своя карточка
+@include media.wide {
+    .card, .scroll { display: contents; }
+    .column { @include recipe-columns.column; }
+    .content { @include recipe-columns.scroll; }
+}
+
+.card [hidden] { display: none; }

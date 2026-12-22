@@ -2,6 +2,7 @@
 @use "@/shared/styles/selected";
 @use "@/shared/styles/states";
 @use "@/shared/styles/media";
+@use "@/shared/styles/recipe-columns";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -50,6 +51,16 @@
     &:has(.reset) { --header-actions-width: calc(2 * var(--size-menu-button) + var(--space-1)); }
 }
 
+// Компьютер: форма по высоте экрана, прокручиваются колонки внутри неё
+.form {
+    @include media.desktop {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+}
+
 .layout {
     display: grid;
     align-items: start;
@@ -66,14 +77,14 @@
         font: var(--font-ui-sm);
     }
 
-    @include media.tablet {
+    @media (media.$tablet <= width < media.$desktop) {
         grid-template-columns: minmax(258px, 36fr) minmax(0, 64fr);
     }
 
-    @include media.desktop { gap: var(--space-5); }
+    @include media.desktop { @include recipe-columns.row(".aside"); }
 }
 
-.aside, .body, .sections, .fields {
+.aside, .sections, .fields {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -81,16 +92,12 @@
 }
 
 .aside {
-    @include media.tablet {
+    @media (media.$tablet <= width < media.$desktop) {
         position: sticky;
         top: 0;
     }
 
-    @include media.desktop { gap: var(--space-5); }
-}
-
-.body {
-    @include media.tablet { gap: var(--space-4); }
+    @include media.desktop { max-height: 100%; }
 }
 
 .textAction, .mediaActions button, .navigation button, .source, .sections button {
@@ -135,6 +142,31 @@
     padding: 0;
     overflow: hidden;
     > button { border-radius: 0; }
+
+    // Компьютер: обложка во всю высоту колонки, как на странице рецепта
+    @include media.desktop {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+
+        > button {
+            flex: 1;
+            min-height: 0;
+        }
+    }
+}
+
+.aside:has(.mediaCard > button) {
+    @include media.desktop {
+        height: 100%;
+
+        .mediaCard { flex: 1; }
+    }
+}
+
+// Оригинал сверяют: фото страницы видно целиком, без обрезки
+.original > button img {
+    @include media.desktop { object-fit: contain; }
 }
 
 .identity, .mediaActions {
@@ -267,7 +299,7 @@
     }
     .layout { gap: 10px; }
 
-    .body .navigation {
+    .layout .navigation {
         margin-top: 0;
         padding-top: var(--space-2);
     }
@@ -279,6 +311,9 @@
 
 .info {
     padding: var(--space-4);
+
+    // Поля уже есть у колонки
+    @include media.desktop { padding: 0; }
     h2 { font: var(--font-header-md); }
 
     p {

@@ -6,7 +6,7 @@ import { getYoutubeId } from "@/entities/recipe";
 import { YoutubePlayer } from "@/entities/recipe/ui/RecipeVideo/YoutubePlayer";
 import PlayIcon from "@/shared/assets/icons/icon-play.svg?react";
 import { useCloseOnBack } from "@/shared/lib/hooks";
-import { getImageUrl } from "@/shared/lib/image";
+import { FULL_IMAGE_WIDTH, getImageUrl } from "@/shared/lib/image";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 
 import styles from "./Media.module.scss";
@@ -16,15 +16,17 @@ interface Props {
     video?: string | null;
     compact?: boolean;
     shortcut?: boolean;
+    // Во всю высоту колонки (компьютер): нужна картинка крупнее
+    large?: boolean;
 }
 
 // Плеер поверх формы через портал, в том числе поверх окна прикрепления.
-export function MediaPreview({ cover, video, compact, shortcut }: Props) {
+export function MediaPreview({ cover, video, compact, shortcut, large }: Props) {
     const { t } = useTranslation(["recipe", "recipeForm"]);
     const [open, setOpen] = useState(false);
     const youtubeId = getYoutubeId(video);
     const close = useCloseOnBack(open && !!youtubeId, () => setOpen(false));
-    const poster = cover ? getImageUrl(cover, 800) : youtubeId && `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+    const poster = cover ? getImageUrl(cover, large ? FULL_IMAGE_WIDTH : 800) : youtubeId && `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
     if (!video && !cover) return null;
     return (
         <>

@@ -7,7 +7,15 @@
         > header { margin-bottom: 0; }
     }
 
-    @include media.desktop { padding: var(--space-6); }
+    // Компьютер: разделы лежат в общей карточке колонки (Columns), своя им не нужна
+    @include media.desktop {
+        padding: 0;
+        border: none;
+        background: none;
+        box-shadow: none;
+
+        &::before { content: none; }
+    }
 
     > header {
         align-items: center;

@@ -1,5 +1,5 @@
-@use "@/shared/styles/card";
 @use "@/shared/styles/media";
+@use "@/shared/styles/recipe-columns";
 @use "@/shared/styles/title-brush";
 
 .readerState {
@@ -73,47 +73,18 @@
     display: contents;
 }
 
-// Компьютер: страница по высоте экрана. Фото слева стоит на месте, рецепт справа одной карточкой,
-// которая прокручивается внутри. На очень широком экране шаги в третьей колонке
+// Компьютер: фото слева стоит на месте, рецепт справа одной карточкой.
+// На очень широком экране шаги в третьей колонке
 @include media.desktop {
-    .layout {
-        display: grid;
-        flex: 1;
-        align-items: start;
-        grid-auto-columns: minmax(0, 6fr);
-        grid-auto-flow: column;
-        grid-template-rows: minmax(0, 1fr);
-        gap: var(--space-6);
-        min-height: 0;
-
-        &:has(> .aside:not(:empty)) { grid-template-columns: minmax(0, 5fr); }
-    }
+    .layout { @include recipe-columns.row(".aside:not(:empty)"); }
 
     .aside:not(:empty) {
         display: block;
         height: 100%;
     }
 
-    .main {
-        @include card.card;
-
-        display: flex;
-        max-height: 100%;
-        padding: 0;
-        overflow: hidden;
-    }
-
-    .scroll {
-        position: relative;
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: var(--space-5);
-        min-width: 0;
-        padding: var(--space-4);
-        overflow: hidden auto;
-        overscroll-behavior: contain;
-    }
+    .main { @include recipe-columns.column; }
+    .scroll { @include recipe-columns.scroll; }
 }
 
 // Планшет: фото и сведения рядом, одной высоты, под ними ингредиенты и шаги во всю ширину

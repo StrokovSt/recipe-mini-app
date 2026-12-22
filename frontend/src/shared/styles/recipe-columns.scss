@@ -1,0 +1,56 @@
+@use "card";
+@use "paper";
+
+// Компьютер: колонки рецепта. Одни и те же у просмотра и редактора, чтобы при «Изменить» всё оставалось на местах.
+// Страница по высоте экрана и не прокручивается, прокрутка только внутри колонок с текстом
+
+// Ряд колонок. Первая (фото и видео) чуть уже остальных
+@mixin row($media) {
+    display: grid;
+    flex: 1;
+    align-items: start;
+    grid-auto-columns: minmax(0, 6fr);
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--space-6);
+    min-height: 0;
+
+    &:has(> #{$media}) { grid-template-columns: minmax(0, 5fr); }
+}
+
+// Колонка с текстом: карточка по высоте содержимого, но не выше экрана
+@mixin column {
+    @include card.card;
+
+    display: flex;
+    min-width: 0;
+    max-height: 100%;
+    padding: 0;
+    overflow: hidden;
+}
+
+// Прокрутка внутри колонки. Отдельно от карточки, чтобы её рамка и фактура стояли на месте
+@mixin scroll {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    padding: var(--space-4);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+}
+
+// Вкладки остаются на виду, пока текст прокручивается под ними.
+// Отступы закрывают поля карточки, чтобы строки не выглядывали по краям
+@mixin tabs {
+    @include paper.texture;
+
+    position: sticky;
+    top: calc(-1 * var(--space-4));
+    z-index: 1;
+    margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+}

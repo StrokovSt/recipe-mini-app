@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -16,10 +16,13 @@ import Image from "@/shared/assets/icons/icon-image.svg?react";
 import Link from "@/shared/assets/icons/icon-link.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
+import type { LayoutMode } from "@/shared/lib/layout";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 
 import type { RecipeFormValues } from "../model/schema";
 import type { EditorScreen, EditorView, FormSectionId } from "../model/types";
 import { useSections } from "../model/useSections";
+import { Columns } from "./Columns/Columns";
 import FormSection from "./FormSection/FormSection";
 import IngredientsField from "./IngredientsField/IngredientsField";
 import MainFields from "./MainFields/MainFields";
@@ -32,7 +35,7 @@ import styles from "./RecipeForm.module.scss";
 
 interface Props {
     isNew: boolean;
-    phone: boolean;
+    mode: LayoutMode;
     section: FormSectionId;
     view: EditorView;
     open: (screen: EditorScreen) => void;
@@ -59,7 +62,10 @@ function originalLink(url?: string) {
 }
 
 export function RecipeEditor(props: Props) {
-    const { isNew, phone, section, view, open, onBack, sourceUrl, sourceImage } = props;
+    const { isNew, mode, section, view, open, onBack, sourceUrl, sourceImage } = props;
+    const phone = mode === "phone";
+    const isWide = mode === "wide";
+    const isDesktop = mode === "desktop" || isWide;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { setValue, getValues, control } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
@@ -74,10 +80,6 @@ export function RecipeEditor(props: Props) {
         ingredients: products ? t("editor.products", { count: products }) : t("editor.ingredientsHint"),
         steps: steps ? [t("editor.stepCount", { count: steps }), photos ? t("editor.photos", { count: photos }) : ""].filter(Boolean).join(" · ") : t("editor.stepsHint"),
     };
-    const index = sections.findIndex(item => item.id === section);
-    const prev = sections[index - 1]?.id;
-    const next = sections[index + 1]?.id;
-    const nextLabel = next ? t(`sections.${next}`) : t("editor.preview");
     const original = originalLink(sourceUrl);
     const video = resolveVideo(explicitVideo, sourceUrl, hidden);
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
@@ -90,14 +92,60 @@ export function RecipeEditor(props: Props) {
     const edit = (id: FormSectionId) => open({ section: id, view: "edit" });
     const show = (next: EditorView) => open({ section, view: next });
 
+    // Компьютер: новая вкладка открывается с начала. В колонках прокрутка у каждой своя
+    const scrollRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        scrollRef.current?.scrollTo({ top: 0 });
+    }, [section]);
+
+    // Скрытые разделы не убираем со страницы: в них остаются поля, раскрытые списки и текущие загрузки
+    const renderSection = (id: FormSectionId) => {
+        const index = sections.findIndex(item => item.id === id);
+        const prev = sections[index - 1]?.id;
+        const next = sections[index + 1]?.id;
+        const nextLabel = next ? t(`sections.${next}`) : t("editor.preview");
+        // Название раздела уже видно на вкладке
+        const hasHeader = mode === "tablet" || isWide;
+
+        return (
+            <div key={id} hidden={!isWide && section !== id}>
+                <FormSection hasHeader={hasHeader} mark={sections[index].mark} title={t(`sections.${id}`)}
+                    action={id === "steps"
+                        ? <small>{t("editor.photoLimit")}</small>
+                        : !isDesktop && <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
+                    <div className={styles.fields}>
+                        {id === "main" && <MainFields isNew={isNew} />}
+                        {id === "ingredients" && <IngredientsField />}
+                        {id === "steps" && <StepsField />}
+                    </div>
+                    {/* На телефоне назад ведут вкладки, а предпросмотр всегда внизу экрана. На компьютере всё рядом */}
+                    {(mode === "tablet" || (phone && next)) && (
+                        <div className={styles.navigation}>
+                            {!phone && (prev
+                                ? <button type="button" aria-label={`${t("common:back")} · ${t(`sections.${prev}`)}`} onClick={() => edit(prev)}>
+                                    <Back aria-hidden />{t(`sections.${prev}`)}
+                                </button>
+                                : <small>{t("editor.order")}</small>)}
+                            <button type="button" className={styles.next} aria-label={`${t("common:next")} · ${nextLabel}`}
+                                onClick={() => next ? edit(next) : show("preview")}>
+                                {nextLabel} <Forward aria-hidden />
+                            </button>
+                        </div>
+                    )}
+                </FormSection>
+            </div>
+        );
+    };
+
     return (
         <>
             <div className={styles.layout} hidden={view !== "edit"}>
                 {/* На телефоне разделы стоят вкладками в шапке, а обложка и источник относятся к «Основному» */}
                 <aside className={styles.aside} hidden={phone && section !== "main"}>
                     <div className={styles.mediaCard}>
-                        <MediaPreview cover={cover} video={video} />
-                        {!phone && (
+                        <MediaPreview cover={cover} video={video} large={isDesktop} />
+                        {/* На компьютере название и время рядом, в полях */}
+                        {(mode === "tablet" || (isDesktop && !cover && !video)) && (
                             <div className={clsx(styles.identity, !cover && !video && styles.landscape)}>
                                 {!cover && !video && <Manual aria-hidden />}
                                 <div>
@@ -120,7 +168,7 @@ export function RecipeEditor(props: Props) {
                             <strong>{t("editor.verify")}</strong>
                         </button>
                     )}
-                    {!phone && (
+                    {mode === "tablet" && (
                         <nav className={styles.sections} aria-label={t("form.editTitle")}>
                             {sections.map(({ id, icon }) => (
                                 <button type="button" key={id} aria-current={section === id ? "step" : undefined}
@@ -137,34 +185,27 @@ export function RecipeEditor(props: Props) {
                         </nav>
                     )}
                 </aside>
-                <div className={styles.body}>
-                    <FormSection hasHeader={!phone} mark={sections[index].mark} title={t(`sections.${section}`)}
-                        action={section === "steps"
-                            ? <small>{t("editor.photoLimit")}</small>
-                            : <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
-                        {/* Сохраняем поля, состояние списков и текущие загрузки при смене раздела. */}
-                        <div hidden={section !== "main"} className={styles.fields}><MainFields isNew={isNew} /></div>
-                        <div hidden={section !== "ingredients"} className={styles.fields}><IngredientsField /></div>
-                        <div hidden={section !== "steps"} className={styles.fields}><StepsField /></div>
-                        {/* На телефоне назад ведут вкладки, а предпросмотр всегда внизу экрана */}
-                        {(!phone || next) && (
-                            <div className={styles.navigation}>
-                                {!phone && (prev
-                                    ? <button type="button" aria-label={`${t("common:back")} · ${t(`sections.${prev}`)}`} onClick={() => edit(prev)}>
-                                        <Back aria-hidden />{t(`sections.${prev}`)}
-                                    </button>
-                                    : <small>{t("editor.order")}</small>)}
-                                <button type="button" className={styles.next} aria-label={`${t("common:next")} · ${nextLabel}`}
-                                    onClick={() => next ? edit(next) : show("preview")}>
-                                    {nextLabel} <Forward aria-hidden />
-                                </button>
-                            </div>
-                        )}
-                    </FormSection>
-                </div>
+                <Columns
+                    scrollRef={scrollRef}
+                    tabs={isDesktop && !isWide && (
+                        <SegmentedControl
+                            label={t("form.editTitle")}
+                            value={section}
+                            onChange={edit}
+                            options={sections.map(({ id }) => ({
+                                id,
+                                label: <span>{t(`sections.${id}`)}{hasError(id) && <b className={styles.error}> !</b>}</span>,
+                            }))}
+                        />
+                    )}
+                    columns={[
+                        { id: "ingredients", isHidden: !isWide && section === "steps", content: [renderSection("main"), renderSection("ingredients")] },
+                        { id: "steps", isHidden: !isWide && section !== "steps", content: renderSection("steps") },
+                    ]}
+                />
             </div>
             {view !== "edit" && (
-                <RecipeReview values={getValues()} video={video} details={details}
+                <RecipeReview mode={mode} values={getValues()} video={video} details={details}
                     original={view === "verify" ? original : undefined}
                     image={view === "verify" ? sourceImage : undefined}
                     onBack={onBack} onEdit={edit} />

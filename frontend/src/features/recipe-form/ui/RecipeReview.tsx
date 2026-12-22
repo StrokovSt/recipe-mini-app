@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -5,16 +6,19 @@ import { getYoutubeId, useFormatQuantity } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
 import Back from "@/shared/assets/icons/icon-back.svg?react";
 import Forward from "@/shared/assets/icons/icon-forward.svg?react";
+import type { LayoutMode } from "@/shared/lib/layout";
 
 import { NUTRITION_FIELDS } from "../model/constants";
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
 import type { FormSectionId } from "../model/types";
+import { Columns } from "./Columns/Columns";
 import FormSection from "./FormSection/FormSection";
 import { MediaPreview } from "./Media/MediaPreview";
 
 import styles from "./RecipeForm.module.scss";
 
 interface Props {
+    mode: LayoutMode;
     values: RecipeFormValues;
     details: string;
     video?: string | null;
@@ -24,17 +28,17 @@ interface Props {
     onEdit: (section: FormSectionId) => void;
 }
 
-function OriginalPhoto({ file }: { file: File }) {
+function OriginalPhoto({ file, large }: { file: File; large: boolean }) {
     const [src, setSrc] = useState<string>();
     useEffect(() => {
         const url = URL.createObjectURL(file);
         setSrc(url);
         return () => URL.revokeObjectURL(url);
     }, [file]);
-    return <MediaPreview cover={src} />;
+    return <MediaPreview cover={src} large={large} />;
 }
 
-export function RecipeReview({ values, details, video, original, image, onBack, onEdit }: Props) {
+export function RecipeReview({ mode, values, details, video, original, image, onBack, onEdit }: Props) {
     const { t } = useTranslation(["recipeForm", "common", "recipe"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
@@ -56,53 +60,77 @@ export function RecipeReview({ values, details, video, original, image, onBack, 
             {change("main")}
         </div>
     );
+    const isDesktop = mode === "desktop" || mode === "wide";
+    const isOriginal = !!original || !!image;
+    const hasMedia = isOriginal || !!cover || !!video;
+
     return (
         <div className={styles.layout}>
-            <div className={styles.aside}>
-                <div className={styles.mediaCard}>
-                    {original || image ? (
-                        <>
-                            {image && (typeof image === "string" ? <MediaPreview cover={image} /> : <OriginalPhoto file={image} />)}
-                            {original && (
-                                <>
-                                    {getYoutubeId(original.href) && <MediaPreview video={original.href} />}
-                                    <a className={styles.source} href={original.href} target="_blank" rel="noopener noreferrer">
-                                        <span>{original.hostname}</span><strong>{t("recipe:source")}</strong><Forward className={styles.external} aria-hidden />
-                                    </a>
-                                </>
-                            )}
-                        </>
-                    ) : <MediaPreview cover={cover} video={video} />}
-                    {info}
-                </div>
-            </div>
-            <div className={styles.body}>
-                <FormSection mark="二" title={t("sections.ingredients")} action={change("ingredients")}>
-                    {!ingredients.length && <small>{t("editor.ingredientsHint")}</small>}
-                    {ingredients.map(({ title: name, items }, i) => (
-                        <div key={i}>
-                            {name && <h3>{name}</h3>}
-                            {items.map((item, j) => (
-                                <div className={styles.product} key={j}><span>{item.name}</span><strong>{format(item)}</strong></div>
-                            ))}
-                        </div>
-                    ))}
-                </FormSection>
-                <FormSection mark="三" title={t("sections.steps")} action={change("steps")}>
-                    {!steps.length && <small>{t("editor.stepsHint")}</small>}
-                    {steps.map((step, i) => (
-                        <div key={i} className={styles.step}>
-                            <b>{i + 1}</b><p>{step.text}</p>
-                            {step.images.length > 0 && (
-                                <div>{step.images.map((src, j) => <MediaPreview key={j} cover={src} compact />)}</div>
-                            )}
-                        </div>
-                    ))}
-                    <div className={styles.navigation}>
-                        <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
+            {/* Компьютер: слева только фото или видео, как на странице рецепта. Уже — вместе со сведениями */}
+            {(hasMedia || !isDesktop) && (
+                <div className={styles.aside}>
+                    <div className={clsx(styles.mediaCard, isOriginal && styles.original)}>
+                        {isOriginal ? (
+                            <>
+                                {image && (typeof image === "string"
+                                    ? <MediaPreview cover={image} large={isDesktop} />
+                                    : <OriginalPhoto file={image} large={isDesktop} />)}
+                                {original && (
+                                    <>
+                                        {getYoutubeId(original.href) && <MediaPreview video={original.href} />}
+                                        <a className={styles.source} href={original.href} target="_blank" rel="noopener noreferrer">
+                                            <span>{original.hostname}</span><strong>{t("recipe:source")}</strong><Forward className={styles.external} aria-hidden />
+                                        </a>
+                                    </>
+                                )}
+                            </>
+                        ) : <MediaPreview cover={cover} video={video} large={isDesktop} />}
+                        {!isDesktop && info}
                     </div>
-                </FormSection>
-            </div>
+                </div>
+            )}
+            <Columns
+                columns={[
+                    {
+                        id: "ingredients",
+                        content: (
+                            <>
+                                {isDesktop && info}
+                                <FormSection mark="二" title={t("sections.ingredients")} action={change("ingredients")}>
+                                    {!ingredients.length && <small>{t("editor.ingredientsHint")}</small>}
+                                    {ingredients.map(({ title: name, items }, i) => (
+                                        <div key={i}>
+                                            {name && <h3>{name}</h3>}
+                                            {items.map((item, j) => (
+                                                <div className={styles.product} key={j}><span>{item.name}</span><strong>{format(item)}</strong></div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </FormSection>
+                            </>
+                        ),
+                    },
+                    {
+                        id: "steps",
+                        content: (
+                            <FormSection mark="三" title={t("sections.steps")} action={change("steps")}>
+                                {!steps.length && <small>{t("editor.stepsHint")}</small>}
+                                {steps.map((step, i) => (
+                                    <div key={i} className={styles.step}>
+                                        <b>{i + 1}</b><p>{step.text}</p>
+                                        {step.images.length > 0 && (
+                                            <div>{step.images.map((src, j) => <MediaPreview key={j} cover={src} compact />)}</div>
+                                        )}
+                                    </div>
+                                ))}
+                                <div className={styles.navigation}>
+                                    <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
+                                </div>
+                            </FormSection>
+                        ),
+                    },
+                ]}
+            />
         </div>
     );
 }

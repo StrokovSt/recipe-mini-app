@@ -39,7 +39,7 @@ const CreateRecipePage = () => {
     const isAi = draft ? draft.origin === "ai" : !!parsed;
 
     return (
-        <BookPage width="wide">
+        <BookPage width="overview" fill>
             <RecipeForm
                 key={id ?? "new"}
                 sourceImage={sourceImage}

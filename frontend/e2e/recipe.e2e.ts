@@ -100,6 +100,8 @@ test("Время в часах и минутах одинаково в спис�
     await expect(page.locator('main a[href*="/recipe/r1"]')).toContainText(/1 ч(?! \d)/);
     await page.goto("/recipe/r0");
     await expect(page.locator("main")).toContainText("2 ч 20 мин");
+    // На планшете время видно под названием рядом с формой
+    await page.setViewportSize({ width: 1100, height: 900 });
     await page.goto("/edit/r0");
     await expect(page.locator("main")).toContainText("2 ч 20 мин");
 });
