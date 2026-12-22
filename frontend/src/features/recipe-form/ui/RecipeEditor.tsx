@@ -16,7 +16,7 @@ import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
 
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
-import type { FormSectionId } from "../model/types";
+import type { EditorScreen, EditorView, FormSectionId } from "../model/types";
 import FormSection from "./FormSection/FormSection";
 import IngredientsField from "./IngredientsField/IngredientsField";
 import MainFields from "./MainFields/MainFields";
@@ -27,14 +27,12 @@ import StepsField from "./StepsField/StepsField";
 
 import styles from "./RecipeForm.module.scss";
 
-export type EditorView = "edit" | "preview" | "verify";
-
 interface Props {
     phone: boolean;
     section: FormSectionId | null;
-    setSection: (section: FormSectionId | null) => void;
     view: EditorView;
-    setView: (view: EditorView) => void;
+    open: (screen: EditorScreen) => void;
+    onBack: () => void;
     sourceUrl?: string;
     sourceImage?: File | string | null;
 }
@@ -57,7 +55,7 @@ function originalLink(url?: string) {
 }
 
 export function RecipeEditor(props: Props) {
-    const { phone, section, setSection, view, setView, sourceUrl, sourceImage } = props;
+    const { phone, section, view, open, onBack, sourceUrl, sourceImage } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { setValue, getValues, control, formState: { errors } } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
@@ -93,10 +91,8 @@ export function RecipeEditor(props: Props) {
     const hasError = (id: FormSectionId) => id === "main"
         ? Object.keys(errors).some(key => key !== "ingredients" && key !== "steps")
         : !!errors[id];
-    const edit = (id: FormSectionId) => {
-        setView("edit");
-        setSection(id);
-    };
+    const edit = (id: FormSectionId) => open({ section: id, view: "edit" });
+    const show = (next: EditorView) => open({ section, view: next });
 
     return (
         <>
@@ -132,7 +128,7 @@ export function RecipeEditor(props: Props) {
                                 </div>
                             </div>
                             {(original || sourceImage) && (
-                                <button className={styles.source} type="button" onClick={() => setView("verify")}>
+                                <button className={styles.source} type="button" onClick={() => show("verify")}>
                                     <Link />
                                     <span>{getYoutubeId(sourceUrl) ? "YouTube" : original?.hostname ?? t("import.photoSource")}</span>
                                     <strong>{t("editor.verify")}</strong>
@@ -159,7 +155,7 @@ export function RecipeEditor(props: Props) {
                     <div hidden={overview}>
                         <FormSection mark={sections[index].mark} title={t(`sections.${active}`)}
                             action={compact && video ? <MediaPreview shortcut video={video} /> :
-                                active !== "steps" ? <button className={styles.textAction} type="button" onClick={() => setView("preview")}>{t("editor.preview")}</button> :
+                                active !== "steps" ? <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button> :
                                 active === "steps" && !phone ? <small>{t("editor.photoLimit")}</small> : null}>
                             {/* Сохраняем поля, состояние списков и текущие загрузки при смене раздела. */}
                             <div hidden={active !== "main"} className={styles.fields}><MainFields /></div>
@@ -167,9 +163,9 @@ export function RecipeEditor(props: Props) {
                             <div hidden={active !== "steps"} className={styles.fields}><StepsField /></div>
                             <div className={styles.navigation}>
                                 {prev ? <button type="button" onClick={() => edit(prev)}>← {t(`sections.${prev}`)}</button> :
-                                    phone ? <button type="button" onClick={() => setSection(null)}>← {t("common:back")}</button> :
+                                    phone ? <button type="button" onClick={onBack}>← {t("common:back")}</button> :
                                         <small>{t("editor.order")}</small>}
-                                <button type="button" onClick={() => next ? edit(next) : setView("preview")}>
+                                <button type="button" onClick={() => next ? edit(next) : show("preview")}>
                                     {next ? t(`sections.${next}`) : t("editor.preview")} →
                                 </button>
                             </div>
@@ -181,7 +177,7 @@ export function RecipeEditor(props: Props) {
                 <RecipeReview values={getValues()} video={video} details={details}
                     original={view === "verify" ? original : undefined}
                     image={view === "verify" ? sourceImage : undefined}
-                    onBack={() => setView("edit")} onEdit={edit} />
+                    onBack={onBack} onEdit={edit} />
             )}
             {media && (
                 <MediaEditor kind={media} current={media === "cover" ? cover : video} onClose={() => setMedia(null)}

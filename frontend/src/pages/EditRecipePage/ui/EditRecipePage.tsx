@@ -1,17 +1,19 @@
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { buildRoute } from "@/app/router/routes";
 import { useRecipe, useUpdateRecipe } from "@/entities/recipe";
-import { EMPTY_FORM_VALUES, getCover, getVideo, RecipeForm, type RecipeFormValues, toMedia } from "@/features/recipe-form";
+import { EMPTY_FORM_VALUES, getCover, getVideo, RecipeForm, type RecipeFormValues, type SubmitCallbacks, toMedia } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
+import { useGoBack } from "@/shared/lib/hooks";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
 const EditRecipePage = () => {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
+    // Правят со страницы рецепта: после сохранения возвращаемся на неё же, а не открываем вторую поверх формы
+    const goBack = useGoBack(buildRoute.recipe(id!));
     const { t } = useTranslation("recipeForm");
 
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
@@ -33,7 +35,7 @@ const EditRecipePage = () => {
         );
     }
 
-    const handleSubmit = (values: RecipeFormValues, onError: (error: unknown) => void) => {
+    const handleSubmit = (values: RecipeFormValues, { leave, onError }: SubmitCallbacks) => {
         updateRecipe(
             {
                 id: recipe.id,
@@ -53,7 +55,7 @@ const EditRecipePage = () => {
                 media: toMedia(values.cover, values.video, recipe.media),
                 hideSourceVideo: values.hideSourceVideo,
             },
-            { onSuccess: () => navigate(buildRoute.recipe(recipe.id)), onError }
+            { onSuccess: () => leave(goBack), onError }
         );
     };
 

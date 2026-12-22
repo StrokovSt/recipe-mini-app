@@ -23,10 +23,11 @@ import { PageTitle } from "@/shared/ui/PageTitle";
 
 import { toMedia } from "../model/cover";
 import { dropEmptyRows, EMPTY_FORM_VALUES, EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues, recipeSchema } from "../model/schema";
-import type { FormSectionId, RecipeFormProps } from "../model/types";
+import type { RecipeFormProps } from "../model/types";
 import { useDraftAutosave } from "../model/useDraftAutosave";
+import { useEditorScreen } from "../model/useEditorScreen";
 import LeaveSheet, { type LeaveAction } from "./LeaveSheet/LeaveSheet";
-import { type EditorView, RecipeEditor } from "./RecipeEditor";
+import { RecipeEditor } from "./RecipeEditor";
 import { SaveBar } from "./SaveBar/SaveBar";
 
 import styles from "./RecipeForm.module.scss";
@@ -68,14 +69,9 @@ const RecipeForm = (props: RecipeFormProps) => {
     const { handleSubmit, formState: { submitCount, isDirty } } = methods;
     const formId = useId();
     const formRef = useRef<HTMLFormElement>(null);
-    const [section, setSection] = useState<FormSectionId | null>(null);
-    const [view, setView] = useState<EditorView>("edit");
+    const { section, view, open, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen(mode === "phone");
     const heading = view === "edit" ? title : t(`editor.${view}`);
-    const back = () => {
-        if (view !== "edit") setView("edit");
-        else if (mode === "phone" && section) setSection(null);
-        else goBack();
-    };
+    const back = canGoBack ? closeScreen : goBack;
     const uploads = useIsMutating({ mutationKey: ["recipe", "uploadMedia"] });
     useLayoutEffect(() => {
         formRef.current?.closest("main")?.scrollTo({ top: 0 });
@@ -105,8 +101,11 @@ const RecipeForm = (props: RecipeFormProps) => {
     // Уход с изменённой формы (или из только что импортированного черновика) спрашиваем в шторке.
     // Не спрашиваем, когда рецепт сохраняется или пользователь уже выбрал действие в шторке
     const isLeavingRef = useRef(false);
+    // Рецепт сохранён, уходим совсем. Отдельно от isLeavingRef: он сбросится вместе с isPending раньше,
+    // чем история вернётся на нужную запись
+    const isSavedRef = useRef(false);
     const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-        (isDirty || !!draft?.isImported) && !isLeavingRef.current && currentLocation.pathname !== nextLocation.pathname
+        (isDirty || !!draft?.isImported) && !isLeavingRef.current && !isSavedRef.current && currentLocation.pathname !== nextLocation.pathname
     );
 
     // Сохранение не удалось: снова спрашиваем при уходе
@@ -120,6 +119,11 @@ const RecipeForm = (props: RecipeFormProps) => {
     };
 
     const stay = () => blocker.reset?.();
+
+    const finish = (go: () => void) => {
+        isSavedRef.current = true;
+        leaveEditor(go);
+    };
 
     const leaveActions: LeaveAction[] = draft
         ? [
@@ -154,7 +158,7 @@ const RecipeForm = (props: RecipeFormProps) => {
         isLeavingRef.current = true;
 
         if (onSubmitProp) {
-            onSubmitProp(values, showSaveError);
+            onSubmitProp(values, { leave: finish, onError: showSaveError });
             return;
         }
 
@@ -185,7 +189,7 @@ const RecipeForm = (props: RecipeFormProps) => {
                 onSuccess: (recipe) => {
                     if (draftId) queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
                     // Вместо формы в истории: её черновика уже нет
-                    navigate(buildRoute.recipe(recipe.id), { replace: true });
+                    finish(() => navigate(buildRoute.recipe(recipe.id), { replace: true }));
                 },
                 onError: (error) => {
                     isLeavingRef.current = false;
@@ -197,9 +201,8 @@ const RecipeForm = (props: RecipeFormProps) => {
     };
 
     const handleInvalid = (errors: FieldErrors<RecipeFormValues>) => {
-        setView("edit");
-        if (Object.keys(errors).some(name => name !== "ingredients" && name !== "steps")) setSection("main");
-        else setSection(errors.ingredients ? "ingredients" : "steps");
+        const inMain = Object.keys(errors).some(name => name !== "ingredients" && name !== "steps");
+        open({ view: "edit", section: inMain ? "main" : errors.ingredients ? "ingredients" : "steps" });
     };
 
     const submit = handleSubmit(handleSave, handleInvalid);
@@ -240,9 +243,9 @@ const RecipeForm = (props: RecipeFormProps) => {
                 <RecipeEditor
                     phone={mode === "phone"}
                     section={section}
-                    setSection={setSection}
                     view={view}
-                    setView={setView}
+                    open={open}
+                    onBack={closeScreen}
                     sourceUrl={source?.sourceUrl}
                     sourceImage={props.sourceImage ?? source?.sourceImage}
                 />

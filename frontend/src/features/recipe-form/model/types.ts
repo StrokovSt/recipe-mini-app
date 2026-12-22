@@ -7,6 +7,21 @@ export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl" | "sour
 
 export type FormSectionId = "main" | "ingredients" | "steps";
 
+// Форма, предпросмотр рецепта или сверка с оригиналом
+export type EditorView = "edit" | "preview" | "verify";
+
+// Экран редактора. На телефоне без раздела виден обзор, на широком экране сразу «Основное»
+export interface EditorScreen {
+    section: FormSectionId | null;
+    view: EditorView;
+}
+
+// Чем закончилось сохранение. leave уходит со страницы так, чтобы «Назад» не вернула в сохранённую форму
+export interface SubmitCallbacks {
+    leave: (go: () => void) => void;
+    onError: (error: unknown) => void;
+}
+
 // Черновик, в который форма сохраняется сама. id нет, пока черновик не создан
 export interface RecipeFormDraft {
     id?: string;
@@ -29,7 +44,7 @@ export interface RecipeFormProps {
     defaultValues?: Partial<RecipeFormValues>;
     submitLabel?: string;
     // onError — сохранить не удалось: форма объяснит это в окне
-    onSubmit?: (values: RecipeFormValues, onError: (error: unknown) => void) => void;
+    onSubmit?: (values: RecipeFormValues, callbacks: SubmitCallbacks) => void;
     isPending?: boolean;
     source?: RecipeFormSource;
     // Фото, с которого распознали рецепт: файл с этого устройства или ссылка из черновика
