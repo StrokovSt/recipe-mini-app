@@ -19,6 +19,7 @@
     "clearSearch": "Очистить поиск",
     "showMore": "Показать ещё {{count}}",
     "collapse": "Свернуть",
+    "hours": "{{count}} ч",
     "minutes": "{{count}} мин",
     "servingsShort": "{{count}} пор.",
     "iconPicker": "Выбор иконки",

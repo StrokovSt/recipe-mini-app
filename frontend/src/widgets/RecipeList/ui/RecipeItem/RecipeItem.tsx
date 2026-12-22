@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import type { Recipe } from '@recipe/common';
 
 import { getCategoryIcon, getCategoryIconName } from '@/entities/category';
-import { getYoutubeId, resolveVideo } from '@/entities/recipe';
+import { getYoutubeId, resolveVideo, useFormatDuration } from '@/entities/recipe';
 import ClockIcon from '@/shared/assets/icons/icon-clock.svg?react';
 import { getImageSrcSet, getImageUrl } from '@/shared/lib/image';
 
@@ -47,7 +47,8 @@ interface RecipeItemProps {
 
 const RecipeItem = (props: RecipeItemProps) => {
     const { recipe, isEager = false, isPriority = false, layout = 'regular', brush = 1 } = props;
-    const { t, i18n } = useTranslation('common');
+    const { t } = useTranslation('common');
+    const formatDuration = useFormatDuration();
     const { id, title, description, steps, prepTime, cookTime, servings, source, media, category } = recipe;
 
     const cover = media.find((item) => item.type === 'image');
@@ -57,9 +58,6 @@ const RecipeItem = (props: RecipeItemProps) => {
     const PlaceholderIcon = getCategoryIcon(category.iconName);
     const summary = layout === 'wide' || layout === 'tall' ? description ?? steps[0]?.text : null;
     const time = (prepTime ?? 0) + (cookTime ?? 0);
-    const duration = time >= 60 && time % 60 === 0
-        ? (time / 60).toLocaleString(i18n.language, { style: 'unit', unit: 'hour' })
-        : t('minutes', { count: time });
     // Цвет заглушки без обложки совпадает с плиткой категории.
     const theme = getCategoryIconName(category.iconName).toLowerCase();
 
@@ -104,7 +102,7 @@ const RecipeItem = (props: RecipeItemProps) => {
 
                     {(time > 0 || !!servings) && (
                         <div className={styles.meta}>
-                            {time > 0 && <span><ClockIcon aria-hidden />{duration}</span>}
+                            {time > 0 && <span><ClockIcon aria-hidden />{formatDuration(time)}</span>}
                             {!!servings && <span>{t('servingsShort', { count: servings })}</span>}
                         </div>
                     )}

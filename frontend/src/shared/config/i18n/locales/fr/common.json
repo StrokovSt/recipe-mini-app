@@ -19,6 +19,7 @@
     "clearSearch": "Effacer la recherche",
     "showMore": "Afficher {{count}} de plus",
     "collapse": "Réduire",
+    "hours": "{{count}} h",
     "minutes": "{{count}} min",
     "servingsShort": "{{count}} port.",
     "iconPicker": "Choisir une icône",

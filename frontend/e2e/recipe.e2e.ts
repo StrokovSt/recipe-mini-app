@@ -91,3 +91,15 @@ test("Не ссылка и не рецепт получает подсказку
     await expect(page.getByText(/Нужна ссылка или рецепт целиком/)).toBeVisible();
     await expect(input).toHaveValue("Суп с грибами");
 });
+
+test("Время в часах и минутах одинаково в списке, в рецепте и в редакторе", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator('main a[href*="/recipe/r0"]')).toContainText("2 ч 20 мин");
+    // Ровно час: без «0 мин»
+    await expect(page.locator('main a[href*="/recipe/r1"]')).toContainText(/1 ч(?! \d)/);
+    await page.goto("/recipe/r0");
+    await expect(page.locator("main")).toContainText("2 ч 20 мин");
+    await page.goto("/edit/r0");
+    await expect(page.locator("main")).toContainText("2 ч 20 мин");
+});

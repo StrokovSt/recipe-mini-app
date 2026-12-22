@@ -19,6 +19,7 @@
     "clearSearch": "Hapus pencarian",
     "showMore": "Tampilkan {{count}} lagi",
     "collapse": "Tampilkan lebih sedikit",
+    "hours": "{{count}} jam",
     "minutes": "{{count}} mnt",
     "servingsShort": "{{count}} porsi",
     "iconPicker": "Pilih ikon",

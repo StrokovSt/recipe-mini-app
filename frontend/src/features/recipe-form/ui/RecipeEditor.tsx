@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useCategories } from "@/entities/category";
-import { getYoutubeId, resolveVideo } from "@/entities/recipe";
+import { getYoutubeId, resolveVideo, useFormatDuration } from "@/entities/recipe";
 import mushrooms from "@/shared/assets/icons/category/mushrooms.svg";
 import ramen from "@/shared/assets/icons/category/ramen.svg";
 import stew from "@/shared/assets/icons/category/stew.svg";
@@ -64,6 +64,7 @@ export function RecipeEditor(props: Props) {
     const { setValue, getValues, control } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
     const { data: categories } = useCategories();
+    const formatDuration = useFormatDuration();
     const [title, cover, explicitVideo, hidden, categoryId, servings, cookTime, prepTime] = useWatch({
         control, name: ["title", "cover", "video", "hideSourceVideo", "categoryId", "servings", "cookTime", "prepTime"],
     });
@@ -82,7 +83,7 @@ export function RecipeEditor(props: Props) {
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
     const details = [
         categories?.find(c => c.id === categoryId)?.name,
-        duration ? t("common:minutes", { count: duration }) : "",
+        duration ? formatDuration(duration) : "",
         servings ? t("common:servingsShort", { count: servings }) : "",
     ].filter(Boolean).join(" · ");
     const hasTitle = !!title.trim();

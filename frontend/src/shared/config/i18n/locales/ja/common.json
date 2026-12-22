@@ -19,6 +19,7 @@
     "clearSearch": "検索をクリア",
     "showMore": "さらに{{count}}件表示",
     "collapse": "折りたたむ",
+    "hours": "{{count}}時間",
     "minutes": "{{count}}分",
     "servingsShort": "{{count}}人分",
     "iconPicker": "アイコンを選択",

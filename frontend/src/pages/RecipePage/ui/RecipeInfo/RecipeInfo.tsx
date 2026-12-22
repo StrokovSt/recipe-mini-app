@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Recipe, Tag } from "@recipe/common";
 
-import { useFormatQuantity } from "@/entities/recipe";
+import { useFormatDuration, useFormatQuantity } from "@/entities/recipe";
 import ClockIcon from "@/shared/assets/icons/icon-clock.svg?react";
 import { IconLabel } from "@/shared/ui/IconLabel";
 import { TagComponent } from "@/shared/ui/Tag";
@@ -38,6 +38,7 @@ export function RecipeInfo(props: RecipeInfoProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isClamped, setIsClamped] = useState(false);
     const formatQuantity = useFormatQuantity();
+    const formatDuration = useFormatDuration();
 
     // Показываем только известные значения, без них блока нет
     const nutrients = NUTRIENTS.filter((key) => nutrition[key] !== null);
@@ -78,7 +79,7 @@ export function RecipeInfo(props: RecipeInfoProps) {
             {time > 0 && (
                 <div className={styles.chips}>
                     <IconLabel icon={<ClockIcon />} className={styles.chip}>
-                        {t("common:minutes", { count: time })}
+                        {formatDuration(time)}
                     </IconLabel>
                 </div>
             )}
