@@ -57,6 +57,7 @@
         "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan atau coba lagi nanti.",
         "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",
         "IMPORT_INTERRUPTED": "Pengenalan terhenti. Silakan coba lagi.",
+        "TOO_MANY_REQUESTS": "Terlalu banyak permintaan berturut-turut. Coba lagi dalam beberapa menit.",
         "INTERNAL_ERROR": "Terjadi kesalahan. Silakan coba lagi.",
         "unknown": "Terjadi kesalahan."
     }

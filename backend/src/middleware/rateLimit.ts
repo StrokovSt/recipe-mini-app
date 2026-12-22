@@ -1,7 +1,12 @@
 import type { Request } from "express";
 import rateLimit from "express-rate-limit";
 
+import { createError, ErrorCode } from "@recipe/common";
+
 import { isBotRequest } from "./auth";
+
+// Код ошибки: по нему приложение объясняет, что нужно подождать, а не «что-то пошло не так»
+const TOO_MANY_REQUESTS = createError(ErrorCode.TOO_MANY_REQUESTS, "Слишком много запросов, попробуй позже");
 
 // Общий лимит по IP — 1000 запросов за 15 минут. Одна загрузка приложения — около 10 запросов, а за одним IP
 // мобильного оператора сидит много людей. В разработке выключен: при проверках он кончался за пару минут.
@@ -10,7 +15,7 @@ export const generalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 1000,
     skip: (req) => process.env.NODE_ENV === "development" || isBotRequest(req),
-    message: { error: "Слишком много запросов, попробуй позже" },
+    message: TOO_MANY_REQUESTS,
     standardHeaders: true,
     legacyHeaders: false,
 });
@@ -24,17 +29,17 @@ export const parseLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
     keyGenerator: byUser,
-    message: { error: "Слишком много запросов к парсеру, попробуй позже" },
+    message: TOO_MANY_REQUESTS,
     standardHeaders: true,
     legacyHeaders: false,
 });
 
-// Лимит для загрузки файлов — 20 запросов за 15 минут
+// Лимит для загрузки файлов — 100 запросов за 15 минут: в одном рецепте бывает десяток шагов по несколько фото
 export const uploadLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 20,
+    max: 100,
     keyGenerator: byUser,
-    message: { error: "Слишком много загрузок, попробуй позже" },
+    message: TOO_MANY_REQUESTS,
     standardHeaders: true,
     legacyHeaders: false,
 });

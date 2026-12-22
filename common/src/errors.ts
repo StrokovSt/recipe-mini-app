@@ -13,6 +13,8 @@ export const ErrorCode = {
     VIDEO_TOO_LONG: "VIDEO_TOO_LONG",
     // Сервер перезапустился, пока шло распознавание
     IMPORT_INTERRUPTED: "IMPORT_INTERRUPTED",
+    // Сработал лимит запросов за 15 минут
+    TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
     INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;
 

@@ -57,6 +57,7 @@
         "SOURCE_UNAVAILABLE": "Sayfa açılamadı. Bağlantıyı kontrol edin veya daha sonra tekrar deneyin.",
         "VIDEO_TOO_LONG": "Video çok uzun ve açıklamasında tarif yok.",
         "IMPORT_INTERRUPTED": "Tanıma işlemi yarıda kesildi. Lütfen tekrar deneyin.",
+        "TOO_MANY_REQUESTS": "Art arda çok fazla istek gönderildi. Birkaç dakika sonra tekrar deneyin.",
         "INTERNAL_ERROR": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
         "unknown": "Bir şeyler ters gitti."
     }

@@ -57,6 +57,7 @@
         "SOURCE_UNAVAILABLE": "Impossibile aprire la pagina. Controlli il link o riprovi più tardi.",
         "VIDEO_TOO_LONG": "Il video è troppo lungo e nella descrizione non c'è la ricetta.",
         "IMPORT_INTERRUPTED": "Il riconoscimento è stato interrotto. Riprovi.",
+        "TOO_MANY_REQUESTS": "Troppe richieste di seguito. Riprovi tra qualche minuto.",
         "INTERNAL_ERROR": "Qualcosa è andato storto. Riprovi.",
         "unknown": "Qualcosa è andato storto."
     }

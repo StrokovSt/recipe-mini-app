@@ -57,6 +57,7 @@
         "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link oder versuchen Sie es später erneut.",
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",
         "IMPORT_INTERRUPTED": "Die Erkennung wurde unterbrochen. Bitte versuchen Sie es erneut.",
+        "TOO_MANY_REQUESTS": "Zu viele Anfragen hintereinander. Bitte versuchen Sie es in ein paar Minuten erneut.",
         "INTERNAL_ERROR": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         "unknown": "Etwas ist schiefgelaufen."
     }

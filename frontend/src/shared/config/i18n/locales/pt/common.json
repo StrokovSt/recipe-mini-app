@@ -57,6 +57,7 @@
         "SOURCE_UNAVAILABLE": "Não foi possível abrir a página. Verifique o link ou tente novamente mais tarde.",
         "VIDEO_TOO_LONG": "O vídeo é longo demais e não há receita na descrição.",
         "IMPORT_INTERRUPTED": "O reconhecimento foi interrompido. Tente novamente.",
+        "TOO_MANY_REQUESTS": "Muitas solicitações seguidas. Tente novamente em alguns minutos.",
         "INTERNAL_ERROR": "Algo deu errado. Tente novamente.",
         "unknown": "Algo deu errado."
     }
