@@ -123,6 +123,7 @@
     "drafts": {
         "byDate": "更新日順",
         "resume": "続きを書く",
+        "progress": "全{{total}}項目中{{filled}}項目を入力済み",
         "origin": {
             "manual": "手入力",
             "url": "リンクから",

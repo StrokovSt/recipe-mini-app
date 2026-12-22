@@ -123,6 +123,7 @@
     "drafts": {
         "byDate": "Terakhir diubah",
         "resume": "Lanjutkan",
+        "progress": "{{filled}} dari {{total}} bagian terisi",
         "origin": {
             "manual": "Manual",
             "url": "Dari tautan",

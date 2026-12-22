@@ -12,6 +12,8 @@ import { Tile } from "@/shared/ui/Tile";
 
 import styles from "./DraftItem.module.scss";
 
+const SECTION_COUNT = 3;
+
 interface DraftItemProps {
     draft: DraftSummary;
     // Куда ведёт плитка
@@ -40,16 +42,23 @@ const DraftItem = (props: DraftItemProps) => {
     const manual = draft.origin === "manual";
     const kind = manual ? "manual" : draft.importKind ?? (draft.source === "other" ? "ai" : "url");
     const Icon = manual ? EditIcon : kind === "url" ? LinkIcon : ImageIcon;
+    const filled = draft.filledSections;
 
     return (
         <Tile
-            className={styles.draft}
-            icon={<span className={manual ? styles.manual : styles.imported}><Icon /></span>}
+            className={manual ? styles.manual : styles.imported}
+            icon={<span className={styles.icon}><Icon /></span>}
             title={title}
+            linkDescription={filled != null ? t("drafts.progress", { filled, total: SECTION_COUNT }) : undefined}
             subtitle={(
                 <>
                     <time dateTime={draft.updatedAt}>{day ? `${day}, ${time}` : time}</time>
                     {" · "}{t(`drafts.origin.${kind}`)}
+                    {filled != null && (
+                        <span className={styles.track} aria-hidden>
+                            <span style={{ width: `${filled / SECTION_COUNT * 100}%` }} />
+                        </span>
+                    )}
                 </>
             )}
             to={to}

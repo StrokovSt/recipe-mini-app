@@ -123,6 +123,7 @@
     "drafts": {
         "byDate": "최근 수정순",
         "resume": "계속 작성",
+        "progress": "{{total}}개 항목 중 {{filled}}개 작성",
         "origin": {
             "manual": "직접 입력",
             "url": "링크에서",

@@ -125,6 +125,7 @@
     "drafts": {
         "byDate": "Última alteração",
         "resume": "Continuar",
+        "progress": "Seções preenchidas: {{filled}} de {{total}}",
         "origin": {
             "manual": "Manual",
             "url": "Por link",

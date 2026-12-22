@@ -124,6 +124,7 @@
     "drafts": {
         "byDate": "Son güncelleme",
         "resume": "Devam et",
+        "progress": "{{total}} bölümden {{filled}} tanesi dolduruldu",
         "origin": {
             "manual": "Elle",
             "url": "Bağlantıdan",

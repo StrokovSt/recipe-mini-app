@@ -12,6 +12,8 @@ export interface DraftSummary {
     source: RecipeSource;
     // Список отличает фото от ссылки без передачи всей формы. У старых черновиков источник может быть неизвестен.
     importKind?: ImportKind | null;
+    // Только в списке. По одному баллу за название, ингредиенты и приготовление.
+    filledSections?: number;
     createdAt: string;
     updatedAt: string;
 }

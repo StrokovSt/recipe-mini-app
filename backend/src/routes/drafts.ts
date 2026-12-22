@@ -25,14 +25,18 @@ const SUMMARY_SELECT = {
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         // Тип импорта сервер записывает в черновик сам. У черновиков, которые собрало приложение, его нет:
-        // для фото там пустой sourceUrl, для ссылки — исходный адрес. Из JSON отдаём только тип, без содержимого формы
+        // для фото там пустой sourceUrl, для ссылки — исходный адрес.
+        // В новой форме уже есть пустые строки. Учитываем только название, названный продукт и текст шага.
         const drafts = await prisma.$queryRaw<DraftSummary[]>`
             SELECT id, title, origin, source, "createdAt", "updatedAt",
                 CASE
                     WHEN "importKind" IS NOT NULL THEN "importKind"
                     WHEN origin = 'ai' AND data->>'sourceUrl' = '' THEN 'image'
                     WHEN origin = 'ai' AND data->>'sourceUrl' IS NOT NULL THEN 'url'
-                END AS "importKind"
+                END AS "importKind",
+                (title ~ '[^[:space:]]')::int
+                    + (data @? '$.values.ingredients[*].items[*].name ? (@ like_regex "[^[:space:]]")')::int
+                    + (data @? '$.values.steps[*].text ? (@ like_regex "[^[:space:]]")')::int AS "filledSections"
             FROM "Draft"
             WHERE "userId" = ${req.userId}
             ORDER BY "updatedAt" DESC

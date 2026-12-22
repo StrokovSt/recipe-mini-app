@@ -1,5 +1,6 @@
-.draft {
+.manual, .imported {
     --tile-height: 71px;
+    --draft-accent: var(--color-active);
 
     @media (height <= 700px) {
         --tile-height: 62px;
@@ -7,22 +8,38 @@
 
     time { display: inline-block; }
     time::first-letter { text-transform: uppercase; }
-}
 
-.manual, .imported {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 37px;
-    height: 40px;
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, currentcolor 9%, transparent);
-    color: var(--color-active);
+    .icon {
+        display: grid;
+        place-items: center;
+        width: 37px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        background: color-mix(in srgb, currentcolor 9%, transparent);
+        color: var(--draft-accent);
 
-    svg {
-        width: 20px;
-        height: 20px;
+        svg {
+            width: var(--size-icon-md);
+            height: var(--size-icon-md);
+        }
+    }
+
+    .track {
+        display: block;
+        width: 12em;
+        max-width: 100%;
+        height: calc(var(--space-1) / 2);
+        margin-top: var(--space-2);
+        border-radius: var(--radius-pill);
+        background: color-mix(in srgb, currentcolor 24%, transparent);
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--draft-accent);
+        }
     }
 }
 
-.imported { color: var(--color-success); }
+.imported { --draft-accent: var(--color-success); }

@@ -123,6 +123,7 @@
     "drafts": {
         "byDate": "按修改时间",
         "resume": "继续编辑",
+        "progress": "已填写 {{filled}} 项，共 {{total}} 项",
         "origin": {
             "manual": "手动",
             "url": "来自链接",

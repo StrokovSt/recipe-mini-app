@@ -124,6 +124,7 @@
     "drafts": {
         "byDate": "Zuletzt geändert",
         "resume": "Fortsetzen",
+        "progress": "Ausgefüllte Abschnitte: {{filled}} von {{total}}",
         "origin": {
             "manual": "Manuell",
             "url": "Aus Link",

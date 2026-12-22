@@ -12,6 +12,7 @@ interface TileProps {
     title: string;
     to: string;
     subtitle?: ReactNode;
+    linkDescription?: string;
     menu: DropdownItem[];
     menuLabel: string;
     className?: string;
@@ -19,12 +20,12 @@ interface TileProps {
 
 // Ссылка и меню разделены, чтобы действия с карточкой не открывали её.
 export const Tile = (props: TileProps) => {
-    const { icon, title, to, subtitle, menu, menuLabel, className } = props;
+    const { icon, title, to, subtitle, linkDescription, menu, menuLabel, className } = props;
     const single = menu.length === 1 ? menu[0] : undefined;
 
     return (
         <article className={clsx(styles.tile, className)}>
-            <Link to={to} className={styles.link} aria-label={title}>
+            <Link to={to} className={styles.link} aria-label={title} aria-description={linkDescription}>
                 <span className={styles.icon} aria-hidden>{icon}</span>
                 <span className={styles.text}>
                     <b>{title}</b>
