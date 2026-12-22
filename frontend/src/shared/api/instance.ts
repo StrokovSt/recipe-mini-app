@@ -15,6 +15,9 @@ export class ApiError extends Error {
     }
 }
 
+// Предел браузера 64 КБ на все такие запросы сразу, берём с запасом
+const MAX_KEEPALIVE_BYTES = 60 * 1024;
+
 type QueryParams = Record<string, string | undefined>;
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
@@ -52,16 +55,25 @@ const parseBody = (text: string): unknown => {
     }
 };
 
-async function request<T>(method: string, path: string, body?: unknown, params?: QueryParams): Promise<T> {
+interface RequestOptions {
+    // Браузер доведёт запрос до конца, даже если страницу закроют. Слишком большой запрос уйдёт как обычный
+    keepalive?: boolean;
+}
+
+async function request<T>(method: string, path: string, body?: unknown, params?: QueryParams, options: RequestOptions = {}): Promise<T> {
     const headers = getAuthHeaders();
     if (body !== undefined) headers["Content-Type"] = "application/json";
+
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    const keepalive = options.keepalive && new Blob([payload ?? ""]).size <= MAX_KEEPALIVE_BYTES;
 
     let response: Response;
     try {
         response = await fetch(buildUrl(path, params), {
             method,
             headers,
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: payload,
+            ...(keepalive && { keepalive }),
         });
     } catch {
         // Нет сети или бэкенд недоступен. Текст как у axios: в разных браузерах fetch пишет по-разному
@@ -76,7 +88,7 @@ async function request<T>(method: string, path: string, body?: unknown, params?:
 
 export const api = {
     get: <T>(path: string, params?: QueryParams) => request<T>("GET", path, undefined, params),
-    post: <T>(path: string, body: unknown) => request<T>("POST", path, body),
-    patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
+    post: <T>(path: string, body: unknown, options?: RequestOptions) => request<T>("POST", path, body, undefined, options),
+    patch: <T>(path: string, body: unknown, options?: RequestOptions) => request<T>("PATCH", path, body, undefined, options),
     delete: <T = void>(path: string) => request<T>("DELETE", path),
 };

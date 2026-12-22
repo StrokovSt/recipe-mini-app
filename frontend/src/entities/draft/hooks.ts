@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { draftApi } from "./api";
+import { flushPendingSave } from "./pendingSaves";
 
 export const DRAFT_KEYS = {
     all: ["drafts"] as const,
@@ -19,7 +20,10 @@ export function useDrafts() {
 export function useDraft<T>(id: string | undefined) {
     return useQuery({
         queryKey: DRAFT_KEYS.detail(id ?? ""),
-        queryFn: () => draftApi.getById<T>(id!),
+        queryFn: async () => {
+            await flushPendingSave(id!);
+            return draftApi.getById<T>(id!);
+        },
         enabled: !!id,
         gcTime: 0,
         retry: false,
