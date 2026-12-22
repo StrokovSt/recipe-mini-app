@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import { TRANSITION_PAGE } from "@/shared/config/animation";
+import { focusPage, rememberLink } from "@/shared/lib/focus";
 import { getSavedScroll, saveScroll } from "@/shared/lib/scroll";
 import { finishHandedOffLoading, useIsLoaderShown } from "@/shared/ui/GlobalLoader";
 
@@ -36,12 +37,14 @@ const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { tra
 export function PageWrapper(props: PageWrapperProps) {
     const { children, title, header, className, width } = props;
     const isLoaderShown = useIsLoaderShown();
+    const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
 
     // Один раз при появлении страницы: вернулись «Назад» — встаём туда, где ушли.
     // Функция в useState, чтобы ref не перезапускался при каждой отрисовке
     const [restoreScroll] = useState(() => (node: HTMLElement | null) => {
+        pageRef.current = node;
         if (node) node.scrollTop = getSavedScroll(key);
     });
 
@@ -51,6 +54,10 @@ export function PageWrapper(props: PageWrapperProps) {
             document.title = APP_NAME;
         };
     }, [title]);
+
+    useEffect(() => {
+        if (pageRef.current) focusPage(pageRef.current, key);
+    }, [key]);
 
     // Страница отрисовалась: котик, переданный с прошлой страницы (например, после распознавания), уходит
     useEffect(() => {
@@ -70,8 +77,10 @@ export function PageWrapper(props: PageWrapperProps) {
         <main
             ref={restoreScroll}
             aria-label={title}
+            tabIndex={-1}
             className={clsx(styles.wrapper, props.book && styles.book, props.fill && styles.fill, className)}
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
+            onClick={(event) => rememberLink(key, event)}
         >
             {header}
             <m.div

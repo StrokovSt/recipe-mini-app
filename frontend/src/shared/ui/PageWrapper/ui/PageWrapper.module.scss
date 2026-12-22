@@ -11,6 +11,9 @@
     padding: calc(var(--size-page-header) + var(--space-5)) var(--space-page)
         calc(var(--size-page-footer) + var(--space-6));
     overflow: hidden auto;
+
+    // Фокус сюда ставит сама страница после перехода, рамка вокруг всего экрана ни к чему
+    outline: none;
     font-family: var(--font-family-main);
 
     // Планшет и компьютер: контент не шире --size-content-max-width, по центру места правее навигации

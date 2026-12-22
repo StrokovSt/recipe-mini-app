@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { type Dispatch, type FocusEvent, type KeyboardEvent, memo, type Ref, type SetStateAction, useState } from 'react';
+import { type Dispatch, type FocusEvent, type KeyboardEvent, memo, type Ref, type SetStateAction, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -53,6 +53,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
 
     const activeCount = getActiveFilterCount(filters);
     const [query, setQuery] = useState(filters.search ?? '');
+    const filterButtonRef = useRef<HTMLButtonElement>(null);
 
     // В шторке правится черновик, в фильтры он попадает только по кнопке «Применить»
     const [draft, setDraft] = useState<CollectionFilters>(filters);
@@ -156,6 +157,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
             />
 
             <FilterButton
+                buttonRef={filterButtonRef}
                 className={clsx(styles.filter, desktop && styles.labelled)}
                 withLabel={desktop}
                 activeCount={activeCount}
@@ -178,6 +180,7 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
                 tags={tags}
                 filters={filters}
                 setFilters={setFilters}
+                onFocusLost={() => filterButtonRef.current?.focus()}
             />
 
             <BottomSheet

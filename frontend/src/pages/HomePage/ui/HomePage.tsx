@@ -119,7 +119,15 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
     const title = hasFilters ? t('searchCookbook') : t('cookbook');
 
     const resetFilters = (
-        <MessageButton icon={<ResetIcon aria-hidden />} label={t('allRecipes')} onClick={() => setFilters({ sort: filters.sort })} />
+        <MessageButton
+            icon={<ResetIcon aria-hidden />}
+            label={t('allRecipes')}
+            onClick={() => {
+                // Кнопка исчезнет вместе с сообщением, фокус остаётся на странице
+                document.querySelector('main')?.focus({ preventScroll: true });
+                setFilters({ sort: filters.sort });
+            }}
+        />
     );
 
     const search = (

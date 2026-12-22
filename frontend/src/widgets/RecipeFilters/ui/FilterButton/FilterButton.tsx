@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FilterIcon from '@/shared/assets/icons/icon-filter.svg?react';
@@ -8,6 +8,7 @@ import styles from './FilterButton.module.scss';
 
 // Остальные атрибуты (data-*) уходят на обёртку кнопки со счётчиком
 interface FilterButtonProps extends HTMLAttributes<HTMLDivElement> {
+    buttonRef?: Ref<HTMLButtonElement>;
     activeCount: number;
     onClick: () => void;
     round?: boolean;
@@ -19,12 +20,13 @@ interface FilterButtonProps extends HTMLAttributes<HTMLDivElement> {
 
 // Кнопка открытия фильтров со счётчиком включённых фильтров
 export const FilterButton = (props: FilterButtonProps) => {
-    const { activeCount, onClick, round, withLabel, className, disabled, ...rest } = props;
+    const { buttonRef, activeCount, onClick, round, withLabel, className, disabled, ...rest } = props;
     const { t } = useTranslation('filters');
 
     return (
         <div className={styles.trigger} {...rest}>
             <IconButton
+                ref={buttonRef}
                 round={round}
                 className={className}
                 aria-pressed={activeCount > 0}

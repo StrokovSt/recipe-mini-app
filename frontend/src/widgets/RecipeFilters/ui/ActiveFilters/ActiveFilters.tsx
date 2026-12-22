@@ -1,5 +1,5 @@
 import { AnimatePresence, m } from 'motion/react';
-import type { Dispatch, SetStateAction } from 'react';
+import { type Dispatch, type SetStateAction, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Category, Tag } from '@recipe/common';
@@ -27,12 +27,16 @@ interface ActiveFiltersProps {
     tags: Tag[];
     filters: CollectionFilters;
     setFilters: Dispatch<SetStateAction<CollectionFilters>>;
+    // Фильтров не осталось: фокусу нужно другое место
+    onFocusLost: () => void;
 }
 
 // Применённые категория и теги под поиском: нажатие на чипс сразу убирает фильтр
 const ActiveFilters = (props: ActiveFiltersProps) => {
-    const { categories, tags, filters, setFilters, desktop } = props;
+    const { categories, tags, filters, setFilters, desktop, onFocusLost } = props;
     const { t } = useTranslation('filters');
+    const listRef = useRef<HTMLDivElement>(null);
+    const prevIdsRef = useRef<string[]>([]);
 
     const category = categories.find(({ id }) => id === filters.categoryId);
     // Теги в порядке выбора
@@ -40,6 +44,21 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
     const count = (category ? 1 : 0) + selectedTags.length;
     const showReset = desktop ? Boolean(filters.search || filters.categoryId || filters.tagIds?.length) : count >= CLEAR_ALL_MIN_COUNT;
     const CategoryIcon = category && getCategoryIcon(category.iconName);
+
+    // Снятый чипс гаснет и исчезает вместе с фокусом. Переводим фокус на соседний, а после последнего — на кнопку фильтров
+    useEffect(() => {
+        const ids = [...(category ? [category.id] : []), ...selectedTags.map(({ id }) => id)];
+        const prevIds = prevIdsRef.current;
+        prevIdsRef.current = ids;
+
+        const focusedId = document.activeElement?.getAttribute('data-filter');
+        if (!focusedId || ids.includes(focusedId)) return;
+
+        const nextId = prevIds.slice(prevIds.indexOf(focusedId)).find((id) => ids.includes(id)) ?? ids[ids.length - 1];
+        const next = nextId && listRef.current?.querySelector<HTMLElement>(`[data-filter="${nextId}"]`);
+        if (next) next.focus();
+        else onFocusLost();
+    });
 
     const handleCategoryRemove = () => {
         setFilters((prev) => ({ ...prev, categoryId: undefined }));
@@ -54,6 +73,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
     };
 
     const handleClearAll = () => {
+        onFocusLost();
         setFilters((prev) => ({ search: desktop ? undefined : prev.search, sort: prev.sort }));
     };
 
@@ -76,13 +96,14 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
                     exit={props.preserveHeight ? { opacity: 0, transition: TRANSITION_PAGE } : COLLAPSED}
                     transition={TRANSITION_BASE}
                 >
-                    <div className={styles.list}>
+                    <div className={styles.list} ref={listRef}>
                         <AnimatePresence mode="popLayout" initial={false}>
                             {category && CategoryIcon && (
                                 <m.button
                                     key={category.id}
                                     type="button"
                                     className={styles.chip}
+                                    data-filter={category.id}
                                     aria-label={t('removeFilter', { name: category.name })}
                                     onClick={handleCategoryRemove}
                                     {...chipMotion}
@@ -98,6 +119,7 @@ const ActiveFilters = (props: ActiveFiltersProps) => {
                                     key={tag.id}
                                     type="button"
                                     className={styles.chip}
+                                    data-filter={tag.id}
                                     aria-label={t('removeFilter', { name: tag.name })}
                                     onClick={() => handleTagRemove(tag.id)}
                                     {...chipMotion}

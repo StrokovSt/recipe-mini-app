@@ -5,6 +5,7 @@ import { type ButtonIconName, ButtonIcons } from "../../lib/icons";
 import styles from "./IconButton.module.scss";
 
 interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    ref?: React.Ref<HTMLButtonElement>;
     // Иконка из набора кнопок; вместо неё можно передать свою через children
     icon?: ButtonIconName;
     variant?: "default" | "danger" | "success" | "accent" | "active" | "empty";
