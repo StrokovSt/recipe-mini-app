@@ -1,5 +1,6 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
+@use "@/shared/styles/states";
 
 .card {
     @include card.card;
@@ -31,6 +32,9 @@
             grid-template-columns: minmax(0, 1fr);
             gap: var(--space-4);
         }
+
+        // Лимит рецептов: поле и кнопки гаснут вместе, как соседняя карточка «Создать вручную»
+        &:disabled { @include states.disabled; }
     }
 
     small, .error {
