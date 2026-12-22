@@ -35,6 +35,10 @@ const RETRY_DELAY = 2000;
 const TEXT_TIMEOUT = 60_000;
 const VIDEO_TIMEOUT = 150_000;
 const TIMEOUT_RETRIES = 2;
+// Пустой или оборванный ответ (модель упёрлась в длину или в свои фильтры) со второго раза часто приходит целым
+const BROKEN_ANSWER_RETRIES = 2;
+// Внутренний сбой, перегрузка и обрыв по времени на стороне Google: проходят сами
+const TEMPORARY_STATUSES = [500, 502, 503, 504];
 
 const isGemini3 = (model: string) => /^gemini-[3-9]/.test(model);
 
@@ -56,7 +60,22 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_INLINE_BYTES = 15 * 1024 * 1024;
 const FILE_READY_TIMEOUT = 120000;
 
-export const isBadRequest = (error: unknown) => error instanceof ApiError && error.status === 400;
+// Gemini не принял сами данные: битое фото, закрытое видео. Неверный ключ приходит с тем же кодом 400, это не про данные
+export const isBadRequest = (error: unknown) =>
+    error instanceof ApiError && error.status === 400 && !/API[ _]key/i.test(error.message);
+
+// Ответ пришёл, но рецепта в нём нет: пусто, JSON оборван или не того вида
+class BrokenAnswerError extends Error {}
+
+function parseAnswer<T>(text: string | undefined, finishReason: string | undefined): T {
+    try {
+        const data: unknown = JSON.parse(text ?? "", dropNul);
+        if (data && typeof data === "object") return data as T;
+    } catch {
+        // Причина одна для всех случаев, она ниже
+    }
+    throw new BrokenAnswerError(`Gemini прислал не JSON (${finishReason ?? "причина неизвестна"}, символов: ${text?.length ?? 0})`);
+}
 
 // Видео для запроса. Небольшое кладём прямо в запрос, большое загружаем в Gemini и ждём, пока он его обработает.
 // remove — удалить загруженный файл после запроса (сам он удаляется через 48 часов)
@@ -99,7 +118,8 @@ interface GenerateOptions {
 const hasVideo = (parts: Part[]) =>
     parts.some((part) => part.fileData || part.inlineData?.mimeType?.startsWith("video/"));
 
-// Запрос к Gemini с ответом в JSON по схеме. 503 повторяем, зависший запрос обрываем. Квота и недоступность ИИ — ошибки с кодом
+// Запрос к Gemini с ответом в JSON по схеме. Временные сбои и оборванные ответы повторяем, зависший запрос обрываем.
+// Квота и недоступность ИИ — ошибки с кодом
 // Модели, которые не приняли настройку «размышлений» (400): дальше шлём им запросы без неё
 const noThinkingConfig = new Set<string>();
 
@@ -132,7 +152,7 @@ export async function generateJson<T>(options: GenerateOptions, attempt = 1): Pr
         usageStorage.getStore()?.push(entry);
         console.info(`Gemini ${model} [${step}]: ${entry.ms} мс, запрос ${entry.input} токенов, ответ ${entry.output}`);
 
-        return JSON.parse(response.text ?? "", dropNul) as T;
+        return parseAnswer<T>(response.text, response.candidates?.[0]?.finishReason);
     } catch (error) {
         const ms = Math.round(performance.now() - start);
         const message = error instanceof Error ? error.message : "";
@@ -150,17 +170,28 @@ export async function generateJson<T>(options: GenerateOptions, attempt = 1): Pr
             return generateJson(options, attempt);
         }
 
-        // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
-        const status = error instanceof ApiError ? error.status : error instanceof SyntaxError ? 0 : 503;
+        if (error instanceof BrokenAnswerError) {
+            console.warn(`${message}, модель ${model} [${step}] (попытка ${attempt})`);
+            if (attempt < BROKEN_ANSWER_RETRIES) return generateJson(options, attempt + 1);
+            throw new ImportError(ErrorCode.AI_UNAVAILABLE, message);
+        }
 
-        if (status === 503 && attempt < MAX_RETRIES) {
+        // Запрос не дошёл до Gemini (сеть, блокировка) — статуса нет
+        const status = error instanceof ApiError ? error.status : 503;
+
+        // Дневная квота до завтра не вернётся, а минутная освободится через несколько секунд
+        if (status === 429 && /PerDay/i.test(message)) throw new ImportError(ErrorCode.AI_QUOTA_EXCEEDED, message);
+
+        if (TEMPORARY_STATUSES.includes(status) || status === 429) {
+            if (attempt >= MAX_RETRIES) throw new ImportError(ErrorCode.AI_UNAVAILABLE, message);
+
             console.warn(`Gemini недоступен (${message}), повтор ${attempt}/${MAX_RETRIES} через ${RETRY_DELAY * attempt}ms...`);
             await sleep(RETRY_DELAY * attempt);
             return generateJson(options, attempt + 1);
         }
 
-        if (status === 429) throw new ImportError(ErrorCode.AI_QUOTA_EXCEEDED, message);
-        if (status >= 500) throw new ImportError(ErrorCode.AI_UNAVAILABLE, message);
+        // Остальное, кроме отказа принять данные, — неверный ключ, модель или доступ: чинить нам, а не человеку
+        if (!isBadRequest(error)) throw new ImportError(ErrorCode.AI_UNAVAILABLE, message);
 
         throw error;
     }

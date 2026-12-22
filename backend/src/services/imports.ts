@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 
 import { type CreateImportDto, ErrorCode, type ImportKind, type ParsedRecipe, parsedToDraftData, RECIPE_LIMITS, type RecipeSource } from "@recipe/common";
 
-import { type UsageEntry, usageStorage } from "../api/gemeni";
+import { isBadRequest, type UsageEntry, usageStorage } from "../api/gemeni";
 import { toErrorCode } from "../lib/importError";
 import prisma from "../lib/prisma";
 import { parseRecipeFromImage, parseRecipeFromText, parseRecipeFromUrl } from "./parser";
@@ -75,7 +75,8 @@ async function run(id: string, input: ImportInput, userId: string, language: str
         console.info(`Импорт ${id} (${"url" in input ? input.url : getKind(input) === "text" ? "текст" : "фото"}) готов за ${timing()}`);
         await finish({ status: "done", result: result as unknown as Prisma.InputJsonValue });
     } catch (error) {
-        const errorCode = toErrorCode(error);
+        // Gemini не смог прочитать присланное (битое фото, закрытое видео): для человека это «рецепт не найден»
+        const errorCode = isBadRequest(error) ? ErrorCode.PARSE_FAILED : toErrorCode(error);
         console.error(`Импорт ${id} не удался (${errorCode}) за ${timing()}:`, error instanceof Error ? error.message : error);
 
         // Аккаунт могли удалить, пока шло распознавание: записи уже нет

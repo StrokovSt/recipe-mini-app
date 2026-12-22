@@ -182,13 +182,23 @@ const countQuantities = (text: string) => text.match(QUANTITY_PATTERN)?.length ?
 // Текст → рецепт. Быстрая модель пропустила количества, которые в тексте есть, — вторая попытка на сильной
 async function recognizeText(text: string, context: PromptContext, lists: UserLists) {
     const parts = [{ text: recipePrompt(text, context) }];
-    const fast = normalizeRecipe(await generateRecipe(parts, context, { step: "text" }), lists);
+    const recognizeStrong = async () => normalizeRecipe(await generateRecipe(parts, context, { step: "text-strong", model: STRONG_MODEL }), lists);
+
+    let fast: ParsedRecipeAI;
+    try {
+        fast = normalizeRecipe(await generateRecipe(parts, context, { step: "text" }), lists);
+    } catch (error) {
+        // Быстрая модель перегружена или отвечает мусором: у сильной свои квота и нагрузка
+        if (isNotFound(error)) throw error;
+        console.warn("Быстрая модель не ответила, пробуем сильную:", error instanceof Error ? error.message : error);
+        return recognizeStrong();
+    }
 
     const missed = allItems(fast).filter(isVague).length;
     if (!isWeak(fast) || countQuantities(text) < missed) return fast;
 
     try {
-        return pickBetter(fast, normalizeRecipe(await generateRecipe(parts, context, { step: "text-strong", model: STRONG_MODEL }), lists)) ?? fast;
+        return pickBetter(fast, await recognizeStrong()) ?? fast;
     } catch (error) {
         console.warn("Вторая попытка распознавания не удалась:", error instanceof Error ? error.message : error);
         return fast;
