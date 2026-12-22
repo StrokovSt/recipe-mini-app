@@ -1,7 +1,8 @@
 import * as cheerio from "cheerio";
 
-import { MediaType} from "@recipe/common";
+import { ErrorCode, MediaType} from "@recipe/common";
 
+import { ImportError } from "../lib/importError";
 import { MAX_PAGE_BYTES, safeHttp } from "../lib/safeHttp";
 import { MediaItem, PinterestJsonLd } from "../types/pinterest";
 
@@ -21,6 +22,9 @@ const PAGE_HEADERS = {
     "Cache-Control": "max-age=0",
 };
 
+// Ссылка ведёт не на страницу, а на файл: читать его как текст бесполезно, ИИ получил бы мусор
+const FILE_TYPE = /^(image|video|audio|font)\/|^application\/(pdf|zip|octet-stream|msword|vnd\.)/i;
+
 // Старые сайты (russianfood и т.п.) отдают windows-1251: кодировку берём из заголовка или <meta>, иначе UTF-8
 export async function fetchPage(url: string): Promise<string> {
     const { data, headers } = await safeHttp.get<ArrayBuffer>(url, {
@@ -29,9 +33,12 @@ export async function fetchPage(url: string): Promise<string> {
         timeout: 10000,
         maxContentLength: MAX_PAGE_BYTES,
     });
+    const contentType = String(headers["content-type"] ?? "");
+    if (FILE_TYPE.test(contentType)) throw new ImportError(ErrorCode.PARSE_FAILED, `По ссылке файл, а не страница: ${contentType}`);
+
     const buffer = Buffer.from(data);
     const head = buffer.subarray(0, 2048).toString("latin1");
-    const charset = (String(headers["content-type"] ?? "").match(/charset=([\w-]+)/i) ?? head.match(/charset=["']?([\w-]+)/i))?.[1];
+    const charset = (contentType.match(/charset=([\w-]+)/i) ?? head.match(/charset=["']?([\w-]+)/i))?.[1];
 
     try {
         return new TextDecoder(charset ?? "utf-8").decode(buffer);
@@ -54,8 +61,9 @@ export function extractJsonLd(html: string): PinterestJsonLd[] {
 
     $('script[type="application/ld+json"]').each((_i, el) => {
         try {
-            const json = JSON.parse($(el).html() || "");
-            results.push(json);
+            const json: unknown = JSON.parse($(el).html() || "");
+            // Бывает и null, и строка: искать в них нечего
+            if (json && typeof json === "object") results.push(json);
         } catch (error) {
             console.warn("Failed to parse JSON-LD:", error instanceof Error ? error.message : error);
         }
@@ -175,7 +183,9 @@ export function extractText(html: string): string {
     if (recipe) return `${recipe.text}\n\nPAGE TEXT:\n${page}`.slice(0, PAGE_TEXT_LIMIT);
 
     // Страница собирается скриптами, а текст статьи лежит только в разметке
-    const article = extractJsonLd(html).map((item) => item.articleBody?.trim() ?? "").find((body) => body.length > page.length);
+    const article = collectNodes(extractJsonLd(html))
+        .map((node) => asArray(node.articleBody).filter((body) => typeof body === "string").join("\n").trim())
+        .find((body) => body.length > page.length);
 
     return article ?? page;
 }

@@ -65,9 +65,7 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
     if (youtubeId) return parseYoutube(youtubeId, userId, language);
 
     // Страница не открылась: закрыта, удалена, сайт не отвечает или не пускает
-    const html = await fetchPage(url).catch((error) => {
-        throw new ImportError(ErrorCode.SOURCE_UNAVAILABLE, error instanceof Error ? error.message : String(error));
-    });
+    const html = await fetchPage(url).catch(toSourceError);
 
     if (isPinterestUrl(url)) return parsePin(html, userId, language);
 
@@ -289,8 +287,16 @@ const emptyRecipe = (lists: UserLists): ParsedRecipeAI => ({
     tags: [],
 });
 
+// Страница или файл не открылись. Ошибку, у которой уже есть код, не меняем
+const toSourceError = (error: unknown): never => {
+    if (error instanceof ImportError) throw error;
+    throw new ImportError(ErrorCode.SOURCE_UNAVAILABLE, error instanceof Error ? error.message : String(error));
+};
+
 async function downloadFile(url: string) {
-    const { data, headers } = await safeHttp.get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 30000, maxContentLength: MAX_IMAGE_BYTES });
+    const { data, headers } = await safeHttp
+        .get<ArrayBuffer>(url, { responseType: "arraybuffer", timeout: 30000, maxContentLength: MAX_IMAGE_BYTES })
+        .catch(toSourceError);
     const mimeType = String(headers["content-type"] ?? "image/jpeg").split(";")[0];
     return { base64: Buffer.from(data).toString("base64"), mimeType };
 }
@@ -341,14 +347,19 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
     }
 }
 
-// Текст поста. Фото к посту (если есть) становится обложкой, распознаём только текст
+// Текст поста. Фото к посту (если есть) становится обложкой, распознаём только текст.
+// Рецепта в тексте нет — фото не нужно
 export async function parseRecipeFromText(text: string, userId: string, language: string, image?: { base64: string; mimeType: string }) {
-    const lists = await getUserLists(userId);
-    const [recipe, cover] = await Promise.all([
-        recognizeText(text, toPromptContext(lists, language), lists).then(complete),
-        image ? storeUploadedImage(image) : null,
-    ]);
-    return { ...recipe, media: toMediaList(cover, null) };
+    const cover = image ? storeUploadedImage(image) : null;
+
+    try {
+        const lists = await getUserLists(userId);
+        const recipe = await complete(await recognizeText(text, toPromptContext(lists, language), lists));
+        return { ...recipe, media: toMediaList(await cover, null) };
+    } catch (error) {
+        void cover?.then((url) => url && cleanUpFiles([url]));
+        throw error;
+    }
 }
 
 async function getUserLists(userId: string): Promise<UserLists> {
