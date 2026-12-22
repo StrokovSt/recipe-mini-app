@@ -23,7 +23,7 @@ import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
 import { cleanUpFiles } from "./media";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
-import { ensureCategories, ensureTags, getFallbackCategory } from "./userDefaults";
+import { getFallbackCategory } from "./userDefaults";
 import { fetchYoutubeVideo, getYoutubeId, youtubeToText } from "./youtube";
 
 // Видео длиннее ~3 минут (720p) в Gemini не отправляем
@@ -341,12 +341,12 @@ export async function parseRecipeFromText(text: string, userId: string, language
 }
 
 async function getUserLists(userId: string): Promise<UserLists> {
-    await Promise.all([ensureCategories(userId), ensureTags(userId)]);
+    // Новому пользователю она заодно создаёт стандартные категории и теги, поэтому идёт первой
+    const fallback = await getFallbackCategory(userId);
 
-    const [categories, tags, fallback] = await Promise.all([
+    const [categories, tags] = await Promise.all([
         prisma.category.findMany({ where: { userId }, select: { id: true, name: true } }),
         prisma.tag.findMany({ where: { userId }, select: { id: true, name: true } }),
-        getFallbackCategory(userId),
     ]);
 
     return { categories, tags, fallbackCategoryId: fallback.id };

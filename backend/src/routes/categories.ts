@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 
 import prisma from "../lib/prisma";
-import { ensureCategories, getFallbackCategory } from "../services/userDefaults";
+import { getFallbackCategory } from "../services/userDefaults";
 import { categorySchema } from "../validation/section";
 
 const router = Router();
@@ -22,7 +22,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         // Обычно категории уже есть: один запрос. Нет ни одной или нет «Разного» — создаём и читаем заново
         let categories = await findCategories(userId);
         if (!categories.some((category) => category.isDefault)) {
-            await ensureCategories(userId);
+            await getFallbackCategory(userId);
             categories = await findCategories(userId);
         }
 

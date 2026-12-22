@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 
 import prisma from "../lib/prisma";
-import { ensureTags } from "../services/userDefaults";
+import { ensureDefaults } from "../services/userDefaults";
 import { tagSchema } from "../validation/section";
 
 const router = Router();
@@ -19,10 +19,10 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const userId = req.userId as string;
 
-        // Обычно теги уже есть: один запрос. Нет ни одного — создаём стандартные и читаем заново
+        // Обычно теги уже есть: один запрос. Нет ни одного — человек новый или сам удалил все
         let tags = await findTags(userId);
         if (tags.length === 0) {
-            await ensureTags(userId);
+            await ensureDefaults(userId);
             tags = await findTags(userId);
         }
 
