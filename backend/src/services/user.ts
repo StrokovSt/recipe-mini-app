@@ -3,6 +3,8 @@ import { randomUUID } from "crypto";
 
 import type { AuthProvider } from "@recipe/common";
 
+import { SESSION_CACHE_SECONDS } from "../lib/auth";
+import { HttpError } from "../lib/httpError";
 import prisma from "../lib/prisma";
 import { cleanUpFiles, findUserFileUrls } from "./media";
 
@@ -14,8 +16,22 @@ export interface TelegramUser {
     photo_url?: string;
 }
 
-export function getUser(userId: string) {
-    return prisma.user.findUniqueOrThrow({ where: { id: userId } });
+// Аккаунт удалили, а вход на этом устройстве ещё действует: 401, приложение покажет страницу входа
+export async function getUser(userId: string) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new HttpError(401, "Аккаунт удалён");
+    return user;
+}
+
+// Недавно удалённые аккаунты. Другие устройства ещё несколько минут присылают куку с копией сессии,
+// и без этого списка их запросы создавали бы удалённому пользователю категории и теги заново
+const deletedUserIds = new Set<string>();
+
+export const isDeletedUser = (userId: string) => deletedUserIds.has(userId);
+
+function rememberDeletedUser(userId: string) {
+    deletedUserIds.add(userId);
+    setTimeout(() => deletedUserIds.delete(userId), SESSION_CACHE_SECONDS * 1000).unref();
 }
 
 // Язык рецепта: язык из настроек пользователя, иначе язык браузера, иначе русский (бот языка не присылает)
@@ -99,6 +115,7 @@ export async function deleteUserData(userId: string) {
         prisma.recipeImport.deleteMany({ where: { userId } }),
         prisma.user.delete({ where: { id: userId } }),
     ]);
+    rememberDeletedUser(userId);
 
     cleanUpFiles(fileUrls);
 }

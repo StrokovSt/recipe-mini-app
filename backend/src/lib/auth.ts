@@ -3,6 +3,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import prisma from "./prisma";
 
+// Столько сервер верит копии сессии в куке, не заглядывая в базу
+export const SESSION_CACHE_SECONDS = 5 * 60;
+
 // Вход на сайте. Адрес — сайт, а не бэкенд: /api проксируется на бэкенд, и кука получается «своей» для сайта
 export const auth = betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
@@ -19,7 +22,7 @@ export const auth = betterAuth({
     session: {
         cookieCache: {
             enabled: true,
-            maxAge: 5 * 60,
+            maxAge: SESSION_CACHE_SECONDS,
         },
     },
     account: {

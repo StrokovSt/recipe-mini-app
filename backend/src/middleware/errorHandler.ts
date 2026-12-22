@@ -1,8 +1,14 @@
 import { NextFunction, Request, Response } from "express";
 
 import { isBrokenLink, isDbUnavailable, isDuplicate, isRecordMissing } from "../lib/dbError";
+import { HttpError } from "../lib/httpError";
 
 export const errorHandler = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (error instanceof HttpError && !res.headersSent) {
+        res.status(error.status).json({ error: error.message });
+        return;
+    }
+
     console.error("Unhandled error:", error);
 
     // Ответ уже начали отправлять: другой не отправить, Express закроет соединение
