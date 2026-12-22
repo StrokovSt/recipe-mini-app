@@ -34,7 +34,8 @@ interface FrameProps {
 export function CatFrame({ scene, children }: FrameProps) {
     return (
         <span className={styles.frame} data-cat={scene}>
-            <span className={styles.orbit} aria-hidden />
+            {/* Круг за котом пока скрыт. Вернуть: раскомментировать здесь и .orbit в стилях, уменьшить --size-cat */}
+            {/* <span className={styles.orbit} aria-hidden /> */}
             <span className={styles.wind} aria-hidden />
             {children}
         </span>

@@ -1,3 +1,5 @@
+@use "@/shared/styles/media";
+
 .overlay, .inline {
     display: flex;
     flex-direction: column;
@@ -10,6 +12,12 @@
     position: fixed;
     inset: var(--size-page-header) 0 var(--size-page-footer) var(--size-side-nav);
     z-index: var(--z-above);
+
+    // Загрузка сменилась сообщением об ошибке: там есть ещё текст, и по центру экрана кот стоял бы выше.
+    // Держим под загрузкой место под этот текст, чтобы кот не скакал. На компьютере высоты и так совпадают
+    @media (width < media.$desktop) and (height > 500px) {
+        padding-bottom: 64px;
+    }
 }
 
 .inline {
