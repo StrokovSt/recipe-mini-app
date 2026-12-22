@@ -41,7 +41,7 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await page.route("**/api/recipes", route => {
                 if (route.request().method() !== "POST") return route.fallback();
                 writes.push(route.request().postDataJSON());
-                return route.fulfill({ json: { id: "r1" } });
+                return route.fulfill({ json: { ...route.request().postDataJSON(), id: "r1", category: { id: "c0", name: "Разное" }, tags: [] } });
             });
             await page.goto("/add/form");
             await expect(save(page)).toBeDisabled();
@@ -81,7 +81,9 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(btn(page, "Открыть фото")).toHaveCount(2);
             await expect.poll(() => drafts.at(-1)).toMatchObject({ data: { values: { title: "Рамен", video: youtube } } });
             await save(page).click();
-            await expect(page).toHaveURL(/\/$/);
+            await expect(page).toHaveURL(/\/recipe\/r1$/);
+            await expect(page.locator("main form")).toHaveCount(0);
+            await expect(page.getByRole("checkbox", { name: "Яйцо" })).toBeVisible();
             expect(writes).toEqual([expect.objectContaining({
                 title: "Рамен", draftId: "draft1", media: [{ type: "video", url: youtube }],
                 ingredients: [expect.objectContaining({ items: [expect.objectContaining({ name: "Яйцо" })] })],
@@ -208,7 +210,7 @@ test("Обложка и ролик меняются независимо, отм
     await page.route("**/api/recipes", route => {
         if (route.request().method() !== "POST") return route.fallback();
         committed.push(route.request().postDataJSON());
-        return route.fulfill({ json: { id: "new" } });
+        return route.fulfill({ json: { ...route.request().postDataJSON(), id: "new", category: { id: "c0", name: "Разное" }, tags: [] } });
     });
     await page.route("**/api/drafts", route => route.fulfill({ json: { id: "temp" } }));
     await page.goto("/add/form");
@@ -226,7 +228,7 @@ test("Обложка и ролик меняются независимо, отм
     await btn(page, "Отмена").click();
     await expect(btn(page, "Смотреть видео").locator("img")).toHaveAttribute("src", photo);
     await save(page).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/recipe\/new$/);
     expect(committed).toEqual([expect.objectContaining({
         title: "Суп", media: [{ type: "image", url: photo }, { type: "video", url: youtube }],
     })]);

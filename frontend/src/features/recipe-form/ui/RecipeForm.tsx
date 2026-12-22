@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useBlocker, useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
+import { buildRoute } from "@/app/router/routes";
 import { DRAFT_KEYS } from "@/entities/draft";
 import { useCreateRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
@@ -179,9 +180,10 @@ const RecipeForm = (props: RecipeFormProps) => {
                 draftId,
             },
             {
-                onSuccess: () => {
+                onSuccess: (recipe) => {
                     if (draftId) queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
-                    navigate(AppRoute.Home);
+                    // Вместо формы в истории: её черновика уже нет
+                    navigate(buildRoute.recipe(recipe.id), { replace: true });
                 },
                 onError: (error) => {
                     isLeavingRef.current = false;
