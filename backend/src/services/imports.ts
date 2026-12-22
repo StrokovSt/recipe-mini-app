@@ -99,8 +99,10 @@ export async function startImport(input: ImportInput, userId: string, language: 
     return created;
 }
 
-// Ждёт конца распознавания, но не дольше ms: приложению не нужно опрашивать сервер каждую секунду
-export const waitForImport = (id: string, ms: number) => Promise.race([running.get(id), sleep(ms)]);
+// Ждёт конца распознавания, но не дольше ms: приложению не нужно опрашивать сервер каждую секунду.
+// Импорт могли начать не в этом процессе (во время деплоя работают два). Тогда просто ждём всё время:
+// ответь мы сразу, приложение и бот спрашивали бы снова и снова без паузы
+export const waitForImport = (id: string, ms: number) => Promise.race([running.get(id) ?? sleep(ms), sleep(ms)]);
 
 // После перезапуска сервера незаконченные импорты уже никто не распознаёт
 export const failInterruptedImports = () =>

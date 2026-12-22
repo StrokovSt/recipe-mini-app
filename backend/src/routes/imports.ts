@@ -54,13 +54,16 @@ router.post("/", parseLimiter, requireAi, async (req: Request, res: Response, ne
 // GET /api/imports/:id?wait=25 — импорт с рецептом. wait — сколько секунд ждать, пока он распознаётся
 router.get("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const where = { id: req.params.id as string, userId: req.userId };
+        const userId = req.userId as string;
+        const where = { id: req.params.id as string, userId };
         const wait = Math.min(Number(req.query.wait) || 0, MAX_WAIT_SECONDS);
 
         let found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
 
         if (found?.status === "pending" && wait > 0) {
-            await waitForImport(found.id, wait * 1000);
+            // Потерянный импорт отмечаем и здесь: форма ждёт его по id и список не открывает
+            const { count } = await failStaleImports(userId);
+            if (count === 0) await waitForImport(found.id, wait * 1000);
             found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
         }
 
