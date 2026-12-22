@@ -15,7 +15,9 @@ import Forward from "@/shared/assets/icons/icon-forward.svg?react";
 import Image from "@/shared/assets/icons/icon-image.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
+import { animateContentChange } from "@/shared/lib/animations";
 import type { LayoutMode } from "@/shared/lib/layout";
+import { SectionCardHeader } from "@/shared/ui/SectionCard";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 
 import type { RecipeFormValues } from "../model/schema";
@@ -89,16 +91,24 @@ export function RecipeEditor(props: Props) {
     // Компьютер: новая вкладка открывается с начала. Прокручивается вся карточка или только колонка с вкладками
     const cardRef = useRef<HTMLDivElement>(null);
     const sideRef = useRef<HTMLDivElement>(null);
+    const previewRef = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
-        cardRef.current?.scrollTo({ top: 0 });
-        sideRef.current?.scrollTo({ top: 0 });
+        for (const ref of [cardRef, sideRef, previewRef]) ref.current?.scrollTo({ top: 0 });
     }, [section]);
 
-    const renderTabs = (value: FormSectionId, ids: FormSectionId[], onChange = edit) => (
+    // Вкладки разной высоты: карточка плавно меняет высоту, а не прыгает, как на странице рецепта
+    const switchTab = (id: FormSectionId) => {
+        const content = (view === "preview" ? previewRef : isWide ? sideRef : cardRef).current;
+        const change = () => open({ section: id, view });
+        if (content?.parentElement) animateContentChange(content.parentElement, content, change);
+        else change();
+    };
+
+    const renderTabs = (value: FormSectionId, ids: FormSectionId[]) => (
         <SegmentedControl
             label={t("form.editTitle")}
             value={value}
-            onChange={onChange}
+            onChange={switchTab}
             options={ids.map(id => ({
                 id,
                 label: <span>{t(`sections.${id}`)}{hasError(id) && <b className={styles.error}> !</b>}</span>,
@@ -112,12 +122,14 @@ export function RecipeEditor(props: Props) {
         const prev = sections[index - 1]?.id;
         const next = sections[index + 1]?.id;
         const nextLabel = next ? t(`sections.${next}`) : t("editor.preview");
-        // Название раздела уже видно на вкладке
-        const hasHeader = mode === "tablet" || (isWide && id === "main");
+        // На телефоне и компьютере название раздела уже видно на вкладке. «Основное» на очень широком экране
+        // вкладки не имеет, его название в шапке колонки
+        const hasHeader = mode === "tablet";
+        const title = isWide && id === "main" ? undefined : t(`sections.${id}`);
 
         return (
             <div key={id} hidden={!isShown(id)}>
-                <FormSection hasHeader={hasHeader} mark={sections[index].mark} title={t(`sections.${id}`)}
+                <FormSection hasHeader={hasHeader} mark={sections[index].mark} title={title}
                     action={id === "steps"
                         ? <small>{t("editor.photoLimit")}</small>
                         : !isDesktop && <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
@@ -189,14 +201,19 @@ export function RecipeEditor(props: Props) {
                 </aside>
                 <Columns
                     scrollRef={cardRef}
-                    tabs={mode === "desktop" && renderTabs(section, ["main", "ingredients", "steps"])}
+                    header={mode === "desktop" && renderTabs(section, ["main", "ingredients", "steps"])}
                     columns={[
-                        { id: "main", isHidden: !isShown("main"), content: renderSection("main") },
+                        {
+                            id: "main",
+                            isHidden: !isShown("main"),
+                            header: isWide && <SectionCardHeader className={styles.columnTitle} mark={sections[0].mark} title={t("sections.main")} />,
+                            content: renderSection("main"),
+                        },
                         {
                             id: "side",
                             isHidden: !isShown(side),
                             scrollRef: sideRef,
-                            tabs: isWide && renderTabs(side, ["ingredients", "steps"]),
+                            header: isWide && renderTabs(side, ["ingredients", "steps"]),
                             content: [renderSection("ingredients"), renderSection("steps")],
                         },
                     ]}
@@ -204,7 +221,8 @@ export function RecipeEditor(props: Props) {
             </div>
             {view !== "edit" && (
                 <RecipeReview mode={mode} side={side}
-                    tabs={isWide && renderTabs(side, ["ingredients", "steps"], id => open({ section: id, view }))}
+                    tabs={isWide && renderTabs(side, ["ingredients", "steps"])}
+                    sideRef={previewRef}
                     values={getValues()} video={video} details={details}
                     onBack={onBack} onEdit={edit} />
             )}

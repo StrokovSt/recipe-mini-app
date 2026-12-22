@@ -8,7 +8,9 @@ import type { IngredientGroup, RecipeStep } from "@recipe/common";
 import { scaleAmount, useFormatQuantity } from "@/entities/recipe";
 import { animateContentChange } from "@/shared/lib/animations";
 import { getImageUrl } from "@/shared/lib/image";
+import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { Checkbox } from "@/shared/ui/Checkbox";
+import { SectionCardHeader } from "@/shared/ui/SectionCard";
 import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
 import { Stepper } from "@/shared/ui/Stepper";
 
@@ -48,6 +50,7 @@ const getKey = (text: string, ...place: number[]) => `${place.join("-")} ${text}
 // Отметки и порции помним сутки: из рецепта выходят в другое приложение или в соседний рецепт и возвращаются
 export function RecipeContent(props: RecipeContentProps) {
     const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, container } = props;
+    const isColumn = container !== undefined;
     const { t } = useTranslation("recipe");
     const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
@@ -83,11 +86,13 @@ export function RecipeContent(props: RecipeContentProps) {
     const switchTab = (next: Tab) => {
         if (!contentRef.current || !panelRef.current) return setTab(next);
         const content = contentRef.current;
+        const panel = panelRef.current;
         const scroller = content.parentElement;
-        animateContentChange(content, panelRef.current, () => {
+        animateContentChange(content, panel, () => {
             setTab(next);
             // Компьютер: новая вкладка открывается с начала, а не с места, до которого долистали прошлую
-            if (scroller) scroller.scrollTop = Math.min(scroller.scrollTop, content.offsetTop);
+            if (isColumn) panel.scrollTop = 0;
+            else if (scroller) scroller.scrollTop = Math.min(scroller.scrollTop, content.offsetTop);
         });
     };
 
@@ -97,7 +102,7 @@ export function RecipeContent(props: RecipeContentProps) {
 
     const stepList = showSteps && (
         <>
-            {!showTabs && <h2>{t("tabs.steps")}</h2>}
+            {!showTabs && !isColumn && <h2>{t("tabs.steps")}</h2>}
             <ol className={styles.list}>
                 {steps.map((step, index) => {
                     const key = getKey(step.text, index);
@@ -136,15 +141,17 @@ export function RecipeContent(props: RecipeContentProps) {
     );
 
     const content = (
-        <div ref={contentRef} className={clsx(styles.content, container && showTabs && styles.column)}>
-            {showTabs && (
-                <div className={styles.tabs}>
-                    <SegmentedControl options={tabs} value={tab} onChange={switchTab} />
+        <div ref={contentRef} className={clsx(styles.content, isColumn && styles.column)}>
+            {(showTabs || isColumn) && (
+                <div className={isColumn ? styles.header : styles.tabs} onWheel={isColumn ? scrollNextOnWheel : undefined}>
+                    {showTabs
+                        ? <SegmentedControl options={tabs} value={tab} onChange={switchTab} />
+                        : <SectionCardHeader title={t(showSteps ? "tabs.steps" : "tabs.ingredients")} />}
                 </div>
             )}
 
             <div ref={panelRef} className={styles.panel}>
-                {!showTabs && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
+                {!showTabs && !isColumn && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
                 {showIngredients && (
                     <div className={styles.servings}>
                         <span className={styles.servingsLabel}>{t("servings")}</span>
@@ -184,6 +191,6 @@ export function RecipeContent(props: RecipeContentProps) {
     );
 
     // Порталом, а не другим местом в разметке: вкладка, отметки и порции остаются, когда окно меняют
-    if (container === undefined) return content;
+    if (!isColumn) return content;
     return container && createPortal(content, container);
 }

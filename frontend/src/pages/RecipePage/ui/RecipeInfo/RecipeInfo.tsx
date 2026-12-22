@@ -13,7 +13,8 @@ import styles from "./RecipeInfo.module.scss";
 
 interface RecipeInfoProps {
     title?: string;
-    category: ReactNode;
+    // Нет, если категория стоит в шапке карточки
+    category?: ReactNode;
     description: string | null;
     // Общее время в минутах
     time: number;
@@ -57,10 +58,12 @@ export function RecipeInfo(props: RecipeInfoProps) {
 
     return (
         <div className={styles.info}>
-            <div className={styles.top}>
-                {category}
-                {menu}
-            </div>
+            {(category || menu) && (
+                <div className={styles.top}>
+                    {category}
+                    {menu}
+                </div>
+            )}
             {title && <h1 className={styles.title}>{title}</h1>}
 
             {description && (

@@ -6,7 +6,8 @@ import { SectionCard } from "@/shared/ui/SectionCard";
 import styles from "./FormSection.module.scss";
 
 interface FormSectionProps {
-    title: string;
+    // Без него шапки нет совсем: она стоит над прокруткой колонки
+    title?: string;
     // Подпись под заголовком, например «необязательно»
     description?: string;
     // Номер секции в печати, как в карточках настроек: «一», «二»…

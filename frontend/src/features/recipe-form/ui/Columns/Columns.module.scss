@@ -25,17 +25,6 @@
     .content { @include recipe-columns.scroll; }
 }
 
-// Вкладки прижаты к верху карточки, как в просмотре
-@include media.desktop {
-    .tabs {
-        @include recipe-columns.tabs;
-
-        top: 0;
-    }
-
-    .scroll, .content {
-        &:has(> .tabs) { padding-top: 0; }
-    }
-}
+.header { @include recipe-columns.header; }
 
 .card [hidden] { display: none; }

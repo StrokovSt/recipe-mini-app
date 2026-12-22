@@ -1,39 +1,21 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 
+import { SectionCardHeader, type SectionCardHeaderProps } from "./SectionCardHeader";
+
 import styles from "./SectionCard.module.scss";
 
-interface SectionCardProps {
-    title: string;
-    description?: string;
-    // Знак в рамке-печати слева от заголовка, например «一»
-    mark?: string;
-    // Кнопка в шапке справа, например «+ Группа»
-    action?: ReactNode;
+interface SectionCardProps extends Omit<SectionCardHeaderProps, "title"> {
+    // Без него шапки нет: она стоит отдельно, над прокруткой
+    title?: string;
     children: ReactNode;
-    className?: string;
 }
 
 // Карточка-секция, как в настройках Figma: печать с номером, заголовок, подпись и содержимое
-export const SectionCard = (props: SectionCardProps) => {
-    const { title, description, mark, action, children, className } = props;
+export const SectionCard = ({ title, description, mark, action, children, className }: SectionCardProps) => (
+    <section className={clsx(styles.card, className)}>
+        {title && <SectionCardHeader title={title} description={description} mark={mark} action={action} />}
 
-    return (
-        <section className={clsx(styles.card, className)}>
-            <header className={styles.header}>
-                {mark && (
-                    <span className={styles.mark} aria-hidden>
-                        {mark}
-                    </span>
-                )}
-                <div className={styles.heading}>
-                    <h2 className={styles.title}>{title}</h2>
-                    {description && <p className={styles.description}>{description}</p>}
-                </div>
-                {action}
-            </header>
-
-            {children}
-        </section>
-    );
-};
+        {children}
+    </section>
+);

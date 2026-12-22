@@ -10,6 +10,7 @@ import { getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entiti
 import { ApiError } from "@/shared/api";
 import { useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
+import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { IconButton } from "@/shared/ui/Buttons";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
@@ -123,6 +124,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
             colorKey={getCategoryIconName(recipe.category.iconName).toLowerCase()}
         />
     );
+    const categoryLink = <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{category}</Link>;
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
 
     // Обложка или фото одного шага на весь экран
@@ -148,6 +150,8 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                     />
                 </div>
                 <div className={styles.main}>
+                    {/* Очень широкий экран: у обеих карточек шапка на одном уровне, слева в ней категория, справа вкладки */}
+                    {isWide && <div className={styles.columnHeader} onWheel={scrollNextOnWheel}>{categoryLink}</div>}
                     <div className={styles.scroll}>
                         {/* Без обложки плашке источника негде лежать — ставим её над названием */}
                         {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
@@ -155,9 +159,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                         <RecipeInfo
                             // На компьютере и планшете название над карточкой
                             title={isDesktop || tablet ? undefined : recipe.title}
-                            category={isDesktop ? (
-                                <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{category}</Link>
-                            ) : category}
+                            category={isWide ? undefined : isDesktop ? categoryLink : category}
                             description={recipe.description}
                             time={totalTime}
                             tags={recipe.tags.map(({ tag }) => tag)}
@@ -178,11 +180,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                         />
                     </div>
                 </div>
-                {hasContentColumn && (
-                    <div className={styles.main}>
-                        <div ref={setContentColumn} className={styles.scroll} />
-                    </div>
-                )}
+                {hasContentColumn && <div ref={setContentColumn} className={styles.main} />}
             </div>
 
             <MediaLightbox

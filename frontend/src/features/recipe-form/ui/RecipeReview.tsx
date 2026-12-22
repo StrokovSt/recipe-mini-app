@@ -1,10 +1,11 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useFormatQuantity } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
 import Back from "@/shared/assets/icons/icon-back.svg?react";
 import type { LayoutMode } from "@/shared/lib/layout";
+import { SectionCardHeader } from "@/shared/ui/SectionCard";
 
 import { NUTRITION_FIELDS } from "../model/constants";
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
@@ -20,6 +21,7 @@ interface Props {
     // Очень широкий экран: сведения видны всегда, рядом вкладки, как на странице рецепта
     side: "ingredients" | "steps";
     tabs?: ReactNode;
+    sideRef?: Ref<HTMLDivElement>;
     values: RecipeFormValues;
     details: string;
     video?: string | null;
@@ -27,24 +29,20 @@ interface Props {
     onEdit: (section: FormSectionId) => void;
 }
 
-export function RecipeReview({ mode, side, tabs, values, details, video, onBack, onEdit }: Props) {
+export function RecipeReview({ mode, side, tabs, sideRef, values, details, video, onBack, onEdit }: Props) {
     const { t } = useTranslation(["recipeForm", "common"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
     const { title, description, ingredients, steps, tagIds, cover } = dropEmptyRows(values);
     const isWide = mode === "wide";
     const isDesktop = mode === "desktop" || isWide;
-    // Новая вкладка открывается с начала, как в редакторе
-    const sideRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => {
-        sideRef.current?.scrollTo({ top: 0 });
-    }, [side]);
+    const heading = title || t("drafts.untitled");
     const change = (id: FormSectionId) => (
         <button type="button" className={styles.textAction} onClick={() => onEdit(id)}>{t("common:edit")}</button>
     );
     const info = (
         <div className={styles.info}>
-            <h2>{title || t("drafts.untitled")}</h2>
+            {!isWide && <h2>{heading}</h2>}
             <small>{details}</small>
             {description && <p>{description}</p>}
             <small>{tags?.filter(tag => tagIds.includes(tag.id)).map(tag => "#" + tag.name).join(" ")}</small>
@@ -105,8 +103,8 @@ export function RecipeReview({ mode, side, tabs, values, details, video, onBack,
             <Columns
                 columns={isWide
                     ? [
-                        { id: "main", content: info },
-                        { id: "side", tabs, scrollRef: sideRef, content: side === "steps" ? stepList : ingredientList },
+                        { id: "main", header: <SectionCardHeader title={heading} />, content: info },
+                        { id: "side", header: tabs, scrollRef: sideRef, content: side === "steps" ? stepList : ingredientList },
                     ]
                     : [
                         ...(isDesktop ? [{ id: "main", content: info }] : []),

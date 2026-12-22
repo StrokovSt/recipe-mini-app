@@ -5,7 +5,7 @@ import { mockApi } from "./api";
 // Обычно полосы прокрутки в тестах спрятаны, здесь нужны настоящие, как на компьютере с мышью
 test.use({
     launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
-    viewport: { width: 1920, height: 800 },
+    viewport: { width: 1920, height: 900 },
     isMobile: false,
     hasTouch: false,
 });

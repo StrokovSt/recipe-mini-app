@@ -1,5 +1,6 @@
 @use "@/shared/styles/media";
 @use "@/shared/styles/recipe-columns";
+@use "@/shared/styles/states";
 @use "@/shared/styles/title-brush";
 
 .readerState {
@@ -85,6 +86,18 @@
 
     .main { @include recipe-columns.column; }
     .scroll { @include recipe-columns.scroll; }
+}
+
+.columnHeader {
+    @include recipe-columns.header;
+
+    > a {
+        flex: none;
+        border-radius: var(--radius-pill);
+        text-decoration: none;
+
+        @include states.hover { box-shadow: var(--interaction-ring); }
+    }
 }
 
 // Планшет: фото и сведения рядом, одной высоты, под ними ингредиенты и шаги во всю ширину

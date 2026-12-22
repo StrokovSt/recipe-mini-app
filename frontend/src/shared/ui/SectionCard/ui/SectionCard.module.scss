@@ -8,12 +8,13 @@
     flex-direction: column;
     gap: var(--space-3);
 
-    .header {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--space-3);
-        margin-bottom: var(--space-1);
-    }
+    > .header { margin-bottom: var(--space-1); }
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
 
     // Заголовок занимает всё место, кнопка прижата вправо
     .heading {
