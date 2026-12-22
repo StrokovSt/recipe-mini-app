@@ -1,4 +1,5 @@
 @use "@/shared/styles/states";
+@use "../compact";
 
 // Уже этой ширины плитки встают 2×2: в ряд из четырёх подписи («углеводы, г») переносились бы.
 // В @container нельзя подставить CSS-переменную, поэтому граница здесь, а не в variables.scss
@@ -113,4 +114,10 @@ $grid-split-width: 340px;
     .caption {
         margin-left: var(--space-2);
     }
+}
+
+.error {
+    @include compact.error;
+
+    margin-top: var(--space-2);
 }

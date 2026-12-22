@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 
-import { type CreateImportDto, ErrorCode, type ImportKind, type ParsedRecipe, parsedToDraftData, type RecipeSource } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, type ImportKind, type ParsedRecipe, parsedToDraftData, RECIPE_LIMITS, type RecipeSource } from "@recipe/common";
 
 import { type UsageEntry, usageStorage } from "../api/gemeni";
 import { toErrorCode } from "../lib/importError";
@@ -139,7 +139,7 @@ export async function importToDraft(id: string, userId: string): Promise<{ claim
         const draft = await tx.draft.create({
             data: {
                 userId,
-                title: parsed.title.slice(0, 100),
+                title: parsed.title.slice(0, RECIPE_LIMITS.title),
                 origin: "ai",
                 source: parsed.source,
                 importKind: found.kind,

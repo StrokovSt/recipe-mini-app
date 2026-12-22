@@ -95,7 +95,8 @@
     "restore": "Повернути",
     "validation": {
         "titleRequired": "Назва обов'язкова",
-        "titleTooLong": "Не більше {{max}} символів",
+        "tooLong": "Не більше {{max}} символів",
+        "tooMany": "Не більше {{max}}",
         "ingredientEmpty": "Введіть назву",
         "stepEmpty": "Крок не може бути порожнім",
         "amountInvalid": "Більше нуля"

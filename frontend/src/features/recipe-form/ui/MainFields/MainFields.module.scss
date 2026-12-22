@@ -1,4 +1,5 @@
 @use "@/shared/styles/states";
+@use "../compact";
 
 .field {
     display: grid;
@@ -140,4 +141,8 @@
 // Высота анимируется вместе с плитками
 .collapse {
     overflow: hidden;
+}
+
+.error {
+    @include compact.error;
 }

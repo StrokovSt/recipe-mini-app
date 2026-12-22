@@ -16,7 +16,9 @@ interface NutritionFieldsProps {
 // и подпись встаёт справа от числа. Вводятся только цифры
 const NutritionFields = ({ id }: NutritionFieldsProps) => {
     const { t } = useTranslation(["recipeForm", "recipe"]);
-    const { control } = useFormContext<RecipeFormValues>();
+    const { control, formState: { errors } } = useFormContext<RecipeFormValues>();
+    // Предел у всех плиток один, поэтому и ошибка одна, под рядом
+    const error = NUTRITION_FIELDS.map((name) => errors[name]).find(Boolean);
 
     return (
         <div id={id} className={styles.fields}>
@@ -47,6 +49,7 @@ const NutritionFields = ({ id }: NutritionFieldsProps) => {
                                             field.onChange(digits === "" ? null : Number(digits));
                                         }}
                                         onBlur={field.onBlur}
+                                        aria-invalid={!!errors[name]}
                                     />
                                     <span className={styles.caption} aria-hidden>{caption}</span>
                                 </label>
@@ -55,6 +58,7 @@ const NutritionFields = ({ id }: NutritionFieldsProps) => {
                     );
                 })}
             </div>
+            {error && <p className={styles.error} role="alert">{error.message}</p>}
         </div>
     );
 };

@@ -93,7 +93,8 @@
     "restore": "Undo",
     "validation": {
         "titleRequired": "Title is required",
-        "titleTooLong": "No more than {{max}} characters",
+        "tooLong": "No more than {{max}} characters",
+        "tooMany": "No more than {{max}}",
         "ingredientEmpty": "Enter a name",
         "stepEmpty": "Step can't be empty",
         "amountInvalid": "Must be above 0"

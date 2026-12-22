@@ -47,7 +47,8 @@ const MainFields = () => {
             </label>
             <label className={styles.field}>
                 {t("recipe.description")}
-                <textarea {...register("description")} rows={3} />
+                <textarea {...register("description")} rows={3} aria-invalid={!!errors.description} />
+                {errors.description && <span role="alert">{errors.description.message}</span>}
             </label>
 
             <div className={styles.numbers}>
@@ -70,6 +71,7 @@ const MainFields = () => {
                                     }} />
                                 <span>{t("recipe.timeSuffix")}</span>
                             </span>
+                            {errors.cookTime && <span role="alert">{errors.cookTime.message}</span>}
                         </label>
                     )}
                 />
@@ -91,6 +93,7 @@ const MainFields = () => {
                     render={({ field }) => <TagsSelect value={field.value} onChange={field.onChange} />}
                 />
             </details>
+            {errors.tagIds && <p className={styles.error} role="alert">{errors.tagIds.message}</p>}
 
             <div className={styles.nutrition}>
                 <button

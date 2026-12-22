@@ -2,6 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
+import { RECIPE_LIMITS } from "@recipe/common";
+
 import { DRAFT_KEYS, draftApi } from "@/entities/draft";
 
 import type { RecipeFormValues } from "./schema";
@@ -37,7 +39,8 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
 
         const values = form.getValues();
         const data: RecipeDraftData = { values, sourceUrl: source?.sourceUrl ?? "" };
-        const title = values.title.trim();
+        // Слишком длинное название сервер не примет. Полностью оно остаётся в данных формы, ошибку покажет сохранение
+        const title = values.title.trim().slice(0, RECIPE_LIMITS.title);
 
         setStatus("saving");
 

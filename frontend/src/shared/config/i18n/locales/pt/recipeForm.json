@@ -94,7 +94,8 @@
     "restore": "Desfazer",
     "validation": {
         "titleRequired": "O título é obrigatório",
-        "titleTooLong": "No máximo {{max}} caracteres",
+        "tooLong": "No máximo {{max}} caracteres",
+        "tooMany": "No máximo {{max}}",
         "ingredientEmpty": "Digite o nome",
         "stepEmpty": "A etapa não pode ficar vazia",
         "amountInvalid": "Maior que 0"

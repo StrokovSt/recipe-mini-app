@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { RECIPE_LIMITS } from "@recipe/common";
+
 // Данные формы храним как есть, ограничиваем только размер
 const MAX_DATA_LENGTH = 200_000;
 
@@ -8,7 +10,7 @@ const dataSchema = z.unknown().refine(
     { message: "Слишком большой черновик" },
 );
 
-const titleSchema = z.string().trim().max(100);
+const titleSchema = z.string().trim().max(RECIPE_LIMITS.title);
 
 export const createDraftSchema = z.object({
     title: titleSchema.default(""),

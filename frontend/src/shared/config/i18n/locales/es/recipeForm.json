@@ -94,7 +94,8 @@
     "restore": "Deshacer",
     "validation": {
         "titleRequired": "El título es obligatorio",
-        "titleTooLong": "Máximo {{max}} caracteres",
+        "tooLong": "Máximo {{max}} caracteres",
+        "tooMany": "Máximo {{max}}",
         "ingredientEmpty": "Escriba el nombre",
         "stepEmpty": "El paso no puede estar vacío",
         "amountInvalid": "Mayor que 0"

@@ -1,17 +1,24 @@
 import i18next from "i18next";
 import { z } from "zod";
 
-import { EMPTY_DRAFT_VALUES, type Ingredient, type RecipeStep, UNIT_CODES } from "@recipe/common";
+import { EMPTY_DRAFT_VALUES, type Ingredient, RECIPE_LIMITS, type RecipeStep, UNIT_CODES } from "@recipe/common";
 
-const TITLE_MAX_LENGTH = 100;
+// Те же ограничения, что на сервере: ошибку видно у поля, а не общим окном после отправки
+const tooLong = (max: number) => ({ error: () => i18next.t("recipeForm:validation.tooLong", { max }) });
+const tooMany = (max: number) => ({ error: () => i18next.t("recipeForm:validation.tooMany", { max }) });
+const text = (max: number) => z.string().trim().max(max, tooLong(max));
+const integer = (max: number) => z.number().int().min(0).max(max, tooMany(max)).nullable().optional();
 
 // Тексты ошибок берутся из словаря в момент проверки, поэтому они на текущем языке.
 // Ингредиенты и шаги необязательны: пустые строки выкидываются при сохранении (dropEmptyRows),
 // ошибка только у начатой строки — количество без названия или фото без текста
 const ingredientSchema = z.object({
-    name: z.string(),
+    name: text(RECIPE_LIMITS.ingredientName),
     approx: z.boolean().optional(),
-    amount: z.number().positive({ error: () => i18next.t("recipeForm:validation.amountInvalid") }).nullable(),
+    amount: z.number()
+        .positive({ error: () => i18next.t("recipeForm:validation.amountInvalid") })
+        .max(RECIPE_LIMITS.amount, tooMany(RECIPE_LIMITS.amount))
+        .nullable(),
     unit: z.enum(UNIT_CODES).nullable(),
 }).refine(
     (item) => item.name.trim() !== "" || (item.amount === null && item.unit === null),
@@ -24,7 +31,7 @@ const ingredientGroupSchema = z.object({
 });
 
 const stepSchema = z.object({
-    text: z.string(),
+    text: text(RECIPE_LIMITS.step),
     images: z.array(z.string()),
 }).refine(
     (step) => step.text.trim() !== "" || step.images.length === 0,
@@ -39,23 +46,21 @@ export const isEmptyIngredient = (item: Ingredient) =>
     item.name.trim() === "" && item.amount === null && item.unit === null;
 
 export const recipeSchema = z.object({
-    title: z.string().trim()
-        .min(1, { error: () => i18next.t("recipeForm:validation.titleRequired") })
-        .max(TITLE_MAX_LENGTH, { error: () => i18next.t("recipeForm:validation.titleTooLong", { max: TITLE_MAX_LENGTH }) }),
-    description: z.string().nullable().optional(),
+    title: text(RECIPE_LIMITS.title).min(1, { error: () => i18next.t("recipeForm:validation.titleRequired") }),
+    description: text(RECIPE_LIMITS.description).nullable().optional(),
     categoryId: z.string().nullable().optional(),
     ingredients: z.array(ingredientGroupSchema),
     steps: z.array(stepSchema).default([]),
     // Время подготовки и готовки в минутах
-    prepTime: z.number().int().min(0).nullable().optional(),
-    cookTime: z.number().int().min(0).nullable().optional(),
+    prepTime: integer(RECIPE_LIMITS.minutes),
+    cookTime: integer(RECIPE_LIMITS.minutes),
     servings: z.number().int().positive().nullable().optional(),
     // КБЖУ на одну порцию, все необязательные
-    calories: z.number().int().min(0).nullable().optional(),
-    protein: z.number().int().min(0).nullable().optional(),
-    fat: z.number().int().min(0).nullable().optional(),
-    carbs: z.number().int().min(0).nullable().optional(),
-    tagIds: z.array(z.string()).default([]),
+    calories: integer(RECIPE_LIMITS.nutrition),
+    protein: integer(RECIPE_LIMITS.nutrition),
+    fat: integer(RECIPE_LIMITS.nutrition),
+    carbs: integer(RECIPE_LIMITS.nutrition),
+    tagIds: z.array(z.string()).max(RECIPE_LIMITS.tags, tooMany(RECIPE_LIMITS.tags)).default([]),
     cover: z.string().nullable(),
     hideSourceVideo: z.boolean().optional(),
     video: z.string().nullable().optional(),

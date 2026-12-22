@@ -93,7 +93,8 @@
     "restore": "Rückgängig",
     "validation": {
         "titleRequired": "Titel ist erforderlich",
-        "titleTooLong": "Höchstens {{max}} Zeichen",
+        "tooLong": "Höchstens {{max}} Zeichen",
+        "tooMany": "Höchstens {{max}}",
         "ingredientEmpty": "Name eingeben",
         "stepEmpty": "Der Schritt darf nicht leer sein",
         "amountInvalid": "Größer als 0"

@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { type ChangeEvent, type DragEvent, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { RECIPE_LIMITS } from "@recipe/common";
+
 import CloseIcon from "@/shared/assets/icons/icon-close.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import SpinnerIcon from "@/shared/assets/spinner.svg?react";
@@ -9,7 +11,7 @@ import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 
 import styles from "./StepPhotos.module.scss";
 
-const MAX_IMAGES = 5;
+const MAX_IMAGES = RECIPE_LIMITS.stepImages;
 
 interface StepPhotosProps {
     images: string[];

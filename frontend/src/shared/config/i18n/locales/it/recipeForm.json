@@ -94,7 +94,8 @@
     "restore": "Annulla",
     "validation": {
         "titleRequired": "Il titolo è obbligatorio",
-        "titleTooLong": "Massimo {{max}} caratteri",
+        "tooLong": "Massimo {{max}} caratteri",
+        "tooMany": "Massimo {{max}}",
         "ingredientEmpty": "Inserisca il nome",
         "stepEmpty": "Il passaggio non può essere vuoto",
         "amountInvalid": "Maggiore di 0"

@@ -1,15 +1,10 @@
 import { z } from "zod";
 
-import { UNIT_CODES } from "@recipe/common";
-
-// Ограничения времени: неделя в минутах (для заготовок и маринадов)
-const MAX_MINUTES = 7 * 24 * 60;
-// Потолок КБЖУ на порцию: отсекает явные опечатки
-const MAX_NUTRITION = 10000;
+import { RECIPE_LIMITS, UNIT_CODES } from "@recipe/common";
 
 const ingredientSchema = z.object({
-    name: z.string().trim().min(1).max(200),
-    amount: z.number().positive().max(100000).nullable().default(null),
+    name: z.string().trim().min(1).max(RECIPE_LIMITS.ingredientName),
+    amount: z.number().positive().max(RECIPE_LIMITS.amount).nullable().default(null),
     unit: z.enum(UNIT_CODES).nullable().default(null),
     approx: z.boolean().optional(),
 });
@@ -20,8 +15,8 @@ const ingredientGroupSchema = z.object({
 });
 
 const stepSchema = z.object({
-    text: z.string().trim().min(1).max(2000),
-    images: z.array(z.string().url()).max(5).default([]),
+    text: z.string().trim().min(1).max(RECIPE_LIMITS.step),
+    images: z.array(z.string().url()).max(RECIPE_LIMITS.stepImages).default([]),
 });
 
 const mediaItemSchema = z.object({
@@ -33,16 +28,16 @@ const mediaItemSchema = z.object({
     ]),
 });
 
-const minutesSchema = z.number().int().min(0).max(MAX_MINUTES).nullable().optional();
+const minutesSchema = z.number().int().min(0).max(RECIPE_LIMITS.minutes).nullable().optional();
 
 // КБЖУ на порцию: ккал или граммы
-const nutritionSchema = z.number().int().min(0).max(MAX_NUTRITION).nullable().optional();
+const nutritionSchema = z.number().int().min(0).max(RECIPE_LIMITS.nutrition).nullable().optional();
 
 // Поля без значений по умолчанию: в zod 4 .partial() сохраняет default,
 // и PATCH без steps/media/tags затирал бы их пустыми массивами
 const recipeShape = {
-    title: z.string().min(1).max(100),
-    description: z.string().max(1000).nullable().optional(),
+    title: z.string().min(1).max(RECIPE_LIMITS.title),
+    description: z.string().max(RECIPE_LIMITS.description).nullable().optional(),
     // Без категории рецепт попадает в «Разное»
     categoryId: z.string().cuid().nullable().optional(),
     // Ингредиенты и шаги необязательны: рецептом может быть, например, просто видео
@@ -56,10 +51,10 @@ const recipeShape = {
     fat: nutritionSchema,
     carbs: nutritionSchema,
     hideSourceVideo: z.boolean().optional(),
-    sourceUrl: z.string().max(500).optional(),
+    sourceUrl: z.string().max(RECIPE_LIMITS.url).optional(),
     source: z.enum(["pinterest", "telegram", "other"]).optional(),
     media: z.array(mediaItemSchema).max(10),
-    tags: z.array(z.string().cuid()).max(20),
+    tags: z.array(z.string().cuid()).max(RECIPE_LIMITS.tags),
 };
 
 export const createRecipeSchema = z.object({

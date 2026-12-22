@@ -92,7 +92,8 @@
     "restore": "Urungkan",
     "validation": {
         "titleRequired": "Judul wajib diisi",
-        "titleTooLong": "Maksimal {{max}} karakter",
+        "tooLong": "Maksimal {{max}} karakter",
+        "tooMany": "Maksimal {{max}}",
         "ingredientEmpty": "Isi nama",
         "stepEmpty": "Langkah tidak boleh kosong",
         "amountInvalid": "Lebih dari 0"

@@ -92,7 +92,8 @@
     "restore": "撤销",
     "validation": {
         "titleRequired": "标题为必填项",
-        "titleTooLong": "最多 {{max}} 个字符",
+        "tooLong": "最多 {{max}} 个字符",
+        "tooMany": "最多 {{max}}",
         "ingredientEmpty": "请输入名称",
         "stepEmpty": "步骤不能为空",
         "amountInvalid": "须大于 0"

@@ -93,7 +93,8 @@
     "restore": "Geri al",
     "validation": {
         "titleRequired": "Başlık zorunlu",
-        "titleTooLong": "En fazla {{max}} karakter",
+        "tooLong": "En fazla {{max}} karakter",
+        "tooMany": "En fazla {{max}}",
         "ingredientEmpty": "Ad girin",
         "stepEmpty": "Adım boş olamaz",
         "amountInvalid": "0'dan büyük olmalı"

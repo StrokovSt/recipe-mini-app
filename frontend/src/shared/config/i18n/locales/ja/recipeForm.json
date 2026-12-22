@@ -92,7 +92,8 @@
     "restore": "元に戻す",
     "validation": {
         "titleRequired": "タイトルは必須です",
-        "titleTooLong": "{{max}}文字以内で入力してください",
+        "tooLong": "{{max}}文字以内で入力してください",
+        "tooMany": "{{max}}以下にしてください",
         "ingredientEmpty": "名前を入力",
         "stepEmpty": "手順を入力してください",
         "amountInvalid": "0より大きい数"

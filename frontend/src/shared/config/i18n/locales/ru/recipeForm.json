@@ -95,7 +95,8 @@
     "restore": "Вернуть",
     "validation": {
         "titleRequired": "Название обязательно",
-        "titleTooLong": "Не более {{max}} символов",
+        "tooLong": "Не более {{max}} символов",
+        "tooMany": "Не больше {{max}}",
         "ingredientEmpty": "Введите название",
         "stepEmpty": "Шаг не может быть пустым",
         "amountInvalid": "Больше нуля"
