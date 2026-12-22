@@ -139,12 +139,15 @@
 }
 
 // Смена темы: старый снимок экрана растворяется с блюром, новый проявляется (setTheme)
+// plus-lighter складывает снимки: то, что одинаково в обеих темах (фото, миниатюры тем), не бледнеет посередине
 ::view-transition-old(root) {
     animation: theme-fade-out var(--transition-theme) both;
+    mix-blend-mode: plus-lighter;
 }
 
 ::view-transition-new(root) {
     animation: theme-fade-in var(--transition-theme) both;
+    mix-blend-mode: plus-lighter;
 }
 
 // Смена экрана внутри страницы, например предпросмотр: без блюра и короче (animateScreenChange)
