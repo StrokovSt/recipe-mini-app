@@ -37,6 +37,9 @@
     // Снизу место под футер, который лежит поверх страницы, и запас больше обычного
     padding-bottom: calc(var(--size-page-footer) + var(--space-6));
     font-family: var(--font-family-main);
+
+    // Ссылка в описании или длинное слово переносятся, а не уезжают за край карточки
+    overflow-wrap: anywhere;
 }
 
 .header {
@@ -92,7 +95,8 @@
     @include recipe-columns.header;
 
     > a {
-        flex: none;
+        display: flex;
+        flex: 0 1 auto;
         border-radius: var(--radius-pill);
         text-decoration: none;
 
@@ -107,6 +111,9 @@
             display: grid;
             grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
             gap: var(--space-4);
+
+            // Нет ни фото, ни видео: сведения во всю ширину, без пустого места рядом
+            &:has(> .aside:empty) { grid-template-columns: minmax(0, 1fr); }
         }
 
         .scroll > :last-child {

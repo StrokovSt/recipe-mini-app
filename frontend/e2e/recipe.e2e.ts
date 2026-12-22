@@ -158,3 +158,34 @@ test("Экран не гаснет, пока открыт рецепт, и сн�
     await page.getByRole("button", { name: "Назад" }).click();
     await expect.poll(locks).toBe(0);
 });
+
+test("Без фото сведения занимают всю ширину, длинные слова не выходят за карточку", async ({ page }) => {
+    const long = "щ".repeat(90);
+    const recipe = {
+        id: "long", title: long, description: `https://example.com/${"a".repeat(200)}`, category: { id: "c1", name: long.slice(0, 50) },
+        ingredients: [{ title: long, items: [{ name: long, amount: 12345, unit: "kg" }] }], steps: [{ text: long, images: [] }],
+        servings: 2, source: "other", sourceUrl: "", tags: [], media: [], calories: null, protein: null, fat: null, carbs: null,
+    };
+    await page.route("**/api/recipes/long", route => route.fulfill({ json: recipe }));
+    for (const width of [390, 820, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/recipe/long");
+        await expect(page.getByText(/^12\s?345/), `ширина ${width}`).toBeVisible();
+        await page.waitForSelector("#splash", { state: "hidden" });
+        const outside = await page.locator("main").evaluate(main => {
+            const cut = [...main.querySelectorAll("p, h1, h2, h3, li span")].filter(node => {
+                const { display, textOverflow } = getComputedStyle(node);
+                return display !== "inline" && textOverflow !== "ellipsis" && node.scrollWidth > node.clientWidth + 1;
+            });
+            return [main.scrollWidth - main.clientWidth, ...cut.map(node => node.textContent)];
+        });
+        expect(outside).toEqual([0]);
+        if (width !== 820) continue;
+        // Планшет: карточка сведений той же ширины, что и ингредиенты под ней
+        const [info, content] = await page.locator("main").evaluate(main =>
+            [main.querySelector('a[href*="category"], button'), main.querySelector("li")].map(node => node!.getBoundingClientRect().left));
+        expect(Math.abs(info - content)).toBeLessThan(40);
+        const actions = await page.getByRole("button", { name: "Удалить" }).boundingBox();
+        expect(actions!.x + actions!.width).toBeGreaterThan(width - 60);
+    }
+});
