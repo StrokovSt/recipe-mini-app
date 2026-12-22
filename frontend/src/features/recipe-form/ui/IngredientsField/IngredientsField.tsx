@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { collapseAndRemove, insertAndExpand } from "@/shared/lib/animations";
+import { collapseAndRemove, insertAndExpand, insertAndFade } from "@/shared/lib/animations";
 import { IconButton } from "@/shared/ui/Buttons";
 import { Input } from "@/shared/ui/Input";
 
@@ -36,10 +36,13 @@ const IngredientsField = () => {
             if (!group.title?.trim() && group.items.every(isEmptyIngredient)) return;
 
             showUndo(t("ingredients.groupRemoved"), () =>
-                insertAndExpand(() => insert(index, group), () => listRef.current?.children[index]),
+                insertAndExpand(() => insert(index, group), () => [listRef.current?.children[index]]),
             );
         });
     };
+
+    // Подсказка и кнопка «+ Группа» переезжают в новую группу, поэтому она не раскрывается, а проявляется
+    const addGroup = () => insertAndFade(() => append({ title: null, items: [] }), () => listRef.current?.lastElementChild);
 
     return (
         <>
@@ -71,7 +74,7 @@ const IngredientsField = () => {
                                 />
                             )}
                         </div>}
-                        <GroupItems isLast={groupIndex === groups.length - 1} groupIndex={groupIndex} onGroup={() => append({ title: null, items: [] })} />
+                        <GroupItems isLast={groupIndex === groups.length - 1} groupIndex={groupIndex} onGroup={addGroup} />
                     </div>
                 ))}
             </div>

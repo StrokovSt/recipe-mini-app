@@ -3,6 +3,8 @@ import { useRef } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import type { Ingredient } from "@recipe/common";
+
 import { collapseAndRemove, insertAndExpand } from "@/shared/lib/animations";
 import { AddButton } from "@/shared/ui/Buttons";
 
@@ -44,8 +46,15 @@ const GroupItems = ({ groupIndex, onGroup, isLast }: GroupItemsProps) => {
             if (isEmptyIngredient(item)) return;
 
             showUndo(t("ingredients.removed"), () =>
-                insertAndExpand(() => insert(index, item), () => listRef.current?.children[index]));
+                insertAndExpand(() => insert(index, item), () => [listRef.current?.children[index]]));
         });
+
+    // Новые строки раздвигают список. Вставленный список раскрывается целиком
+    const addItems = (items: Ingredient[]) =>
+        insertAndExpand(
+            () => append(items, { shouldFocus: false }),
+            () => Array.from(listRef.current?.children ?? []).slice(-items.length),
+        );
 
     return (
         <>
@@ -61,7 +70,7 @@ const GroupItems = ({ groupIndex, onGroup, isLast }: GroupItemsProps) => {
                     />
                 ))}
             </Reorder.Group>
-            <QuickAdd hasHint={isLast} onAdd={items => append(items, { shouldFocus: false })} />
+            <QuickAdd hasHint={isLast} onAdd={addItems} />
             {isLast && <AddButton label={t("ingredients.addGroup")} className={styles.addGroup} onPointerDown={event => event.preventDefault()} onClick={onGroup} />}
         </>
     );

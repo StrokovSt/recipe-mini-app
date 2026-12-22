@@ -126,3 +126,49 @@ for (const { name, width, height } of [{ name: "телефоне", width: 390, h
         expect(tops.at(-2)! - tops.at(-1)!).toBeLessThan(1);
     });
 }
+
+test("Новые ингредиенты и шаги раздвигают список плавно, новая группа проявляется", async ({ page }) => {
+    await page.goto("/edit/r0");
+    // Страница проявилась: её собственная анимация сюда не попадёт
+    await expect(page.locator("main > div").last()).toHaveCSS("opacity", "1");
+    // Запоминаем, что и как анимируют: у раскрытия есть высота от нуля, у проявления только прозрачность
+    await page.evaluate(() => {
+        const { animate } = Element.prototype;
+        const played: string[] = [];
+        Object.assign(window, { played });
+        Element.prototype.animate = function (...args) {
+            const frames = args[0] as PropertyIndexedKeyframes;
+            if (frames.height) played.push(`${this.tagName} раскрылся`);
+            else if (this.querySelector("input[name$='.title']")) played.push("группа проявилась");
+            return animate.apply(this, args);
+        };
+    });
+    const takePlayed = () => page.evaluate(() => (Reflect.get(window, "played") as string[]).splice(0));
+    const openTab = (name: string) => page.locator("main").getByRole("radio", { name }).click();
+
+    await openTab("Ингредиенты");
+    const field = page.getByLabel("Ингредиент", { exact: true }).last();
+    await takePlayed();
+    await field.fill("Перец 1 ч. л.");
+    await field.press("Enter");
+    await expect(page.getByRole("button", { name: "Изменить Перец" })).toBeVisible();
+    expect(await takePlayed()).toEqual(["LI раскрылся"]);
+    // Поле для следующего ингредиента остаётся в фокусе
+    await expect(field).toBeFocused();
+
+    await field.fill("Мука 300 г\nСахар 50 г\nСоль 5 г");
+    await field.press("Enter");
+    await expect(page.getByRole("button", { name: /Изменить Соль/ }).last()).toBeVisible();
+    expect(await takePlayed()).toEqual(["LI раскрылся", "LI раскрылся", "LI раскрылся"]);
+
+    await page.getByRole("button", { name: "Группа", exact: true }).last().click();
+    expect(await takePlayed()).toEqual(["группа проявилась"]);
+
+    await openTab("Приготовление");
+    const steps = page.locator("main ol > li");
+    const count = await steps.count();
+    await takePlayed();
+    await page.getByRole("button", { name: "Шаг", exact: true }).click();
+    await expect(steps).toHaveCount(count + 1);
+    expect(await takePlayed()).toEqual(["LI раскрылся"]);
+});

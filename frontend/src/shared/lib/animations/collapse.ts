@@ -48,17 +48,25 @@ export const collapseAndRemove = async (element: HTMLElement, remove: () => void
     shrink.cancel();
 };
 
-// Обратное collapseAndRemove: insert добавляет элемент в данные, flushSync сразу показывает его,
-// потом его место плавно раскрывается, и элемент проявляется. getElement находит его на странице
-export const insertAndExpand = (insert: () => void, getElement: () => Element | null | undefined) => {
+// Обратное collapseAndRemove: insert добавляет элементы в данные, flushSync сразу показывает их,
+// потом их место плавно раскрывается, и они проявляются. getElements находит добавленное на странице
+export const insertAndExpand = (insert: () => void, getElements: () => (Element | null | undefined)[]) => {
     flushSync(insert);
+    if (!getAnimations()) return;
 
-    const element = getElement();
-    if (!(element instanceof HTMLElement) || !getAnimations()) return;
+    getElements().forEach((element) => {
+        if (!(element instanceof HTMLElement)) return;
 
-    element.animate(getSpaceKeyframes(element), { duration: COLLAPSE_MS, easing: EASING_BASE });
-    element.animate(
-        { opacity: [0, 1] },
-        { duration: FADE_MS, delay: COLLAPSE_MS, easing: EASING_BASE, fill: "backwards" },
-    );
+        element.animate(getSpaceKeyframes(element), { duration: COLLAPSE_MS, easing: EASING_BASE });
+        element.animate(
+            { opacity: [0, 1] },
+            { duration: FADE_MS, delay: COLLAPSE_MS, easing: EASING_BASE, fill: "backwards" },
+        );
+    });
+};
+
+// Элемент добавляется в самый конец и никого не раздвигает: он только проявляется
+export const insertAndFade = (insert: () => void, getElement: () => Element | null | undefined) => {
+    flushSync(insert);
+    if (getAnimations()) getElement()?.animate({ opacity: [0, 1] }, { duration: COLLAPSE_MS, easing: EASING_BASE });
 };
