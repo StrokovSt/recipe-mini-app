@@ -147,6 +147,20 @@
     animation: theme-fade-in var(--transition-theme) both;
 }
 
+// Смена экрана внутри страницы, например предпросмотр: без блюра и короче (animateScreenChange)
+:root[data-screen-change] {
+    &::view-transition-old(root) { animation: screen-fade-out var(--transition-base) both; }
+    &::view-transition-new(root) { animation: screen-fade-in var(--transition-base) both; }
+}
+
+@keyframes screen-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes screen-fade-in {
+    from { opacity: 0; }
+}
+
 @keyframes theme-fade-out {
     to {
         opacity: 0;

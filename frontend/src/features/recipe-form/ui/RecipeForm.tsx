@@ -75,9 +75,9 @@ const RecipeForm = (props: RecipeFormProps) => {
     const [pending] = useState<PendingInput>(() => new Set());
     const formRef = useRef<HTMLFormElement>(null);
     const { section, view, open: openScreen, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen();
-    const open: typeof openScreen = (screen) => {
+    const open: typeof openScreen = (screen, isInstant) => {
         flushPending(pending);
-        openScreen(screen);
+        openScreen(screen, isInstant);
     };
     const heading = view === "edit" ? title : t(`editor.${view}`);
     const back = canGoBack ? closeScreen : goBack;
@@ -239,7 +239,7 @@ const RecipeForm = (props: RecipeFormProps) => {
         const inMain = Object.keys(errors).some(name => name !== "ingredients" && name !== "steps");
         const failed = inMain ? "main" : errors.ingredients ? "ingredients" : "steps";
         // Очень широкий экран: «Основное» и так на виду, вкладку рядом не переключаем
-        open({ view: "edit", section: inMain && mode === "wide" ? section : failed });
+        open({ view: "edit", section: inMain && mode === "wide" ? section : failed }, true);
     };
 
     const save = handleSubmit(handleSave, handleInvalid);

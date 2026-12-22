@@ -1,5 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { animateScreenChange } from "@/shared/lib/animations";
+
 import type { EditorScreen } from "./types";
 
 // Экран редактора в записи истории: сколько наших записей под ним и что показано
@@ -24,9 +26,15 @@ export const useEditorScreen = () => {
     // Что сделать, когда история вернётся на нужную запись: history.go срабатывает не сразу
     const afterBackRef = useRef<(() => void) | null>(null);
 
-    const write = (next: ScreenEntry, method: "pushState" | "replaceState") => {
+    // Форма и предпросмотр плавно сменяют друг друга, разделы формы переключаются сразу
+    const show = (next: ScreenEntry, isInstant = next.view === entry.view) => {
+        if (isInstant) setEntry(next);
+        else animateScreenChange(() => setEntry(next));
+    };
+
+    const write = (next: ScreenEntry, method: "pushState" | "replaceState", isInstant?: boolean) => {
         window.history[method]({ ...window.history.state, [HISTORY_KEY]: next }, "");
-        setEntry(next);
+        show(next, isInstant);
     };
 
     const goBackTo = (depth: number, then: () => void) => {
@@ -36,10 +44,11 @@ export const useEditorScreen = () => {
         window.history.go(-steps);
     };
 
-    const open = (screen: EditorScreen) => {
+    // isInstant — показать без перехода: например, чтобы сразу прокрутить к ошибке
+    const open = (screen: EditorScreen, isInstant?: boolean) => {
         const depth = getDepth(screen);
-        if (depth > readEntry().depth) write({ ...screen, depth: readEntry().depth + 1 }, "pushState");
-        else goBackTo(depth, () => write({ ...screen, depth }, "replaceState"));
+        if (depth > readEntry().depth) write({ ...screen, depth: readEntry().depth + 1 }, "pushState", isInstant);
+        else goBackTo(depth, () => write({ ...screen, depth }, "replaceState", isInstant));
     };
 
     const handlePopState = useEffectEvent(() => {
@@ -49,7 +58,7 @@ export const useEditorScreen = () => {
         const then = afterBackRef.current;
         afterBackRef.current = null;
         if (then) then();
-        else setEntry(readEntry());
+        else show(readEntry());
     });
 
     useEffect(() => {
