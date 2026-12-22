@@ -36,41 +36,28 @@ export async function createAccount(shortName: string): Promise<TelegraphAccount
     return data.result;
 }
 
-export async function createPage(accessToken: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}): Promise<TelegraphPage> {
-    const res = await fetch(`${TELEGRAPH_API}/createPage`, {
+// Без предела зависший Telegraph держал бы кнопку «Поделиться» в ожидании несколько минут
+const REQUEST_TIMEOUT = 15_000;
+
+async function savePage(method: "createPage" | "editPage", params: Record<string, unknown>, content: TelegraphContent): Promise<TelegraphPage> {
+    const res = await fetch(`${TELEGRAPH_API}/${method}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            access_token: accessToken,
-            title,
-            ...author,
-            content: JSON.stringify(content),
-            return_content: false,
-        }),
+        body: JSON.stringify({ ...params, content: JSON.stringify(content), return_content: false }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     });
-    const data = await res.json() as { ok: boolean; result: TelegraphPage };
-    if (!data.ok) throw new Error("Ошибка создания Telegraph страницы");
+    // При сбое вместо JSON может прийти страница ошибки
+    const data = await res.json().catch(() => null) as { ok: boolean; result: TelegraphPage; error?: string } | null;
+    if (!data?.ok) throw new Error(`Telegraph ${method}: ${data?.error ?? `ответ ${res.status}`}`);
     return data.result;
 }
 
+export const createPage = (accessToken: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}) =>
+    savePage("createPage", { access_token: accessToken, title, ...author }, content);
+
 // Перезаписывает страницу по её path («Pasta-10-13»): ссылка остаётся прежней
-export async function editPage(accessToken: string, path: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}): Promise<TelegraphPage> {
-    const res = await fetch(`${TELEGRAPH_API}/editPage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            access_token: accessToken,
-            path,
-            title,
-            ...author,
-            content: JSON.stringify(content),
-            return_content: false,
-        }),
-    });
-    const data = await res.json() as { ok: boolean; result: TelegraphPage };
-    if (!data.ok) throw new Error("Ошибка обновления Telegraph страницы");
-    return data.result;
-}
+export const editPage = (accessToken: string, path: string, title: string, content: TelegraphContent, author: TelegraphAuthor = {}) =>
+    savePage("editPage", { access_token: accessToken, path, title, ...author }, content);
 
 export async function uploadToTelegraph(buffer: ArrayBuffer, mimeType: string): Promise<string> {
     try {

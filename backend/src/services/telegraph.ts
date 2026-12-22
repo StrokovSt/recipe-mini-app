@@ -184,6 +184,9 @@ function buildContent(recipe: RecipePageData, language: LabelLanguage, pageUrl?:
     return content;
 }
 
+const hasText = (content: TelegraphContent): boolean =>
+    content.some((node) => (typeof node === "string" ? node.trim() !== "" : hasText(node.children ?? [])));
+
 // Нет pageUrl — новая страница. Есть (правка рецепта) — обновляем ту же страницу,
 // чтобы ссылка, которой уже поделились, показывала свежую версию. language — язык пользователя
 export async function publishRecipeToTelegraph(recipe: RecipePageData, language: string, pageUrl?: string | null): Promise<string> {
@@ -197,7 +200,9 @@ export async function publishRecipeToTelegraph(recipe: RecipePageData, language:
 
     if (pageUrl) return (await edit(pageUrl)).url;
 
-    const page = await createPage(accessToken, recipe.title, buildContent(recipe, labelLanguage), author);
+    // Telegraph требует содержимое страницы, а в рецепте может быть одно название или фото. Тогда пишем в неё название
+    const content = buildContent(recipe, labelLanguage);
+    const page = await createPage(accessToken, recipe.title, hasText(content) ? content : [...content, { tag: "p", children: [recipe.title] }], author);
 
     // Рецепт без источника: адрес страницы известен только после создания, а «Сохранить себе» ведёт на неё саму —
     // дописываем ссылку второй правкой. Не вышло — страница остаётся без этой ссылки
