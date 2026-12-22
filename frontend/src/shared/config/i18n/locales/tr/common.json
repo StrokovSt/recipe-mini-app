@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "Yapay zekâ hizmeti geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
         "AI_QUOTA_EXCEEDED": "Günlük istek sınırına ulaşıldı. Yarın tekrar deneyin.",
         "VALIDATION_ERROR": "Geçersiz veri.",
-        "LIMIT_REACHED": "Tarif sınırına ulaşıldı. Sınırsız erişim için abone olun.",
+        "LIMIT_REACHED": "Tarif sınırına ulaşıldı. Yeni tarif eklemek için gereksiz olanları silin.",
         "AI_DISABLED": "Yapay zekâ ile tanıma bu hesap için kullanılamıyor.",
         "SOURCE_UNAVAILABLE": "Sayfa açılamadı. Bağlantıyı kontrol edin veya daha sonra tekrar deneyin.",
         "VIDEO_TOO_LONG": "Video çok uzun ve açıklamasında tarif yok.",

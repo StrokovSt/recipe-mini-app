@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "The AI service is temporarily unavailable. Try again later.",
         "AI_QUOTA_EXCEEDED": "Daily request limit reached. Try again tomorrow.",
         "VALIDATION_ERROR": "Invalid data.",
-        "LIMIT_REACHED": "Recipe limit reached. Subscribe for unlimited access.",
+        "LIMIT_REACHED": "Recipe limit reached. Delete recipes you don't need to add new ones.",
         "AI_DISABLED": "AI recognition isn't available for this account.",
         "SOURCE_UNAVAILABLE": "Couldn't open the page. Check the link or try again later.",
         "VIDEO_TOO_LONG": "The video is too long, and there is no recipe in its description.",

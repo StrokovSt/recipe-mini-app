@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "Der KI-Dienst ist vorübergehend nicht verfügbar. Versuchen Sie es später noch einmal.",
         "AI_QUOTA_EXCEEDED": "Das Tageslimit für Anfragen ist erreicht. Versuchen Sie es morgen wieder.",
         "VALIDATION_ERROR": "Ungültige Daten.",
-        "LIMIT_REACHED": "Rezeptlimit erreicht. Schließen Sie ein Abo ab, um unbegrenzt Rezepte zu speichern.",
+        "LIMIT_REACHED": "Rezeptlimit erreicht. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen.",
         "AI_DISABLED": "KI-Erkennung ist für dieses Konto nicht verfügbar.",
         "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link oder versuchen Sie es später erneut.",
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",

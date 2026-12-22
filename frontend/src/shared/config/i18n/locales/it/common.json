@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "Il servizio di IA non è al momento disponibile. Riprovi più tardi.",
         "AI_QUOTA_EXCEEDED": "Limite giornaliero di richieste raggiunto. Riprovi domani.",
         "VALIDATION_ERROR": "Dati non validi.",
-        "LIMIT_REACHED": "Limite di ricette raggiunto. Si abboni per l'accesso illimitato.",
+        "LIMIT_REACHED": "Limite di ricette raggiunto. Elimini le ricette che non le servono per aggiungerne di nuove.",
         "AI_DISABLED": "Il riconoscimento con IA non è disponibile per questo account.",
         "SOURCE_UNAVAILABLE": "Impossibile aprire la pagina. Controlli il link o riprovi più tardi.",
         "VIDEO_TOO_LONG": "Il video è troppo lungo e nella descrizione non c'è la ricetta.",

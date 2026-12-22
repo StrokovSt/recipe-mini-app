@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "AI 服务暂时不可用，请稍后再试。",
         "AI_QUOTA_EXCEEDED": "已达到每日请求上限，请明天再试。",
         "VALIDATION_ERROR": "数据校验失败。",
-        "LIMIT_REACHED": "已达到食谱数量上限，订阅即可无限使用。",
+        "LIMIT_REACHED": "已达到食谱数量上限。删除不需要的食谱后才能添加新的。",
         "AI_DISABLED": "此账户无法使用 AI 识别。",
         "SOURCE_UNAVAILABLE": "无法打开页面。请检查链接或稍后重试。",
         "VIDEO_TOO_LONG": "视频太长，且简介中没有食谱。",

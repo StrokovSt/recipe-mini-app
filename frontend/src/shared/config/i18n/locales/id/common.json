@@ -52,7 +52,7 @@
         "AI_UNAVAILABLE": "Layanan AI sedang tidak tersedia. Coba lagi nanti.",
         "AI_QUOTA_EXCEEDED": "Batas permintaan harian tercapai. Coba lagi besok.",
         "VALIDATION_ERROR": "Data tidak valid.",
-        "LIMIT_REACHED": "Batas resep tercapai. Berlangganan untuk akses tanpa batas.",
+        "LIMIT_REACHED": "Batas resep tercapai. Hapus resep yang tidak diperlukan untuk menambah yang baru.",
         "AI_DISABLED": "Pengenalan dengan AI tidak tersedia untuk akun ini.",
         "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan atau coba lagi nanti.",
         "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",
