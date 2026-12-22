@@ -4,6 +4,13 @@ export const errorHandler = (error: unknown, _req: Request, res: Response, _next
     console.error("Unhandled error:", error);
 
     if (error instanceof Error) {
+        // Битый или слишком большой запрос: express.json сам ставит код 4xx, это не ошибка сервера
+        const { status, expose } = error as { status?: number; expose?: boolean };
+        if (expose && status && status < 500) {
+            res.status(status).json({ error: "Некорректный запрос" });
+            return;
+        }
+
         if (error.message.includes("Record to update not found")) {
             res.status(404).json({ error: "Запись не найдена" });
             return;
