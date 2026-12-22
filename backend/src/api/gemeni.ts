@@ -6,6 +6,7 @@ import { ApiError, FileState, type GenerateContentConfig, GoogleGenAI, MediaReso
 import { ErrorCode } from "@recipe/common";
 
 import { ImportError } from "../lib/importError";
+import { dropNul } from "../lib/json";
 
 // v1beta: ответ в JSON по схеме и видео в низком разрешении в v1 не работают
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!, apiVersion: "v1beta" });
@@ -131,7 +132,7 @@ export async function generateJson<T>(options: GenerateOptions, attempt = 1): Pr
         usageStorage.getStore()?.push(entry);
         console.info(`Gemini ${model} [${step}]: ${entry.ms} мс, запрос ${entry.input} токенов, ответ ${entry.output}`);
 
-        return JSON.parse(response.text ?? "") as T;
+        return JSON.parse(response.text ?? "", dropNul) as T;
     } catch (error) {
         const ms = Math.round(performance.now() - start);
         const message = error instanceof Error ? error.message : "";

@@ -6,6 +6,7 @@ import cors from "cors";
 import express from "express";
 
 import { auth } from "./lib/auth";
+import { dropNul } from "./lib/json";
 import { authMiddleware } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
 import { generalLimiter, uploadLimiter } from "./middleware/rateLimit";
@@ -43,7 +44,7 @@ app.use(generalLimiter);
 // Вход, выход, Google. Better Auth сам читает тело запроса, поэтому до express.json
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "10mb", reviver: dropNul }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(authMiddleware);
 
