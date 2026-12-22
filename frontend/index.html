@@ -99,10 +99,12 @@
         #root::before {
           background: url("/src/shared/assets/images/panorama.svg") right center / cover no-repeat;
           /* Приглушаем горы под карточками, оставляя узор по краям и отдельный слой бумаги. */
-          mask-size: calc(100% - var(--size-side-nav, 256px)) 100%;
-          mask-position: right;
+          /* Слева место боковой панели. Пока страница грузится, панели ещё нет, поэтому фон там тоже виден.
+             Полосы заходят друг на друга на 2px, чтобы на стыке не было щели. */
+          mask-size: calc(var(--size-side-nav, 256px) + 2px) 100%, calc(100% - var(--size-side-nav, 256px)) 100%;
+          mask-position: left, right;
           mask-repeat: no-repeat;
-          mask-image: radial-gradient(
+          mask-image: linear-gradient(#000, #000), radial-gradient(
             ellipse 50% 49% at 50% 54%,
             rgb(0 0 0 / 16%) 35%,
             rgb(0 0 0 / 28%) 60%,
