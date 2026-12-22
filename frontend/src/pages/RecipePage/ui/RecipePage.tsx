@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -8,7 +8,7 @@ import { AppRoute, buildRoute } from "@/app/router/routes";
 import { getCategoryIcon, getCategoryIconName } from "@/entities/category";
 import { getCardCover, getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
-import { useWakeLock } from "@/shared/lib/hooks";
+import { useIsHiddenBehind, useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { IconButton } from "@/shared/ui/Buttons";
@@ -16,7 +16,7 @@ import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage } from "@/shared/ui/Message";
-import { PageHeader } from "@/shared/ui/PageHeader";
+import { PageHeader, usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { Spinner } from "@/shared/ui/Spinner";
 import { BookNotFound, BookPage } from "@/widgets/BookPage";
@@ -28,6 +28,9 @@ import { RecipeInfo } from "./RecipeInfo/RecipeInfo";
 import { SourceBadge } from "./SourceBadge/SourceBadge";
 
 import styles from "./RecipePage.module.scss";
+
+// Плашка источника внизу обложки вместе с отступом. Дошла до шапки — та снова непрозрачная, чтобы надписи не легли друг на друга
+const COVER_REST = 44;
 
 const RecipePage = () => {
     const { id } = useParams<{ id: string }>();
@@ -41,6 +44,9 @@ const RecipePage = () => {
     // «Повторить» после ошибки тоже показывает котика
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
     useLoader(isLoading || (!recipe && isFetching), PAGE_LOADER);
+
+    const [cover, setCover] = useState<HTMLElement | null>(null);
+    const isCoverHidden = useIsHiddenBehind(cover, usePageHeaderBar(), COVER_REST);
 
     // Открыли из списка: возвращаемся в ту же запись истории, прокрутка и фильтры на месте.
     // Иначе (ссылка, после сохранения) — на главную
@@ -81,7 +87,7 @@ const RecipePage = () => {
             width="overview"
             fill
             header={
-                <PageHeader className={styles.header}>
+                <PageHeader className={styles.header} overMedia={!!cover && !isCoverHidden}>
                     {/* Категория есть на карточке, в шапке её не повторяем */}
                     <p className={styles.title}>{t("pageTitle")}</p>
                     {backButton}
@@ -89,19 +95,20 @@ const RecipePage = () => {
             }
         >
             {isDesktop && <PageTitle title={recipe.title} />}
-            <RecipeBody recipe={recipe} isDesktop={isDesktop} isWide={isWide} />
+            <RecipeBody recipe={recipe} coverRef={setCover} isDesktop={isDesktop} isWide={isWide} />
         </BookPage>
     );
 };
 
 interface RecipeBodyProps {
     recipe: Recipe;
+    coverRef?: Ref<HTMLDivElement>;
     isDesktop: boolean;
     isWide?: boolean;
     tablet?: boolean;
 }
 
-function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
+function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyProps) {
     useWakeLock();
     // Очень широкий экран: ингредиенты и шаги в своей колонке, как в редакторе
     const [contentColumn, setContentColumn] = useState<HTMLElement | null>(null);
@@ -141,6 +148,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
             <div className={styles.layout}>
                 <div className={styles.aside}>
                     <RecipeHero
+                        ref={coverRef}
                         title={recipe.title}
                         placeholder={cover && getCardCover(cover.url)}
                         imageUrl={cover?.url}

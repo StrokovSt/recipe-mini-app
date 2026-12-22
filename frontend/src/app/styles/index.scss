@@ -78,6 +78,15 @@
     --color-media-text: rgb(255 255 255); /* текст и иконки поверх фото и видео */
     --color-media-badge-bg: color-mix(in srgb, var(--color-shadow) 55%, transparent);
     --color-media-badge-hover-bg: color-mix(in srgb, var(--color-shadow) 75%, transparent);
+
+    /* Тень под прозрачной шапкой на обложке рецепта: белые надписи читаются и на светлом фото, а край тени не виден */
+    --gradient-media-header:
+        linear-gradient(
+            color-mix(in srgb, var(--color-shadow) 60%, transparent),
+            color-mix(in srgb, var(--color-shadow) 52%, transparent) 40%,
+            color-mix(in srgb, var(--color-shadow) 14%, transparent) 75%,
+            transparent
+        );
     --color-video-bg: rgb(0 0 0); /* фон развёрнутого видео, страница под ним не просвечивает */
     --color-scrollbar-thumb: color-mix(in srgb, var(--color-brand-ink-muted) 40%, transparent);
     --login-bg-phone: url("@/shared/assets/images/login/phone-light.webp"); /* фон экрана входа 9:16: горы и пиала */
@@ -181,6 +190,11 @@
     // Шапка и плашка навигации лежат поверх страницы, обложка пролетает под ними
     #root > header { view-transition-name: page-header; }
     #root > footer { view-transition-name: page-footer; }
+
+    // Тень под прозрачной шапкой лежит на обложке: появляется, когда та уже на месте, и пропадает, как только та улетела
+    #root > header::after { transition-delay: var(--duration-base); }
+    &[data-recipe-transition="close"] #root > header::after { transition: none; }
+    &::view-transition-old(page-header) { animation: screen-fade-out var(--transition-fast) both; }
 
     // Нажатия во время перехода доходят до новой страницы
     &::view-transition { pointer-events: none; }

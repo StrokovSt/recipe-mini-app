@@ -35,6 +35,46 @@ test("Телефон сохраняет доступ к фильтрам при 
     await expect(header.getByText("1 рецепт", { exact: true })).toBeVisible();
 });
 
+test("Телефон: шапка прозрачная, пока под ней обложка рецепта", async ({ page }) => {
+    const header = page.locator("#root > header");
+    const glass = () => header.evaluate(node => getComputedStyle(node, "::before").opacity);
+    const main = page.locator("main");
+    const scroll = (top: number) => main.evaluate((node, y) => node.scrollTo(0, y), top);
+    const white = "rgb(255, 255, 255)";
+
+    await page.goto("/recipe/r3");
+    await expect(header.getByText("Рецепт")).toHaveCSS("color", white);
+    await expect(header.getByRole("button", { name: "Назад" })).toHaveCSS("color", white);
+    await expect.poll(glass).toBe("0");
+
+    // Плашка источника подошла к шапке: дальше шапка обычная, надписи друг на друга не ложатся
+    const badge = page.locator("[data-recipe-source]");
+    const gap = async () => (await badge.boundingBox())!.y - await header.evaluate(node => node.getBoundingClientRect().bottom);
+    await scroll(Math.floor(await gap()) - 12);
+    await expect.poll(glass).toBe("0");
+    await scroll(await main.evaluate(node => node.scrollTop) + 8);
+    await expect.poll(glass).toBe("1");
+    await expect(header.getByText("Рецепт")).not.toHaveCSS("color", white);
+    await scroll(0);
+    await expect.poll(glass).toBe("0");
+
+    // На остальных страницах шапка прежняя
+    await header.getByRole("button", { name: "Назад" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(glass).toBe("1");
+});
+
+test("Телефон: у рецепта без обложки шапка обычная", async ({ page }) => {
+    await page.route("**/api/recipes/r3", route => route.fulfill({ json: {
+        id: "r3", title: "Рис", category: { id: "c1", name: "Гарниры" },
+        ingredients: [{ title: null, items: [{ name: "Вода", amount: 500, unit: "ml" }] }], steps: [],
+        servings: 2, tags: [], media: [], calories: null, protein: null, fat: null, carbs: null,
+    } }));
+    await page.goto("/recipe/r3");
+    await expect(page.getByRole("heading", { name: "Рис" })).toBeVisible();
+    expect(await page.locator("#root > header").evaluate(node => getComputedStyle(node, "::before").opacity)).toBe("1");
+});
+
 for (const viewport of [{ width: 942, height: 865 }, { width: 768, height: 1024 }]) {
     test(`Планшет ${viewport.width} сохраняет высоту шапки при переходах`, async ({ page }) => {
         await page.setViewportSize(viewport);

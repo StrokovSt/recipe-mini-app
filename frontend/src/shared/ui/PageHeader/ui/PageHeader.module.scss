@@ -1,6 +1,7 @@
 @use "@/shared/styles/collection-header";
 @use "@/shared/styles/header-action";
 @use "@/shared/styles/media";
+@use "@/shared/styles/states";
 
 // Общая полоса шапки: поверх main сверху колонки, контент уезжает под неё
 header.bar {
@@ -20,10 +21,34 @@ header.bar {
     // Телефон: полупрозрачное «стекло» с тёплым отсветом. Шапка отделена от пейзажа, а прокручиваемый список под ней
     // просвечивает размыто
     @media (width < media.$tablet) {
-        @include collection-header.glass;
-
         padding-top: var(--safe-top);
         border-bottom-color: transparent;
+        background: none;
+
+        // Стекло и тень под текстом отдельными слоями: над обложкой рецепта одно плавно сменяет другое
+        &::before, &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            transition: opacity var(--transition-base);
+            pointer-events: none;
+        }
+
+        // Нижняя граница шапки тоже здесь: гаснет вместе со стеклом
+        &::before {
+            @include collection-header.glass;
+
+            bottom: -1px;
+            border-bottom: 1px solid transparent;
+        }
+
+        // Выходит за нижний край шапки, чтобы на фото не было видно границы, но не дальше самой обложки (COVER_REST в RecipePage)
+        &::after {
+            bottom: -44px;
+            background: var(--gradient-media-header);
+            opacity: 0;
+        }
 
         button:not([aria-pressed="true"])::before {
             border: 1px solid color-mix(in srgb, var(--color-text) 11%, transparent);
@@ -31,16 +56,39 @@ header.bar {
         }
 
         // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
-        &:empty {
-            background: none;
-            box-shadow: none;
-            backdrop-filter: none;
+        &:empty::before { display: none; }
+
+        &:has([data-over-media]) {
+            color: var(--color-media-text);
+
+            &::before { opacity: 0; }
+            &::after { opacity: 1; }
+        }
+
+        // Кнопка как плашка источника на обложке: видна и на светлом фото
+        .header[data-over-media] button:not([aria-pressed="true"]) {
+            --icon-button-hover-bg: transparent;
+
+            color: inherit;
+
+            &::before {
+                border-color: transparent;
+                background: var(--color-media-badge-bg);
+                backdrop-filter: blur(4px);
+            }
+
+            @include states.hover {
+                &::before { background: var(--color-media-badge-hover-bg); }
+            }
         }
 
         &:has([data-compact="true"]) {
-            --glass-opacity: 0.77;
+            &::before {
+                --glass-opacity: 0.77;
 
-            border-bottom-color: var(--color-header-border);
+                border-bottom-color: var(--color-header-border);
+            }
+
             box-shadow: 0 1px 8px rgb(16 8 3 / 7%);
         }
     }

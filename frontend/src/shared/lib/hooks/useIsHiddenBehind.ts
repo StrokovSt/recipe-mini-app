@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 
-// true, когда элемент целиком ушёл вверх под cover (например, под липкую шапку страницы)
+// true, когда элемент целиком ушёл вверх под cover (например, под липкую шапку страницы).
+// rest — раньше: из-под cover осталось видно не больше стольких пикселей
 export const useIsHiddenBehind = (
     target: HTMLElement | null,
-    cover: HTMLElement | null
+    cover: HTMLElement | null,
+    rest = 0
 ) => {
     const [isHidden, setIsHidden] = useState(false);
 
@@ -14,7 +16,7 @@ export const useIsHiddenBehind = (
         let observer: IntersectionObserver | undefined;
         const resize = new ResizeObserver(() => {
             observer?.disconnect();
-            const bottom = cover.getBoundingClientRect().bottom;
+            const bottom = cover.getBoundingClientRect().bottom + rest;
             observer = new IntersectionObserver(
                 ([entry]) => setIsHidden(!entry.isIntersecting && entry.boundingClientRect.top < bottom),
                 { rootMargin: `-${bottom}px 0px 0px 0px` }
@@ -27,7 +29,7 @@ export const useIsHiddenBehind = (
             resize.disconnect();
             observer?.disconnect();
         };
-    }, [target, cover]);
+    }, [target, cover, rest]);
 
     return !!target && isHidden;
 };

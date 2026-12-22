@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { RecipeSourceInfo } from "@/entities/recipe";
@@ -9,6 +10,7 @@ import { SourceBadge } from "../SourceBadge/SourceBadge";
 import styles from "./RecipeHero.module.scss";
 
 interface RecipeHeroProps {
+    ref?: Ref<HTMLDivElement>;
     title: string;
     // Обложка с карточки, из которой открыли рецепт: она уже загружена и видна, пока качается большая
     placeholder?: string;
@@ -25,7 +27,7 @@ interface RecipeHeroProps {
 // Есть видео или ролик YouTube — превью с кнопкой ▶ (фото служит заставкой), иначе фото, которое по тапу
 // открывается на весь экран. Внизу слева плашка источника со ссылкой на оригинал
 export function RecipeHero(props: RecipeHeroProps) {
-    const { title, placeholder, imageUrl, videoUrl, youtubeId, source, onImageClick } = props;
+    const { ref, title, placeholder, imageUrl, videoUrl, youtubeId, source, onImageClick } = props;
     const { t } = useTranslation("recipe");
 
     if (!imageUrl && !videoUrl && !youtubeId) return null;
@@ -34,6 +36,7 @@ export function RecipeHero(props: RecipeHeroProps) {
 
     return (
         <div
+            ref={ref}
             className={styles.hero}
             data-recipe-cover
             style={placeholder ? { backgroundImage: `url("${placeholder}")` } : undefined}
