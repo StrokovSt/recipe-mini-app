@@ -154,11 +154,14 @@
     }
 }
 
-// Планшет и компьютер: уведомление справа под шапкой
+// Планшет и компьютер: уведомление внизу по центру страницы, без учёта боковой панели.
+// Не справа вверху: там кнопка сохранения рецепта. Центрируем полями: transform занят анимацией появления
 .sideToast {
     position: fixed;
-    top: calc(var(--size-page-header) + var(--space-3));
-    right: var(--space-page);
+    right: 0;
+    bottom: var(--space-6);
+    left: var(--size-side-nav);
     z-index: var(--z-above);
     width: var(--size-toast-width);
+    margin-inline: auto;
 }

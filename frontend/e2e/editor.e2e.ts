@@ -306,6 +306,23 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
     });
 }
 
+for (const width of [820, 1440, 1920]) {
+    test(`Уведомление с отменой не закрывает кнопку сохранения: ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/edit/r1");
+        await openSection(page, "Ингредиенты");
+        await btn(page, "Изменить Свёкла").click();
+        await btn(page, "Удалить ингредиент").click();
+        await expect(btn(page, "Вернуть")).toBeVisible();
+
+        // trial проверяет, что нажатие попало бы в кнопку, а не в уведомление над ней
+        await save(page).click({ trial: true });
+        const toast = await page.getByRole("status").filter({ hasText: "Вернуть" }).boundingBox();
+        expect(toast!.y).toBeGreaterThan(900 / 2);
+        expect(toast!.y + toast!.height).toBeLessThanOrEqual(900);
+    });
+}
+
 test("Импорт по фото при заполненной ссылке, оригинал и ошибочный ответ", async ({ page }) => {
     const requests: unknown[] = [];
     const summary = { id: "photo", kind: "image", sourceUrl: "", status: "pending", createdAt: new Date().toISOString() };
