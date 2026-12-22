@@ -1,8 +1,13 @@
 @use "@/shared/styles/card";
+@use "@/shared/styles/media";
+@use "@/shared/styles/paper";
 @use "@/shared/styles/states";
 
 .content {
-    @include card.card;
+    // На компьютере карточка общая для всего рецепта (RecipePage)
+    @media (width < media.$desktop) {
+        @include card.card;
+    }
 
     display: flex;
     flex-direction: column;
@@ -11,6 +16,21 @@
     h2 {
         font: var(--font-header-lg);
         font-weight: var(--font-weight-bold);
+    }
+}
+
+// Компьютер: вкладки остаются на виду, пока рецепт прокручивается под ними.
+// Отступы закрывают поля карточки, чтобы строки не выглядывали по краям
+.tabs {
+    @include media.desktop {
+        @include paper.texture;
+
+        position: sticky;
+        top: calc(-1 * var(--space-4));
+        z-index: 1;
+        margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+        padding: var(--space-3) var(--space-4);
+        background: var(--color-surface);
     }
 }
 

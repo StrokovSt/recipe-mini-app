@@ -23,6 +23,41 @@ for (const stepsOnly of [true, false]) {
     });
 }
 
+test("На компьютере страница рецепта не прокручивается, прокрутка внутри карточки", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await page.goto("/recipe/r0");
+    const title = page.locator("main h1");
+    const photo = page.getByRole("button", { name: "Открыть фото" }).first();
+    const tabs = page.locator("main").getByRole("radiogroup");
+    await page.waitForSelector("#splash", { state: "hidden" });
+    await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
+    const places = async () => [await title.boundingBox(), await photo.boundingBox()];
+    const before = await places();
+
+    // До конца списка: название и фото на месте, вкладки на виду
+    const last = page.getByText("Молоко", { exact: true });
+    await expect(last).not.toBeInViewport();
+    await tabs.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(last).toBeInViewport();
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+    expect(await places()).toEqual(before);
+    expect(await page.locator("main").evaluate(el => [el.scrollTop, el.scrollHeight - el.clientHeight])).toEqual([0, 0]);
+
+    // Другая вкладка открывается с первого шага
+    await tabs.getByText("Приготовление").click();
+    const step = page.getByRole("button", { name: /Залейте говядину/ });
+    await expect(step).toBeInViewport({ ratio: 1 });
+    await step.click();
+
+    // Очень широкий экран: шаги в своей колонке, отметка осталась
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await expect(tabs).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Ингредиенты" })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Приготовление" })).toBeInViewport();
+    await expect(step).toHaveAttribute("aria-pressed", "true");
+});
+
 test("Не ссылка и не рецепт получает подсказку на языке приложения", async ({ page }) => {
     await page.goto("/add/import");
     const input = page.getByLabel("Вставьте ссылку или текст рецепта");

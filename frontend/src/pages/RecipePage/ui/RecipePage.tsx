@@ -31,7 +31,8 @@ const RecipePage = () => {
     const location = useLocation();
     const { t } = useTranslation(["recipe", "common"]);
     const mode = useLayoutMode();
-    const isDesktop = mode === "desktop" || mode === "wide";
+    const isWide = mode === "wide";
+    const isDesktop = mode === "desktop" || isWide;
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
     // «Повторить» после ошибки тоже показывает котика
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
@@ -72,7 +73,8 @@ const RecipePage = () => {
     return (
         <BookPage
             className={styles.page}
-            width="wide"
+            width="overview"
+            fill
             header={
                 <PageHeader className={styles.header}>
                     <div className={styles.heading}>
@@ -84,12 +86,22 @@ const RecipePage = () => {
             }
         >
             {isDesktop && <PageTitle title={recipe.title} onBack={goBack} />}
-            <RecipeBody recipe={recipe} isDesktop={isDesktop} />
+            <RecipeBody recipe={recipe} isDesktop={isDesktop} isWide={isWide} />
         </BookPage>
     );
 };
 
-function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: boolean; tablet?: boolean }) {
+interface RecipeBodyProps {
+    recipe: Recipe;
+    isDesktop: boolean;
+    isWide?: boolean;
+    tablet?: boolean;
+}
+
+function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
+    // Очень широкий экран: шаги в отдельной колонке. Одной колонке текста она не нужна
+    const [stepsColumn, setStepsColumn] = useState<HTMLElement | null>(null);
+    const hasStepsColumn = isWide && recipe.steps.length > 0 && recipe.ingredients.some((group) => group.items.length > 0);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
     const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -112,7 +124,7 @@ function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: 
 
     return (
         <>
-            {/* Компьютер: крупное фото слева стоит на месте, рецепт справа прокручивается. На телефоне обёрток нет */}
+            {/* Компьютер: фото слева стоит на месте, прокручиваются карточки справа. На телефоне обёрток нет */}
             <div className={styles.layout}>
                 <div className={styles.aside}>
                     <RecipeHero
@@ -126,31 +138,39 @@ function RecipeBody({ recipe, isDesktop, tablet }: { recipe: Recipe; isDesktop: 
                     />
                 </div>
                 <div className={styles.main}>
-                    {/* Без обложки плашке источника негде лежать — ставим её над названием */}
-                    {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
+                    <div className={styles.scroll}>
+                        {/* Без обложки плашке источника негде лежать — ставим её над названием */}
+                        {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
 
-                    <RecipeInfo
-                        title={isDesktop ? undefined : recipe.title}
-                        category={isDesktop ? (
-                            <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{recipe.category.name}</Link>
-                        ) : recipe.category.name}
-                        description={recipe.description}
-                        time={totalTime}
-                        tags={recipe.tags.map(({ tag }) => tag)}
-                        nutrition={recipe}
-                        actions={isDesktop && <RecipeActions recipe={recipe} />}
-                        // На планшете «⋯» уже в полосе над рецептом (TabletRecipe)
-                        menu={!isDesktop && !tablet && <RecipeActions recipe={recipe} isMenu />}
-                    />
+                        <RecipeInfo
+                            title={isDesktop ? undefined : recipe.title}
+                            category={isDesktop ? (
+                                <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{recipe.category.name}</Link>
+                            ) : recipe.category.name}
+                            description={recipe.description}
+                            time={totalTime}
+                            tags={recipe.tags.map(({ tag }) => tag)}
+                            nutrition={recipe}
+                            actions={isDesktop && <RecipeActions recipe={recipe} />}
+                            // На планшете «⋯» уже в полосе над рецептом (TabletRecipe)
+                            menu={!isDesktop && !tablet && <RecipeActions recipe={recipe} isMenu />}
+                        />
 
-                    <RecipeContent
-                        continuous={tablet}
-                        ingredients={recipe.ingredients}
-                        steps={recipe.steps}
-                        servings={recipe.servings ?? 1}
-                        onPhotoClick={openLightbox}
-                    />
+                        <RecipeContent
+                            continuous={tablet}
+                            stepsContainer={hasStepsColumn ? stepsColumn : undefined}
+                            ingredients={recipe.ingredients}
+                            steps={recipe.steps}
+                            servings={recipe.servings ?? 1}
+                            onPhotoClick={openLightbox}
+                        />
+                    </div>
                 </div>
+                {hasStepsColumn && (
+                    <div className={styles.main}>
+                        <div ref={setStepsColumn} className={styles.scroll} />
+                    </div>
+                )}
             </div>
 
             <MediaLightbox

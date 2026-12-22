@@ -1,3 +1,4 @@
+@use "@/shared/styles/card";
 @use "@/shared/styles/media";
 @use "@/shared/styles/title-brush";
 
@@ -107,37 +108,51 @@
 // Телефон: обёрток нет, блоки идут столбиком
 .layout,
 .aside,
-.main {
+.main,
+.scroll {
     display: contents;
 }
 
-// Компьютер: фото слева на всю высоту экрана и стоит на месте, рецепт справа
+// Компьютер: страница по высоте экрана. Фото слева стоит на месте, рецепт справа одной карточкой,
+// которая прокручивается внутри. На очень широком экране шаги в третьей колонке
 @include media.desktop {
     .layout {
         display: grid;
+        flex: 1;
         align-items: start;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        grid-auto-columns: minmax(0, 6fr);
+        grid-auto-flow: column;
+        grid-template-rows: minmax(0, 1fr);
         gap: var(--space-6);
+        min-height: 0;
+
+        &:has(> .aside:not(:empty)) { grid-template-columns: minmax(0, 5fr); }
     }
 
-    .aside {
-        position: sticky;
-        top: 0;
+    .aside:not(:empty) {
         display: block;
-        height: calc(100dvh - var(--size-page-header) - 2 * var(--space-5) - 46px - var(--space-4));
-
-        // Липкая колонка держит развёрнутое видео внутри своего слоя: шапка, меню и рецепт рисовались бы поверх него.
-        // Пока видео открыто, поднимаем всю колонку над ними
-        &:has([data-video-open]) {
-            z-index: var(--z-modal);
-        }
+        height: 100%;
     }
 
     .main {
+        @include card.card;
+
         display: flex;
+        max-height: 100%;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .scroll {
+        position: relative;
+        display: flex;
+        flex: 1;
         flex-direction: column;
         gap: var(--space-5);
         min-width: 0;
+        padding: var(--space-4);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
     }
 }
 
@@ -150,7 +165,7 @@
             gap: var(--space-4);
         }
 
-        .main > :last-child {
+        .scroll > :last-child {
             grid-column: 1 / -1;
         }
 

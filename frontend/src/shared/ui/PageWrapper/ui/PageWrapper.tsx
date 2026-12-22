@@ -16,9 +16,11 @@ interface PageWrapperProps {
     header?: ReactNode;
     book?: boolean;
     className?: string;
-    // Компьютер: ширина колонки контента. wide — формы, сетки и рецепт, overview — профиль, настройки и о приложении.
+    // Компьютер: ширина колонки контента. wide — формы и сетки, overview — рецепт, профиль, настройки и о приложении.
     // Без неё контент на всю ширину (главная с лентой рецептов)
     width?: "wide" | "overview";
+    // Компьютер: страница ровно по высоте экрана и не прокручивается, прокрутка внутри её блоков
+    fill?: boolean;
 }
 
 // transform строкой, а не y: так motion отдаёт анимацию браузеру (WAAPI) и она идёт мимо основного потока
@@ -56,7 +58,7 @@ export function PageWrapper(props: PageWrapperProps) {
     return (
         <main
             ref={restoreScroll}
-            className={clsx(styles.wrapper, props.book && styles.book, className)}
+            className={clsx(styles.wrapper, props.book && styles.book, props.fill && styles.fill, className)}
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
         >
             {header}

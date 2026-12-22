@@ -54,4 +54,10 @@
         padding-inline: var(--book-margin);
         scrollbar-gutter: stable both-edges;
     }
+
+    main.fill {
+        overflow: hidden;
+
+        .content { min-height: 0; }
+    }
 }

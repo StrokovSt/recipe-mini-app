@@ -5,7 +5,10 @@
 @use "@/shared/styles/title-brush";
 
 .info {
-    @include card.card;
+    // На компьютере карточка общая для всего рецепта (RecipePage)
+    @media (width < media.$desktop) {
+        @include card.card;
+    }
 
     // Категория слева, «⋯» справа. Кнопка выше строки категории, отрицательные поля не раздвигают карточку
     .top {

@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { IngredientGroup, RecipeStep } from "@recipe/common";
@@ -18,6 +19,8 @@ const STEP_PHOTO_WIDTH = 400;
 
 interface RecipeContentProps {
     continuous?: boolean;
+    // Очень широкий экран: колонка для шагов. null, пока она не появилась на странице
+    stepsContainer?: HTMLElement | null;
     ingredients: IngredientGroup[];
     steps: RecipeStep[];
     // Порции, на которые написан рецепт
@@ -38,7 +41,7 @@ const toggle = <T,>(set: Set<T>, item: T) => {
 // Ингредиенты и шаги на вкладках. Тап вычёркивает ингредиент («положил») или шаг («сделал»).
 // Отметки живут только пока открыта страница
 export function RecipeContent(props: RecipeContentProps) {
-    const { ingredients, steps, servings: baseServings, onPhotoClick } = props;
+    const { ingredients, steps, servings: baseServings, onPhotoClick, stepsContainer } = props;
     const { t } = useTranslation("recipe");
     const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
@@ -65,16 +68,66 @@ export function RecipeContent(props: RecipeContentProps) {
     // Вкладки разной высоты: карточка плавно меняет высоту, а не прыгает
     const switchTab = (next: Tab) => {
         if (!contentRef.current || !panelRef.current) return setTab(next);
-        animateContentChange(contentRef.current, panelRef.current, () => setTab(next));
+        const content = contentRef.current;
+        const scroller = content.parentElement;
+        animateContentChange(content, panelRef.current, () => {
+            setTab(next);
+            // Компьютер: новая вкладка открывается с начала, а не с места, до которого долистали прошлую
+            if (scroller) scroller.scrollTop = Math.min(scroller.scrollTop, content.offsetTop);
+        });
     };
 
-    const showTabs = !props.continuous && totalIngredients > 0 && steps.length > 0;
+    const hasStepsColumn = stepsContainer !== undefined;
+    const showTabs = !props.continuous && !hasStepsColumn && totalIngredients > 0 && steps.length > 0;
     const showIngredients = totalIngredients > 0 && (!showTabs || tab === "ingredients");
     const showSteps = steps.length > 0 && (!showTabs || tab === "steps");
 
+    const stepList = showSteps && (
+        <>
+            {!showTabs && <h2>{t("tabs.steps")}</h2>}
+            <ol className={styles.list}>
+                {steps.map((step, index) => {
+                    const isDone = doneSteps.has(index);
+                    return (
+                        <li key={index} className={clsx(styles.step, isDone && styles.crossed)}>
+                            <button
+                                type="button"
+                                className={styles.stepText}
+                                aria-pressed={isDone}
+                                onClick={() => setDoneSteps((prev) => toggle(prev, index))}
+                            >
+                                <span className={styles.number}>{index + 1}</span>
+                                <span className={styles.name}>{step.text}</span>
+                            </button>
+                            {step.images.length > 0 && (
+                                <div className={styles.photos}>
+                                    {step.images.map((url, photoIndex) => (
+                                        <button
+                                            key={url}
+                                            type="button"
+                                            className={styles.photo}
+                                            aria-label={t("openPhoto")}
+                                            onClick={() => onPhotoClick(step.images, photoIndex)}
+                                        >
+                                            <img src={getImageUrl(url, STEP_PHOTO_WIDTH)} alt="" loading="lazy" />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+        </>
+    );
+
     return (
         <div ref={contentRef} className={styles.content}>
-            {showTabs && <SegmentedControl options={tabs} value={tab} onChange={switchTab} />}
+            {showTabs && (
+                <div className={styles.tabs}>
+                    <SegmentedControl options={tabs} value={tab} onChange={switchTab} />
+                </div>
+            )}
 
             <div ref={panelRef} className={styles.panel}>
                 {!showTabs && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
@@ -111,45 +164,9 @@ export function RecipeContent(props: RecipeContentProps) {
                     ))
                 )}
 
-                {!showTabs && showSteps && <h2>{t("tabs.steps")}</h2>}
-                {showSteps && (
-                    <ol className={styles.list}>
-                        {steps.map((step, index) => {
-                            const isDone = doneSteps.has(index);
-
-                            return (
-                                <li key={index} className={clsx(styles.step, isDone && styles.crossed)}>
-                                    <button
-                                        type="button"
-                                        className={styles.stepText}
-                                        aria-pressed={isDone}
-                                        onClick={() => setDoneSteps((prev) => toggle(prev, index))}
-                                    >
-                                        <span className={styles.number}>{index + 1}</span>
-                                        <span className={styles.name}>{step.text}</span>
-                                    </button>
-
-                                    {step.images.length > 0 && (
-                                        <div className={styles.photos}>
-                                            {step.images.map((url, photoIndex) => (
-                                                <button
-                                                    key={url}
-                                                    type="button"
-                                                    className={styles.photo}
-                                                    aria-label={t("openPhoto")}
-                                                    onClick={() => onPhotoClick(step.images, photoIndex)}
-                                                >
-                                                    <img src={getImageUrl(url, STEP_PHOTO_WIDTH)} alt="" loading="lazy" />
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ol>
-                )}
+                {!hasStepsColumn && stepList}
             </div>
+            {stepsContainer && createPortal(<div className={styles.content}>{stepList}</div>, stepsContainer)}
         </div>
     );
 }
