@@ -22,7 +22,7 @@ const LoginPage = () => {
     const hasError = isError || searchParams.has("error");
 
     return (
-        <PageWrapper className={styles.page}>
+        <PageWrapper title={t("signIn")} className={styles.page}>
             <div className={styles.layout}>
                 <section className={styles.intro}>
                     {/* lazy: логотип другой темы спрятан в CSS, такой браузер не качает */}

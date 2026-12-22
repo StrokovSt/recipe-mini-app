@@ -39,6 +39,7 @@ const AboutPage = () => {
 
     return (
         <BookPage
+            title={t("title")}
             width="overview"
             className={styles.page}
             header={

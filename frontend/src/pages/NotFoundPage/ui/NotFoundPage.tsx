@@ -15,6 +15,7 @@ const NotFoundPage = () => {
 
     return (
         <BookPage
+            title={t("notFound.title")}
             header={
                 <PageHeader className={styles.header}>
                     <IconButton

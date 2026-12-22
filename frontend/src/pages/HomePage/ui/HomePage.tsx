@@ -139,7 +139,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     if (reader) {
         return (
-            <TabletPanes reader={reader} id={id} firstId={orderedRecipes?.[0]?.id}>
+            <TabletPanes title={title} reader={reader} id={id} firstId={orderedRecipes?.[0]?.id}>
                 <PageHeader searchRef={setSearchSlot}>
                     <SectionHeading title={title} hint={recipeCount} />
                 </PageHeader>
@@ -159,6 +159,7 @@ const HomePage = ({ reader }: { reader?: ComponentType<{ id: string }> }) => {
 
     return (
         <PageWrapper
+            title={title}
             book={isDesktop}
             className={styles.page}
             header={

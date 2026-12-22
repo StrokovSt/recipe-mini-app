@@ -117,6 +117,7 @@ const SectionsPage = () => {
 
     return (
         <BookPage
+            title={t("footer:sections")}
             className={styles.page}
             header={(
                 <PageHeader className={styles.heading} actions={switcher}>

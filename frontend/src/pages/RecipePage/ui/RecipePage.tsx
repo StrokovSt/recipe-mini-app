@@ -64,7 +64,7 @@ const RecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <BookPage className={styles.page} header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
+            <BookPage title={t("pageTitle")} className={styles.page} header={<PageHeader className={styles.header}>{backButton}</PageHeader>}>
                 {error instanceof ApiError && error.status === 404 ? (
                     <BookNotFound kind="recipe" />
                 ) : (
@@ -76,6 +76,7 @@ const RecipePage = () => {
 
     return (
         <BookPage
+            title={recipe.title}
             className={styles.page}
             width="overview"
             fill

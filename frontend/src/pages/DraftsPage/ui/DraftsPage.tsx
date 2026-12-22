@@ -37,6 +37,7 @@ const DraftsPage = () => {
 
     return (
         <BookPage
+            title={t("drafts.title")}
             className={styles.page}
             header={
                 mode === "phone" && drafts.length > 0 ? (

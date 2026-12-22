@@ -13,6 +13,8 @@ import styles from "./PageWrapper.module.scss";
 
 interface PageWrapperProps {
     children: ReactNode;
+    // Название вкладки браузера, его же читает экранный диктор. Без него вкладка называется просто Kokoro
+    title?: string;
     header?: ReactNode;
     book?: boolean;
     className?: string;
@@ -23,6 +25,8 @@ interface PageWrapperProps {
     fill?: boolean;
 }
 
+const APP_NAME = "Kokoro";
+
 // transform строкой, а не y: так motion отдаёт анимацию браузеру (WAAPI) и она идёт мимо основного потока
 const HIDDEN = { opacity: 0, transform: "translateY(8px)" };
 const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { transform: "none" } };
@@ -30,7 +34,7 @@ const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { tra
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
 // Пока котик на экране или гаснет, контент ждёт скрытым и всплывает после него
 export function PageWrapper(props: PageWrapperProps) {
-    const { children, header, className, width } = props;
+    const { children, title, header, className, width } = props;
     const isLoaderShown = useIsLoaderShown();
     const contentRef = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
@@ -40,6 +44,13 @@ export function PageWrapper(props: PageWrapperProps) {
     const [restoreScroll] = useState(() => (node: HTMLElement | null) => {
         if (node) node.scrollTop = getSavedScroll(key);
     });
+
+    useEffect(() => {
+        document.title = title ? `${title} · ${APP_NAME}` : APP_NAME;
+        return () => {
+            document.title = APP_NAME;
+        };
+    }, [title]);
 
     // Страница отрисовалась: котик, переданный с прошлой страницы (например, после распознавания), уходит
     useEffect(() => {
@@ -58,6 +69,7 @@ export function PageWrapper(props: PageWrapperProps) {
     return (
         <main
             ref={restoreScroll}
+            aria-label={title}
             className={clsx(styles.wrapper, props.book && styles.book, props.fill && styles.fill, className)}
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
         >

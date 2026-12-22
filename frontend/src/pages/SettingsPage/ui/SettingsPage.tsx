@@ -71,6 +71,7 @@ const SettingsPage = () => {
 
     return (
         <BookPage
+            title={t("title")}
             width="overview"
             header={
                 <PageHeader className={styles.header}>
