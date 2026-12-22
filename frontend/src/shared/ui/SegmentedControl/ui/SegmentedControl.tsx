@@ -19,7 +19,7 @@ interface SegmentedControlProps<T extends string> {
 }
 
 // Переключатель из нескольких вариантов (тема, категории/теги):
-// выбранный подсвечен винной плашкой, которая переезжает между вариантами
+// выбранный подсвечен плашкой, которая переезжает между вариантами
 export const SegmentedControl = <T extends string>(props: SegmentedControlProps<T>) => {
     const { options, value, onChange, variant = "tray", className } = props;
 

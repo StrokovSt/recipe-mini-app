@@ -3,8 +3,8 @@
 .add {
     @include paper.texture;
 
-    --sheet: #352c26;
-    --ink: #fff2da;
+    --sheet: var(--color-active);
+    --ink: var(--color-active-text);
 
     display: flex;
     flex: none;
@@ -13,8 +13,8 @@
     min-height: 50px;
     padding: 8px 12px 8px 9px;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 9px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     background: var(--sheet);
     color: var(--ink);
     font: 600 15px / 20px var(--font-family-header);
@@ -28,11 +28,6 @@
         transition: opacity var(--transition-fast);
     }
 
-    [data-theme="dark"] & {
-        --sheet: #ede2ce;
-        --ink: #39291e;
-    }
-
     &::before {
         background-position: center;
         background-size: cover;
@@ -44,9 +39,9 @@
         width: 32px;
         height: 32px;
         padding: 5px;
-        border-radius: 6px;
-        background: #ce4f38;
-        color: #fffaf0;
+        border-radius: var(--radius-control);
+        background: rgb(255 255 255 / 16%);
+        color: inherit;
         transition: background-color var(--transition-base), color var(--transition-base);
     }
 
@@ -72,9 +67,7 @@
 
     @media (hover: hover) {
         &:not([aria-current="page"]):hover {
-            border-color: var(--color-active);
-
-            svg { background: #b83d2a; }
+            background: var(--color-active-hover);
         }
     }
 

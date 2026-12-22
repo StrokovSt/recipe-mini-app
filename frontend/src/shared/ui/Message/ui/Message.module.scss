@@ -5,7 +5,7 @@
     --notice-title: #50232b;
     --notice-body: #663533;
     --notice-action: #a62b4f;
-    --notice-label: #fff4db;
+    --notice-label: var(--color-active-text);
     --notice-wash: #fff3da;
     --notice-edge: #fff0cfef;
 
@@ -132,10 +132,8 @@
     min-height: 46px;
     padding: 8px 24px;
     border: 1px solid #ffefc34d;
-    border-radius: 24px 9px;
-    outline: 1px solid #da995c;
-    outline-offset: 3px;
-    background: var(--notice-action);
+    border-radius: var(--radius-md);
+    background: var(--color-active);
     box-shadow: 0 5px 18px #ef6a812e, inset 0 1px 0 #fff3;
     color: var(--notice-label);
     font: 680 15px / 1.35 var(--font-family-ui);
@@ -156,6 +154,7 @@
     }
 
     &.secondary {
+        border-color: var(--color-border-strong);
         background: var(--notice-wash);
         box-shadow: none;
         color: var(--notice-title);

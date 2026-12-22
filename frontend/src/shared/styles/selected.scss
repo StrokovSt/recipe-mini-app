@@ -1,0 +1,7 @@
+// Выбранный вариант: вкладка, пункт переключателя, раздел редактора. Мягкий винный фон и рамка,
+// сплошной винный цвет остаётся главной кнопке страницы
+@mixin selected {
+    border-color: color-mix(in srgb, var(--color-active) 55%, var(--color-border));
+    background-color: color-mix(in srgb, var(--color-active) 13%, var(--color-surface));
+    color: var(--color-active);
+}
