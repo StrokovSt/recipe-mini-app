@@ -2,7 +2,11 @@
 @use "@/shared/styles/media";
 
 @include media.desktop {
-    .page { gap: var(--space-4); }
+    .page {
+        --filters-gap: var(--space-4);
+
+        gap: var(--filters-gap);
+    }
 }
 
 @media (width < media.$tablet) {

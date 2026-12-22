@@ -93,3 +93,36 @@ test("Предпросмотр плавно сменяет форму и воз�
     const cover = page.locator("[data-screen-shared]:visible");
     await expect.poll(() => cover.evaluate(el => el.parentElement!.clientHeight - el.clientHeight)).toBe(0);
 });
+
+for (const { name, width, height } of [{ name: "телефоне", width: 390, height: 844 }, { name: "планшете", width: 820, height: 1180 }, { name: "компьютере", width: 1440, height: 900 }]) {
+    test(`Ряд выбранных фильтров на ${name} сворачивается без рывка в конце`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto("/?tag=t1");
+        const chip = page.getByRole("button", { name: /^Убрать фильтр/ });
+        await expect(chip).toBeVisible();
+        const listTop = () => page.locator("h2", { hasText: /^Рецепты$/ }).evaluate(heading => heading.parentElement!.getBoundingClientRect().top);
+        // Страница доехала до места после заставки
+        await expect.poll(async () => {
+            const top = await listTop();
+            await page.waitForTimeout(200);
+            return await listTop() - top;
+        }).toBe(0);
+
+        // Место списка в каждом кадре, пока ряд не исчезнет
+        const steps = page.evaluate(() => new Promise<number[]>(resolve => {
+            const list = [...document.querySelectorAll("h2")].find(item => item.textContent === "Рецепты")!.parentElement!;
+            const tops: number[] = [];
+            const read = () => {
+                tops.push(list.getBoundingClientRect().top);
+                if (document.querySelector("[aria-label^='Убрать фильтр']")) requestAnimationFrame(read);
+                else resolve(tops);
+            };
+            read();
+        }));
+        await chip.click();
+        const tops = await steps;
+        expect(tops[0] - tops.at(-1)!).toBeGreaterThan(20);
+        // Ряд уже свернулся, когда исчезает: список больше не сдвигается
+        expect(tops.at(-2)! - tops.at(-1)!).toBeLessThan(1);
+    });
+}

@@ -1,8 +1,11 @@
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
-// Раскрывается по высоте, поэтому отступ от поиска — внутри, у .list
+// Раскрывается по высоте, поэтому отступ от поиска — внутри, у .list.
+// На планшете и компьютере ряд — отдельный блок страницы, и после него страница ставит свой промежуток (--filters-gap).
+// Он тоже перенесён внутрь: иначе ряд сворачивался плавно, а промежуток исчезал в конце рывком. На телефоне его нет
 .collapse {
+    margin-bottom: calc(-1 * var(--filters-gap));
     overflow: hidden;
 }
 
@@ -21,6 +24,7 @@
 
     @include media.tablet {
         padding-top: 0;
+        padding-bottom: var(--filters-gap);
     }
 }
 
@@ -89,6 +93,7 @@
     .list {
         align-items: center;
         padding: 2px;
+        padding-bottom: calc(2px + var(--filters-gap));
     }
 
     .chip {
