@@ -420,10 +420,19 @@ test("На компьютере редактор повторяет страни
         await expectStill();
     }
 
-    // Очень широкий экран: всё сразу, переключать нечего
-    await expect(tabs).toHaveCount(0);
-    for (const name of ["Основное", "Ингредиенты", "Приготовление"]) await expect(heading(name)).toBeInViewport();
-    await page.locator('input[name="title"]').fill("Борщ");
+    // Очень широкий экран: «Основное» всегда на виду, рядом переключаются ингредиенты и приготовление
+    const title = page.locator('input[name="title"]');
+    await expect(heading("Основное")).toBeInViewport();
+    await expect(tabs.getByRole("radio")).toHaveCount(2);
+    await expect(btn(page, "Изменить Говядина на кости")).toBeInViewport();
+    await title.fill("");
+    await openSection(page, "Приготовление");
+    await expect(btn(page, "Изменить Говядина на кости")).toBeHidden();
+    // Ошибка в «Основном» вкладку рядом не переключает
+    await save(page).click();
+    await expect(page.getByText("Название обязательно")).toBeInViewport();
+    await expect(tabs.getByRole("radio", { name: "Приготовление" })).toBeChecked();
+    await title.fill("Борщ");
     await btn(page, "Шаг").click();
     await page.locator("main textarea:visible").last().fill("Подать со сметаной");
 

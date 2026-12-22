@@ -14,13 +14,8 @@
 @media (media.$desktop <= width < media.$wide) {
     .card { @include recipe-columns.column; }
     .scroll { @include recipe-columns.scroll; }
-    .tabs { @include recipe-columns.tabs; }
 
     .column, .content { display: contents; }
-
-    // Вкладки прижаты к верху карточки, как в просмотре
-    .scroll:has(> .tabs) { padding-top: 0; }
-    .tabs { top: 0; }
 }
 
 // Очень широкий экран: каждая колонка — своя карточка
@@ -28,6 +23,19 @@
     .card, .scroll { display: contents; }
     .column { @include recipe-columns.column; }
     .content { @include recipe-columns.scroll; }
+}
+
+// Вкладки прижаты к верху карточки, как в просмотре
+@include media.desktop {
+    .tabs {
+        @include recipe-columns.tabs;
+
+        top: 0;
+    }
+
+    .scroll, .content {
+        &:has(> .tabs) { padding-top: 0; }
+    }
 }
 
 .card [hidden] { display: none; }

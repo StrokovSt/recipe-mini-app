@@ -237,7 +237,9 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const handleInvalid = (errors: FieldErrors<RecipeFormValues>) => {
         const inMain = Object.keys(errors).some(name => name !== "ingredients" && name !== "steps");
-        open({ view: "edit", section: inMain ? "main" : errors.ingredients ? "ingredients" : "steps" });
+        const failed = inMain ? "main" : errors.ingredients ? "ingredients" : "steps";
+        // Очень широкий экран: «Основное» и так на виду, вкладку рядом не переключаем
+        open({ view: "edit", section: inMain && mode === "wide" ? section : failed });
     };
 
     const save = handleSubmit(handleSave, handleInvalid);

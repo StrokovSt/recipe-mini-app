@@ -6,6 +6,9 @@ interface Column {
     id: string;
     isHidden?: boolean;
     content: ReactNode;
+    // Очень широкий экран: переключатель внутри колонки и то, что под ним прокручивается
+    tabs?: ReactNode;
+    scrollRef?: Ref<HTMLDivElement>;
 }
 
 interface ColumnsProps {
@@ -23,9 +26,12 @@ export const Columns = ({ columns, tabs, scrollRef }: ColumnsProps) => (
     <div className={styles.card}>
         <div className={styles.scroll} ref={scrollRef}>
             {tabs && <div className={styles.tabs}>{tabs}</div>}
-            {columns.map(({ id, isHidden, content }) => (
+            {columns.map(({ id, isHidden, content, tabs: columnTabs, scrollRef: columnRef }) => (
                 <div key={id} className={styles.column} hidden={isHidden}>
-                    <div className={styles.content}>{content}</div>
+                    <div className={styles.content} ref={columnRef}>
+                        {columnTabs && <div className={styles.tabs}>{columnTabs}</div>}
+                        {content}
+                    </div>
                 </div>
             ))}
         </div>

@@ -92,11 +92,29 @@ export function RecipeEditor(props: Props) {
     const edit = (id: FormSectionId) => open({ section: id, view: "edit" });
     const show = (next: EditorView) => open({ section, view: next });
 
-    // Компьютер: новая вкладка открывается с начала. В колонках прокрутка у каждой своя
-    const scrollRef = useRef<HTMLDivElement>(null);
+    // Очень широкий экран: «Основное» видно всегда, рядом переключаются ингредиенты и приготовление
+    const side = section === "steps" ? "steps" : "ingredients";
+    const isShown = (id: FormSectionId) => section === id || (isWide && (id === "main" || id === side));
+
+    // Компьютер: новая вкладка открывается с начала. Прокручивается вся карточка или только колонка с вкладками
+    const cardRef = useRef<HTMLDivElement>(null);
+    const sideRef = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
-        scrollRef.current?.scrollTo({ top: 0 });
+        cardRef.current?.scrollTo({ top: 0 });
+        sideRef.current?.scrollTo({ top: 0 });
     }, [section]);
+
+    const renderTabs = (value: FormSectionId, ids: FormSectionId[]) => (
+        <SegmentedControl
+            label={t("form.editTitle")}
+            value={value}
+            onChange={edit}
+            options={ids.map(id => ({
+                id,
+                label: <span>{t(`sections.${id}`)}{hasError(id) && <b className={styles.error}> !</b>}</span>,
+            }))}
+        />
+    );
 
     // Скрытые разделы не убираем со страницы: в них остаются поля, раскрытые списки и текущие загрузки
     const renderSection = (id: FormSectionId) => {
@@ -105,10 +123,10 @@ export function RecipeEditor(props: Props) {
         const next = sections[index + 1]?.id;
         const nextLabel = next ? t(`sections.${next}`) : t("editor.preview");
         // Название раздела уже видно на вкладке
-        const hasHeader = mode === "tablet" || isWide;
+        const hasHeader = mode === "tablet" || (isWide && id === "main");
 
         return (
-            <div key={id} hidden={!isWide && section !== id}>
+            <div key={id} hidden={!isShown(id)}>
                 <FormSection hasHeader={hasHeader} mark={sections[index].mark} title={t(`sections.${id}`)}
                     action={id === "steps"
                         ? <small>{t("editor.photoLimit")}</small>
@@ -186,21 +204,17 @@ export function RecipeEditor(props: Props) {
                     )}
                 </aside>
                 <Columns
-                    scrollRef={scrollRef}
-                    tabs={isDesktop && !isWide && (
-                        <SegmentedControl
-                            label={t("form.editTitle")}
-                            value={section}
-                            onChange={edit}
-                            options={sections.map(({ id }) => ({
-                                id,
-                                label: <span>{t(`sections.${id}`)}{hasError(id) && <b className={styles.error}> !</b>}</span>,
-                            }))}
-                        />
-                    )}
+                    scrollRef={cardRef}
+                    tabs={mode === "desktop" && renderTabs(section, ["main", "ingredients", "steps"])}
                     columns={[
-                        { id: "ingredients", isHidden: !isWide && section === "steps", content: [renderSection("main"), renderSection("ingredients")] },
-                        { id: "steps", isHidden: !isWide && section !== "steps", content: renderSection("steps") },
+                        { id: "main", isHidden: !isShown("main"), content: renderSection("main") },
+                        {
+                            id: "side",
+                            isHidden: !isShown(side),
+                            scrollRef: sideRef,
+                            tabs: isWide && renderTabs(side, ["ingredients", "steps"]),
+                            content: [renderSection("ingredients"), renderSection("steps")],
+                        },
                     ]}
                 />
             </div>
