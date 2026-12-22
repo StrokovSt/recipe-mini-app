@@ -22,8 +22,8 @@ const STEP_PHOTO_WIDTH = 400;
 interface RecipeContentProps {
     recipeId: string;
     continuous?: boolean;
-    // Очень широкий экран: колонка для шагов. null, пока она не появилась на странице
-    stepsContainer?: HTMLElement | null;
+    // Очень широкий экран: своя колонка рядом со сведениями. null, пока она не появилась на странице
+    container?: HTMLElement | null;
     ingredients: IngredientGroup[];
     steps: RecipeStep[];
     // Порции, на которые написан рецепт
@@ -47,7 +47,7 @@ const getKey = (text: string, ...place: number[]) => `${place.join("-")} ${text}
 // Ингредиенты и шаги на вкладках. Тап вычёркивает ингредиент («положил») или шаг («сделал»).
 // Отметки и порции помним сутки: из рецепта выходят в другое приложение или в соседний рецепт и возвращаются
 export function RecipeContent(props: RecipeContentProps) {
-    const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, stepsContainer } = props;
+    const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, container } = props;
     const { t } = useTranslation("recipe");
     const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
@@ -91,8 +91,7 @@ export function RecipeContent(props: RecipeContentProps) {
         });
     };
 
-    const hasStepsColumn = stepsContainer !== undefined;
-    const showTabs = !props.continuous && !hasStepsColumn && totalIngredients > 0 && steps.length > 0;
+    const showTabs = !props.continuous && totalIngredients > 0 && steps.length > 0;
     const showIngredients = totalIngredients > 0 && (!showTabs || tab === "ingredients");
     const showSteps = steps.length > 0 && (!showTabs || tab === "steps");
 
@@ -136,8 +135,8 @@ export function RecipeContent(props: RecipeContentProps) {
         </>
     );
 
-    return (
-        <div ref={contentRef} className={styles.content}>
+    const content = (
+        <div ref={contentRef} className={clsx(styles.content, container && showTabs && styles.column)}>
             {showTabs && (
                 <div className={styles.tabs}>
                     <SegmentedControl options={tabs} value={tab} onChange={switchTab} />
@@ -179,9 +178,12 @@ export function RecipeContent(props: RecipeContentProps) {
                     ))
                 )}
 
-                {!hasStepsColumn && stepList}
+                {stepList}
             </div>
-            {stepsContainer && createPortal(<div className={styles.content}>{stepList}</div>, stepsContainer)}
         </div>
     );
+
+    // Порталом, а не другим местом в разметке: вкладка, отметки и порции остаются, когда окно меняют
+    if (container === undefined) return content;
+    return container && createPortal(content, container);
 }

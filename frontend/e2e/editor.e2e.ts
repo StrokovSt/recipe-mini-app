@@ -438,6 +438,16 @@ test("На компьютере редактор повторяет страни
     await expect(page.getByText("Название обязательно")).toBeInViewport();
     await expect(tabs.getByRole("radio", { name: "Приготовление" })).toBeChecked();
     await title.fill("Борщ");
+
+    // Предпросмотр той же раскладкой и с той же вкладкой, выбранная в нём остаётся и в форме
+    await btn(page, "Предпросмотр").click();
+    await expect(tabs.getByRole("radio", { name: "Приготовление" })).toBeChecked();
+    await expect(page.getByText("Калории 320 ккал")).toBeInViewport();
+    await openSection(page, "Ингредиенты");
+    await expect(page.locator("main span:visible", { hasText: "Говядина на кости" })).toBeInViewport();
+    await btn(page, "Продолжить редактирование").click();
+    await expect(btn(page, "Изменить Говядина на кости")).toBeInViewport();
+    await openSection(page, "Приготовление");
     await btn(page, "Шаг").click();
     await page.locator("main textarea:visible").last().fill("Подать со сметаной");
 

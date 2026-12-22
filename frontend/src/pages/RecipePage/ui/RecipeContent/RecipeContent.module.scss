@@ -19,6 +19,9 @@
     }
 }
 
+// Своя колонка: вкладки прижаты к верху карточки, как в редакторе
+.column { margin-top: calc(-1 * var(--space-4)); }
+
 .tabs {
     @include media.desktop { @include recipe-columns.tabs; }
 }

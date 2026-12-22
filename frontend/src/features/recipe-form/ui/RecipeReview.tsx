@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getYoutubeId, useFormatQuantity } from "@/entities/recipe";
@@ -19,6 +19,9 @@ import styles from "./RecipeForm.module.scss";
 
 interface Props {
     mode: LayoutMode;
+    // Очень широкий экран: сведения видны всегда, рядом вкладки, как на странице рецепта
+    side: "ingredients" | "steps";
+    tabs?: ReactNode;
     values: RecipeFormValues;
     details: string;
     video?: string | null;
@@ -38,11 +41,18 @@ function OriginalPhoto({ file, large }: { file: File; large: boolean }) {
     return <MediaPreview cover={src} large={large} />;
 }
 
-export function RecipeReview({ mode, values, details, video, original, image, onBack, onEdit }: Props) {
+export function RecipeReview({ mode, side, tabs, values, details, video, original, image, onBack, onEdit }: Props) {
     const { t } = useTranslation(["recipeForm", "common", "recipe"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
     const { title, description, ingredients, steps, tagIds, cover } = dropEmptyRows(values);
+    const isWide = mode === "wide";
+    const isDesktop = mode === "desktop" || isWide;
+    // Новая вкладка открывается с начала, как в редакторе
+    const sideRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        sideRef.current?.scrollTo({ top: 0 });
+    }, [side]);
     const change = (id: FormSectionId) => (
         <button type="button" className={styles.textAction} onClick={() => onEdit(id)}>{t("common:edit")}</button>
     );
@@ -57,10 +67,42 @@ export function RecipeReview({ mode, values, details, video, original, image, on
                     t(`recipe.${key}`) + " " + values[key] + " " + t(key === "calories" ? "recipe.caloriesSuffix" : "recipe.gramsSuffix")
                 ).join(" · ")}</p>
             )}
-            {change("main")}
+            {!isWide && change("main")}
         </div>
     );
-    const isDesktop = mode === "desktop" || mode === "wide";
+    // На вкладках название раздела уже есть, а к правке ведёт кнопка вверху
+    const ingredientList = (
+        <FormSection hasHeader={!isWide} mark="二" title={t("sections.ingredients")} action={change("ingredients")}>
+            {!ingredients.length && <small>{t("editor.ingredientsHint")}</small>}
+            {ingredients.map(({ title: name, items }, i) => (
+                <div key={i}>
+                    {name && <h3>{name}</h3>}
+                    {items.map((item, j) => (
+                        <div className={styles.product} key={j}><span>{item.name}</span><strong>{format(item)}</strong></div>
+                    ))}
+                </div>
+            ))}
+        </FormSection>
+    );
+    const stepList = (
+        <FormSection hasHeader={!isWide} mark="三" title={t("sections.steps")} action={change("steps")}>
+            {!steps.length && <small>{t("editor.stepsHint")}</small>}
+            {steps.map((step, i) => (
+                <div key={i} className={styles.step}>
+                    <b>{i + 1}</b><p>{step.text}</p>
+                    {step.images.length > 0 && (
+                        <div>{step.images.map((src, j) => <MediaPreview key={j} cover={src} compact />)}</div>
+                    )}
+                </div>
+            ))}
+            {/* На компьютере вернуться к форме можно кнопкой вверху */}
+            {!isDesktop && (
+                <div className={styles.navigation}>
+                    <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
+                </div>
+            )}
+        </FormSection>
+    );
     const isOriginal = !!original || !!image;
     const hasMedia = isOriginal || !!cover || !!video;
 
@@ -90,49 +132,16 @@ export function RecipeReview({ mode, values, details, video, original, image, on
                 </div>
             )}
             <Columns
-                columns={[
-                    {
-                        id: "ingredients",
-                        content: (
-                            <>
-                                {isDesktop && info}
-                                <FormSection mark="二" title={t("sections.ingredients")} action={change("ingredients")}>
-                                    {!ingredients.length && <small>{t("editor.ingredientsHint")}</small>}
-                                    {ingredients.map(({ title: name, items }, i) => (
-                                        <div key={i}>
-                                            {name && <h3>{name}</h3>}
-                                            {items.map((item, j) => (
-                                                <div className={styles.product} key={j}><span>{item.name}</span><strong>{format(item)}</strong></div>
-                                            ))}
-                                        </div>
-                                    ))}
-                                </FormSection>
-                            </>
-                        ),
-                    },
-                    {
-                        id: "steps",
-                        content: (
-                            <FormSection mark="三" title={t("sections.steps")} action={change("steps")}>
-                                {!steps.length && <small>{t("editor.stepsHint")}</small>}
-                                {steps.map((step, i) => (
-                                    <div key={i} className={styles.step}>
-                                        <b>{i + 1}</b><p>{step.text}</p>
-                                        {step.images.length > 0 && (
-                                            <div>{step.images.map((src, j) => <MediaPreview key={j} cover={src} compact />)}</div>
-                                        )}
-                                    </div>
-                                ))}
-                                {/* На компьютере вернуться к форме можно кнопкой вверху */}
-                                {!isDesktop && (
-                                    <div className={styles.navigation}>
-                                        <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
-                                    </div>
-                                )}
-                            </FormSection>
-                        ),
-                    },
-                ]}
+                columns={isWide
+                    ? [
+                        { id: "main", content: info },
+                        { id: "side", tabs, scrollRef: sideRef, content: side === "steps" ? stepList : ingredientList },
+                    ]
+                    : [
+                        ...(isDesktop ? [{ id: "main", content: info }] : []),
+                        { id: "ingredients", content: ingredientList },
+                        { id: "steps", content: stepList },
+                    ]}
             />
         </div>
     );

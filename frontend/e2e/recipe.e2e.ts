@@ -50,12 +50,23 @@ test("На компьютере страница рецепта не прокр�
     await expect(step).toBeInViewport({ ratio: 1 });
     await step.click();
 
-    // Очень широкий экран: шаги в своей колонке, отметка осталась
-    await page.setViewportSize({ width: 1920, height: 1000 });
-    await expect(tabs).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Ингредиенты" })).toBeInViewport();
-    await expect(page.getByRole("heading", { name: "Приготовление" })).toBeInViewport();
+    // Очень широкий экран, как в редакторе: вкладки в своей колонке, сведения о рецепте рядом всегда.
+    // Открытая вкладка и отметка остались
+    await page.setViewportSize({ width: 1920, height: 700 });
+    await expect(tabs.getByRole("radio", { name: "Приготовление" })).toBeChecked();
     await expect(step).toHaveAttribute("aria-pressed", "true");
+    const edit = page.getByRole("button", { name: "Изменить", exact: true });
+    const { x, width } = (await edit.boundingBox())!;
+    expect((await tabs.boundingBox())!.x).toBeGreaterThan(x + width);
+    await tabs.getByText("Ингредиенты").click();
+    await expect(page.getByText("Говядина на кости", { exact: true })).toBeInViewport();
+    await tabs.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(last).toBeInViewport();
+    await expect(tabs).toBeInViewport({ ratio: 1 });
+    await expect(edit).toBeInViewport({ ratio: 1 });
+    await tabs.getByText("Приготовление").click();
+    await expect(step).toBeInViewport({ ratio: 1 });
 });
 
 test("На планшете действия с рецептом на карточке, название над ней", async ({ page }) => {

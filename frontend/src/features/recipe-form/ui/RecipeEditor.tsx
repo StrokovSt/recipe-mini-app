@@ -104,11 +104,11 @@ export function RecipeEditor(props: Props) {
         sideRef.current?.scrollTo({ top: 0 });
     }, [section]);
 
-    const renderTabs = (value: FormSectionId, ids: FormSectionId[]) => (
+    const renderTabs = (value: FormSectionId, ids: FormSectionId[], onChange = edit) => (
         <SegmentedControl
             label={t("form.editTitle")}
             value={value}
-            onChange={edit}
+            onChange={onChange}
             options={ids.map(id => ({
                 id,
                 label: <span>{t(`sections.${id}`)}{hasError(id) && <b className={styles.error}> !</b>}</span>,
@@ -219,7 +219,9 @@ export function RecipeEditor(props: Props) {
                 />
             </div>
             {view !== "edit" && (
-                <RecipeReview mode={mode} values={getValues()} video={video} details={details}
+                <RecipeReview mode={mode} side={side}
+                    tabs={isWide && renderTabs(side, ["ingredients", "steps"], id => open({ section: id, view }))}
+                    values={getValues()} video={video} details={details}
                     original={view === "verify" ? original : undefined}
                     image={view === "verify" ? sourceImage : undefined}
                     onBack={onBack} onEdit={edit} />

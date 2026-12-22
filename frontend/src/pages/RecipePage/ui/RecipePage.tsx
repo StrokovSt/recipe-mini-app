@@ -101,9 +101,9 @@ interface RecipeBodyProps {
 
 function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
     useWakeLock();
-    // Очень широкий экран: шаги в отдельной колонке. Одной колонке текста она не нужна
-    const [stepsColumn, setStepsColumn] = useState<HTMLElement | null>(null);
-    const hasStepsColumn = isWide && recipe.steps.length > 0 && recipe.ingredients.some((group) => group.items.length > 0);
+    // Очень широкий экран: ингредиенты и шаги в своей колонке, как в редакторе
+    const [contentColumn, setContentColumn] = useState<HTMLElement | null>(null);
+    const hasContentColumn = isWide && (recipe.steps.length > 0 || recipe.ingredients.some((group) => group.items.length > 0));
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
     const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -170,7 +170,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                             key={recipe.id}
                             recipeId={recipe.id}
                             continuous={tablet}
-                            stepsContainer={hasStepsColumn ? stepsColumn : undefined}
+                            container={hasContentColumn ? contentColumn : undefined}
                             ingredients={recipe.ingredients}
                             steps={recipe.steps}
                             servings={recipe.servings ?? 1}
@@ -178,9 +178,9 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                         />
                     </div>
                 </div>
-                {hasStepsColumn && (
+                {hasContentColumn && (
                     <div className={styles.main}>
-                        <div ref={setStepsColumn} className={styles.scroll} />
+                        <div ref={setContentColumn} className={styles.scroll} />
                     </div>
                 )}
             </div>

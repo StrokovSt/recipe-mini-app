@@ -257,7 +257,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             floating={phone}
             onReset={phone ? undefined : onReset}
             onPreview={mode !== "tablet" && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
-            onEdit={isDesktop && canGoBack ? closeScreen : undefined}
+            onEdit={isDesktop && canGoBack ? () => open({ section, view: "edit" }) : undefined}
         />
     );
 
