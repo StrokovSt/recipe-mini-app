@@ -1,0 +1,173 @@
+@use "@/shared/styles/states";
+
+.field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 148px;
+    padding: 14px 14px 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-app-bg);
+    transition: var(--transition-base);
+    transition-property: border-color, background-color, box-shadow;
+
+    &:has(textarea:focus, .file:focus-visible) {
+        border-color: var(--color-active);
+        box-shadow: var(--interaction-ring);
+    }
+
+    &:has([aria-invalid="true"]) { border-color: var(--color-error); }
+
+    textarea {
+        width: 100%;
+        max-height: 40dvh;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: none;
+        color: var(--color-text);
+        font: var(--font-ui-md);
+        overflow-wrap: anywhere;
+        field-sizing: content;
+        resize: none;
+
+        &::placeholder { color: var(--color-text-muted); }
+    }
+}
+
+.dragging {
+    border-style: dashed;
+    border-color: var(--color-active);
+    background: var(--color-active-bg);
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--size-tap-area);
+
+    // Поля нажатия выходят за текст, сам он стоит вровень с вводом
+    margin-inline: -10px;
+}
+
+.action {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-active);
+    font: 650 14px/19px var(--font-family-ui);
+    cursor: pointer;
+    transition: background-color var(--transition-base);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    @include states.hover { background: var(--color-active-bg); }
+
+    &:focus-visible { outline: 2px solid var(--color-active); }
+}
+
+// Метка «Ссылка · eda.ru» с крестиком: видно, что приложение нашло в поле
+.found {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin-left: 10px;
+    padding: 6px 8px 6px 12px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-success) 14%, transparent);
+    color: var(--color-success);
+    font: 650 13px/18px var(--font-family-ui);
+
+    > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+
+    button { color: inherit; }
+}
+
+// Подпись остаётся для скринридера
+.hiddenLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// Само поле файла скрыто, но остаётся доступным с клавиатуры
+.file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.withPhoto {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    gap: var(--space-4);
+    padding: 14px;
+}
+
+// Скриншот обычно вытянутый: верх страницы виден целиком, остальное обрезано
+.preview {
+    flex: none;
+    width: 96px;
+    height: 128px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    object-fit: cover;
+    object-position: top;
+}
+
+.about {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    min-width: 0;
+
+    // Место под крестик в углу
+    padding-right: 34px;
+
+    strong {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .action { margin-left: -10px; }
+}
+
+.close {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 34px;
+    height: 34px;
+}

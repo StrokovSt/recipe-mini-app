@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { IMPORT_LIMITS } from "@recipe/common";
+
 import { ApiError } from "@/shared/api";
 import { getErrorMessage } from "@/shared/lib/errors";
 import { useLoader } from "@/shared/ui/GlobalLoader";
@@ -12,7 +14,7 @@ import { getImportRoute, type ImportSource, useImportRecipe } from "./useImportR
 export function useImportDraft({ inline = false } = {}) {
     const { t } = useTranslation(["recipeForm", "common"]);
     const navigate = useNavigate();
-    const [urlError, setUrlError] = useState("");
+    const [inputError, setInputError] = useState("");
     const [opening, setOpening] = useState(false);
     const [importId, setImportId] = useState<string>();
     const { mutate, isPending, error, reset } = useImportRecipe(setImportId);
@@ -20,7 +22,7 @@ export function useImportDraft({ inline = false } = {}) {
     useLoader(isParsing && !inline, { label: t("import.loading"), delay: 0, handOff: true, loader: "catMagnifier" });
 
     const resetErrors = () => {
-        setUrlError("");
+        setInputError("");
         reset();
     };
 
@@ -28,7 +30,15 @@ export function useImportDraft({ inline = false } = {}) {
         if (isParsing) return;
         resetErrors();
         if ("url" in source && !/^https?:\/\/\S+\.\S+$/i.test(source.url)) {
-            setUrlError(t("common:imageInput.invalidUrl"));
+            setInputError(t("common:imageInput.invalidUrl"));
+            return;
+        }
+        if ("text" in source && source.text.length < IMPORT_LIMITS.textMin) {
+            setInputError(t("import.tooShort"));
+            return;
+        }
+        if ("text" in source && source.text.length > IMPORT_LIMITS.textMax) {
+            setInputError(t("validation.tooLong", { max: IMPORT_LIMITS.textMax }));
             return;
         }
 
@@ -46,5 +56,5 @@ export function useImportDraft({ inline = false } = {}) {
         ? getErrorMessage(error instanceof ApiError ? error.code : undefined, error.message)
         : null;
 
-    return { startImport, isParsing, urlError, errorMessage, resetErrors, activeId: isParsing ? importId : undefined };
+    return { startImport, isParsing, inputError, errorMessage, resetErrors, activeId: isParsing ? importId : undefined };
 }

@@ -60,10 +60,9 @@ function DraftListHeading({ total }: { total?: number | null }) {
     return (
         <div className={styles.heading}>
             <h2>{total === undefined ? t("drafts.byDate") : t("drafts.title")}</h2>
-            {total != null && <span>{total}</span>}
             {!!total && (
                 <Link to={AppRoute.Drafts} aria-label={t("drafts.all", { count: total })}>
-                    {t("sections:all")} →
+                    {t("sections:all")} {total} →
                 </Link>
             )}
         </div>

@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "AI akan membuat draf",
-            "title": "Dari tautan atau foto"
+            "title": "Dari tautan, foto, atau teks"
         },
         "aiLocked": {
             "title": "Pengenalan tidak tersedia",
-            "text": "Pengenalan dari tautan dan foto belum tersedia untuk akun Anda. Anda bisa menambahkan resep secara manual.",
+            "text": "Pengenalan resep belum tersedia untuk akun Anda. Anda bisa menambahkan resep secara manual.",
             "action": "Buat manual"
         },
         "limit": {
@@ -100,13 +100,17 @@
         "amountInvalid": "Lebih dari 0"
     },
     "import": {
-        "title": "Impor resep",
         "subtitle": "Pengenalan AI",
-        "link": "Tautan resep",
         "or": "atau",
-        "photo": "Tambah gambar",
-        "photoHint": "Tangkapan layar atau foto resep",
         "submit": "Kenali resep",
+        "field": "Tempel tautan atau teks resep",
+        "photoButton": "Foto atau tangkapan layar",
+        "photoCheck": "Pastikan teks resep terbaca jelas",
+        "photoReplace": "Ganti",
+        "foundLink": "Tautan",
+        "foundText": "Teks resep",
+        "clear": "Kosongkan kolom",
+        "tooShort": "Tambahkan tautan atau resep lengkap: bahan dan langkah",
         "note": "AI akan menyiapkan draf yang bisa Anda ubah",
         "done": "Resep dikenali",
         "failed": "Resep tidak dapat dikenali",

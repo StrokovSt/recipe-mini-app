@@ -189,8 +189,7 @@ test("Импорт по фото при заполненной ссылке, о�
         id: "photo1", origin: "ai", source: "other", data: { values, sourceUrl: "" },
     } }));
     await page.goto("/add");
-    await page.getByLabel("Ссылка на рецепт").fill("https://example.org/soup");
-    await btn(page, "По фото").click();
+    await page.getByLabel("Вставьте ссылку или текст рецепта").fill("https://example.org/soup");
     await page.locator('main input[type="file"]').setInputFiles(image);
     await btn(page, "Распознать рецепт").click();
     await expect(page.getByRole("alert")).toBeVisible();

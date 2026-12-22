@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "Yapay zekâ taslak hazırlayacak",
-            "title": "Bağlantı veya fotoğraftan"
+            "title": "Bağlantı, fotoğraf veya metinden"
         },
         "aiLocked": {
             "title": "Tanıma kullanılamıyor",
-            "text": "Bağlantı ve fotoğraflardan tanıma hesabınız için henüz kullanılamıyor. Tarifi elle ekleyebilirsiniz.",
+            "text": "Tarif tanıma hesabınız için henüz kullanılamıyor. Tarifi elle ekleyebilirsiniz.",
             "action": "Elle oluştur"
         },
         "limit": {
@@ -101,13 +101,17 @@
         "amountInvalid": "0'dan büyük olmalı"
     },
     "import": {
-        "title": "Tarifi içe aktar",
         "subtitle": "Yapay zekâ ile tanıma",
-        "link": "Tarif bağlantısı",
         "or": "veya",
-        "photo": "Görsel ekle",
-        "photoHint": "Tarifin ekran görüntüsü veya fotoğrafı",
         "submit": "Tarifi tanı",
+        "field": "Bağlantıyı veya tarif metnini yapıştırın",
+        "photoButton": "Fotoğraf veya ekran görüntüsü",
+        "photoCheck": "Tarif metninin okunabildiğinden emin olun",
+        "photoReplace": "Değiştir",
+        "foundLink": "Bağlantı",
+        "foundText": "Tarif metni",
+        "clear": "Alanı temizle",
+        "tooShort": "Bağlantı veya tarifin tamamını ekleyin: malzemeler ve adımlar",
         "note": "Yapay zekâ düzenleyebileceğiniz bir taslak hazırlayacak",
         "done": "Tarif tanındı",
         "failed": "Tarif tanınamadı",

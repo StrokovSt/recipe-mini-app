@@ -1,14 +1,12 @@
 import { type Api, type Context, InlineKeyboard } from "grammy";
 import type { Message, MessageEntity, PhotoSize } from "grammy/types";
 
-import type { CreateImportDto } from "@recipe/common";
+import { type CreateImportDto, IMPORT_LIMITS } from "@recipe/common";
 
 import { api, ApiError, type ApiUser } from "../lib/api";
 import { appLink, config } from "../lib/config";
 import { errorText, getLang, getTexts, type Lang, t } from "../lib/i18n";
 
-// Короче — это подпись к ссылке или фото, а не рецепт
-const MIN_RECIPE_TEXT = 80;
 // Бэкенд принимает до 10 МБ JSON, base64 длиннее файла на треть
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
 // Сколько ждать распознавания, прежде чем сказать «рецепт появится в черновиках»
@@ -91,7 +89,7 @@ async function toImport(botApi: Api, message: Message): Promise<CreateImportDto 
     const { url, rest } = findLinks(text, message.entities ?? message.caption_entities ?? []);
     const image = getImage(message);
 
-    if (rest.length >= MIN_RECIPE_TEXT) {
+    if (rest.length >= IMPORT_LIMITS.textNearLink) {
         const sourceUrl = getPostUrl(message) ?? url;
         return {
             text,

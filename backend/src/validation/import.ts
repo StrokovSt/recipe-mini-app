@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { z } from "zod";
 
-import { RECIPE_LIMITS } from "@recipe/common";
+import { IMPORT_LIMITS, RECIPE_LIMITS } from "@recipe/common";
 
 // Только обычные сайты: без адресов внутренней сети и самого сервера
 const isPublicUrl = (value: string) => {
@@ -23,5 +23,5 @@ const imageSchema = z.object({ base64: z.string().min(1), mimeType: z.string().r
 export const createImportSchema = z.union([
     z.object({ url: importUrlSchema }),
     imageSchema,
-    z.object({ text: z.string().trim().min(10).max(20_000), sourceUrl: importUrlSchema.optional(), image: imageSchema.optional() }),
+    z.object({ text: z.string().trim().min(IMPORT_LIMITS.textMin).max(IMPORT_LIMITS.textMax), sourceUrl: importUrlSchema.optional(), image: imageSchema.optional() }),
 ]);

@@ -23,11 +23,11 @@ for (const stepsOnly of [true, false]) {
     });
 }
 
-test("Некорректная ссылка на рецепт получает подсказку на языке приложения", async ({ page }) => {
+test("Не ссылка и не рецепт получает подсказку на языке приложения", async ({ page }) => {
     await page.goto("/add/import");
-    const input = page.locator('input[type="url"]');
+    const input = page.getByLabel("Вставьте ссылку или текст рецепта");
     await input.fill("Суп с грибами");
     await page.getByRole("button", { name: "Распознать рецепт" }).click();
-    await expect(page.getByText(/Нужна ссылка вида/)).toBeVisible();
+    await expect(page.getByText(/Нужна ссылка или рецепт целиком/)).toBeVisible();
     await expect(input).toHaveValue("Суп с грибами");
 });

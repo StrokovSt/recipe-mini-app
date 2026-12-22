@@ -13,10 +13,11 @@ import { fileToBase64 } from "@/shared/lib/file";
 import { resizeImage } from "@/shared/lib/image";
 import { showToast } from "@/shared/ui/Toast";
 
+import type { ImportInput } from "./importInput";
 import type { RecipeDraftState } from "./types";
 
-// Что распознаём: ссылку или фото
-export type ImportSource = { url: string } | { file: File };
+// Что распознаём: ссылку, текст или фото
+export type ImportSource = ImportInput | { file: File };
 
 // Итог: черновик на сервере; распознанный рецепт, если черновик сохранить не вышло;
 // или ничего — результат уже забрала другая вкладка или устройство, черновик есть в списке
@@ -39,7 +40,7 @@ const syncingImports = new Set<string>();
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const toImportDto = async (source: ImportSource): Promise<CreateImportDto> => {
-    if ("url" in source) return { url: source.url };
+    if (!("file" in source)) return source;
 
     const image = await resizeImage(source.file, RECOGNITION_SIZE);
     return { base64: await fileToBase64(image), mimeType: image.type };

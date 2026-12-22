@@ -24,7 +24,7 @@ test("Сетка черновиков зависит от ширины спис�
             await expect.poll(() => cards.evaluateAll(items => {
                 const boxes = items.map(item => item.getBoundingClientRect());
                 return new Set(boxes.map(box => box.x)).size;
-            })).toBe(url === "/add" && width >= 768 ? 1 : columns);
+            })).toBe(url === "/add" && width >= 768 ? 3 : columns);
             const widths = await cards.evaluateAll(items => items.map(item => item.clientWidth));
             expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
         }
@@ -90,11 +90,13 @@ test("Ручное создание открывает редактор, имп�
     await page.getByRole("button", { name: /Создать вручную/ }).tap();
     await expect(page).toHaveURL(/\/add\/form$/);
     await page.goto("/add");
-    const link = page.getByLabel("Ссылка на рецепт");
+    const link = page.getByLabel("Вставьте ссылку или текст рецепта");
     await link.fill("https://example.com/soup");
-    await page.getByRole("button", { name: "По фото" }).tap();
+    await expect(page.getByText("Ссылка · example.com")).toBeVisible();
+    await page.locator('main input[type="file"]').setInputFiles({ name: "soup.png", mimeType: "image/png", buffer: Buffer.from("png") });
+    await expect(page.getByText("soup.png")).toBeVisible();
     await expect(link).toBeHidden();
-    await page.getByRole("button", { name: "По ссылке" }).tap();
+    await page.getByRole("button", { name: "Убрать фото" }).tap();
     await expect(link).toHaveValue("https://example.com/soup");
     await expect(page).toHaveURL(/\/add$/);
 });

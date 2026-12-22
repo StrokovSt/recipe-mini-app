@@ -57,7 +57,7 @@ for (const theme of THEMES) {
         for (const [name, url] of SCREENS) {
             test(name, async ({ page }) => {
                 await open(page, url, theme);
-                if (name === "import") await page.getByRole("button", { name: "По фото" }).click();
+                if (name === "import") await page.getByLabel("Вставьте ссылку или текст рецепта").fill("https://eda.ru/recepty/syrniki");
                 await expect(page).toHaveScreenshot(`${theme}-${name}.png`);
 
                 if (name === "form" || name === "edit") {

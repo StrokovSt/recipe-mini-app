@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "L’IA preparerà una bozza",
-            "title": "Da link o foto"
+            "title": "Da link, foto o testo"
         },
         "aiLocked": {
             "title": "Riconoscimento non disponibile",
-            "text": "Il riconoscimento da link e foto non è ancora disponibile per il suo account. Può aggiungere la ricetta manualmente.",
+            "text": "Il riconoscimento delle ricette non è ancora disponibile per il suo account. Può aggiungere la ricetta manualmente.",
             "action": "Crea manualmente"
         },
         "limit": {
@@ -102,13 +102,17 @@
         "amountInvalid": "Maggiore di 0"
     },
     "import": {
-        "title": "Importa ricetta",
         "subtitle": "Riconoscimento IA",
-        "link": "Link alla ricetta",
         "or": "oppure",
-        "photo": "Aggiungi immagine",
-        "photoHint": "Screenshot o foto di una ricetta",
         "submit": "Riconosci ricetta",
+        "field": "Incolli un link o il testo della ricetta",
+        "photoButton": "Foto o screenshot",
+        "photoCheck": "Controlli che il testo della ricetta sia leggibile",
+        "photoReplace": "Sostituisci",
+        "foundLink": "Link",
+        "foundText": "Testo della ricetta",
+        "clear": "Svuota il campo",
+        "tooShort": "Aggiunga un link o la ricetta completa: ingredienti e passaggi",
         "note": "L’IA preparerà una bozza modificabile",
         "done": "Ricetta riconosciuta",
         "failed": "Impossibile riconoscere la ricetta",

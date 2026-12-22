@@ -11,7 +11,7 @@ import styles from "./HomePage.module.scss";
 export function QuickImport() {
     const { t } = useTranslation("home");
     const [url, setUrl] = useState("");
-    const { startImport, resetErrors, urlError, errorMessage, isParsing } = useImportDraft();
+    const { startImport, resetErrors, inputError, errorMessage, isParsing } = useImportDraft();
 
     return (
         <div>
@@ -26,17 +26,17 @@ export function QuickImport() {
                     placeholder={t("pasteLink")}
                     value={url}
                     disabled={isParsing}
-                    aria-invalid={!!urlError}
+                    aria-invalid={!!inputError}
                     onChange={event => {
                         setUrl(event.target.value);
-                        if (urlError || errorMessage) resetErrors();
+                        if (inputError || errorMessage) resetErrors();
                     }}
                 />
                 <button type="submit" disabled={isParsing || !url.trim()}>
                     {t("importLink")} <ForwardIcon aria-hidden />
                 </button>
             </form>
-            {(urlError || errorMessage) && <ErrorMessage message={urlError || errorMessage || ""} />}
+            {(inputError || errorMessage) && <ErrorMessage message={inputError || errorMessage || ""} />}
         </div>
     );
 }

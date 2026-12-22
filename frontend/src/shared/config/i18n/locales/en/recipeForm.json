@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "AI will prepare a draft",
-            "title": "From a link or photo"
+            "title": "From a link, photo or text"
         },
         "aiLocked": {
             "title": "Recognition unavailable",
-            "text": "Recognition from links and photos isn't available for your account yet. You can add the recipe manually.",
+            "text": "Recipe recognition isn't available for your account yet. You can add the recipe manually.",
             "action": "Create manually"
         },
         "limit": {
@@ -101,13 +101,17 @@
         "amountInvalid": "Must be above 0"
     },
     "import": {
-        "title": "Import recipe",
         "subtitle": "AI recognition",
-        "link": "Recipe link",
         "or": "or",
-        "photo": "Add image",
-        "photoHint": "Screenshot or photo of a recipe",
         "submit": "Recognize recipe",
+        "field": "Paste a link or the recipe text",
+        "photoButton": "Photo or screenshot",
+        "photoCheck": "Make sure the recipe text is readable",
+        "photoReplace": "Replace",
+        "foundLink": "Link",
+        "foundText": "Recipe text",
+        "clear": "Clear the field",
+        "tooShort": "Add a link or the whole recipe: ingredients and steps",
         "note": "AI will prepare a draft you can edit",
         "done": "Recipe recognized",
         "failed": "Couldn't recognize the recipe",

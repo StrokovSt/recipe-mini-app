@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "AI 将生成草稿",
-            "title": "通过链接或照片"
+            "title": "通过链接、照片或文字"
         },
         "aiLocked": {
             "title": "识别不可用",
-            "text": "您的账户暂时无法使用链接和照片识别。您可以手动添加食谱。",
+            "text": "您的账户暂时无法使用食谱识别。您可以手动添加食谱。",
             "action": "手动创建"
         },
         "limit": {
@@ -100,13 +100,17 @@
         "amountInvalid": "须大于 0"
     },
     "import": {
-        "title": "导入食谱",
         "subtitle": "AI 识别",
-        "link": "食谱链接",
         "or": "或",
-        "photo": "添加图片",
-        "photoHint": "食谱截图或照片",
         "submit": "识别食谱",
+        "field": "粘贴链接或食谱文字",
+        "photoButton": "照片或截图",
+        "photoCheck": "请确认食谱文字清晰可读",
+        "photoReplace": "更换",
+        "foundLink": "链接",
+        "foundText": "食谱文字",
+        "clear": "清空输入框",
+        "tooShort": "请添加链接或完整食谱：食材和步骤",
         "note": "AI 会生成一份可编辑的草稿",
         "done": "食谱已识别",
         "failed": "无法识别食谱",

@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "A IA vai criar um rascunho",
-            "title": "De um link ou foto"
+            "title": "De um link, foto ou texto"
         },
         "aiLocked": {
             "title": "Reconhecimento indisponível",
-            "text": "O reconhecimento a partir de links e fotos ainda não está disponível para sua conta. Você pode adicionar a receita manualmente.",
+            "text": "O reconhecimento de receitas ainda não está disponível para sua conta. Você pode adicionar a receita manualmente.",
             "action": "Criar manualmente"
         },
         "limit": {
@@ -102,13 +102,17 @@
         "amountInvalid": "Maior que 0"
     },
     "import": {
-        "title": "Importar receita",
         "subtitle": "Reconhecimento por IA",
-        "link": "Link da receita",
         "or": "ou",
-        "photo": "Adicionar imagem",
-        "photoHint": "Captura de tela ou foto de uma receita",
         "submit": "Reconhecer receita",
+        "field": "Cole um link ou o texto da receita",
+        "photoButton": "Foto ou captura de tela",
+        "photoCheck": "Verifique se o texto da receita está legível",
+        "photoReplace": "Trocar",
+        "foundLink": "Link",
+        "foundText": "Texto da receita",
+        "clear": "Limpar o campo",
+        "tooShort": "Adicione um link ou a receita completa: ingredientes e etapas",
         "note": "A IA vai preparar um rascunho editável",
         "done": "Receita reconhecida",
         "failed": "Não foi possível reconhecer a receita",

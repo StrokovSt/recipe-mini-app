@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "KI erstellt einen Entwurf",
-            "title": "Aus Link oder Foto"
+            "title": "Aus Link, Foto oder Text"
         },
         "aiLocked": {
             "title": "Erkennung nicht verfügbar",
-            "text": "Die Erkennung aus Links und Fotos ist für Ihr Konto noch nicht verfügbar. Sie können das Rezept manuell hinzufügen.",
+            "text": "Die Rezepterkennung ist für Ihr Konto noch nicht verfügbar. Sie können das Rezept manuell hinzufügen.",
             "action": "Manuell erstellen"
         },
         "limit": {
@@ -101,13 +101,17 @@
         "amountInvalid": "Größer als 0"
     },
     "import": {
-        "title": "Rezept importieren",
         "subtitle": "KI-Erkennung",
-        "link": "Link zum Rezept",
         "or": "oder",
-        "photo": "Bild hinzufügen",
-        "photoHint": "Screenshot oder Foto eines Rezepts",
         "submit": "Rezept erkennen",
+        "field": "Link oder Rezepttext einfügen",
+        "photoButton": "Foto oder Screenshot",
+        "photoCheck": "Prüfen Sie, ob der Rezepttext lesbar ist",
+        "photoReplace": "Ersetzen",
+        "foundLink": "Link",
+        "foundText": "Rezepttext",
+        "clear": "Feld leeren",
+        "tooShort": "Fügen Sie einen Link oder das ganze Rezept ein: Zutaten und Schritte",
         "note": "Die KI erstellt einen Entwurf, den Sie bearbeiten können",
         "done": "Rezept erkannt",
         "failed": "Rezept konnte nicht erkannt werden",

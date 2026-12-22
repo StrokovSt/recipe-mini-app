@@ -9,11 +9,11 @@
         },
         "import": {
             "short": "L’IA préparera un brouillon",
-            "title": "Depuis un lien ou une photo"
+            "title": "Depuis un lien, une photo ou un texte"
         },
         "aiLocked": {
             "title": "Reconnaissance indisponible",
-            "text": "La reconnaissance à partir de liens et de photos n'est pas encore disponible pour votre compte. Vous pouvez ajouter la recette manuellement.",
+            "text": "La reconnaissance de recettes n'est pas encore disponible pour votre compte. Vous pouvez ajouter la recette manuellement.",
             "action": "Créer manuellement"
         },
         "limit": {
@@ -102,13 +102,17 @@
         "amountInvalid": "Supérieur à 0"
     },
     "import": {
-        "title": "Importer une recette",
         "subtitle": "Reconnaissance par IA",
-        "link": "Lien vers la recette",
         "or": "ou",
-        "photo": "Ajouter une image",
-        "photoHint": "Capture d’écran ou photo d’une recette",
         "submit": "Reconnaître la recette",
+        "field": "Collez un lien ou le texte de la recette",
+        "photoButton": "Photo ou capture d’écran",
+        "photoCheck": "Vérifiez que le texte de la recette est lisible",
+        "photoReplace": "Remplacer",
+        "foundLink": "Lien",
+        "foundText": "Texte de la recette",
+        "clear": "Effacer le champ",
+        "tooShort": "Ajoutez un lien ou la recette entière : ingrédients et étapes",
         "note": "L’IA préparera un brouillon modifiable",
         "done": "Recette reconnue",
         "failed": "Impossible de reconnaître la recette",

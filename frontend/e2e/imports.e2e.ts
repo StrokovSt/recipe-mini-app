@@ -16,6 +16,8 @@ interface ServerState {
     claimed: boolean;
     drafts: { id: string; title: string; origin: string; source: string; createdAt: string; updatedAt: string }[];
     claims: number;
+    // Что приложение отправило на распознавание
+    sent?: unknown[];
 }
 
 const json = (route: Route, body: unknown, status = 200) =>
@@ -38,6 +40,7 @@ async function mockServer(page: Page, state: ServerState) {
 
         if (pathname === "/api/imports" && method === "GET") return json(route, state.claimed ? [] : [summary()]);
         if (pathname === "/api/imports" && method === "POST") {
+            state.sent?.push(route.request().postDataJSON());
             state.status = "pending";
             state.claimed = false;
             return json(route, summary(), 202);
@@ -71,7 +74,7 @@ test("импорт переживает перезагрузку и сам ст�
     await mockServer(page, state);
 
     await page.goto("/add/import");
-    await page.getByLabel("Ссылка на рецепт").fill(PARSED.sourceUrl);
+    await page.getByLabel("Вставьте ссылку или текст рецепта").fill(PARSED.sourceUrl);
     await page.getByRole("button", { name: "Распознать рецепт" }).click();
     await page.waitForTimeout(500);
 
@@ -107,7 +110,7 @@ test("пока страница открыта, готовый рецепт от
     await mockServer(page, state);
 
     await page.goto("/add/import");
-    await page.getByLabel("Ссылка на рецепт").fill(PARSED.sourceUrl);
+    await page.getByLabel("Вставьте ссылку или текст рецепта").fill(PARSED.sourceUrl);
     await page.getByRole("button", { name: "Распознать рецепт" }).click();
     await page.waitForTimeout(1500);
     state.status = "done";
@@ -115,4 +118,58 @@ test("пока страница открыта, готовый рецепт от
     await expect(page).toHaveURL(/\/d1/, { timeout: 10_000 });
     await page.waitForTimeout(5000);
     expect(state.drafts).toHaveLength(1);
+});
+
+test("рецепт из текста: поле само отличает его от ссылки, слишком короткий не отправляется", async ({ page }) => {
+    const state: ServerState = { status: "done", claimed: true, drafts: [], claims: 0, sent: [] };
+    await mockServer(page, state);
+    const text = "Том ям. Креветки 300 г, кокосовое молоко 400 мл, лайм 1 шт.\nСварить бульон, добавить креветки и молоко, варить 3 минуты.";
+
+    await page.goto("/add");
+    const field = page.getByLabel("Вставьте ссылку или текст рецепта");
+    const submit = page.getByRole("button", { name: "Распознать рецепт" });
+    await expect(submit).toBeDisabled();
+
+    await field.fill("том ям");
+    await submit.click();
+    await expect(page.getByRole("alert")).toHaveText("Нужна ссылка или рецепт целиком: продукты и шаги");
+    expect(state.sent).toEqual([]);
+
+    await page.getByRole("button", { name: "Очистить поле" }).click();
+    await expect(field).toHaveValue("");
+    await expect(page.getByRole("alert")).toBeHidden();
+
+    await field.fill("eda.ru/recepty/tom-yam");
+    await expect(page.getByText("Ссылка · eda.ru")).toBeVisible();
+
+    // Enter в тексте рецепта — новая строка, а не отправка
+    await field.fill(text);
+    await expect(page.getByText("Текст рецепта", { exact: true })).toBeVisible();
+    await field.press("Enter");
+    expect(state.sent).toEqual([]);
+
+    await submit.click();
+    await expect(page.getByText("Распознаём рецепт…")).toBeVisible();
+    expect(state.sent).toEqual([{ text }]);
+    state.status = "done";
+    await expect(page).toHaveURL(/\/add\/draft\/d1$/);
+});
+
+test("скриншот из буфера обмена попадает в поле, ссылка отправляется по Enter", async ({ page }) => {
+    const state: ServerState = { status: "done", claimed: true, drafts: [], claims: 0, sent: [] };
+    await mockServer(page, state);
+
+    await page.goto("/add");
+    const field = page.getByLabel("Вставьте ссылку или текст рецепта");
+    await field.evaluate((element) => {
+        const data = new DataTransfer();
+        data.items.add(new File(["png"], "shot.png", { type: "image/png" }));
+        element.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect(page.getByText("shot.png")).toBeVisible();
+    await page.getByRole("button", { name: "Убрать фото" }).click();
+
+    await field.fill(PARSED.sourceUrl);
+    await field.press("Enter");
+    await expect.poll(() => state.sent).toEqual([{ url: PARSED.sourceUrl }]);
 });

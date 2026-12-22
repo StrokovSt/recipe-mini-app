@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -32,7 +33,7 @@ const DRAFTS_PREVIEW = 3;
 // Когда до лимита рецептов осталось столько или меньше, предупреждаем заранее
 const LIMIT_WARNING_LEFT = 5;
 
-// Выбор способа добавления: вручную или распознать по ссылке и фото
+// Выбор способа добавления: распознать ссылку, текст или фото либо записать вручную
 const AddRecipePage = () => {
     const { t } = useTranslation(["recipeForm", "common"]);
     const navigate = useNavigate();
@@ -114,52 +115,53 @@ const AddRecipePage = () => {
                 </p>
             )}
 
-            <div className={styles.layout}>
-                <div className={styles.options}>
+            <div className={clsx(styles.options, !isAiLocked && styles.withImport)}>
+                {isAiLocked ? (
                     <OptionCard
-                        icon={<ManualIcon />}
-                        title={t("choose.manual.title")}
-                        description={t("choose.manual.short")}
+                        icon={<RecognizeIcon />}
+                        title={t("choose.import.title")}
+                        description={t("choose.locked")}
+                        locked
                         disabled={isLimitReached}
-                        onClick={() => navigate(AppRoute.CreateRecipe)}
+                        onClick={() => setIsAiSheetOpen(true)}
                     />
-                    {isAiLocked ? (
-                        <OptionCard
-                            icon={<RecognizeIcon />}
-                            title={t("choose.import.title")}
-                            description={t("choose.locked")}
-                            locked
-                            disabled={isLimitReached}
-                            onClick={() => setIsAiSheetOpen(true)}
-                        />
-                    ) : (
-                        <ImportPanel importer={importer} initialUrl={search.get("url") ?? ""} disabled={isLimitReached} />
-                    )}
-                </div>
+                ) : (
+                    <ImportPanel importer={importer} initialUrl={search.get("url") ?? ""} disabled={isLimitReached} />
+                )}
+                <OptionCard
+                    icon={<ManualIcon />}
+                    title={t("choose.manual.title")}
+                    description={t("choose.manual.short")}
+                    stacked={!isAiLocked}
+                    disabled={isLimitReached}
+                    onClick={() => navigate(AppRoute.CreateRecipe)}
+                />
+            </div>
 
-                {(showDrafts || importing.length > 0) && (
-                    <section className={styles.drafts}>
-                        <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
-                            {retrying ? <Spinner inline /> : failed.length > 0 && (
+            {(showDrafts || importing.length > 0) && (
+                <section>
+                    <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
+                        {retrying ? <Spinner inline /> : failed.length > 0 && (
+                            <div className={styles.failure}>
                                 <LoadErrorMessage
                                     error={failed[0].error}
                                     onRetry={() => failed.forEach(query => void query.refetch())}
                                 />
-                            )}
-                            {importing.map((item) => (
-                                <ImportingItem
-                                    key={item.id}
-                                    item={item}
-                                    onRetry={(url) => retryImport(item.id, url)}
-                                    retryDisabled={isLimitReached || importer.isParsing}
-                                    onDismiss={dismissImport}
-                                />
-                            ))}
-                        </DraftList>
-                    </section>
-                )}
+                            </div>
+                        )}
+                        {importing.map((item) => (
+                            <ImportingItem
+                                key={item.id}
+                                item={item}
+                                onRetry={(url) => retryImport(item.id, url)}
+                                retryDisabled={isLimitReached || importer.isParsing}
+                                onDismiss={dismissImport}
+                            />
+                        ))}
+                    </DraftList>
+                </section>
+            )}
 
-            </div>
             <BottomSheet
                 isOpen={isAiSheetOpen}
                 onClose={() => setIsAiSheetOpen(false)}
