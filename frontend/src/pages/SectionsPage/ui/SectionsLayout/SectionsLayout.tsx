@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { AddTile } from "@/shared/ui/Buttons";
 import { Message, MessageButton } from "@/shared/ui/Message";
@@ -70,11 +71,13 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                     <h2 className={styles.label}>
                         <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
                             {t("unused")} {desktop && <span>{unused.length}</span>}
-                            <svg viewBox="0 0 16 16" aria-hidden><path d="m3 10 5-5 5 5" /></svg>
+                            <ChevronIcon aria-hidden />
                         </button>
                         {!used.length && editAction}
                     </h2>
-                    {!collapsed && <div className={listClass}>{unused.map(({ item, index }) => render(item, index))}</div>}
+                    <div className={styles.panel} inert={collapsed}>
+                        <div><div className={listClass}>{unused.map(({ item, index }) => render(item, index))}</div></div>
+                    </div>
                 </section>
             )}
         </>

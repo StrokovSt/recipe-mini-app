@@ -6,6 +6,7 @@ import type { DraftSummary } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
 import { DraftItem, useDeleteDraft } from "@/entities/draft";
+import ForwardIcon from "@/shared/assets/icons/icon-forward.svg?react";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
 import { ConfirmModal } from "@/shared/ui/Modal";
@@ -63,7 +64,7 @@ function DraftListHeading({ total, shown }: { total?: number | null; shown: numb
             {/* Все черновики уже на экране: ссылка вела бы на тот же список */}
             {!!total && total > shown && (
                 <Link to={AppRoute.Drafts} aria-label={t("drafts.all", { count: total })}>
-                    {t("sections:all")} {total} →
+                    {t("sections:all")} {total} <ForwardIcon aria-hidden />
                 </Link>
             )}
         </div>

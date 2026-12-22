@@ -43,6 +43,12 @@
         font: 650 14px/20px var(--font-family-ui);
         text-decoration: none;
 
+        svg {
+            width: 16px;
+            height: 16px;
+            margin-left: var(--space-1);
+        }
+
         @include states.hover { text-decoration: underline; }
     }
 }

@@ -2,8 +2,8 @@ import type { FunctionComponent, SVGProps } from "react";
 
 import type { Recipe } from "@recipe/common";
 
+import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
 import InstagramIcon from "@/shared/assets/icons/source/icon-instagram.svg?react";
-import LinkIcon from "@/shared/assets/icons/source/icon-link.svg?react";
 import PinterestIcon from "@/shared/assets/icons/source/icon-pinterest.svg?react";
 import TelegramIcon from "@/shared/assets/icons/source/icon-telegram.svg?react";
 import TiktokIcon from "@/shared/assets/icons/source/icon-tiktok.svg?react";

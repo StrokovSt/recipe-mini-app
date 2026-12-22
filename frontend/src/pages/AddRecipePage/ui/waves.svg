@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="22" viewBox="0 0 44 22" fill="none" stroke="#b68a50">
+  <defs>
+    <clipPath id="edge">
+      <path d="M0 -1H44V11A22 22 0 0 0 22 33A22 22 0 0 0 0 11Z"/>
+    </clipPath>
+    <path id="fan" clip-path="url(#edge)" d="M0 22a22 22 0 0 1 44 0M4.4 22a17.6 17.6 0 0 1 35.2 0M8.8 22a13.2 13.2 0 0 1 26.4 0M13.2 22a8.8 8.8 0 0 1 17.6 0M17.6 22a4.4 4.4 0 0 1 8.8 0"/>
+  </defs>
+  <use href="#fan"/>
+  <use href="#fan" x="-22" y="11"/>
+  <use href="#fan" x="22" y="11"/>
+  <use href="#fan" x="-22" y="-11"/>
+  <use href="#fan" x="22" y="-11"/>
+</svg>

@@ -15,7 +15,7 @@
     padding: var(--space-3) var(--space-4) var(--space-3) 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    background: linear-gradient(105deg, color-mix(in srgb, var(--color-surface) 68%, transparent), color-mix(in srgb, var(--color-surface) 40%, transparent)), var(--app-image) center 75% / cover;
+    background: var(--color-surface);
     box-shadow: var(--shadow-sm);
     color: var(--color-text);
     text-align: left;
@@ -24,15 +24,29 @@
     align-content: center;
     overflow-wrap: anywhere;
 
-    &::after {
+    // Поворачиваем угол с золотыми волнами к стрелке. Под текстом остаётся бумага.
+    &:not(.locked)::after {
         content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 0 auto;
+        width: min(45%, 186px);
+        border-radius: inherit;
+        background: var(--app-image) left bottom -24px / 250px auto no-repeat;
+        mask-image: radial-gradient(ellipse 100% 125% at 0 100%, black, transparent);
+        opacity: 0.84;
+        transform: scaleX(-1);
+        pointer-events: none;
+
+        @media (orientation: landscape) { background-size: 680px auto; }
+    }
+
+    .chevron {
         grid-area: 1 / 3 / 3;
-        justify-self: center;
-        width: 8px;
-        height: 8px;
-        border-right: 1.5px solid var(--color-text-muted);
-        border-bottom: 1.5px solid var(--color-text-muted);
-        transform: rotate(-45deg);
+        justify-self: end;
+        width: 18px;
+        height: 18px;
+        color: var(--color-text);
     }
 
     @include states.hover(":not(:disabled)") { border-color: var(--color-active); }
@@ -104,7 +118,16 @@
         padding: 24px 18px;
         text-align: center;
 
-        &::after { content: none; }
+        &.card::after {
+            width: 100%;
+            background-position: left bottom;
+            background-size: 360px auto;
+            mask-image: radial-gradient(ellipse 100% 42% at 0 100%, black 10%, transparent);
+
+            @media (orientation: landscape) { background-size: 960px auto; }
+        }
+
+        .chevron { display: none; }
 
         .title, .description { align-self: center; }
     }

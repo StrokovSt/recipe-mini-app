@@ -11,6 +11,7 @@ import { AddRecipeLink } from "@/features/add-recipe";
 import CollectionIcon from "@/shared/assets/icons/icon-collection.svg?react";
 import DraftIcon from "@/shared/assets/icons/icon-edit.svg?react";
 import SectionsIcon from "@/shared/assets/icons/icon-sections.svg?react";
+import SidebarIcon from "@/shared/assets/icons/icon-sidebar.svg?react";
 import logo from "@/shared/assets/images/logo.webp";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
 import { usePageHeaderBar } from "@/shared/ui/PageHeader";
@@ -46,10 +47,7 @@ export function SideNav() {
                             aria-expanded={expanded}
                             onClick={() => setExpanded(!expanded)}
                         >
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
-                                <rect x="3" y="4" width="18" height="16" rx="3" />
-                                <path d="M9 4v16" />
-                            </svg>
+                            <SidebarIcon aria-hidden />
                         </button>
                         <Link to={AppRoute.Home} aria-label={t("common:appName")}>
                             <img className={styles.logo} src={logo} alt="" />

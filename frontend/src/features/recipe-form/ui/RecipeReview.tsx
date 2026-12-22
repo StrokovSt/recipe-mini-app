@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { getYoutubeId, useFormatQuantity } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
+import Back from "@/shared/assets/icons/icon-back.svg?react";
+import Forward from "@/shared/assets/icons/icon-forward.svg?react";
 
 import { NUTRITION_FIELDS } from "../model/constants";
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
@@ -65,7 +67,7 @@ export function RecipeReview({ values, details, video, original, image, onBack, 
                                 <>
                                     {getYoutubeId(original.href) && <MediaPreview video={original.href} />}
                                     <a className={styles.source} href={original.href} target="_blank" rel="noopener noreferrer">
-                                        <span>{original.hostname}</span><strong>{t("recipe:source")} ↗</strong>
+                                        <span>{original.hostname}</span><strong>{t("recipe:source")}</strong><Forward className={styles.external} aria-hidden />
                                     </a>
                                 </>
                             )}
@@ -97,7 +99,7 @@ export function RecipeReview({ values, details, video, original, image, onBack, 
                         </div>
                     ))}
                     <div className={styles.navigation}>
-                        <button type="button" onClick={onBack}>← {t("common:back")}</button>
+                        <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
                     </div>
                 </FormSection>
             </div>

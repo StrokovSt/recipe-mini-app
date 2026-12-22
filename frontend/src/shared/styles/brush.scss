@@ -1,12 +1,19 @@
-// Сколько форм мазка нарисовано: shared/assets/images/brush/rule-N, по очереди в shared/lib/brush.
-$shapes: 6;
+@use "sass:list";
 
-// Форма мазка меняется от карточки к карточке, а цвет один на категорию: акцент её плитки
-// (--category-accent из category-colors.scss, в тёмной теме он уже высветлен). Без категории — цвет приложения
+// Чередуем сухую кисть с рисованными росчерками. У каждого своя длина.
 @mixin brush-palette {
-    @for $i from 1 through $shapes {
-        &[data-brush="#{$i}"] {
+    $lengths: 85%, 76%, 92%, 81%, 73%, 94%, 83%, 89%, 75%, 90%, 82%, 78%;
+
+    @for $i from 1 through 6 {
+        &[data-brush="#{$i * 2 - 1}"] {
             --brush-mask: url("@/shared/assets/images/brush/rule-#{$i}.webp");
+            --brush-length: #{list.nth($lengths, $i * 2 - 1)};
+            --brush-return: #{list.nth((59%, 38%, 54%, 42%, 48%, 33%), $i)};
+        }
+
+        &[data-brush="#{$i * 2}"] {
+            --brush-mask: url("@/shared/assets/images/brush/sweep-#{$i}.svg");
+            --brush-length: #{list.nth($lengths, $i * 2)};
         }
     }
 
@@ -28,16 +35,16 @@ $shapes: 6;
     &::after {
         bottom: 0;
         left: calc(-1 * var(--space-1));
-        width: 85%;
-        height: 6px;
+        width: var(--brush-length);
+        height: var(--size-brush-rule);
     }
 
     &::before {
         bottom: -3px;
         left: var(--space-2);
-        width: 59%;
+        width: var(--brush-return, 0);
         height: 4px;
         opacity: 0.66;
-        transform: rotate(-2deg) scaleX(-1);
+        transform: rotate(-1deg) scaleX(-1);
     }
 }

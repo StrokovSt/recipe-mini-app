@@ -5,10 +5,12 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import type { Recipe } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
+import { getCategoryIcon, getCategoryIconName } from "@/entities/category";
 import { getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
+import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage } from "@/shared/ui/Message";
@@ -113,6 +115,14 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
     const youtubeId = getYoutubeId(youtubeUrl) ?? undefined;
     const cover = images[0];
     const source = getRecipeSource(recipe);
+    const CategoryIcon = getCategoryIcon(recipe.category.iconName);
+    const category = (
+        <CategoryComponent
+            label={recipe.category.name}
+            icon={<CategoryIcon aria-hidden />}
+            colorKey={getCategoryIconName(recipe.category.iconName).toLowerCase()}
+        />
+    );
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
 
     // Обложка или фото одного шага на весь экран
@@ -146,8 +156,8 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                             // На компьютере и планшете название над карточкой
                             title={isDesktop || tablet ? undefined : recipe.title}
                             category={isDesktop ? (
-                                <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{recipe.category.name}</Link>
-                            ) : recipe.category.name}
+                                <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{category}</Link>
+                            ) : category}
                             description={recipe.description}
                             time={totalTime}
                             tags={recipe.tags.map(({ tag }) => tag)}

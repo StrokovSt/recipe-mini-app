@@ -109,8 +109,10 @@ for (const theme of THEMES) {
 
         test("steps tab", async ({ page }) => {
             await open(page, "/edit/r0", theme);
-            await page.getByRole("button", { name: "Приготовление", exact: true }).click();
-            await expect(page.getByRole("heading", { name: "Приготовление" })).toBeVisible();
+            const steps = page.getByRole("button", { name: "Приготовление", exact: true });
+            await steps.click();
+            await expect(steps).toHaveAttribute("aria-current", "step");
+            await expect(page.getByRole("textbox", { name: "Шаг 1" })).toBeVisible();
             await expect(page).toHaveScreenshot(`${theme}-steps.png`);
         });
 

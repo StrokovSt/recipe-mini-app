@@ -7,7 +7,6 @@ import { RegularButton } from "@/shared/ui/Buttons";
 import { Spinner } from "@/shared/ui/Spinner";
 
 import { ImportField, type Photo } from "./ImportField/ImportField";
-import RecognizeIcon from "./OptionCard/recognize.svg?react";
 
 import styles from "./ImportPanel.module.scss";
 
@@ -32,10 +31,7 @@ export function ImportPanel({ importer, initialUrl, disabled }: Props) {
             event.preventDefault();
             if (source && !disabled && !isParsing) startImport(source);
         }}>
-            <div className={styles.heading}>
-                <h2>{t("import.submit")}</h2>
-                <RecognizeIcon aria-hidden />
-            </div>
+            <h2 className={styles.heading}>{t("import.submit")}</h2>
             {isParsing && (
                 <Spinner inline delay={0} loader="catMagnifier" label={t("import.loading")} description={t("editor.background")} />
             )}

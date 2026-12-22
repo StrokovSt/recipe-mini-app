@@ -1,12 +1,12 @@
 import clsx from "clsx";
-import type { ReactNode } from "react";
 
+import ChevronIcon from "@/shared/assets/icons/icon-chevron-right.svg?react";
 import LockIcon from "@/shared/assets/icons/icon-lock.svg?react";
+import ManualIcon from "@/shared/assets/icons/manual.svg?react";
 
 import styles from "./OptionCard.module.scss";
 
 interface OptionCardProps {
-    icon: ReactNode;
     title: string;
     description: string;
     // Способ недоступен аккаунту: замок вместо иконки, карточка приглушена, но нажимается
@@ -19,7 +19,7 @@ interface OptionCardProps {
 
 // Большая карточка-кнопка способа добавления рецепта
 export const OptionCard = (props: OptionCardProps) => {
-    const { icon, title, description, locked, disabled, stacked, onClick } = props;
+    const { title, description, locked, disabled, stacked, onClick } = props;
 
     return (
         <button
@@ -28,9 +28,10 @@ export const OptionCard = (props: OptionCardProps) => {
             disabled={disabled}
             onClick={onClick}
         >
-            <span className={styles.icon}>{locked ? <LockIcon /> : icon}</span>
+            <span className={styles.icon} aria-hidden>{locked ? <LockIcon /> : <ManualIcon />}</span>
             <span className={styles.title}>{title}</span>
             <span className={styles.description}>{description}</span>
+            <ChevronIcon className={styles.chevron} aria-hidden />
         </button>
     );
 };

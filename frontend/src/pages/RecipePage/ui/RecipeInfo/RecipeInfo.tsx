@@ -45,28 +45,30 @@ export function RecipeInfo(props: RecipeInfoProps) {
     // Кнопка нужна, только если текст правда обрезан
     useLayoutEffect(() => {
         const element = descriptionRef.current;
-        if (element && !isExpanded) setIsClamped(element.scrollHeight > element.clientHeight);
-    }, [description, isExpanded]);
+        if (!element) return;
+
+        const measure = () => setIsClamped(element.scrollHeight > 3 * parseFloat(getComputedStyle(element).lineHeight) + 1);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [description]);
 
     return (
         <div className={styles.info}>
-            {menu ? (
-                <div className={styles.top}>
-                    <span className={styles.category}>{category}</span>
-                    {menu}
-                </div>
-            ) : (
-                <span className={styles.category}>{category}</span>
-            )}
+            <div className={styles.top}>
+                {category}
+                {menu}
+            </div>
             {title && <h1 className={styles.title}>{title}</h1>}
 
             {description && (
                 <div className={styles.descriptionWrap}>
-                    <p ref={descriptionRef} className={clsx(styles.description, !isExpanded && styles.clamped)}>
-                        {description}
-                    </p>
+                    <div className={clsx(styles.description, isClamped && styles.long, !isExpanded && styles.clamped)}>
+                        <p ref={descriptionRef}>{description}</p>
+                    </div>
                     {isClamped && (
-                        <button type="button" className={styles.more} onClick={() => setIsExpanded(!isExpanded)}>
+                        <button type="button" className={styles.more} aria-expanded={isExpanded} onClick={() => setIsExpanded(!isExpanded)}>
                             {isExpanded ? t("common:collapse") : t("more")}
                         </button>
                     )}

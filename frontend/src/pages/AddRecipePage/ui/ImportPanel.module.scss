@@ -7,6 +7,19 @@
     min-width: 0;
     font: var(--font-ui-sm);
 
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        border-radius: inherit;
+        background: url("./waves.svg") right top repeat;
+        opacity: 0.24;
+        mask-image: radial-gradient(ellipse 68% 55% at 96% 0, black, transparent),
+            radial-gradient(ellipse 55% 40% at 0 100%, black, transparent);
+        pointer-events: none;
+    }
+
     fieldset {
         min-width: 0;
         margin: 0;
@@ -34,31 +47,17 @@
     }
 }
 
-.heading, .source, .footer {
+.source, .footer {
     display: flex;
     align-items: center;
     gap: var(--space-3);
 }
 
 .heading {
-    justify-content: space-between;
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
+    font: 700 19px/26px var(--font-family-header);
 
-    h2 { font: 700 19px/26px var(--font-family-header); }
-
-    svg {
-        width: 36px;
-        height: 36px;
-    }
-
-    @include media.desktop {
-        h2 { font-size: 23px; }
-
-        svg {
-            width: 48px;
-            height: 48px;
-        }
-    }
+    @include media.desktop { font-size: 23px; }
 }
 
 .source {

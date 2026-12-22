@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Category } from '@recipe/common';
 
+import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { IconPicker } from '@/shared/ui/IconPicker';
@@ -95,7 +96,7 @@ const CategoryForm = (props: CategoryFormProps) => {
                         onChange={event => setName(event.target.value)}
                     />
                     <button type="submit" disabled={!trimmedName || isDuplicate || isPending}>
-                        {t('create.action')} <span aria-hidden>→</span>
+                        {t('create.action')} <ForwardIcon aria-hidden />
                     </button>
                 </div>
                 <IconPicker

@@ -9,7 +9,6 @@ import { useDrafts } from "@/entities/draft";
 import { IMPORT_KEYS, importApi, useImports } from "@/entities/import";
 import { useMe } from "@/entities/user";
 import { useImportDraft } from "@/features/recipe-form";
-import ManualIcon from "@/shared/assets/icons/manual.svg?react";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
@@ -24,7 +23,6 @@ import { DraftList, DraftPageHeader } from "@/widgets/DraftList";
 import { ImportingItem } from "./ImportingItem/ImportingItem";
 import { ImportPanel } from "./ImportPanel";
 import { OptionCard } from "./OptionCard/OptionCard";
-import RecognizeIcon from "./OptionCard/recognize.svg?react";
 
 import styles from "./AddRecipePage.module.scss";
 
@@ -118,7 +116,6 @@ const AddRecipePage = () => {
             <div className={clsx(styles.options, !isAiLocked && styles.withImport)}>
                 {isAiLocked ? (
                     <OptionCard
-                        icon={<RecognizeIcon />}
                         title={t("choose.import.title")}
                         description={t("choose.locked")}
                         locked
@@ -129,7 +126,6 @@ const AddRecipePage = () => {
                     <ImportPanel importer={importer} initialUrl={search.get("url") ?? ""} disabled={isLimitReached} />
                 )}
                 <OptionCard
-                    icon={<ManualIcon />}
                     title={t("choose.manual.title")}
                     description={t("choose.manual.short")}
                     stacked={!isAiLocked}

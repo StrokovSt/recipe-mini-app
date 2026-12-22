@@ -64,9 +64,9 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(dialog.locator("iframe")).toHaveAttribute("src", /embed\/M7lc1UVf-VE/);
             await dialog.getByRole("button", { name: "Закрыть" }).click();
             await page.locator('input[name="title"]').fill("Рамен");
-            await btn(page, "Ингредиенты →").click();
+            await btn(page, "Следующее · Ингредиенты").click();
             await field(page).fill("Яйцо 2 шт.");
-            await btn(page, "Приготовление →").click();
+            await btn(page, "Следующее · Приготовление").click();
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles(Array(6).fill(image));
             await expect(page.getByRole("alert")).toContainText("До 5 фото");
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles([image, image]);
@@ -78,7 +78,7 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(page.getByText("Шаг не может быть пустым")).toBeVisible();
             expect(writes).toHaveLength(0);
             await page.locator("main textarea:visible").first().fill("Отварить яйцо");
-            await btn(page, width > 390 ? "Предпросмотр →" : "Предпросмотр").click();
+            await btn(page, width > 390 ? "Следующее · Предпросмотр" : "Предпросмотр").click();
             await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
             await expect(page.locator("p").filter({ hasText: "Отварить яйцо" })).toBeVisible();
             await expect(btn(page, "Открыть фото")).toHaveCount(2);
@@ -185,15 +185,29 @@ test("Категории и теги открыты в новом рецепте
     await expect(btn(page, "#Быстро")).toBeVisible();
     await soups.click();
     // Свернули сами: выбранное видно в строке, другое поле её не открывает снова
-    await page.locator("summary", { hasText: "Категория" }).click();
+    await page.getByRole("button", { name: /^Категория/ }).click();
     await expect(soups).toBeHidden();
-    await expect(page.locator("summary", { hasText: "Категория" }).getByText("Супы")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Категория/ }).getByText("Супы")).toBeVisible();
     await page.locator('input[name="title"]').fill("Суп");
     await expect(soups).toBeHidden();
 
     await page.goto("/edit/r0");
-    await expect(page.locator("summary", { hasText: "Теги" }).getByText("#Быстро")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Теги/ }).getByText("#Быстро")).toBeVisible();
     await expect(btn(page, "#Быстро")).toBeHidden();
+
+    const tags = page.getByRole("button", { name: /^Теги/ });
+    await tags.press("Enter");
+    await expect(btn(page, "#Быстро")).toHaveAttribute("aria-pressed", "true");
+    await tags.press("Enter");
+    await expect(tags).toHaveAttribute("aria-expanded", "false");
+
+    const nutrition = btn(page, "КБЖУ на порцию");
+    const calories = page.getByRole("textbox", { name: "Калории, ккал" });
+    await calories.fill("425");
+    await nutrition.click();
+    await expect(calories).toBeHidden();
+    await nutrition.click();
+    await expect(calories).toHaveValue("425");
 });
 
 test("Количество и единицу нового ингредиента указывают в своих полях или одной строкой", async ({ page }) => {

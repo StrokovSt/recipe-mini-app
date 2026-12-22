@@ -8,8 +8,10 @@ import { getYoutubeId, resolveVideo } from "@/entities/recipe";
 import mushrooms from "@/shared/assets/icons/category/mushrooms.svg";
 import ramen from "@/shared/assets/icons/category/ramen.svg";
 import stew from "@/shared/assets/icons/category/stew.svg";
+import Back from "@/shared/assets/icons/icon-back.svg?react";
 import Chevron from "@/shared/assets/icons/icon-chevron.svg?react";
 import Edit from "@/shared/assets/icons/icon-edit.svg?react";
+import Forward from "@/shared/assets/icons/icon-forward.svg?react";
 import Image from "@/shared/assets/icons/icon-image.svg?react";
 import Link from "@/shared/assets/icons/icon-link.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
@@ -74,6 +76,7 @@ export function RecipeEditor(props: Props) {
     const index = sections.findIndex(item => item.id === section);
     const prev = sections[index - 1]?.id;
     const next = sections[index + 1]?.id;
+    const nextLabel = next ? t(`sections.${next}`) : t("editor.preview");
     const original = originalLink(sourceUrl);
     const video = resolveVideo(explicitVideo, sourceUrl, hidden);
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
@@ -146,10 +149,13 @@ export function RecipeEditor(props: Props) {
                         {(!phone || next) && (
                             <div className={styles.navigation}>
                                 {!phone && (prev
-                                    ? <button type="button" onClick={() => edit(prev)}>← {t(`sections.${prev}`)}</button>
+                                    ? <button type="button" aria-label={`${t("common:back")} · ${t(`sections.${prev}`)}`} onClick={() => edit(prev)}>
+                                        <Back aria-hidden />{t(`sections.${prev}`)}
+                                    </button>
                                     : <small>{t("editor.order")}</small>)}
-                                <button type="button" className={styles.next} onClick={() => next ? edit(next) : show("preview")}>
-                                    {next ? t(`sections.${next}`) : t("editor.preview")} →
+                                <button type="button" className={styles.next} aria-label={`${t("common:next")} · ${nextLabel}`}
+                                    onClick={() => next ? edit(next) : show("preview")}>
+                                    {nextLabel} <Forward aria-hidden />
                                 </button>
                             </div>
                         )}

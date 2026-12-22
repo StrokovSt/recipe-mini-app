@@ -28,7 +28,6 @@
 
     svg {
         color: currentcolor;
-        fill: currentcolor;
     }
 
     @include states.hover(":not(:disabled)") {

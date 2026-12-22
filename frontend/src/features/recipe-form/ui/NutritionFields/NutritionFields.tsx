@@ -7,21 +7,17 @@ import type { RecipeFormValues } from "../../model/schema";
 
 import styles from "./NutritionFields.module.scss";
 
-interface NutritionFieldsProps {
-    id?: string;
-}
-
 // КБЖУ на порцию плитками в ряд. Подпись («ккал», «белки, г») работает как у обычного поля, только наоборот:
 // в пустой плитке стоит посередине, при вводе уезжает вниз, под число. На узком экране плитки 2×2,
 // и подпись встаёт справа от числа. Вводятся только цифры
-const NutritionFields = ({ id }: NutritionFieldsProps) => {
+const NutritionFields = () => {
     const { t } = useTranslation(["recipeForm", "recipe"]);
     const { control, formState: { errors } } = useFormContext<RecipeFormValues>();
     // Предел у всех плиток один, поэтому и ошибка одна, под рядом
     const error = NUTRITION_FIELDS.map((name) => errors[name]).find(Boolean);
 
     return (
-        <div id={id} className={styles.fields}>
+        <div className={styles.fields}>
             <div className={styles.grid}>
                 {NUTRITION_FIELDS.map((name) => {
                     const unit = t(name === "calories" ? "recipe.caloriesSuffix" : "recipe.gramsSuffix");

@@ -1,0 +1,19 @@
+// Одна строка сетки плавно раскрывается до высоты содержимого.
+// Обёртка внутри строки даёт ей сжаться до нуля даже с отступами у вложенных элементов.
+@mixin panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--transition-base), opacity var(--transition-base), visibility var(--transition-base);
+
+    > :only-child {
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    &[inert] {
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        opacity: 0;
+    }
+}

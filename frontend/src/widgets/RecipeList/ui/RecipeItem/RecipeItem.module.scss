@@ -68,7 +68,7 @@
 
     transition: transform var(--transition-base);
 
-    &:is([data-brush="2"], [data-brush="4"], [data-brush="6"]) {
+    &:is([data-brush="2"], [data-brush="4"], [data-brush="6"], [data-brush="8"], [data-brush="10"], [data-brush="12"]) {
         --nick: 0.5px;
     }
 
@@ -217,7 +217,7 @@
         line-clamp: 2;
     }
 
-    // Время и порции подчёркнуты двойным мазком.
+    // Время и порции подчёркнуты мазком кисти.
     .meta {
         display: flex;
         flex-wrap: wrap;

@@ -1,12 +1,10 @@
-import { AnimatePresence, m } from "motion/react";
-import { memo, useId, useState } from "react";
+import { memo, type ReactNode, useId, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { getCategoryIcon, getCategoryIconName, useCategories } from "@/entities/category";
 import { useTags } from "@/entities/tag";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
-import { TRANSITION_BASE } from "@/shared/config/animation";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { TagComponent } from "@/shared/ui/Tag";
 
@@ -20,8 +18,37 @@ import MinutesField from "./MinutesField";
 
 import styles from "./MainFields.module.scss";
 
-const COLLAPSED = { height: 0, opacity: 0 };
-const EXPANDED = { height: "auto", opacity: 1 };
+interface DisclosureProps {
+    label: string;
+    value?: ReactNode;
+    defaultOpen: boolean;
+    hasError?: boolean;
+    children: ReactNode;
+}
+
+function Disclosure({ label, value, defaultOpen, hasError, children }: DisclosureProps) {
+    const id = useId();
+    const [open, setOpen] = useState(defaultOpen);
+    const expanded = open || !!hasError;
+
+    return (
+        <div className={styles.picker}>
+            <button type="button" className={styles.toggle} aria-expanded={expanded} aria-controls={id}
+                onClick={() => setOpen(!expanded)}>
+                {label}
+                {value && (
+                    <span className={styles.preview} inert={expanded}>
+                        <span><span className={styles.value}>{value}</span></span>
+                    </span>
+                )}
+                <ChevronIcon className={styles.chevron} aria-hidden />
+            </button>
+            <div className={styles.panel} id={id} inert={!expanded}>
+                <div><div className={styles.content}>{children}</div></div>
+            </div>
+        </div>
+    );
+}
 
 interface MainFieldsProps {
     // Новый рецепт: категории и теги сразу открыты. При правке они обычно уже выбраны
@@ -37,14 +64,7 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
     const category = categories?.find(c => c.id === categoryId);
     const CategoryIcon = category && getCategoryIcon(category.iconName);
     const selected = tags?.filter(tag => tagIds.includes(tag.id));
-    const nutritionId = useId();
-
-    // КБЖУ вручную вводят редко: строка свёрнута, пока чисел нет (у импортированного рецепта они обычно есть).
-    // Поле с ошибкой не прячем
-    const [isNutritionOpen, setIsNutritionOpen] = useState(() =>
-        NUTRITION_FIELDS.some((name) => getValues(name) != null)
-    );
-    const isNutritionShown = isNutritionOpen || NUTRITION_FIELDS.some((name) => errors[name]);
+    const [hasNutrition] = useState(() => NUTRITION_FIELDS.some(name => getValues(name) != null));
 
     return (
         <>
@@ -69,68 +89,43 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
                 <MinutesField name="cookTime" />
             </div>
 
-            <details className={styles.picker} open={isNew}>
-                <summary>
-                    {t("recipe.category")}
-                    <span className={styles.value}>
-                        {category && CategoryIcon ? (
-                            <CategoryComponent
-                                label={category.name}
-                                icon={<CategoryIcon />}
-                                colorKey={getCategoryIconName(category.iconName).toLowerCase()}
-                            />
-                        ) : t("editor.choose")}
-                    </span>
-                    <ChevronIcon className={styles.chevron} aria-hidden />
-                </summary>
+            <Disclosure
+                label={t("recipe.category")}
+                defaultOpen={isNew}
+                value={category && CategoryIcon ? (
+                    <CategoryComponent
+                        label={category.name}
+                        icon={<CategoryIcon />}
+                        colorKey={getCategoryIconName(category.iconName).toLowerCase()}
+                    />
+                ) : t("editor.choose")}
+            >
                 <Controller
                     control={control}
                     name="categoryId"
                     render={({ field }) => <CategorySelect value={field.value ?? null} onChange={field.onChange} />}
                 />
-            </details>
-            <details className={styles.picker} open={isNew}>
-                <summary>
-                    {t("tags")}
-                    <span className={styles.value}>
-                        {selected?.length ? selected.map(tag => <TagComponent key={tag.id} tag={tag} />) : t("editor.choose")}
-                    </span>
-                    <ChevronIcon className={styles.chevron} aria-hidden />
-                </summary>
+            </Disclosure>
+            <Disclosure
+                label={t("tags")}
+                defaultOpen={isNew}
+                value={selected?.length ? selected.map(tag => <TagComponent key={tag.id} tag={tag} />) : t("editor.choose")}
+            >
                 <Controller
                     control={control}
                     name="tagIds"
                     render={({ field }) => <TagsSelect value={field.value} onChange={field.onChange} />}
                 />
-            </details>
+            </Disclosure>
             {errors.tagIds && <p className={styles.error} role="alert">{errors.tagIds.message}</p>}
 
-            <div className={styles.nutrition}>
-                <button
-                    type="button"
-                    className={styles.toggle}
-                    aria-expanded={isNutritionShown}
-                    aria-controls={isNutritionShown ? nutritionId : undefined}
-                    onClick={() => setIsNutritionOpen(!isNutritionShown)}
-                >
-                    {t("recipe.nutrition")}
-                    <ChevronIcon aria-hidden />
-                </button>
-
-                <AnimatePresence initial={false}>
-                    {isNutritionShown && (
-                        <m.div
-                            className={styles.collapse}
-                            initial={COLLAPSED}
-                            animate={EXPANDED}
-                            exit={COLLAPSED}
-                            transition={TRANSITION_BASE}
-                        >
-                            <NutritionFields id={nutritionId} />
-                        </m.div>
-                    )}
-                </AnimatePresence>
-            </div>
+            <Disclosure
+                label={t("recipe.nutrition")}
+                defaultOpen={hasNutrition}
+                hasError={NUTRITION_FIELDS.some(name => errors[name])}
+            >
+                <NutritionFields />
+            </Disclosure>
         </>
     );
 };

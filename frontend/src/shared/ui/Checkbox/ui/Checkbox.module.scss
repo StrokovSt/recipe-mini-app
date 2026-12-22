@@ -1,7 +1,5 @@
 @use "@/shared/styles/states";
 
-// Галочка по мотивам checkbox-wrapper-19 (uiverse.io): две полоски вырастают из угла.
-// Все размеры рисунка — доли стороны квадрата --size-checkbox
 $size: var(--size-checkbox);
 
 .checkbox {
@@ -27,7 +25,6 @@ $size: var(--size-checkbox);
     }
 }
 
-// Сам input — рамка квадрата, полоски галочки — его ::before и ::after
 .input {
     position: relative;
     box-sizing: border-box;
@@ -42,29 +39,14 @@ $size: var(--size-checkbox);
     transition: border-color var(--transition-base);
     appearance: none;
 
-    &::before,
     &::after {
         content: "";
         position: absolute;
-        box-sizing: border-box;
-        width: calc(#{$size} * 0.12);
-        height: 0;
-        border-radius: var(--radius-sm);
+        inset: -25% -40% -8% -14%;
         background: var(--color-active);
-        transform-origin: left top;
-    }
-
-    // Длинная полоска чуть выходит за рамку
-    &::before {
-        top: calc(#{$size} * 0.72);
-        left: calc(#{$size} * 0.41);
-        transform: rotate(-135deg);
-    }
-
-    &::after {
-        top: calc(#{$size} * 0.37);
-        left: calc(#{$size} * 0.05);
-        transform: rotate(-45deg);
+        mask: url("@/shared/assets/icons/icon-check.svg") center / contain no-repeat;
+        clip-path: inset(0 100% 0 0);
+        transition: clip-path var(--transition-base);
     }
 
     &:focus-visible {
@@ -75,15 +57,7 @@ $size: var(--size-checkbox);
     &:checked {
         border-color: var(--color-active);
 
-        &::before {
-            height: calc(#{$size} * 0.9);
-            animation: check-long var(--transition-slow) forwards;
-        }
-
-        &::after {
-            height: calc(#{$size} / 2);
-            animation: check-short var(--transition-base) forwards;
-        }
+        &::after { clip-path: inset(0); }
     }
 }
 
@@ -99,25 +73,4 @@ $size: var(--size-checkbox);
     color: var(--color-text-muted);
     font: var(--font-ui-sm);
     white-space: nowrap;
-}
-
-@keyframes check-short {
-    0% {
-        height: 0;
-    }
-
-    100% {
-        height: calc(#{$size} / 2);
-    }
-}
-
-@keyframes check-long {
-    0%,
-    50% {
-        height: 0;
-    }
-
-    100% {
-        height: calc(#{$size} * 0.9);
-    }
 }

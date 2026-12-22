@@ -1,6 +1,11 @@
 @use "@/shared/styles/card-grid";
+@use "@/shared/styles/disclosure";
 @use "@/shared/styles/media";
 @use "@/shared/styles/tap-area";
+
+.panel {
+    @include disclosure.panel;
+}
 
 .label {
     display: flex;
@@ -61,12 +66,10 @@
         svg {
             width: 16px;
             height: 16px;
-            fill: none;
-            stroke: currentcolor;
-            stroke-width: 1.6;
+            transition: transform var(--transition-base);
         }
 
-        &[aria-expanded="false"] svg { transform: rotate(180deg); }
+        &[aria-expanded="true"] svg { transform: rotate(180deg); }
     }
 }
 

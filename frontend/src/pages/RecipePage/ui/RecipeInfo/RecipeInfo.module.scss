@@ -10,13 +10,22 @@
         @include card.card;
     }
 
-    // Категория слева, «⋯» справа. Кнопка выше строки категории, отрицательные поля не раздвигают карточку
     .top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: var(--space-2);
-        margin-block: calc(-1 * var(--space-2));
+
+        > a {
+            display: flex;
+            min-width: 0;
+            border-radius: var(--radius-pill);
+            text-decoration: none;
+
+            @include states.hover {
+                box-shadow: var(--interaction-ring);
+            }
+        }
 
         > button {
             --icon-button-bg: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
@@ -43,12 +52,6 @@
     }
 }
 
-.category {
-    color: var(--color-icon);
-    font: var(--font-ui-xs);
-    font-weight: var(--font-weight-bold);
-}
-
 .title {
     @include title-brush.page;
 
@@ -66,18 +69,26 @@
 }
 
 .description {
-    margin: 0;
+    display: grid;
+    grid-template-rows: 1fr;
+    width: 100%;
     color: var(--color-text-muted);
     font: var(--font-md);
     font-style: italic;
     white-space: pre-line;
+    transition: grid-template-rows var(--transition-base);
+
+    p {
+        min-height: 0;
+        margin: 0;
+        overflow: hidden;
+    }
 }
 
-.clamped {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+.long {
+    grid-template-rows: minmax(3lh, 1fr);
+
+    &.clamped { grid-template-rows: minmax(3lh, 0fr); }
 }
 
 .more {
