@@ -147,7 +147,7 @@ export const ImportField = (props: ImportFieldProps) => {
                                 />
                             </span>
                         ) : (
-                            <button type="button" className={styles.action} onClick={paste}>{t("editor.paste")}</button>
+                            <button type="button" className={clsx(styles.action, styles.paste)} onClick={paste}>{t("editor.paste")}</button>
                         )}
                         <label htmlFor={fileId} className={styles.action} title={t("import.photoButton")}>
                             <ImageIcon aria-hidden />

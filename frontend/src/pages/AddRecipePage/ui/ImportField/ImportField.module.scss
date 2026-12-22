@@ -1,3 +1,4 @@
+@use "@/shared/styles/selected";
 @use "@/shared/styles/states";
 
 .field {
@@ -5,8 +6,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    gap: var(--space-2);
     min-height: 148px;
-    padding: 14px 14px 6px;
+    padding: 14px;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-app-bg);
@@ -48,10 +50,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-height: var(--size-tap-area);
+    min-height: 40px;
 
-    // Поля нажатия выходят за текст, сам он стоит вровень с вводом
-    margin-inline: -10px;
+    > label { margin-left: auto; }
 }
 
 .action {
@@ -79,13 +80,23 @@
     &:focus-visible { outline: 2px solid var(--color-active); }
 }
 
+// Главное действие пустого поля на телефоне и планшете. С мышью и клавиатурой кнопка лишняя,
+// поэтому смотрим на устройство, а не на ширину окна
+.paste {
+    padding: 0 var(--space-4);
+    border: 1px solid;
+
+    @include selected.selected;
+
+    @media (hover: hover) and (pointer: fine) { display: none; }
+}
+
 // Метка «Ссылка · eda.ru» с крестиком: видно, что приложение нашло в поле
 .found {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     min-width: 0;
-    margin-left: 10px;
     padding: 6px 8px 6px 12px;
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--color-success) 14%, transparent);

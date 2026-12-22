@@ -51,7 +51,7 @@ export function DraftPageHeader({ title, hint, onBack }: DraftPageHeaderProps) {
     );
 }
 
-function DraftListHeading({ total }: { total?: number | null }) {
+function DraftListHeading({ total, shown }: { total?: number | null; shown: number }) {
     const { t } = useTranslation(["recipeForm", "sections"]);
     const mode = useLayoutMode();
 
@@ -60,7 +60,8 @@ function DraftListHeading({ total }: { total?: number | null }) {
     return (
         <div className={styles.heading}>
             <h2>{total === undefined ? t("drafts.byDate") : t("drafts.title")}</h2>
-            {!!total && (
+            {/* Все черновики уже на экране: ссылка вела бы на тот же список */}
+            {!!total && total > shown && (
                 <Link to={AppRoute.Drafts} aria-label={t("drafts.all", { count: total })}>
                     {t("sections:all")} {total} →
                 </Link>
@@ -94,7 +95,7 @@ export const DraftList = ({ drafts, children, total }: DraftListProps) => {
     return (
         <>
             <div className={total === undefined ? styles.list : styles.preview}>
-                <DraftListHeading total={total} />
+                <DraftListHeading total={total} shown={drafts.length} />
                 {children}
                 {drafts.map((draft) => (
                     <DraftItem key={draft.id} draft={draft} to={buildRoute.draft(draft.id)} onDelete={askDelete} />
