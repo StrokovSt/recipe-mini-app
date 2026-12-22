@@ -17,7 +17,7 @@ import { getErrorMessage } from "@/shared/lib/errors";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
-import { useLoader } from "@/shared/ui/GlobalLoader";
+import { runWithLoader, useLoader } from "@/shared/ui/GlobalLoader";
 import { Modal } from "@/shared/ui/Modal";
 import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -124,6 +124,8 @@ const RecipeForm = (props: RecipeFormProps) => {
     // Уход с изменённой формы (или из только что импортированного черновика) спрашиваем в шторке.
     // Не спрашиваем, когда рецепт сохраняется или пользователь уже выбрал действие в шторке
     const isLeavingRef = useRef(false);
+    // Черновик удаляется: шторку уже закрыли, ждём с котиком
+    const [isDiscarding, setIsDiscarding] = useState(false);
     // Рецепт сохранён, уходим совсем. Отдельно от isLeavingRef: он сбросится вместе с isPending раньше,
     // чем история вернётся на нужную запись
     const isSavedRef = useRef(false);
@@ -161,10 +163,13 @@ const RecipeForm = (props: RecipeFormProps) => {
             {
                 label: t("leave.draft.delete"),
                 variant: "danger",
-                onClick: async () => {
+                onClick: () => {
                     isLeavingRef.current = true;
-                    await autosave.discard();
-                    leave();
+                    setIsDiscarding(true);
+                    void runWithLoader(async () => {
+                        await autosave.discard();
+                        leave();
+                    });
                 },
             },
             { label: t("leave.draft.continue"), onClick: stay },
@@ -301,7 +306,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             </form>
 
             <LeaveSheet
-                isOpen={blocker.state === "blocked"}
+                isOpen={blocker.state === "blocked" && !isDiscarding}
                 onClose={stay}
                 title={draft ? t("leave.draft.title") : t("leave.edit.title")}
                 text={draft ? t("leave.draft.text") : t("leave.edit.text")}

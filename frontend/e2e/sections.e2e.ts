@@ -136,8 +136,9 @@ test("При ошибке удаления категории можно пов�
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Рецепты перейдут в категорию «Разное»");
     await dialog.getByRole("button", { name: "Удалить" }).click();
-    await expect(dialog.getByRole("alert")).toContainText("Не удалось удалить");
-    await dialog.getByRole("button", { name: "Повторить" }).click();
     await expect(dialog).toBeHidden();
-    expect(attempts).toBe(2);
+    await expect(page.getByRole("status").filter({ hasText: "Не удалось удалить" })).toBeVisible();
+    await expect(page.locator("main")).toContainText("Супы");
+    await page.getByRole("button", { name: "Повторить" }).click();
+    await expect.poll(() => attempts).toBe(2);
 });

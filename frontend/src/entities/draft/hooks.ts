@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { DraftSummary } from "@recipe/common";
+
 import { draftApi } from "./api";
 import { flushPendingSave } from "./pendingSaves";
 
@@ -35,7 +37,9 @@ export function useDeleteDraft() {
 
     return useMutation({
         mutationFn: (id: string) => draftApi.delete(id),
-        onSuccess: () => {
+        onSuccess: (_, id) => {
+            // Убираем из списка сами: он верный сразу, без ожидания второго запроса
+            queryClient.setQueryData<DraftSummary[]>(DRAFT_KEYS.lists(), (drafts) => drafts?.filter((draft) => draft.id !== id));
             queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
         },
     });

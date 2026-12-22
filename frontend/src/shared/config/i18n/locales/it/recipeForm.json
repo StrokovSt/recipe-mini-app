@@ -172,6 +172,8 @@
         "addVideo": "Aggiungi video",
         "changeVideo": "Modifica video",
         "removeVideo": "Rimuovere il video?",
+        "uploadingVideo": "Caricamento del video…",
+        "uploadFailed": "Impossibile caricare il video",
         "confirmRemove": "La copertina e la fonte resteranno.",
         "attach": "Allega",
         "file": "File",

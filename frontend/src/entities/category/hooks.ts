@@ -25,9 +25,8 @@ export function useCreateCategory() {
 
     return useMutation({
         mutationFn: ({ name, iconName }: { name: string; iconName: string }) => categoryApi.create(name, iconName),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
-        },
+        // Ждём свежий список: котик или кнопка заняты, пока новая категория не появится в нём
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() }),
     });
 }
 
@@ -40,7 +39,7 @@ export function useUpdateCategory() {
             updateRecipeReferences(queryClient, recipe => recipe.categoryId === id
                 ? { ...recipe, category: { ...recipe.category, ...changes } }
                 : recipe);
-            queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
+            return queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
         },
     });
 }
@@ -60,6 +59,13 @@ export function useDeleteCategory() {
             } else {
                 queryClient.invalidateQueries({ queryKey: RECIPE_KEYS.all });
             }
+            // Рецепты переходят в категорию по умолчанию вместе со счётчиком
+            const moved = categories?.find(category => category.id === id)?.recipeCount ?? 0;
+            queryClient.setQueryData<Category[]>(CATEGORY_KEYS.lists(), list => list
+                ?.filter(category => category.id !== id)
+                .map(category => category.id === fallback?.id
+                    ? { ...category, recipeCount: (category.recipeCount ?? 0) + moved }
+                    : category));
             queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.lists() });
         },
     });

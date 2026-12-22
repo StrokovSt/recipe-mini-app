@@ -171,6 +171,8 @@
         "addVideo": "Video hinzufügen",
         "changeVideo": "Video ändern",
         "removeVideo": "Video entfernen?",
+        "uploadingVideo": "Video wird hochgeladen…",
+        "uploadFailed": "Video konnte nicht hochgeladen werden",
         "confirmRemove": "Titelbild und Quelle bleiben erhalten.",
         "attach": "Anhängen",
         "file": "Datei",

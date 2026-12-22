@@ -170,6 +170,8 @@
         "addVideo": "動画を追加",
         "changeVideo": "動画を変更",
         "removeVideo": "動画を削除しますか？",
+        "uploadingVideo": "動画をアップロード中…",
+        "uploadFailed": "動画をアップロードできませんでした",
         "confirmRemove": "表紙と元のリンクは残ります。",
         "attach": "添付",
         "file": "ファイル",

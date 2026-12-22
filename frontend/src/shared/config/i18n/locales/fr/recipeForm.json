@@ -172,6 +172,8 @@
         "addVideo": "Ajouter une vidéo",
         "changeVideo": "Modifier la vidéo",
         "removeVideo": "Retirer la vidéo ?",
+        "uploadingVideo": "Envoi de la vidéo…",
+        "uploadFailed": "Impossible d'envoyer la vidéo",
         "confirmRemove": "La couverture et le lien source seront conservés.",
         "attach": "Joindre",
         "file": "Fichier",

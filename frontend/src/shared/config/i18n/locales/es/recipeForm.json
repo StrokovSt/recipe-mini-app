@@ -172,6 +172,8 @@
         "addVideo": "Añadir vídeo",
         "changeVideo": "Editar vídeo",
         "removeVideo": "¿Quitar el vídeo?",
+        "uploadingVideo": "Subiendo el vídeo…",
+        "uploadFailed": "No se pudo subir el vídeo",
         "confirmRemove": "Se conservarán la portada y la fuente.",
         "attach": "Adjuntar",
         "file": "Archivo",

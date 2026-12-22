@@ -6,6 +6,7 @@ import type { Category } from '@recipe/common';
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
+import { runWithLoader } from '@/shared/ui/GlobalLoader';
 import { IconPicker } from '@/shared/ui/IconPicker';
 import { Input } from '@/shared/ui/Input';
 
@@ -17,13 +18,14 @@ import styles from './CategoryForm.module.scss';
 interface CategoryFormProps {
     category?: Category | null;
     // Получает созданную или изменённую категорию
-    onSuccess: (category: Category) => void;
+    onSuccess?: (category: Category) => void;
     inline?: boolean;
-    onCancel?: () => void;
+    // Закрывает шторку с формой: по «Отмене» и сразу после «Сохранить», ждём ответа уже с котиком
+    onClose?: () => void;
 }
 
 const CategoryForm = (props: CategoryFormProps) => {
-    const { category, onSuccess, onCancel } = props;
+    const { category, onSuccess, onClose } = props;
     const { t } = useTranslation(['sections', 'common']);
 
     const [name, setName] = useState(category?.name ?? '');
@@ -31,18 +33,17 @@ const CategoryForm = (props: CategoryFormProps) => {
     const [isPickerOpen, setIsPickerOpen] = useState(false);
 
     const { data: categories = [] } = useCategories();
-    const { mutate: create, isPending: isCreating, isError: isCreateError } = useCreateCategory();
-    const { mutate: update, isPending: isUpdating, isError: isUpdateError } = useUpdateCategory();
+    const { mutate: createInline, mutateAsync: create, isPending, isError } = useCreateCategory();
+    const { mutateAsync: update } = useUpdateCategory();
 
     const trimmedName = name.trim();
     const isDuplicate = categories.some(
         (item) => item.id !== category?.id && item.name.toLowerCase() === trimmedName.toLowerCase()
     );
-    const isPending = isCreating || isUpdating;
 
     const error = isDuplicate
         ? t('categories.form.duplicate')
-        : isCreateError || isUpdateError
+        : isError
             ? t('categories.form.saveFailed')
             : undefined;
 
@@ -61,18 +62,25 @@ const CategoryForm = (props: CategoryFormProps) => {
         event.stopPropagation();
         if (!trimmedName || isDuplicate || isPending) return;
 
-        if (category) {
-            update({ id: category.id, name: trimmedName, iconName }, { onSuccess });
-        } else {
-            create({ name: trimmedName, iconName }, {
+        const data = { name: trimmedName, iconName };
+
+        if (props.inline) {
+            createInline(data, {
                 onSuccess: created => {
                     setName('');
                     setIsPickerOpen(false);
                     setIconName(getCategoryIconName(undefined));
-                    onSuccess(created);
+                    onSuccess?.(created);
                 },
             });
+            return;
         }
+
+        onClose?.();
+        void runWithLoader(async () => {
+            const saved = category ? await update({ id: category.id, ...data }) : await create(data);
+            onSuccess?.(saved);
+        }, { errorText: t('categories.form.saveFailed') });
     };
 
     if (props.inline) {
@@ -138,7 +146,7 @@ const CategoryForm = (props: CategoryFormProps) => {
             />
 
             <div className={styles.actions}>
-                <OutlineButton type="button" label={t('common:cancel')} onClick={onCancel} />
+                <OutlineButton type="button" label={t('common:cancel')} onClick={onClose} />
                 <RegularButton
                     type="submit"
                     label={t('common:save')}

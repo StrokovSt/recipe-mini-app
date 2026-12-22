@@ -170,6 +170,8 @@
         "addVideo": "添加视频",
         "changeVideo": "更改视频",
         "removeVideo": "移除视频？",
+        "uploadingVideo": "正在上传视频…",
+        "uploadFailed": "视频上传失败",
         "confirmRemove": "封面和来源链接将保留。",
         "attach": "附加",
         "file": "文件",

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TagForm, useTags } from "@/entities/tag";
@@ -22,6 +22,11 @@ const TagsSelect = ({ value, onChange }: TagsSelectProps) => {
     const { t } = useTranslation(["recipeForm", "sections"]);
     const { data: tags = [] } = useTags();
     const [isFormOpen, setIsFormOpen] = useState(false);
+    // Новый тег приходит с сервера позже, выбор за это время мог поменяться
+    const valueRef = useRef(value);
+    useEffect(() => {
+        valueRef.current = value;
+    }, [value]);
 
     const toggle = (id: string) => {
         onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
@@ -56,11 +61,8 @@ const TagsSelect = ({ value, onChange }: TagsSelectProps) => {
 
             <BottomSheet isOpen={isFormOpen} onClose={closeForm} title={t("sections:tags.add")}>
                 <TagForm
-                    onSuccess={(tag) => {
-                        onChange([...value, tag.id]);
-                        closeForm();
-                    }}
-                    onCancel={closeForm}
+                    onSuccess={(tag) => onChange([...valueRef.current, tag.id])}
+                    onClose={closeForm}
                 />
             </BottomSheet>
         </>

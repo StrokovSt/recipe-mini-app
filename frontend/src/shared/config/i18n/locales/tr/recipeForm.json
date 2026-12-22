@@ -171,6 +171,8 @@
         "addVideo": "Video ekle",
         "changeVideo": "Videoyu düzenle",
         "removeVideo": "Video kaldırılsın mı?",
+        "uploadingVideo": "Video yükleniyor…",
+        "uploadFailed": "Video yüklenemedi",
         "confirmRemove": "Kapak ve kaynak bağlantısı korunur.",
         "attach": "Ekle",
         "file": "Dosya",

@@ -170,6 +170,8 @@
         "addVideo": "Tambah video",
         "changeVideo": "Ubah video",
         "removeVideo": "Hapus video?",
+        "uploadingVideo": "Mengunggah video…",
+        "uploadFailed": "Video gagal diunggah",
         "confirmRemove": "Sampul dan tautan sumber tetap disimpan.",
         "attach": "Lampirkan",
         "file": "Berkas",

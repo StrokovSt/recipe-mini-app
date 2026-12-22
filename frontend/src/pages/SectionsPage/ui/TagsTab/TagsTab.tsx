@@ -6,6 +6,7 @@ import type { Tag } from "@recipe/common";
 import { buildRoute } from "@/app/router/routes";
 import { TagForm, TagItem, useDeleteTag, useTags } from "@/entities/tag";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
@@ -21,7 +22,7 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
     const tags = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
-    const deletion = useDeleteTag();
+    const { mutateAsync: removeTag } = useDeleteTag();
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingTag, setEditingTag] = useState<Tag | null>(null);
@@ -43,7 +44,6 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
     const closeForm = () => setIsFormOpen(false);
 
     const askDelete = (tag: Tag) => {
-        deletion.reset();
         setDeletingTag(tag);
         setIsConfirmOpen(true);
     };
@@ -51,9 +51,8 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
     const closeConfirm = () => setIsConfirmOpen(false);
 
     const confirmDelete = () => {
-        if (deletingTag && !deletion.isPending) {
-            deletion.mutate(deletingTag.id, { onSuccess: closeConfirm });
-        }
+        closeConfirm();
+        if (deletingTag) void runWithLoader(() => removeTag(deletingTag.id), { errorText: t("deleteFailed") });
     };
 
     if (isLoading || (isFailed && isFetching)) return <Spinner inline />;
@@ -96,8 +95,7 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
                 <TagForm
                     key={editingTag?.id ?? "new"}
                     tag={editingTag}
-                    onSuccess={closeForm}
-                    onCancel={closeForm}
+                    onClose={closeForm}
                 />
             </BottomSheet>
 
@@ -107,8 +105,6 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
                 onConfirm={confirmDelete}
                 title={t("tags.deleteTitle", { name: deletingTag?.name })}
                 text={t("tags.deleteText")}
-                pending={deletion.isPending}
-                error={deletion.isError ? t("deleteFailed") : undefined}
             />
         </>
     );

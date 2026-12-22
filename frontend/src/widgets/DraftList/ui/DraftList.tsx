@@ -9,6 +9,7 @@ import { DraftItem, useDeleteDraft } from "@/entities/draft";
 import ForwardIcon from "@/shared/assets/icons/icon-forward.svg?react";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
@@ -74,13 +75,12 @@ function DraftListHeading({ total, shown }: { total?: number | null; shown: numb
 // Список черновиков: плитка открывает черновик, удаление спрашивает подтверждение
 export const DraftList = ({ drafts, children, total }: DraftListProps) => {
     const { t } = useTranslation(["recipeForm", "sections"]);
-    const deletion = useDeleteDraft();
+    const { mutateAsync: removeDraft } = useDeleteDraft();
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     // Не сбрасываем при закрытии, иначе заголовок окна меняется во время анимации
     const [deletingDraft, setDeletingDraft] = useState<DraftSummary | null>(null);
 
     const askDelete = (draft: DraftSummary) => {
-        deletion.reset();
         setDeletingDraft(draft);
         setIsConfirmOpen(true);
     };
@@ -88,9 +88,8 @@ export const DraftList = ({ drafts, children, total }: DraftListProps) => {
     const closeConfirm = () => setIsConfirmOpen(false);
 
     const confirmDelete = () => {
-        if (deletingDraft && !deletion.isPending) {
-            deletion.mutate(deletingDraft.id, { onSuccess: closeConfirm });
-        }
+        closeConfirm();
+        if (deletingDraft) void runWithLoader(() => removeDraft(deletingDraft.id), { errorText: t("sections:deleteFailed") });
     };
 
     return (
@@ -109,8 +108,6 @@ export const DraftList = ({ drafts, children, total }: DraftListProps) => {
                 onConfirm={confirmDelete}
                 title={t("drafts.deleteTitle", { name: deletingDraft?.title || t("drafts.untitled") })}
                 text={t("drafts.deleteText")}
-                pending={deletion.isPending}
-                error={deletion.isError ? t("sections:deleteFailed") : undefined}
             />
         </>
     );

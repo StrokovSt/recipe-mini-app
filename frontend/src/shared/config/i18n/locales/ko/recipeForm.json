@@ -170,6 +170,8 @@
         "addVideo": "동영상 추가",
         "changeVideo": "동영상 변경",
         "removeVideo": "동영상을 삭제할까요?",
+        "uploadingVideo": "동영상 업로드 중…",
+        "uploadFailed": "동영상을 업로드할 수 없습니다",
         "confirmRemove": "표지와 출처 링크는 유지됩니다.",
         "attach": "첨부",
         "file": "파일",

@@ -16,7 +16,7 @@ import { getErrorMessage } from "@/shared/lib/errors";
 import { shareLink } from "@/shared/lib/share";
 import { IconButton, OutlineButton } from "@/shared/ui/Buttons";
 import { Dropdown, type DropdownItem } from "@/shared/ui/Dropdown";
-import { useLoader } from "@/shared/ui/GlobalLoader";
+import { runWithLoader, useLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { showToast } from "@/shared/ui/Toast";
 
@@ -36,10 +36,10 @@ interface RecipeActionsProps {
 export function RecipeActions({ recipe, isMenu = false, className }: RecipeActionsProps) {
     const { t } = useTranslation(["recipe", "common"]);
     const navigate = useNavigate();
-    const { mutate: deleteRecipe, isPending: isDeleting } = useDeleteRecipe();
+    const { mutateAsync: deleteRecipe } = useDeleteRecipe();
     const { mutateAsync: createShareLink, isPending: isSharing } = useShareRecipe();
-    // Пока рецепт удаляется или создаётся страница, чтобы им поделиться, — котик
-    useLoader(isDeleting || isSharing);
+    // Пока создаётся страница, чтобы поделиться, — котик
+    useLoader(isSharing);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isLinkCopied, setIsLinkCopied] = useState(false);
 
@@ -85,12 +85,11 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
 
     const handleEdit = () => navigate(buildRoute.editRecipe(recipe.id));
 
-    // Окно закрываем сразу, дальше котик. Не удалилось — объясняем в уведомлении
     const handleDelete = () => {
         setIsConfirmOpen(false);
-        deleteRecipe(recipe.id, {
-            onSuccess: () => navigate(AppRoute.Home),
-            onError: (error) => showToast({ text: getErrorMessage(error instanceof ApiError ? error.code : undefined) }),
+        void runWithLoader(async () => {
+            await deleteRecipe(recipe.id);
+            navigate(AppRoute.Home);
         });
     };
 

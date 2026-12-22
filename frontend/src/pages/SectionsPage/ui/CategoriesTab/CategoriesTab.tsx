@@ -6,6 +6,7 @@ import type { Category } from "@recipe/common";
 import { buildRoute } from "@/app/router/routes";
 import { CategoryForm, CategoryItem, useCategories, useDeleteCategory } from "@/entities/category";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
@@ -20,7 +21,7 @@ const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
     const categories = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
     const isFailed = !data && (isError || isPaused);
-    const deletion = useDeleteCategory();
+    const { mutateAsync: removeCategory } = useDeleteCategory();
     const fallback = categories.find(category => category.isDefault);
 
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -42,7 +43,6 @@ const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
     const closeForm = () => setIsFormOpen(false);
 
     const askDelete = (category: Category) => {
-        deletion.reset();
         setDeletingCategory(category);
         setIsConfirmOpen(true);
     };
@@ -50,9 +50,8 @@ const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
     const closeConfirm = () => setIsConfirmOpen(false);
 
     const confirmDelete = () => {
-        if (deletingCategory && !deletion.isPending) {
-            deletion.mutate(deletingCategory.id, { onSuccess: closeConfirm });
-        }
+        closeConfirm();
+        if (deletingCategory) void runWithLoader(() => removeCategory(deletingCategory.id), { errorText: t("deleteFailed") });
     };
 
     if (isLoading || (isFailed && isFetching)) return <Spinner inline />;
@@ -88,8 +87,7 @@ const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
                 <CategoryForm
                     key={editingCategory?.id ?? "new"}
                     category={editingCategory}
-                    onSuccess={closeForm}
-                    onCancel={closeForm}
+                    onClose={closeForm}
                 />
             </BottomSheet>
 
@@ -101,8 +99,6 @@ const CategoriesTab = ({ onlyUsed, onShowAll }: SectionTabProps) => {
                 text={deletingCategory?.recipeCount && fallback
                     ? t("categories.deleteText", { name: fallback.name })
                     : undefined}
-                pending={deletion.isPending}
-                error={deletion.isError ? t("deleteFailed") : undefined}
             />
         </>
     );

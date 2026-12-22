@@ -6,6 +6,7 @@ import type { Tag } from '@recipe/common';
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
 import { ErrorMessage } from '@/shared/ui/ErrorMessage';
+import { runWithLoader } from '@/shared/ui/GlobalLoader';
 import { Input } from '@/shared/ui/Input';
 
 import { useCreateTag, useRenameTag, useTags } from '../../hooks';
@@ -15,30 +16,30 @@ import styles from './TagForm.module.scss';
 interface TagFormProps {
     tag?: Tag | null;
     // Получает созданный или изменённый тег
-    onSuccess: (tag: Tag) => void;
+    onSuccess?: (tag: Tag) => void;
     inline?: boolean;
-    onCancel?: () => void;
+    // Закрывает шторку с формой: по «Отмене» и сразу после «Сохранить», ждём ответа уже с котиком
+    onClose?: () => void;
 }
 
 const TagForm = (props: TagFormProps) => {
-    const { tag, onSuccess, onCancel } = props;
+    const { tag, onSuccess, onClose } = props;
     const { t } = useTranslation(['sections', 'common']);
 
     const [name, setName] = useState(tag?.name ?? '');
 
     const { data: tags = [] } = useTags();
-    const { mutate: create, isPending: isCreating, isError: isCreateError } = useCreateTag();
-    const { mutate: rename, isPending: isRenaming, isError: isRenameError } = useRenameTag();
+    const { mutate: createInline, mutateAsync: create, isPending, isError } = useCreateTag();
+    const { mutateAsync: rename } = useRenameTag();
 
     const trimmedName = name.trim().replace(/^#+/, '');
     const isDuplicate = tags.some(
         (item) => item.id !== tag?.id && item.name.toLowerCase() === trimmedName.toLowerCase()
     );
-    const isPending = isCreating || isRenaming;
 
     const error = isDuplicate
         ? t('tags.form.duplicate')
-        : isCreateError || isRenameError
+        : isError
             ? t('tags.form.saveFailed')
             : undefined;
 
@@ -49,16 +50,21 @@ const TagForm = (props: TagFormProps) => {
         event.stopPropagation();
         if (!trimmedName || isDuplicate || isPending) return;
 
-        if (tag) {
-            rename({ id: tag.id, name: trimmedName }, { onSuccess });
-        } else {
-            create(trimmedName, {
+        if (props.inline) {
+            createInline(trimmedName, {
                 onSuccess: created => {
                     setName('');
-                    onSuccess(created);
+                    onSuccess?.(created);
                 },
             });
+            return;
         }
+
+        onClose?.();
+        void runWithLoader(async () => {
+            const saved = tag ? await rename({ id: tag.id, name: trimmedName }) : await create(trimmedName);
+            onSuccess?.(saved);
+        }, { errorText: t('tags.form.saveFailed') });
     };
 
     if (props.inline) {
@@ -92,7 +98,7 @@ const TagForm = (props: TagFormProps) => {
             />
 
             <div className={styles.actions}>
-                <OutlineButton type="button" label={t('common:cancel')} onClick={onCancel} />
+                <OutlineButton type="button" label={t('common:cancel')} onClick={onClose} />
                 <RegularButton
                     type="submit"
                     label={t('common:save')}

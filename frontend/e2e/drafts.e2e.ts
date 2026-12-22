@@ -79,8 +79,9 @@ test("Меню черновика позволяет продолжить, от�
         expect(attempts).toBe(0);
         await dialog.getByRole("button", { name: label }).tap();
     }
-    await expect(dialog.getByRole("alert")).toBeVisible();
-    await dialog.getByRole("button", { name: "Повторить" }).tap();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("status").filter({ hasText: "Не удалось удалить" })).toBeVisible();
+    await page.getByRole("button", { name: "Повторить" }).tap();
     await expect(page.getByText("Черновиков нет")).toBeVisible();
     expect(attempts).toBe(2);
 });
@@ -99,4 +100,26 @@ test("Ручное создание открывает редактор, имп�
     await page.getByRole("button", { name: "Убрать фото" }).tap();
     await expect(link).toHaveValue("https://example.com/soup");
     await expect(page).toHaveURL(/\/add$/);
+});
+
+test("Окно удаления закрывается сразу: пока сервер отвечает, виден котик, потом список без черновика", async ({ page }) => {
+    let finish = () => {};
+    const answered = new Promise<void>(resolve => { finish = resolve; });
+    let isDeleted = false;
+    await page.route("**/api/drafts/d1", async route => {
+        if (route.request().method() !== "DELETE") return route.fallback();
+        await answered;
+        isDeleted = true;
+        return route.fulfill({ json: { ok: true } });
+    });
+    await page.route("**/api/drafts", route => isDeleted ? route.fulfill({ json: [] }) : route.fallback());
+    await page.goto("/add/drafts");
+    await page.getByRole("button", { name: /Действия с черновиком/ }).tap();
+    await page.getByRole("menuitem", { name: "Удалить" }).tap();
+    await page.getByRole("dialog").getByRole("button", { name: "Удалить" }).tap();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByText("Загрузка", { exact: true })).toBeVisible();
+    finish();
+    await expect(page.getByText("Черновиков нет")).toBeVisible();
+    await expect(page.getByText("Загрузка", { exact: true })).toBeHidden();
 });

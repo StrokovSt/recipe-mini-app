@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { Tag } from "@recipe/common";
+
 import { updateRecipeReferences } from "@/entities/recipe";
 
 import { tagApi } from "./api";
@@ -23,9 +25,8 @@ export function useCreateTag() {
 
     return useMutation({
         mutationFn: (name: string) => tagApi.create(name),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
-        },
+        // Ждём свежий список: котик или кнопка заняты, пока новый тег не появится в нём
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() }),
     });
 }
 
@@ -42,7 +43,7 @@ export function useRenameTag() {
                     : item);
                 return { ...recipe, tags };
             });
-            queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
+            return queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
         },
     });
 }
@@ -57,6 +58,7 @@ export function useDeleteTag() {
                 const tags = recipe.tags.filter(item => item.tagId !== id);
                 return tags.length === recipe.tags.length ? recipe : { ...recipe, tags };
             });
+            queryClient.setQueryData<Tag[]>(TAG_KEYS.lists(), (tags) => tags?.filter((tag) => tag.id !== id));
             queryClient.invalidateQueries({ queryKey: TAG_KEYS.lists() });
         },
     });

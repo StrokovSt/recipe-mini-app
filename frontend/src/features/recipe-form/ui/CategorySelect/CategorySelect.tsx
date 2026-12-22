@@ -59,11 +59,8 @@ const CategorySelect = ({ value, onChange }: CategorySelectProps) => {
 
             <BottomSheet isOpen={isFormOpen} onClose={closeForm} title={t("sections:categories.add")}>
                 <CategoryForm
-                    onSuccess={(category) => {
-                        onChange(category.id);
-                        closeForm();
-                    }}
-                    onCancel={closeForm}
+                    onSuccess={(category) => onChange(category.id)}
+                    onClose={closeForm}
                 />
             </BottomSheet>
         </>

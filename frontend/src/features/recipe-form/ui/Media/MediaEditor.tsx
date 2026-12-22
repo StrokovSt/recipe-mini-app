@@ -9,6 +9,7 @@ import PlayIcon from "@/shared/assets/icons/icon-play.svg?react";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { RegularButton } from "@/shared/ui/Buttons";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { ImageInput } from "@/shared/ui/ImageInput";
 import { Modal } from "@/shared/ui/Modal";
 
@@ -49,20 +50,19 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
         return () => URL.revokeObjectURL(local);
     }, [file, tooLarge]);
 
-    const apply = async () => {
+    const apply = () => {
         if (isPending) return;
         if (isCover) return onApply(image);
         if (remove) return onApply(null);
         if (!byFile && valid) return onApply(link);
         if (!file || tooLarge || !byFile) return;
-        try {
+        // Видео грузится долго: окно закрываем сразу, дальше котик
+        onClose();
+        void runWithLoader(async () => {
             const upload = await mutateAsync(file);
             if (upload.type !== "video") throw new Error("Expected video");
             onApply(upload.url);
-        }
-        catch {
-            setFailed(true);
-        }
+        }, { label: t("editor.uploadingVideo"), errorText: t("editor.uploadFailed") });
     };
 
     const title = isCover ? t("sections.cover") : remove ? t("editor.removeVideo") :

@@ -171,6 +171,8 @@
         "addVideo": "Add video",
         "changeVideo": "Edit video",
         "removeVideo": "Remove video?",
+        "uploadingVideo": "Uploading video…",
+        "uploadFailed": "Couldn't upload the video",
         "confirmRemove": "The cover and source link will stay.",
         "attach": "Attach",
         "file": "File",
