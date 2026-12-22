@@ -15,7 +15,15 @@ type SvgIcon = FC<ImgHTMLAttributes<HTMLImageElement>>;
 // Картинка категории как компонент: места, где она стоит, не меняются (<Icon className=… />)
 const icon = (file: string): SvgIcon => {
     const src = getIconUrl(file);
-    return (props) => createElement("img", { src, alt: "", draggable: false, decoding: "async", ...props });
+    return (props) => createElement("img", {
+        src,
+        alt: "",
+        draggable: false,
+        decoding: "async",
+        // Без сети картинки, которую ещё не показывали, нет в кэше: пустое место лучше значка битой картинки
+        onError: (event) => event.currentTarget.style.setProperty("visibility", "hidden"),
+        ...props,
+    });
 };
 
 interface CategoryIconConfig {
