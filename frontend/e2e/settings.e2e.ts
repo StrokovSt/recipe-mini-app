@@ -35,5 +35,21 @@ for (const width of [390, 1440]) {
         expect(late).toEqual([]);
         expect(rows[0]).toBe(rows[1]);
         await expect(page.locator("html")).not.toHaveAttribute("data-theme-switching");
+
+        // Выбранная тема неактивна: повторное нажатие не запускает переход и ничего не сохраняет
+        const saved: unknown[] = [];
+        page.on("request", request => { if (request.method() === "PATCH") saved.push(request.postDataJSON()); });
+        await page.evaluate(() => {
+            const start = document.startViewTransition.bind(document);
+            document.startViewTransition = update => {
+                document.body.dataset.transitions = String(Number(document.body.dataset.transitions ?? 0) + 1);
+                return start(update);
+            };
+        });
+        for (let i = 0; i < 3; i++) await page.getByRole("radio", { name: "Светлая" }).click({ force: true });
+        await page.getByRole("radio", { name: "Тёмная" }).click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+        await expect(page.locator("body")).toHaveAttribute("data-transitions", "1");
+        await expect.poll(() => saved).toEqual([{ theme: "dark" }]);
     });
 }

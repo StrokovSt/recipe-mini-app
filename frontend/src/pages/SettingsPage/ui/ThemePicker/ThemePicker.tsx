@@ -22,6 +22,8 @@ export const ThemePicker = (props: ThemePickerProps) => {
                     type="button"
                     role="radio"
                     aria-checked={value === option.id}
+                    // Не disabled: иначе с карточки после выбора слетал бы фокус клавиатуры
+                    aria-disabled={value === option.id}
                     className={styles.option}
                     onClick={() => onChange(option.id)}
                 >

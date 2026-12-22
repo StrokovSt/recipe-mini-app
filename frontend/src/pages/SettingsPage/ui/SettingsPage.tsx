@@ -38,6 +38,9 @@ const SettingsPage = () => {
     ];
 
     const handleThemeChange = (next: Theme) => {
+        // Выбранная тема уже на экране: повторное нажатие только мигнуло бы переходом
+        if (next === theme) return;
+
         setTheme(next);
         setThemeState(next);
         updateSettings({ theme: next });
