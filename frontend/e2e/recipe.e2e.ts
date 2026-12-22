@@ -103,3 +103,45 @@ test("Время в часах и минутах одинаково в спис�
     await page.goto("/edit/r0");
     await expect(page.locator("main")).toContainText("2 ч 20 мин");
 });
+
+test("Отметки и порции остаются, если выйти из рецепта и вернуться", async ({ page }) => {
+    const amount = page.locator("main label").filter({ hasText: "Говядина на кости" });
+    await page.goto("/recipe/r0");
+    await expect(amount).toContainText("600 г");
+    await page.getByRole("button", { name: "Больше" }).click();
+    await expect(amount).toContainText("750 г");
+    await page.getByRole("checkbox", { name: /Свёкла/ }).click();
+    await page.getByRole("radio", { name: "Приготовление" }).click();
+    await page.getByRole("button", { name: /Залейте говядину/ }).click();
+
+    // Соседний рецепт с теми же строками отметок не получает
+    await page.goto("/recipe/r1");
+    await expect(page.getByRole("checkbox", { name: /Свёкла/ })).not.toBeChecked();
+
+    await page.goto("/recipe/r0");
+    await expect(amount).toContainText("750 г");
+    await expect(page.getByRole("checkbox", { name: /Свёкла/ })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: /Морковь/ })).not.toBeChecked();
+    await page.getByRole("radio", { name: "Приготовление" }).click();
+    await expect(page.getByRole("button", { name: /Залейте говядину/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Экран не гаснет, пока открыт рецепт, и снова гаснет после выхода", async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.assign(window, { wakeLocks: 0 });
+        const change = (step: number) => { (window as unknown as { wakeLocks: number }).wakeLocks += step; };
+        Object.defineProperty(navigator, "wakeLock", { value: {
+            request: async () => {
+                change(1);
+                return { release: async () => change(-1) };
+            },
+        } });
+    });
+    const locks = () => page.evaluate(() => (window as unknown as { wakeLocks: number }).wakeLocks);
+    await page.goto("/");
+    expect(await locks()).toBe(0);
+    await page.locator('main a[href*="/recipe/r0"]').click();
+    await expect.poll(locks).toBe(1);
+    await page.getByRole("button", { name: "Назад" }).click();
+    await expect.poll(locks).toBe(0);
+});

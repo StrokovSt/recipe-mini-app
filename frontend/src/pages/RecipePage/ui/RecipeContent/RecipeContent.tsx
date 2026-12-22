@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -12,12 +12,15 @@ import { Checkbox } from "@/shared/ui/Checkbox";
 import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
 import { Stepper } from "@/shared/ui/Stepper";
 
+import { getCookingProgress, saveCookingProgress } from "../../model/cookingProgress";
+
 import styles from "./RecipeContent.module.scss";
 
 // Ширина миниатюры фото шага с запасом на плотные экраны
 const STEP_PHOTO_WIDTH = 400;
 
 interface RecipeContentProps {
+    recipeId: string;
     continuous?: boolean;
     // Очень широкий экран: колонка для шагов. null, пока она не появилась на странице
     stepsContainer?: HTMLElement | null;
@@ -38,20 +41,31 @@ const toggle = <T,>(set: Set<T>, item: T) => {
     return next;
 };
 
+// Место вместе с текстом: если рецепт изменили, отметка не перейдёт на чужую строку
+const getKey = (text: string, ...place: number[]) => `${place.join("-")} ${text}`;
+
 // Ингредиенты и шаги на вкладках. Тап вычёркивает ингредиент («положил») или шаг («сделал»).
-// Отметки живут только пока открыта страница
+// Отметки и порции помним сутки: из рецепта выходят в другое приложение или в соседний рецепт и возвращаются
 export function RecipeContent(props: RecipeContentProps) {
-    const { ingredients, steps, servings: baseServings, onPhotoClick, stepsContainer } = props;
+    const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, stepsContainer } = props;
     const { t } = useTranslation("recipe");
     const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
     const contentRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(new Set());
-    const [doneSteps, setDoneSteps] = useState<Set<number>>(new Set());
-    // Выбранные порции не сохраняем: при новом входе снова как в рецепте
-    const [servings, setServings] = useState(baseServings);
+    const [saved] = useState(() => getCookingProgress(recipeId));
+    const [checkedIngredients, setCheckedIngredients] = useState(() => new Set(saved?.ingredients));
+    const [doneSteps, setDoneSteps] = useState(() => new Set(saved?.steps));
+    const [servings, setServings] = useState(saved?.servings ?? baseServings);
     const ratio = servings / baseServings;
+
+    useEffect(() => {
+        saveCookingProgress(recipeId, {
+            ingredients: [...checkedIngredients],
+            steps: [...doneSteps],
+            servings: servings === baseServings ? null : servings,
+        });
+    }, [recipeId, checkedIngredients, doneSteps, servings, baseServings]);
 
     const totalIngredients = ingredients.reduce((acc, group) => acc + group.items.length, 0);
 
@@ -87,14 +101,15 @@ export function RecipeContent(props: RecipeContentProps) {
             {!showTabs && <h2>{t("tabs.steps")}</h2>}
             <ol className={styles.list}>
                 {steps.map((step, index) => {
-                    const isDone = doneSteps.has(index);
+                    const key = getKey(step.text, index);
+                    const isDone = doneSteps.has(key);
                     return (
                         <li key={index} className={clsx(styles.step, isDone && styles.crossed)}>
                             <button
                                 type="button"
                                 className={styles.stepText}
                                 aria-pressed={isDone}
-                                onClick={() => setDoneSteps((prev) => toggle(prev, index))}
+                                onClick={() => setDoneSteps((prev) => toggle(prev, key))}
                             >
                                 <span className={styles.number}>{index + 1}</span>
                                 <span className={styles.name}>{step.text}</span>
@@ -144,7 +159,7 @@ export function RecipeContent(props: RecipeContentProps) {
                             {group.title && <h3 className={styles.groupTitle}>{group.title}</h3>}
                             <ul className={styles.list}>
                                 {group.items.map((ingredient, index) => {
-                                    const key = `${groupIndex}-${index}`;
+                                    const key = getKey(ingredient.name, groupIndex, index);
                                     const isChecked = checkedIngredients.has(key);
 
                                     return (

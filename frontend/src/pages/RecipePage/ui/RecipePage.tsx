@@ -8,6 +8,7 @@ import { AppRoute, buildRoute } from "@/app/router/routes";
 import { getCategoryIcon, getCategoryIconName } from "@/entities/category";
 import { getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
+import { useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
@@ -101,6 +102,7 @@ interface RecipeBodyProps {
 }
 
 function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
+    useWakeLock();
     // Очень широкий экран: шаги в отдельной колонке. Одной колонке текста она не нужна
     const [stepsColumn, setStepsColumn] = useState<HTMLElement | null>(null);
     const hasStepsColumn = isWide && recipe.steps.length > 0 && recipe.ingredients.some((group) => group.items.length > 0);
@@ -167,6 +169,8 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                         />
 
                         <RecipeContent
+                            key={recipe.id}
+                            recipeId={recipe.id}
                             continuous={tablet}
                             stepsContainer={hasStepsColumn ? stepsColumn : undefined}
                             ingredients={recipe.ingredients}

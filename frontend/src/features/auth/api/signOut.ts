@@ -2,14 +2,14 @@ import { api } from "@/shared/api";
 import { storage } from "@/shared/lib/storage";
 
 // Что прошлый аккаунт оставил на устройстве: ответы и фото, сохранённые для работы без сети (кэши service worker
-// из vite.config.ts), и история поиска (ключ из features/search-history)
+// из vite.config.ts), история поиска (ключ из features/search-history) и отметки в рецептах (pages/RecipePage)
 const OFFLINE_CACHES = ["api", "photos"];
-const SEARCH_HISTORY_KEY = "searchHistory";
+const STORAGE_KEYS = ["searchHistory", "cookingProgress"];
 
 // Следующему аккаунту на этом устройстве данные прошлого достаться не должны.
 // Перезагрузка сбрасывает и память приложения: дальше страница входа или новый аккаунт
 const leaveAccount = async () => {
-    storage.remove(SEARCH_HISTORY_KEY);
+    STORAGE_KEYS.forEach((key) => storage.remove(key));
     // Кэши бывают недоступны (запрещены данные сайтов): выйти это не мешает
     if ("caches" in window) await Promise.all(OFFLINE_CACHES.map((name) => caches.delete(name))).catch(() => undefined);
     location.assign("/");
