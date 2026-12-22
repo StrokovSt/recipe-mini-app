@@ -52,6 +52,10 @@
     // Боковой отступ страниц от края экрана; на узких телефонах меньше (ниже)
     --space-page: var(--space-4);
 
+    // Фото и видео на весь экран: отступ кнопок от верхнего и боковых краёв
+    --space-media-top: var(--space-3);
+    --space-media-side: var(--space-page);
+
     // ─── Sizes ────────────────────────────────────────────────
     --size-app-max-width: 1024px;
 
@@ -299,6 +303,8 @@
     :root {
         --size-cat: 210px; /* с кругом 168px */
         --book-margin: clamp(42px, 3.6vw, 64px);
+        --space-media-top: var(--space-5);
+        --space-media-side: var(--space-6);
         --size-tablet-nav: 0px;
         --size-side-nav: var(--size-sidebar);
 

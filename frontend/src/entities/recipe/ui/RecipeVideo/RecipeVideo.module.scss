@@ -27,8 +27,8 @@
     // Там же и того же размера, что «Назад» в шапке страницы (вложено, чтобы перебить размер круглой IconButton)
     .close {
         position: absolute;
-        top: calc(env(safe-area-inset-top) + var(--space-3));
-        right: var(--space-page);
+        top: calc(env(safe-area-inset-top) + var(--space-media-top));
+        right: var(--space-media-side);
         width: var(--size-menu-button);
         height: var(--size-menu-button);
     }

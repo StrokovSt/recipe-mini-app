@@ -42,6 +42,13 @@ test("Мобильный YouTube можно перезагрузить и зак
         await page.setViewportSize({ width, height });
         const rect = await frame.boundingBox();
         const stage = await frame.locator("..").boundingBox();
+        // Кнопки сверху не прилипают к углам экрана
+        const link = (await dialog.getByRole("link").boundingBox())!;
+        const cross = (await dialog.getByRole("button", { name: "Закрыть" }).boundingBox())!;
+        const gap = width < 1200 ? 12 : 20;
+        expect(link.x).toBeGreaterThanOrEqual(gap);
+        expect(cross.y).toBeGreaterThanOrEqual(gap);
+        expect(width - cross.x - cross.width).toBeGreaterThanOrEqual(gap);
         expect(rect!.height).toBeGreaterThanOrEqual(200);
         expect(rect!.x + rect!.width / 2).toBeCloseTo(width / 2, 0);
         expect(rect!.y + rect!.height / 2).toBeCloseTo(stage!.y + stage!.height / 2, 0);
