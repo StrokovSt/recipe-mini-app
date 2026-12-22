@@ -234,7 +234,7 @@ const RecipeForm = (props: RecipeFormProps) => {
                     view={view}
                     setView={setView}
                     sourceUrl={source?.sourceUrl}
-                    sourceImage={props.sourceImage}
+                    sourceImage={props.sourceImage ?? source?.sourceImage}
                     status={autosave.status}
                     pending={isPending || uploads > 0}
                     submitLabel={submitLabel}

@@ -25,6 +25,8 @@ export interface RecipeDraftValues {
 export interface RecipeDraftData {
     values: RecipeDraftValues;
     sourceUrl: string;
+    // Фото, с которого распознали рецепт. Удаляется вместе с черновиком
+    sourceImage?: string | null;
 }
 
 // Пустая форма нового рецепта: одна пустая строка ингредиента и один пустой шаг, одна порция
@@ -78,4 +80,5 @@ export const parsedToDraftValues = (data: ParsedRecipe): RecipeDraftValues => ({
 export const parsedToDraftData = (data: ParsedRecipe): RecipeDraftData => ({
     values: parsedToDraftValues(data),
     sourceUrl: data.sourceUrl,
+    sourceImage: data.sourceImage ?? null,
 });

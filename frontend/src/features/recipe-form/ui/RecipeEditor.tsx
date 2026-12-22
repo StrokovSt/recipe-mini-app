@@ -40,7 +40,7 @@ interface Props {
     view: EditorView;
     setView: (view: EditorView) => void;
     sourceUrl?: string;
-    sourceImage?: File;
+    sourceImage?: File | string | null;
     status: DraftStatus;
     pending: boolean;
     submitLabel: string;

@@ -17,7 +17,7 @@ interface Props {
     details: string;
     video?: string | null;
     original?: URL;
-    image?: File;
+    image?: File | string | null;
     onBack: () => void;
     onEdit: (section: FormSectionId) => void;
     children: ReactNode;
@@ -61,7 +61,7 @@ export function RecipeReview({ values, details, video, original, image, onBack, 
                 <div className={styles.mediaCard}>
                     {original || image ? (
                         <>
-                            {image && <OriginalPhoto file={image} />}
+                            {image && (typeof image === "string" ? <MediaPreview cover={image} /> : <OriginalPhoto file={image} />)}
                             {original && (
                                 <>
                                     {getYoutubeId(original.href) && <MediaPreview video={original.href} />}

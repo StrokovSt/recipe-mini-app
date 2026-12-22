@@ -3,7 +3,7 @@ import type { DraftOrigin, ParsedRecipe } from "@recipe/common";
 import type { RecipeFormValues } from "./schema";
 
 // Откуда рецепт, если его распознал ИИ; без него «other» и пустая ссылка
-export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl">;
+export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl" | "sourceImage">;
 
 export type FormSectionId = "main" | "ingredients" | "steps";
 
@@ -19,6 +19,7 @@ export interface RecipeFormDraft {
 export interface RecipeDraftData {
     values: RecipeFormValues;
     sourceUrl: string;
+    sourceImage?: string | null;
 }
 
 export interface RecipeFormProps {
@@ -31,7 +32,8 @@ export interface RecipeFormProps {
     onSubmit?: (values: RecipeFormValues, onError: (error: unknown) => void) => void;
     isPending?: boolean;
     source?: RecipeFormSource;
-    sourceImage?: File;
+    // Фото, с которого распознали рецепт: файл с этого устройства или ссылка из черновика
+    sourceImage?: File | string | null;
     // Только для нового рецепта: форма автоматически сохраняется в черновик
     draft?: RecipeFormDraft;
 }

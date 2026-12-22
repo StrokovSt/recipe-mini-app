@@ -250,3 +250,21 @@ test("Переход через три размера окна сохраняе�
         }
     }
 });
+
+test("Черновик из фото сверяют с оригиналом и после перезагрузки, правки его не теряют", async ({ page }) => {
+    const draft = { id: "photo1", origin: "ai", importKind: "image", source: "other", data: {
+        values: { title: "Пирог", ingredients: [], steps: [], tagIds: [], cover: null }, sourceUrl: "", sourceImage: photo,
+    } };
+    const updates: unknown[] = [];
+    await page.route("**/api/drafts/photo1", route => {
+        if (route.request().method() === "PATCH") updates.push(route.request().postDataJSON());
+        return route.fulfill({ json: draft });
+    });
+    await page.goto("/add/draft/photo1");
+    await page.getByRole("button", { name: /Сверить/ }).click();
+    await expect(btn(page, "Открыть фото").locator("img")).toHaveAttribute("src", photo);
+    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    await btn(page, "Основное").click();
+    await page.locator('input[name="title"]').fill("Яблочный пирог");
+    await expect.poll(() => updates.at(-1)).toMatchObject({ title: "Яблочный пирог", data: { sourceImage: photo } });
+});

@@ -85,7 +85,7 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
         hasChangesRef.current = false;
 
         const values = form.getValues();
-        const data: RecipeDraftData = { values, sourceUrl: source?.sourceUrl ?? "" };
+        const data: RecipeDraftData = { values, sourceUrl: source?.sourceUrl ?? "", sourceImage: source?.sourceImage };
         // Слишком длинное название сервер не примет. Полностью оно остаётся в данных формы, ошибку покажет сохранение
         const title = values.title.trim().slice(0, RECIPE_LIMITS.title);
 

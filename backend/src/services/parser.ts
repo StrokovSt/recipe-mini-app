@@ -21,6 +21,7 @@ import {
 import { MediaItem, ParsedRecipeAI } from "../types/pinterest";
 import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
+import { cleanUpFiles } from "./media";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
 import { ensureCategories, ensureTags, getFallbackCategory } from "./userDefaults";
 import { fetchYoutubeVideo, getYoutubeId, youtubeToText } from "./youtube";
@@ -297,13 +298,13 @@ async function storeImage(url: string | null) {
     }
 }
 
-// Фото, присланное вместе с текстом, — сразу в Cloudinary. Не вышло — рецепт остаётся без обложки
+// Фото, которое прислали на распознавание или вместе с текстом. Не вышло — рецепт остаётся без него
 async function storeUploadedImage({ base64, mimeType }: { base64: string; mimeType: string }) {
     try {
         const result = await cloudinary.uploader.upload(`data:${mimeType};base64,${base64}`, { folder: UPLOAD_FOLDER, transformation: [LIMIT_IMAGE_SIZE] });
         return result.secure_url;
     } catch (error) {
-        console.warn("Не удалось загрузить фото к посту:", error instanceof Error ? error.message : error);
+        console.warn("Не удалось сохранить присланное фото:", error instanceof Error ? error.message : error);
         return null;
     }
 }
@@ -315,9 +316,18 @@ const toMediaList = (cover: string | null, video: string | null): MediaItem[] =>
 ];
 
 export async function parseRecipeFromImage(base64: string, mimeType: string, userId: string, language: string) {
-    const lists = await getUserLists(userId);
-    const raw = await generateFromImage(base64, mimeType, toPromptContext(lists, language));
-    return { ...(await complete(normalizeRecipe(raw, lists))), media: [] };
+    // Фото сохраняем, пока ИИ работает: с ним сверяют черновик. Рецепта на нём нет — файл не нужен
+    const stored = storeUploadedImage({ base64, mimeType });
+
+    try {
+        const lists = await getUserLists(userId);
+        const raw = await generateFromImage(base64, mimeType, toPromptContext(lists, language));
+        const recipe = await complete(normalizeRecipe(raw, lists));
+        return { ...recipe, media: [], sourceImage: await stored };
+    } catch (error) {
+        void stored.then((url) => url && cleanUpFiles([url]));
+        throw error;
+    }
 }
 
 // Текст поста. Фото к посту (если есть) становится обложкой, распознаём только текст

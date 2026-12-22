@@ -41,7 +41,7 @@ const CreateRecipePage = () => {
                 title={t("form.newTitle")}
                 subtitle={isAi ? t("form.aiSubtitle") : t("form.newSubtitle")}
                 defaultValues={draft ? draft.data.values : parsed && parsedToFormValues(parsed)}
-                source={draft ? { source: draft.source, sourceUrl: draft.data.sourceUrl } : parsed}
+                source={draft ? { source: draft.source, sourceUrl: draft.data.sourceUrl, sourceImage: draft.data.sourceImage } : parsed}
                 draft={{ id: draft?.id, origin: isAi ? "ai" : "manual", isImported: !!draft && isImported }}
                 submitLabel={t("submitAdd")}
             />

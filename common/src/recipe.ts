@@ -104,4 +104,6 @@ export type CreateRecipeDto = Omit<Recipe, RecipeOmitFields> & {
 // поэтому здесь уже id (categoryId — «Разное», если ничего не подошло)
 export type ParsedRecipe = Omit<CreateRecipeDto, "categoryId"> & {
     categoryId: string;
+    // Фото, с которого распознали рецепт: с ним сверяют черновик. В сам рецепт не попадает
+    sourceImage?: string | null;
 };
