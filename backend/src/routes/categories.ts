@@ -2,6 +2,7 @@ import { NextFunction, Request, Response, Router } from "express";
 
 import prisma from "../lib/prisma";
 import { ensureCategories, getFallbackCategory } from "../services/userDefaults";
+import { categorySchema } from "../validation/section";
 
 const router = Router();
 
@@ -36,12 +37,13 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 router.post("/", async (req: Request, res: Response,  next: NextFunction) => {
     try {
         const userId = req.userId as string;
-        const { name, iconName } = req.body;
-
-        if (!name) {
-            res.status(400).json({ error: "Название категории обязательно" });
+        const parsed = categorySchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json({ error: "Некорректное название категории" });
             return;
         }
+
+        const { name, iconName } = parsed.data;
 
         const category = await prisma.category.upsert({
             where: {
@@ -70,14 +72,13 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
     try {
         const id = req.params.id as string;
         const userId = req.userId as string;
-        const { name, iconName } = req.body;
-
-        if (!name) {
-            res.status(400).json({
-                error: "Название категории обязательно",
-            });
+        const parsed = categorySchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json({ error: "Некорректное название категории" });
             return;
         }
+
+        const { name, iconName } = parsed.data;
 
         const category = await prisma.category.updateMany({
             where: { id, userId },

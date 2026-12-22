@@ -2,6 +2,7 @@ import { NextFunction, Request, Response, Router } from "express";
 
 import prisma from "../lib/prisma";
 import { ensureTags } from "../services/userDefaults";
+import { tagSchema } from "../validation/section";
 
 const router = Router();
 
@@ -35,12 +36,13 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 // POST /api/tags
 router.post("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { name } = req.body;
-        if (!name) {
-            res.status(400).json({ error: "Название тега обязательно" });
+        const parsed = tagSchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json({ error: "Некорректное название тега" });
             return;
         }
 
+        const { name } = parsed.data;
         const tag = await prisma.tag.upsert({
             where: { userId_name: { userId: req.userId, name } },
             update: {},
@@ -59,7 +61,13 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
     try {
         const id = req.params.id as string;
         const userId = req.userId as string;
-        const { name } = req.body;
+        const parsed = tagSchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json({ error: "Некорректное название тега" });
+            return;
+        }
+
+        const { name } = parsed.data;
 
         const tag = await prisma.tag.updateMany({
             where: { id, userId },

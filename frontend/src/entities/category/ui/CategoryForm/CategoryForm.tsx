@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Category } from '@recipe/common';
+import { type Category, TEXT_LIMITS } from '@recipe/common';
 
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
@@ -100,6 +100,7 @@ const CategoryForm = (props: CategoryFormProps) => {
                         aria-label={t('categories.form.name')}
                         placeholder={t('categories.form.name')}
                         value={name}
+                        maxLength={TEXT_LIMITS.sectionName}
                         disabled={isPending}
                         onChange={event => setName(event.target.value)}
                     />
@@ -133,6 +134,7 @@ const CategoryForm = (props: CategoryFormProps) => {
                 <Input
                     label={t('categories.form.name')}
                     value={name}
+                    maxLength={TEXT_LIMITS.sectionName}
                     onChange={(event) => setName(event.target.value)}
                     error={error}
                 />

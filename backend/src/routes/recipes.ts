@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { NextFunction, Request, Response, Router } from "express";
 
-import { IngredientGroup, RecipeStep, searchRecipes } from "@recipe/common";
+import { IngredientGroup, RecipeStep, searchRecipes, TEXT_LIMITS } from "@recipe/common";
 
 import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
@@ -35,7 +35,8 @@ const RECIPE_FILES_SELECT = { steps: true, media: { select: { url: true } } } as
 // GET /api/recipes?categoryId=xxx&tagIds=xxx,yyy&search=карб
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { categoryId, tagIds, search } = req.query;
+        const { categoryId, tagIds } = req.query;
+        const search = typeof req.query.search === "string" ? req.query.search : undefined;
 
         // Проверяем categoryId
         if (categoryId) {
@@ -69,7 +70,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         }
 
         // Проверяем поисковый запрос
-        if (search && (search as string).length > 100) {
+        if (search && search.length > TEXT_LIMITS.search) {
             res.status(400).json({
                 error: "Слишком длинный поисковый запрос",
             });
@@ -111,7 +112,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 
         // Поиск по названию и ингредиентам делаем здесь, а не в базе: SQLite не умеет сравнивать
         // кириллицу без регистра, а ингредиенты лежат в JSON. Для личной коллекции этого хватает
-        res.json(searchRecipes(recipes.map(parseRecipe), search as string | undefined));
+        res.json(searchRecipes(recipes.map(parseRecipe), search));
     }
     catch (error) {
         next(error);

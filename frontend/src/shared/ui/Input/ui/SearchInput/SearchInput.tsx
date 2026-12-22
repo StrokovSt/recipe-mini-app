@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { type LabelHTMLAttributes, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { TEXT_LIMITS } from "@recipe/common";
+
 import SearchIcon from "@/shared/assets/icons/icon-search.svg?react";
 import { useDebouncedCallback } from "@/shared/lib/hooks";
 import { IconButton } from "@/shared/ui/Buttons";
@@ -49,6 +51,7 @@ export const SearchInput = (props: SearchInputProps) => {
                 type="search"
                 className={styles.input}
                 value={query}
+                maxLength={TEXT_LIMITS.search}
                 onChange={(event) => handleChange(event.target.value)}
                 placeholder=" "
                 autoComplete="off"

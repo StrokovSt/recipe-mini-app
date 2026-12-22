@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Tag } from '@recipe/common';
+import { type Tag, TEXT_LIMITS } from '@recipe/common';
 
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
@@ -76,6 +76,7 @@ const TagForm = (props: TagFormProps) => {
                         aria-label={t('tags.form.name')}
                         placeholder={t('tags.form.name')}
                         value={name}
+                        maxLength={TEXT_LIMITS.sectionName}
                         disabled={isPending}
                         onChange={event => setName(event.target.value)}
                     />
@@ -93,6 +94,7 @@ const TagForm = (props: TagFormProps) => {
             <Input
                 label={t('tags.form.name')}
                 value={name}
+                maxLength={TEXT_LIMITS.sectionName}
                 onChange={(event) => setName(event.target.value)}
                 error={error}
             />
