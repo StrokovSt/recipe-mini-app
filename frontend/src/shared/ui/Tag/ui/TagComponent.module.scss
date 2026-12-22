@@ -8,7 +8,7 @@
     display: inline-block;
     min-width: var(--size-tag-min-width);
     max-width: 100%;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) 10px;
     overflow: hidden;
 
     border: 1px solid var(--tag-border);
@@ -16,7 +16,7 @@
     background: var(--tag-bg);
 
     color: var(--tag-color);
-    font: var(--font-ui-xs);
+    font: var(--font-ui-sm);
     text-align: center;
     white-space: nowrap;
     transition: var(--transition-base);

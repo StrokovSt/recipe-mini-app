@@ -29,7 +29,7 @@
     align-items: center;
     gap: var(--space-1);
     max-width: 100%;
-    padding: var(--space-1) var(--space-2);
+    padding: 5px 10px;
 
     border: 1px solid var(--color-active);
     border-radius: var(--radius-lg);
@@ -37,7 +37,7 @@
     background: var(--color-active);
 
     color: var(--color-active-text);
-    font: var(--font-ui-xs);
+    font: var(--font-ui-sm);
     white-space: nowrap;
 
     cursor: pointer;

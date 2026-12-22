@@ -8,12 +8,12 @@
 .add {
     flex-direction: row;
     min-height: auto;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) 10px;
     border-radius: var(--radius-lg);
-    font: var(--font-ui-xs);
+    font: var(--font-ui-sm);
 
     svg {
-        width: var(--font-line-xs);
-        height: var(--font-line-xs);
+        width: var(--font-line-sm);
+        height: var(--font-line-sm);
     }
 }
