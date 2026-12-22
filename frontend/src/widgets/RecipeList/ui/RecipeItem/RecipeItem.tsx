@@ -85,6 +85,9 @@ const RecipeItem = (props: RecipeItemProps) => {
                             } : undefined}
                             alt=""
                             loading={isEager ? 'eager' : 'lazy'}
+                            // Большое фото Chrome раскодирует отдельно от отрисовки: при наведении на соседнюю карточку
+                            // страница перерисовывалась, и фото на мгновение пропадало
+                            decoding={layout === 'wide' || layout === 'tall' ? 'sync' : undefined}
                             fetchPriority={isPriority ? 'high' : undefined}
                             className={styles.image}
                         />
