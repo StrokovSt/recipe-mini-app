@@ -17,6 +17,13 @@
         overflow-wrap: anywhere;
     }
 
+    .back {
+        --icon-button-bg: var(--color-side-nav-bg);
+
+        flex: none;
+        border-color: var(--color-border-strong);
+    }
+
     .title {
         @include title-brush.page;
 

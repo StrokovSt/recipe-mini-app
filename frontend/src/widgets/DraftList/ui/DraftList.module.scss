@@ -4,6 +4,11 @@
     --header-actions-width: auto;
 
     p::first-letter { text-transform: uppercase; }
+
+    .back {
+        width: var(--size-menu-button);
+        height: var(--size-menu-button);
+    }
 }
 
 .heading {
@@ -28,18 +33,14 @@
         background: color-mix(in srgb, currentcolor 30%, transparent);
     }
 
-    a, button {
+    a {
         display: flex;
         align-items: center;
         order: 1;
         min-height: var(--size-tap-area);
-        padding: 0;
-        border: none;
-        background: transparent;
         color: var(--color-active);
         font: 650 13px/18px var(--font-family-ui);
         text-decoration: none;
-        cursor: pointer;
     }
 }
 

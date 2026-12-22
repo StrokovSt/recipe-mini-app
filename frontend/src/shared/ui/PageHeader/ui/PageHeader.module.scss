@@ -58,6 +58,17 @@ header.bar {
     }
 
     @media (media.$tablet <= width < media.$desktop) {
+        // «Назад» стоит последней в разметке, а на планшете нужна слева от названия, как на компьютере
+        .header:has(> button:last-child) {
+            flex-direction: row;
+            align-items: center;
+
+            > button:last-child:not(:only-child) {
+                order: -1;
+                margin: 0 var(--space-1) 0 0;
+            }
+        }
+
         .header {
             h1 {
                 font: 600 19px / 25px var(--font-family-header);

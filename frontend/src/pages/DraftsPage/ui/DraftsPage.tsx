@@ -40,7 +40,7 @@ const DraftsPage = () => {
             className={styles.page}
             header={
                 mode === "phone" && drafts.length > 0 ? (
-                    <DraftPageHeader title={t("drafts.title")} hint={t("drafts.hint")} />
+                    <DraftPageHeader title={t("drafts.title")} hint={t("drafts.hint")} onBack={goBack} />
                 ) : (
                     <PageHeader className={styles.header}>
                         <div>

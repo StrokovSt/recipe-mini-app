@@ -83,7 +83,7 @@ const RecipePage = () => {
                 </PageHeader>
             }
         >
-            {isDesktop && <PageTitle title={recipe.title} />}
+            {isDesktop && <PageTitle title={recipe.title} onBack={goBack} />}
             <RecipeBody recipe={recipe} isDesktop={isDesktop} />
         </BookPage>
     );

@@ -6,8 +6,8 @@ import type { DraftSummary } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
 import { DraftItem, useDeleteDraft } from "@/entities/draft";
-import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
+import { IconButton } from "@/shared/ui/Buttons";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SectionHeading } from "@/shared/ui/SectionHeading";
@@ -24,18 +24,36 @@ interface DraftListProps {
     children?: ReactNode;
 }
 
-export function DraftPageHeader({ title, hint }: { title: string; hint: string }) {
+interface DraftPageHeaderProps {
+    title: string;
+    hint: string;
+    // Вложенная страница: вместо бургера стрелка «Назад»
+    onBack?: () => void;
+}
+
+export function DraftPageHeader({ title, hint, onBack }: DraftPageHeaderProps) {
+    const { t } = useTranslation();
+    const back = onBack && (
+        <IconButton
+            icon="back"
+            round
+            className={styles.back}
+            type="button"
+            aria-label={t("back")}
+            onClick={onBack}
+        />
+    );
+
     return (
         <PageHeader className={styles.header}>
-            <SectionHeading title={title} hint={hint} action={<AppMenuButton />} />
+            <SectionHeading title={title} hint={hint} action={back ?? <AppMenuButton />} />
         </PageHeader>
     );
 }
 
 function DraftListHeading({ total }: { total?: number | null }) {
-    const { t } = useTranslation(["recipeForm", "common", "sections"]);
+    const { t } = useTranslation(["recipeForm", "sections"]);
     const mode = useLayoutMode();
-    const goBack = useGoBack(AppRoute.AddRecipe);
 
     if (total === undefined && (mode === "desktop" || mode === "wide")) return null;
 
@@ -43,9 +61,7 @@ function DraftListHeading({ total }: { total?: number | null }) {
         <div className={styles.heading}>
             <h2>{total === undefined ? t("drafts.byDate") : t("drafts.title")}</h2>
             {total != null && <span>{total}</span>}
-            {total === undefined ? (
-                mode === "phone" && <button type="button" onClick={goBack}>← {t("common:back")}</button>
-            ) : total != null && total > 0 && (
+            {!!total && (
                 <Link to={AppRoute.Drafts} aria-label={t("drafts.all", { count: total })}>
                     {t("sections:all")} →
                 </Link>
