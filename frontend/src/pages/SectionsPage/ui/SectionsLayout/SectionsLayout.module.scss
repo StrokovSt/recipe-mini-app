@@ -74,6 +74,11 @@
     }
 }
 
+// Компьютер: поле под одно название, тянуть его во всю страницу незачем
+@include media.desktop {
+    .creation > form { max-width: 480px; }
+}
+
 button.add {
     flex-direction: row;
     gap: 7px;
