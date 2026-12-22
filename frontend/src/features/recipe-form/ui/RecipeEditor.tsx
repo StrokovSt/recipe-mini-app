@@ -57,7 +57,9 @@ export function RecipeEditor(props: Props) {
     const isDesktop = mode === "desktop" || isWide;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { setValue, getValues, control } = useFormContext<RecipeFormValues>();
-    const [media, setMedia] = useState<"cover" | "video" | null>(null);
+    // Окно обложки или видео. id растёт с каждым открытием: окно начинает с чистых полей
+    const [media, setMedia] = useState<{ kind: "cover" | "video"; id: number } | null>(null);
+    const openMedia = (kind: "cover" | "video") => setMedia(prev => ({ kind, id: (prev?.id ?? 0) + 1 }));
     const { data: categories } = useCategories();
     const formatDuration = useFormatDuration();
     const [title, cover, explicitVideo, hidden, categoryId, servings, cookTime, prepTime] = useWatch({
@@ -161,8 +163,8 @@ export function RecipeEditor(props: Props) {
                             </div>
                         )}
                         <div className={styles.mediaActions}>
-                            <button type="button" onClick={() => setMedia("cover")}><Image />{t("sections.cover")}</button>
-                            <button type="button" onClick={() => setMedia("video")}>
+                            <button type="button" onClick={() => openMedia("cover")}><Image />{t("sections.cover")}</button>
+                            <button type="button" onClick={() => openMedia("video")}>
                                 {video ? <Edit /> : <Play />}{t(video ? "editor.video" : "editor.addVideo")}
                             </button>
                         </div>
@@ -207,13 +209,12 @@ export function RecipeEditor(props: Props) {
                     onBack={onBack} onEdit={edit} />
             )}
             {media && (
-                <MediaEditor kind={media} current={media === "cover" ? cover : video} onClose={() => setMedia(null)}
+                <MediaEditor key={media.id} kind={media.kind} current={media.kind === "cover" ? cover : video}
                     onApply={url => {
-                        setValue(media, url, { shouldDirty: true });
-                        if (media === "video" && getYoutubeId(sourceUrl)) {
+                        setValue(media.kind, url, { shouldDirty: true });
+                        if (media.kind === "video" && getYoutubeId(sourceUrl)) {
                             setValue("hideSourceVideo", !url, { shouldDirty: true });
                         }
-                        setMedia(null);
                     }} />
             )}
         </>

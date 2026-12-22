@@ -21,16 +21,21 @@ import styles from "./Media.module.scss";
 interface Props {
     kind: "cover" | "video";
     current: string | null;
-    onClose: () => void;
     onApply: (value: string | null) => void;
 }
 
 const LIMIT_MB = 7;
 
-export function MediaEditor({ kind, current, onClose, onApply }: Props) {
+// Окно закрывает себя само и остаётся на странице: иначе оно пропадало бы рывком.
+// Чтобы открыть заново с чистыми полями, меняют key
+export function MediaEditor({ kind, current: currentValue, onApply }: Props) {
     const { t } = useTranslation(["recipeForm", "common"]);
     const phone = useLayoutMode() === "phone";
     const { mutateAsync, isPending } = useUploadMedia();
+    const [isOpen, setIsOpen] = useState(true);
+    const close = () => setIsOpen(false);
+    // Что было при открытии: пока окно гаснет после «Сохранить», заголовок и кнопки не меняются
+    const [current] = useState(currentValue);
     const [url, setUrl] = useState("");
     const [file, setFile] = useState<File>();
     const [preview, setPreview] = useState("");
@@ -50,14 +55,16 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
         return () => URL.revokeObjectURL(local);
     }, [file, tooLarge]);
 
+    const canApply = isCover ? image !== current : remove || (byFile ? !!file && !tooLarge : valid);
+
     const apply = () => {
-        if (isPending) return;
+        if (isPending || !canApply) return;
+        close();
         if (isCover) return onApply(image);
         if (remove) return onApply(null);
-        if (!byFile && valid) return onApply(link);
-        if (!file || tooLarge || !byFile) return;
-        // Видео грузится долго: окно закрываем сразу, дальше котик
-        onClose();
+        if (!byFile) return onApply(link);
+        if (!file) return;
+        // Видео грузится долго: окно уже закрыто, дальше котик
         void runWithLoader(async () => {
             const upload = await mutateAsync(file);
             if (upload.type !== "video") throw new Error("Expected video");
@@ -67,7 +74,6 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
 
     const title = isCover ? t("sections.cover") : remove ? t("editor.removeVideo") :
         current ? t("editor.changeVideo") : t("editor.addVideo");
-    const canApply = isCover ? image !== current : remove || (byFile ? !!file && !tooLarge : valid);
     const footer = (
         <div className={styles.actions}>
             {current && !isCover && !remove && (
@@ -75,7 +81,7 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
                     {t("common:delete")}
                 </button>
             )}
-            <button type="button" className={styles.link} disabled={isPending} onClick={onClose}>{t("common:cancel")}</button>
+            <button type="button" className={styles.link} disabled={isPending} onClick={close}>{t("common:cancel")}</button>
             <RegularButton type="button" disabled={isPending || !canApply} onClick={apply}
                 label={isPending ? t("common:loading") : remove ? t("common:delete") : isCover ? t("common:save") : t("editor.attach")} />
         </div>
@@ -125,7 +131,7 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
     );
     const Dialog = phone ? BottomSheet : Modal;
     return (
-        <Dialog isOpen className={styles.dialog} onClose={() => { if (!isPending) onClose(); }} title={title} footer={footer}>
+        <Dialog isOpen={isOpen} className={styles.dialog} onClose={() => { if (!isPending) close(); }} title={title} footer={footer}>
             {content}
         </Dialog>
     );

@@ -64,6 +64,7 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(btn(page, "Прикрепить")).toBeDisabled();
             await dialog.locator('input[type="url"]').fill(youtube);
             await btn(page, "Прикрепить").click();
+            await expect(dialog).toHaveCount(0);
             await btn(page, "Смотреть видео").click();
             await expect(dialog.locator("iframe")).toHaveAttribute("src", /embed\/M7lc1UVf-VE/);
             await dialog.getByRole("button", { name: "Закрыть" }).click();

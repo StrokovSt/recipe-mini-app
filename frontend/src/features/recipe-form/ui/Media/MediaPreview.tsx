@@ -41,7 +41,7 @@ export function MediaPreview({ cover, video, compact, shortcut, large }: Props) 
                     </>
                 )}
             </button>
-            {youtubeId ? open && <YoutubePlayer id={youtubeId} shorts={video?.includes("/shorts/")} onClose={close} /> : (
+            {youtubeId ? <YoutubePlayer isOpen={open} id={youtubeId} shorts={video?.includes("/shorts/")} onClose={close} /> : (
                 <MediaLightbox isOpen={open} media={[{ type: video ? "video" : "image", url: video || cover! }]}
                     index={0} onClose={() => setOpen(false)} onChange={() => undefined} />
             )}

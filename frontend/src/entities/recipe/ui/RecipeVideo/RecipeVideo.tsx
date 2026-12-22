@@ -77,7 +77,7 @@ export function RecipeVideo(props: RecipeVideoProps) {
             {poster && <img src={poster} alt="" className={styles.poster} />}
 
             {youtubeId ? (
-                isOpen && <YoutubePlayer key={youtubeId} id={youtubeId} shorts={props.shorts} onClose={close} />
+                <YoutubePlayer isOpen={isOpen} id={youtubeId} shorts={props.shorts} onClose={close} />
             ) : (
                 <m.div
                     className={clsx(styles.screen, isOpen && styles.open)}

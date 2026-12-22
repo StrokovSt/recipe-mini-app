@@ -1,4 +1,4 @@
-import { Dialog, DialogPanel } from "@headlessui/react";
+import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +10,28 @@ import styles from "./YoutubePlayer.module.scss";
 
 const LOAD_TIMEOUT = 12_000;
 
-export function YoutubePlayer({ id, shorts, onClose }: { id: string; shorts?: boolean; onClose: () => void }) {
+interface PlayerProps {
+    id: string;
+    shorts?: boolean;
+    onClose: () => void;
+}
+
+// Окно всегда на странице: так оно плавно появляется и гаснет, как фото на весь экран.
+// Сам плеер есть только в открытом окне и каждый раз начинает загрузку заново
+export function YoutubePlayer({ isOpen, ...player }: PlayerProps & { isOpen: boolean }) {
+    const { t } = useTranslation("recipe");
+
+    return (
+        <Dialog open={isOpen} onClose={player.onClose} aria-label={t("playVideo")} className={styles.root}>
+            <DialogBackdrop transition className={styles.backdrop} />
+            <DialogPanel transition className={styles.panel}>
+                <Player key={player.id} {...player} />
+            </DialogPanel>
+        </Dialog>
+    );
+}
+
+function Player({ id, shorts, onClose }: PlayerProps) {
     const { t } = useTranslation(["recipe", "common"]);
     const [attempt, setAttempt] = useState(0);
     const [state, setState] = useState<"loading" | "loaded" | "timeout">("loading");
@@ -29,8 +50,7 @@ export function YoutubePlayer({ id, shorts, onClose }: { id: string; shorts?: bo
     // load относится к документу iframe, а не к самому видео. Даже после него оставляем
     // доступ к оригиналу и повторной загрузке на случай блокировки или запрета встраивания.
     return (
-        <Dialog open onClose={onClose} aria-label={t("playVideo")} className={styles.dialog}>
-            <DialogPanel className={styles.panel}>
+<>
                 <div className={styles.tools}>
                     <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener noreferrer"
                         aria-label={`${t("source")}: YouTube`}>
@@ -60,7 +80,6 @@ export function YoutubePlayer({ id, shorts, onClose }: { id: string; shorts?: bo
                         />
                     </div>
                 )}
-            </DialogPanel>
-        </Dialog>
+        </>
     );
 }

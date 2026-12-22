@@ -25,7 +25,8 @@ interface StepPhotosProps {
 // Пока фото нет, вместо плитки небольшая кнопка «Фото», чтобы шаг не вырастал
 const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
     const { t } = useTranslation(["recipeForm", "common"]);
-    const [open, setOpen] = useState<number | null>(null);
+    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    const [lightboxIndex, setLightboxIndex] = useState(0);
     const [overLimit, setOverLimit] = useState(false);
     const [uploading, setUploading] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
@@ -77,7 +78,10 @@ const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
             <ul className={styles.list}>
                 {images.map((url, index) => (
                     <li key={`${index}:${url}`} className={styles.photo}>
-                        <button type="button" className={styles.zoom} aria-label={t("steps.photo") + " " + (index + 1)} onClick={() => setOpen(index)}>
+                        <button type="button" className={styles.zoom} aria-label={t("steps.photo") + " " + (index + 1)} onClick={() => {
+                            setLightboxIndex(index);
+                            setIsLightboxOpen(true);
+                        }}>
                             <img src={url} alt="" />
                         </button>
                         <button
@@ -109,8 +113,8 @@ const StepPhotos = ({ images, onAdd, onRemove, onUpload }: StepPhotosProps) => {
                     </label>
                 </li>}
             </ul>
-            {open !== null && <MediaLightbox isOpen media={images.map(url => ({ type: "image", url }))}
-                index={open} onClose={() => setOpen(null)} onChange={setOpen} />}
+            <MediaLightbox isOpen={isLightboxOpen} media={images.map(url => ({ type: "image", url }))}
+                index={lightboxIndex} onClose={() => setIsLightboxOpen(false)} onChange={setLightboxIndex} />
             {overLimit && <p role="alert" className={styles.error}>{t("editor.photoLimit")}</p>}
 
             {hasError && <p className={styles.error}>{t("common:imageInput.uploadFailed")}</p>}
