@@ -1,6 +1,6 @@
 import type { Part } from "@google/genai";
 
-import { ErrorCode, type Ingredient, type IngredientGroup, UNIT_CODES, type UnitCode } from "@recipe/common";
+import { ErrorCode, type Ingredient, type IngredientGroup, RECIPE_LIMITS, UNIT_CODES, type UnitCode } from "@recipe/common";
 
 import cloudinary, { LIMIT_IMAGE_SIZE, UPLOAD_FOLDER } from "../api/cloudinary";
 import { generateJson, isBadRequest, STRONG_MODEL, toVideoPart } from "../api/gemeni";
@@ -19,6 +19,7 @@ import {
     recipeVideoPrompt,
 } from "../prompts/recipe";
 import { MediaItem, ParsedRecipeAI } from "../types/pinterest";
+import { clipText, splitText } from "../utils/fitText";
 import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
 import { cleanUpFiles } from "./media";
@@ -122,7 +123,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
 
     const [recipe, cover] = await Promise.all([complete(found), storeImage(video.cover)]);
 
-    return { ...recipe, title: recipe.title || video.title, media: toMediaList(cover, null) };
+    return { ...recipe, title: recipe.title || clipText(video.title, RECIPE_LIMITS.title), media: toMediaList(cover, null) };
 }
 
 // Пин: название, описание и субтитры видео → ИИ. Если рецепт из текста неполный или количества в нём «на глаз» —
@@ -149,7 +150,7 @@ async function parsePin(html: string, userId: string, language: string) {
     // Досчёт количеств и КБЖУ не падает, поэтому заливаем параллельно с ним
     const [recipe, cover] = await Promise.all([found ? complete(found) : emptyRecipe(lists), storeImage(pin.cover)]);
 
-    return { ...recipe, title: recipe.title || pin.title, media: toMediaList(cover, video) };
+    return { ...recipe, title: recipe.title || clipText(pin.title, RECIPE_LIMITS.title), media: toMediaList(cover, video) };
 }
 
 const allItems = (recipe: ParsedRecipeAI) => recipe.ingredients.flatMap((group) => group.items);
@@ -363,27 +364,26 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 
 const toText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-const toNumber = (value: unknown) => {
+// Число больше предела — ошибка ИИ («5000000 порций»): с ним форма рецепт не сохранит, поэтому считаем его неизвестным
+const toNumber = (value: unknown, max: number) => {
     const number = typeof value === "string" ? Number(value.replace(",", ".")) : value;
-    return typeof number === "number" && Number.isFinite(number) && number > 0 ? number : null;
+    return typeof number === "number" && number > 0 && number <= max ? number : null;
 };
 
-const toInteger = (value: unknown) => {
-    const number = toNumber(value);
+const toInteger = (value: unknown, max: number) => {
+    const number = toNumber(value, max);
     return number === null ? null : Math.round(number);
 };
 
-// КБЖУ: целое неотрицательное, всё остальное — «неизвестно»
-const toNutrition = (value: unknown) => {
-    const number = toInteger(value);
-    return number === null || number < 0 ? null : number;
-};
+const toMinutes = (value: unknown) => toInteger(value, RECIPE_LIMITS.minutes);
+const toNutrition = (value: unknown) => toInteger(value, RECIPE_LIMITS.nutrition);
 
 const isUnitCode = (value: unknown): value is UnitCode =>
     typeof value === "string" && (UNIT_CODES as string[]).includes(value);
 
 // Приводит ответ AI к формату рецепта: категория и теги — id из списков пользователя,
-// неизвестная категория → «Разное», неизвестные теги и единицы отбрасываются
+// неизвестная категория → «Разное», неизвестные теги и единицы отбрасываются.
+// Длинное укладываем в ограничения формы, иначе черновик нельзя было бы сохранить без ручной правки
 function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
     const categoryName = toText(raw.category);
     const category = lists.categories.find((item) => sameName(item.name, categoryName));
@@ -398,10 +398,10 @@ function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
             items: (Array.isArray(group?.items) ? group.items : [])
                 .map((item: unknown) => {
                     const { name, amount, unit, approx } = (item ?? {}) as Record<string, unknown>;
-                    const value = toNumber(amount);
+                    const value = toNumber(amount, RECIPE_LIMITS.amount);
 
                     return {
-                        name: toText(name),
+                        name: clipText(toText(name), RECIPE_LIMITS.ingredientName),
                         amount: value,
                         unit: isUnitCode(unit) ? unit : null,
                         // Пометка «~» только там, где количество есть и его оценил ИИ
@@ -414,7 +414,7 @@ function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
 
     const steps = (Array.isArray(raw.steps) ? raw.steps : [])
         .map((step) => toText(typeof step === "object" && step ? (step as { text?: unknown }).text : step))
-        .filter(Boolean)
+        .flatMap((text) => splitText(text, RECIPE_LIMITS.step))
         .map((text) => ({ text, images: [] }));
 
     // На картинке или странице нет рецепта: ИИ вернул пустоту, черновик открывать нечем
@@ -423,19 +423,20 @@ function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
     }
 
     return {
-        title: toText(raw.title),
-        description: toText(raw.description) || null,
+        title: clipText(toText(raw.title), RECIPE_LIMITS.title),
+        description: clipText(toText(raw.description), RECIPE_LIMITS.description) || null,
         categoryId: category?.id ?? lists.fallbackCategoryId,
         ingredients,
         steps,
-        prepTime: toInteger(raw.prepTime),
-        cookTime: toInteger(raw.cookTime),
-        servings: toInteger(raw.servings),
+        prepTime: toMinutes(raw.prepTime),
+        cookTime: toMinutes(raw.cookTime),
+        // «0,3 порции» округлились бы до нуля
+        servings: toInteger(raw.servings, RECIPE_LIMITS.servings) || null,
         calories: toNutrition(raw.calories),
         protein: toNutrition(raw.protein),
         fat: toNutrition(raw.fat),
         carbs: toNutrition(raw.carbs),
-        tags: tags.map((tag) => tag.id),
+        tags: tags.slice(0, RECIPE_LIMITS.tags).map((tag) => tag.id),
     };
 }
 
@@ -464,7 +465,7 @@ async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
                 items: group.items.map((item) => {
                     number += 1;
                     const estimate = missing.includes(number) ? estimates.get(number) : undefined;
-                    const amount = toNumber(estimate?.amount);
+                    const amount = toNumber(estimate?.amount, RECIPE_LIMITS.amount);
                     if (amount === null) return item;
 
                     return { ...item, amount, unit: isUnitCode(estimate?.unit) && estimate.unit !== "to_taste" ? estimate.unit : item.unit, approx: true };
