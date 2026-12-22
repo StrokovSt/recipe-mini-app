@@ -18,7 +18,7 @@ interface LeaveSheetProps {
     actions: LeaveAction[];
 }
 
-// Шторка при уходе с изменённой формы. Кнопки по ширине текста в футере, главная (первая в списке) справа
+// Шторка при уходе с изменённой формы. На телефоне кнопки в столбик, главная (первая в списке) сверху. Шире — в строку, главная справа
 const LeaveSheet = (props: LeaveSheetProps) => {
     const { isOpen, onClose, title, text, actions } = props;
 
@@ -28,19 +28,23 @@ const LeaveSheet = (props: LeaveSheetProps) => {
             onClose={onClose}
             title={title}
             closeOnBack={false}
-            footer={[...actions].reverse().map(({ label, onClick, variant }) =>
-                variant === "primary"
-                    ? <RegularButton key={label} type="button" label={label} onClick={onClick} />
-                    : (
-                        <OutlineButton
-                            key={label}
-                            type="button"
-                            label={label}
-                            className={variant === "danger" ? styles.danger : undefined}
-                            onClick={onClick}
-                        />
-                    )
-            )}
+            footer={
+                <div className={styles.actions}>
+                    {actions.map(({ label, onClick, variant }) =>
+                        variant === "primary"
+                            ? <RegularButton key={label} type="button" label={label} onClick={onClick} />
+                            : (
+                                <OutlineButton
+                                    key={label}
+                                    type="button"
+                                    label={label}
+                                    className={variant === "danger" ? styles.danger : undefined}
+                                    onClick={onClick}
+                                />
+                            )
+                    )}
+                </div>
+            }
         >
             <p className={styles.text}>{text}</p>
         </BottomSheet>

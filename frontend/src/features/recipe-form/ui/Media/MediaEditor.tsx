@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -69,13 +70,12 @@ export function MediaEditor({ kind, current, onClose, onApply }: Props) {
     const canApply = isCover ? image !== current : remove || (byFile ? !!file && !tooLarge : valid);
     const footer = (
         <div className={styles.actions}>
-            {current && !isCover && !remove ? (
-                <button type="button" className={styles.link} disabled={isPending} onClick={() => setRemove(true)}>
+            {current && !isCover && !remove && (
+                <button type="button" className={clsx(styles.link, styles.delete)} disabled={isPending} onClick={() => setRemove(true)}>
                     {t("common:delete")}
                 </button>
-            ) : (
-                <button type="button" className={styles.link} disabled={isPending} onClick={onClose}>{t("common:cancel")}</button>
             )}
+            <button type="button" className={styles.link} disabled={isPending} onClick={onClose}>{t("common:cancel")}</button>
             <RegularButton type="button" disabled={isPending || !canApply} onClick={apply}
                 label={isPending ? t("common:loading") : remove ? t("common:delete") : isCover ? t("common:save") : t("editor.attach")} />
         </div>

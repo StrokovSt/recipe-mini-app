@@ -30,6 +30,12 @@
     @include states.hover { background-color: var(--color-hover-bg); }
 }
 
+// Удаление у левого края, подальше от «Отмена» и «Прикрепить»
+.delete {
+    margin-right: auto;
+    color: var(--color-error);
+}
+
 .shortcut {
     padding: 4px 11px;
     border: 1px solid color-mix(in srgb, currentcolor 40%, transparent);
