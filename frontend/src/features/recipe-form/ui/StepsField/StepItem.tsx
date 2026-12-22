@@ -81,6 +81,7 @@ const StepItem = ({ index, count, reorder, onUpload, onRemove }: StepItemProps) 
             >
                 {number}
             </button>
+            <span className={styles.caption} aria-hidden>{t("steps.item", { number })}</span>
             <Dropdown
                 trigger={
                     <button
@@ -93,21 +94,23 @@ const StepItem = ({ index, count, reorder, onUpload, onRemove }: StepItemProps) 
                 }
                 items={actions}
             />
-            <TextareaController
-                variant="line"
-                name={`steps.${index}.text`}
-                control={control}
-                label={t("steps.item", { number })}
-                placeholder={t("steps.placeholder")}
-                hideLabel
-                className={styles.text}
-            />
-            <StepPhotos
-                images={images}
-                onUpload={onUpload}
-                onAdd={(urls) => setImages([...getValues(`steps.${index}.images`), ...urls])}
-                onRemove={(photoIndex) => setImages(images.filter((_, i) => i !== photoIndex))}
-            />
+            <div className={styles.field}>
+                <TextareaController
+                    variant="line"
+                    name={`steps.${index}.text`}
+                    control={control}
+                    label={t("steps.item", { number })}
+                    placeholder={t("steps.placeholder")}
+                    hideLabel
+                    className={styles.text}
+                />
+                <StepPhotos
+                    images={images}
+                    onUpload={onUpload}
+                    onAdd={(urls) => setImages([...getValues(`steps.${index}.images`), ...urls])}
+                    onRemove={(photoIndex) => setImages(images.filter((_, i) => i !== photoIndex))}
+                />
+            </div>
         </Reorder.Item>
     );
 };
