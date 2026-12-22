@@ -130,13 +130,11 @@ const SectionsPage = () => {
         >
             {desktop && <BookHeading tab={tab} onChange={setTab} onlyUsed={onlyUsed} onUsage={setOnlyUsed} />}
             {mode === "phone" && <PhoneTabs tab={tab} onChange={setTab} />}
-            {desktop ? content : (
-                <AnimatePresence mode="wait" initial={false}>
-                    <m.div className={styles.groups} key={tab} initial={TAB_HIDDEN} animate={TAB_VISIBLE} exit={TAB_HIDDEN} transition={TRANSITION_PAGE}>
-                        {content}
-                    </m.div>
-                </AnimatePresence>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+                <m.div className={styles.groups} key={tab} initial={TAB_HIDDEN} animate={TAB_VISIBLE} exit={TAB_HIDDEN} transition={TRANSITION_PAGE}>
+                    {content}
+                </m.div>
+            </AnimatePresence>
         </BookPage>
     );
 };
