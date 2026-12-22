@@ -36,7 +36,7 @@ const nutritionSchema = z.number().int().min(0).max(RECIPE_LIMITS.nutrition).nul
 // Поля без значений по умолчанию: в zod 4 .partial() сохраняет default,
 // и PATCH без steps/media/tags затирал бы их пустыми массивами
 const recipeShape = {
-    title: z.string().min(1).max(RECIPE_LIMITS.title),
+    title: z.string().trim().min(1).max(RECIPE_LIMITS.title),
     description: z.string().max(RECIPE_LIMITS.description).nullable().optional(),
     // Без категории рецепт попадает в «Разное»
     categoryId: z.string().cuid().nullable().optional(),
@@ -45,7 +45,7 @@ const recipeShape = {
     steps: z.array(stepSchema),
     prepTime: minutesSchema,
     cookTime: minutesSchema,
-    servings: z.number().int().positive().nullable().optional(),
+    servings: z.number().int().positive().max(RECIPE_LIMITS.servings).nullable().optional(),
     calories: nutritionSchema,
     protein: nutritionSchema,
     fat: nutritionSchema,

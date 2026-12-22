@@ -53,7 +53,7 @@ export const recipeSchema = z.object({
     // Время подготовки и готовки в минутах
     prepTime: integer(RECIPE_LIMITS.minutes),
     cookTime: integer(RECIPE_LIMITS.minutes),
-    servings: z.number().int().positive().nullable().optional(),
+    servings: z.number().int().positive().max(RECIPE_LIMITS.servings, tooMany(RECIPE_LIMITS.servings)).nullable().optional(),
     // КБЖУ на одну порцию, все необязательные
     calories: integer(RECIPE_LIMITS.nutrition),
     protein: integer(RECIPE_LIMITS.nutrition),

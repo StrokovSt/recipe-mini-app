@@ -8,6 +8,7 @@ export const RECIPE_LIMITS = {
     stepImages: 5,
     tags: 20,
     amount: 100_000,
+    servings: 1000,
     // Неделя: для заготовок и маринадов
     minutes: 7 * 24 * 60,
     // Потолок КБЖУ на порцию: отсекает явные опечатки
