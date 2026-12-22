@@ -8,7 +8,7 @@ import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
-import { createRecipePage, publishRecipeToTelegraph } from "../services/telegraph";
+import { createRecipePage, eraseRecipePages, publishRecipeToTelegraph } from "../services/telegraph";
 import { getRecipeLanguage } from "../services/user";
 import { getFallbackCategory } from "../services/userDefaults";
 import { createRecipeSchema, updateRecipeSchema } from "../validation/recipe";
@@ -351,14 +351,20 @@ router.post("/:id/share", validateId, async (req: Request, res: Response, next: 
     }
 });
 
-// DELETE /api/recipes/:id — вместе с фото, которые больше нигде не нужны
+// DELETE /api/recipes/:id — вместе с фото, которые больше нигде не нужны, и страницей «Поделиться»
 router.delete("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const where = { id: req.params.id as string, userId: req.userId };
-        const recipe = await prisma.recipe.findFirst({ where, select: RECIPE_FILES_SELECT });
+        const [recipe, language] = await Promise.all([
+            prisma.recipe.findFirst({ where, select: { ...RECIPE_FILES_SELECT, telegraphUrl: true } }),
+            getRecipeLanguage(req.userId as string, req.get("accept-language")),
+        ]);
 
         await prisma.recipe.deleteMany({ where });
-        if (recipe) cleanUpFiles(collectFileUrls(recipe));
+        if (recipe) {
+            cleanUpFiles(collectFileUrls(recipe));
+            eraseRecipePages([recipe.telegraphUrl], language);
+        }
 
         res.json({ ok: true });    
     } 

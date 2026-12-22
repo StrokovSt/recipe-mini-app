@@ -7,6 +7,7 @@ import { SESSION_CACHE_SECONDS } from "../lib/auth";
 import { HttpError } from "../lib/httpError";
 import prisma from "../lib/prisma";
 import { cleanUpFiles, findUserFileUrls } from "./media";
+import { eraseRecipePages } from "./telegraph";
 
 // Пользователь Телеграма из initData. У бота есть только id
 export interface TelegramUser {
@@ -98,14 +99,17 @@ export async function unlinkProvider(userId: string, provider: AuthProvider): Pr
     return true;
 }
 
-// Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа, а потом и фото в Cloudinary
-export async function deleteUserData(userId: string) {
+// Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа, а потом и фото в Cloudinary,
+// и страницы рецептов, которыми делились
+export async function deleteUserData(userId: string, acceptLanguage?: string) {
     telegramUserIds.forEach((id, accountId) => {
         if (id === userId) telegramUserIds.delete(accountId);
     });
 
-    // Ссылки на фото собираем до удаления: после него их уже не найти
+    // Ссылки на фото и страницы собираем до удаления: после него их уже не найти
     const fileUrls = await findUserFileUrls(userId);
+    const shared = await prisma.recipe.findMany({ where: { userId, telegraphUrl: { not: null } }, select: { telegraphUrl: true } });
+    const language = await getRecipeLanguage(userId, acceptLanguage);
 
     await prisma.$transaction([
         prisma.recipe.deleteMany({ where: { userId } }),
@@ -118,4 +122,5 @@ export async function deleteUserData(userId: string) {
     rememberDeletedUser(userId);
 
     cleanUpFiles(fileUrls);
+    eraseRecipePages(shared.map(({ telegraphUrl }) => telegraphUrl), language);
 }

@@ -44,6 +44,7 @@ const LABELS = {
         step: (number: number) => `Шаг ${number}`,
         source: "Источник рецепта",
         save: "Сохранить себе в Kokoro",
+        deleted: "Рецепт удалён",
     },
     en: {
         time: (minutes: number) => `⏱ ${minutes} min`,
@@ -60,6 +61,7 @@ const LABELS = {
         step: (number: number) => `Step ${number}`,
         source: "Recipe source",
         save: "Save to Kokoro",
+        deleted: "Recipe deleted",
     },
 } satisfies Record<LabelLanguage, unknown>;
 
@@ -187,16 +189,37 @@ function buildContent(recipe: RecipePageData, language: LabelLanguage, pageUrl?:
 const hasText = (content: TelegraphContent): boolean =>
     content.some((node) => (typeof node === "string" ? node.trim() !== "" : hasText(node.children ?? [])));
 
+const getToken = () => {
+    const accessToken = process.env.TELEGRAPH_TOKEN;
+    if (!accessToken) throw new Error("TELEGRAPH_TOKEN не задан");
+    return accessToken;
+};
+
+const getPath = (pageUrl: string) => new URL(pageUrl).pathname.slice(1);
+
+// Правки одной страницы идут по очереди: рецепт могли удалить, пока его прошлая правка ещё отправляется,
+// и опоздавшая правка вернула бы стёртую страницу
+const pageQueues = new Map<string, Promise<unknown>>();
+
+function inPageQueue<T>(pageUrl: string, action: () => Promise<T>): Promise<T> {
+    const next = (pageQueues.get(pageUrl) ?? Promise.resolve()).then(action, action);
+    pageQueues.set(pageUrl, next);
+
+    const clear = () => {
+        if (pageQueues.get(pageUrl) === next) pageQueues.delete(pageUrl);
+    };
+    next.then(clear, clear);
+    return next;
+}
+
 // Нет pageUrl — новая страница. Есть (правка рецепта) — обновляем ту же страницу,
 // чтобы ссылка, которой уже поделились, показывала свежую версию. language — язык пользователя
 export async function publishRecipeToTelegraph(recipe: RecipePageData, language: string, pageUrl?: string | null): Promise<string> {
-    const accessToken = process.env.TELEGRAPH_TOKEN;
-    if (!accessToken) throw new Error("TELEGRAPH_TOKEN не задан");
-
+    const accessToken = getToken();
     const labelLanguage = toLabelLanguage(language);
     const author = getAuthor();
     const edit = (url: string) =>
-        editPage(accessToken, new URL(url).pathname.slice(1), recipe.title, buildContent(recipe, labelLanguage, url), author);
+        inPageQueue(url, () => editPage(accessToken, getPath(url), recipe.title, buildContent(recipe, labelLanguage, url), author));
 
     if (pageUrl) return (await edit(pageUrl)).url;
 
@@ -213,6 +236,42 @@ export async function publishRecipeToTelegraph(recipe: RecipePageData, language:
     return page.url;
 }
 
+const ERASE_ATTEMPTS = 3;
+const ERASE_RETRY_MS = 5_000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function erasePage(pageUrl: string, language: string) {
+    const title = LABELS[toLabelLanguage(language)].deleted;
+
+    for (let attempt = 1; ; attempt += 1) {
+        try {
+            await inPageQueue(pageUrl, () => editPage(getToken(), getPath(pageUrl), title, [{ tag: "p", children: [title] }], getAuthor()));
+            return;
+        } catch (error) {
+            if (attempt >= ERASE_ATTEMPTS) throw error;
+
+            // Много правок подряд Telegraph останавливает и пишет, сколько секунд подождать
+            const wait = error instanceof Error ? Number(error.message.match(/FLOOD_WAIT_(\d+)/)?.[1] ?? 0) * 1000 : 0;
+            await sleep(Math.max(wait, ERASE_RETRY_MS));
+        }
+    }
+}
+
+// Рецепт или аккаунт удалили: рецепта не должно остаться и по ссылке, которой поделились. Удалять страницы Telegraph
+// не умеет, поэтому вместо рецепта оставляем надпись. В фоне: ответ не ждёт, сбой удалению не мешает
+export function eraseRecipePages(pageUrls: (string | null)[], language: string) {
+    const run = async () => {
+        for (const pageUrl of pageUrls) {
+            if (!pageUrl) continue;
+            await erasePage(pageUrl, language).catch((error) => {
+                console.error(`Не удалось стереть страницу ${pageUrl}:`, error instanceof Error ? error.message : error);
+            });
+        }
+    };
+    void run();
+}
+
 // Рецепты, страницы которых создаются прямо сейчас: второе нажатие «Поделиться» ждёт первое, а не создаёт ещё одну страницу
 const publishing = new Map<string, Promise<string>>();
 
@@ -227,6 +286,8 @@ export function createRecipePage(recipeId: string, recipe: RecipePageData, langu
             // Ссылку записываем, только если её ещё нет: иначе остаётся та, которой уже могли поделиться
             await prisma.recipe.updateMany({ where: { id: recipeId, telegraphUrl: null }, data: { telegraphUrl } });
             const saved = await prisma.recipe.findUnique({ where: { id: recipeId }, select: { telegraphUrl: true } });
+            // Рецепт удалили, пока страница создавалась
+            if (!saved) eraseRecipePages([telegraphUrl], language);
             return saved?.telegraphUrl ?? telegraphUrl;
         })
         .finally(() => publishing.delete(recipeId));

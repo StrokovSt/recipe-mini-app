@@ -93,7 +93,7 @@ router.delete("/providers/:provider", async (req: Request, res: Response, next: 
 // DELETE /api/me — удалить аккаунт со всеми рецептами и их фото
 router.delete("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await deleteUserData(req.userId as string);
+        await deleteUserData(req.userId as string, req.get("accept-language"));
         res.status(204).end();
     }
     catch (error) {
