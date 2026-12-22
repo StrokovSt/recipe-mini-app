@@ -25,6 +25,11 @@ export const auth = betterAuth({
             maxAge: SESSION_CACHE_SECONDS,
         },
     },
+    // По умолчанию вход ограничен тремя попытками за 10 секунд с одного адреса. За посредниками Render адрес посетителя не виден,
+    // и три попытки были одни на всех. Паролей у нас нет, подбирать нечего, поэтому лимит здесь — только от случайного потока
+    rateLimit: {
+        customRules: { "/sign-in/social": { window: 10, max: 100 } },
+    },
     account: {
         accountLinking: {
             enabled: true,

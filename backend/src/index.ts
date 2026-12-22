@@ -39,14 +39,16 @@ app.get("/health", (_req, res) => {
 });
 
 if (process.env.NODE_ENV === "development") app.use(requestTiming);
-app.use(generalLimiter);
 
 // Вход, выход, Google. Better Auth сам читает тело запроса, поэтому до express.json
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
+// Авторизация до разбора тела: чужой запрос на 10 МБ незачем читать
+app.use(authMiddleware);
+app.use(generalLimiter);
+
 app.use(express.json({ limit: "10mb", reviver: dropNul }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
-app.use(authMiddleware);
 
 app.use("/api/imports", importsRouter);
 app.use("/api/me", meRouter);
