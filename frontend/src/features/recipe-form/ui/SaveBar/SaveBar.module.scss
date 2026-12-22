@@ -1,0 +1,39 @@
+@use "@/shared/styles/card";
+
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    margin-left: auto;
+    color: var(--color-text-muted);
+    font: var(--font-ui-sm);
+
+    button {
+        min-height: 44px;
+        padding: 8px 18px;
+    }
+}
+
+.floating {
+    @include card.card;
+
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    margin: 0;
+    padding: var(--space-2);
+    font: var(--font-ui-xs);
+
+    button {
+        width: auto;
+        max-width: 67%;
+        height: auto;
+        padding: 8px 10px;
+        font-size: 13px;
+        white-space: normal;
+    }
+}
+
+.saved { color: var(--color-success); }
+.error { color: var(--color-error); }

@@ -95,9 +95,10 @@
     }
     &[open] summary { margin-bottom: var(--space-3); }
 
-    summary span svg {
+    summary span :is(svg, img) {
+        display: inline-block;
         width: 24px;
-        height: 20px;
+        height: 24px;
         margin-right: 6px;
         vertical-align: middle;
     }

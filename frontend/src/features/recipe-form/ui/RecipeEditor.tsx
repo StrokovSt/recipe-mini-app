@@ -14,12 +14,9 @@ import Image from "@/shared/assets/icons/icon-image.svg?react";
 import Link from "@/shared/assets/icons/icon-link.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
-import { RegularButton } from "@/shared/ui/Buttons";
-import { PageFooter } from "@/shared/ui/PageFooter";
 
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
 import type { FormSectionId } from "../model/types";
-import type { DraftStatus } from "../model/useDraftAutosave";
 import FormSection from "./FormSection/FormSection";
 import IngredientsField from "./IngredientsField/IngredientsField";
 import MainFields from "./MainFields/MainFields";
@@ -33,7 +30,6 @@ import styles from "./RecipeForm.module.scss";
 export type EditorView = "edit" | "preview" | "verify";
 
 interface Props {
-    formId: string;
     phone: boolean;
     section: FormSectionId | null;
     setSection: (section: FormSectionId | null) => void;
@@ -41,9 +37,6 @@ interface Props {
     setView: (view: EditorView) => void;
     sourceUrl?: string;
     sourceImage?: File | string | null;
-    status: DraftStatus;
-    pending: boolean;
-    submitLabel: string;
 }
 
 const sections = [
@@ -64,7 +57,7 @@ function originalLink(url?: string) {
 }
 
 export function RecipeEditor(props: Props) {
-    const { phone, section, setSection, view, setView, sourceUrl, sourceImage, status, pending, submitLabel } = props;
+    const { phone, section, setSection, view, setView, sourceUrl, sourceImage } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { setValue, getValues, control, formState: { errors } } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
@@ -104,22 +97,9 @@ export function RecipeEditor(props: Props) {
         setView("edit");
         setSection(id);
     };
-    const saveBar = (
-        <div className={styles.save}>
-            <span role="status" className={clsx(status === "error" && styles.error, status === "saved" && hasTitle && styles.saved)}>
-                {status === "error" || (hasTitle && status !== "idle") ? t(`draftStatus.${status}`) :
-                    !hasTitle ? t("editor.enterTitle") : ""}
-            </span>
-            <RegularButton type="submit" form={props.formId} label={submitLabel} disabled={!hasTitle || pending} />
-        </div>
-    );
-
-    const floating = phone && (!overview || view !== "edit");
-    const save = floating ? null : saveBar;
 
     return (
         <>
-            {floating && <PageFooter>{saveBar}</PageFooter>}
             <div className={styles.layout} hidden={view !== "edit"}>
                 <aside className={clsx(styles.aside, compact && styles.compact)}>
                     {!compact && (
@@ -195,14 +175,13 @@ export function RecipeEditor(props: Props) {
                             </div>
                         </FormSection>
                     </div>
-                    {save}
                 </div>
             </div>
             {view !== "edit" && (
                 <RecipeReview values={getValues()} video={video} details={details}
                     original={view === "verify" ? original : undefined}
                     image={view === "verify" ? sourceImage : undefined}
-                    onBack={() => setView("edit")} onEdit={edit}>{save}</RecipeReview>
+                    onBack={() => setView("edit")} onEdit={edit} />
             )}
             {media && (
                 <MediaEditor kind={media} current={media === "cover" ? cover : video} onClose={() => setMedia(null)}

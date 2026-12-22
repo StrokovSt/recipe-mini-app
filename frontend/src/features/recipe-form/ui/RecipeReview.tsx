@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getYoutubeId, useFormatQuantity } from "@/entities/recipe";
@@ -20,7 +20,6 @@ interface Props {
     image?: File | string | null;
     onBack: () => void;
     onEdit: (section: FormSectionId) => void;
-    children: ReactNode;
 }
 
 function OriginalPhoto({ file }: { file: File }) {
@@ -33,7 +32,7 @@ function OriginalPhoto({ file }: { file: File }) {
     return <MediaPreview cover={src} />;
 }
 
-export function RecipeReview({ values, details, video, original, image, onBack, onEdit, children }: Props) {
+export function RecipeReview({ values, details, video, original, image, onBack, onEdit }: Props) {
     const { t } = useTranslation(["recipeForm", "common", "recipe"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
@@ -101,7 +100,6 @@ export function RecipeReview({ values, details, video, original, image, onBack, 
                         <button type="button" onClick={onBack}>← {t("common:back")}</button>
                     </div>
                 </FormSection>
-                {children}
             </div>
         </div>
     );

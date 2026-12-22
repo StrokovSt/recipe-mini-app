@@ -95,19 +95,21 @@ test("У страниц единая шапка и выровненные заг
         await page.waitForSelector("#splash", { state: "hidden" });
         await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
         await page.evaluate(() => document.fonts.ready);
+        // Начало строки: перед названием вложенной страницы стоит «Назад»
         const position = await title.evaluate(el => {
-            const { x, y } = el.getBoundingClientRect();
-            return [x, y, getComputedStyle(el).fontSize];
+            const { x } = el.parentElement!.getBoundingClientRect();
+            return [x, el.getBoundingClientRect().y, getComputedStyle(el).fontSize];
         });
         first ??= position;
         expect(position, url).toEqual(first);
         if (url === "/add/form" || url === "/edit/r0") {
-            const save = page.locator('main form button[type="submit"]:visible').last();
+            // Сохранение в строке названия, вровень с правым краем формы
+            const save = page.locator('main button[type="submit"]:visible');
             await expect(save).toBeVisible();
             const panel = await page.locator("main form section:visible").first().boundingBox();
             const button = (await save.boundingBox())!;
-            expect(button.x).toBeGreaterThan(panel!.x);
-            expect(button.x + button.width).toBeLessThanOrEqual(panel!.x + panel!.width);
+            expect(button.y + button.height).toBeLessThanOrEqual(panel!.y);
+            expect(button.x + button.width).toBeCloseTo(panel!.x + panel!.width, 0);
         }
     }
 });

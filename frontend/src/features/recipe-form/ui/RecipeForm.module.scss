@@ -1,5 +1,5 @@
 @use "@/shared/styles/card";
-@use "@/shared/styles/paper";
+@use "@/shared/styles/selected";
 @use "@/shared/styles/states";
 @use "@/shared/styles/media";
 @use "@/shared/styles/title-brush";
@@ -87,7 +87,7 @@
     @include media.tablet { gap: var(--space-4); }
 }
 
-.back, .textAction, .mediaActions button, .identity button, .navigation button, .source, .sections button {
+.textAction, .mediaActions button, .identity button, .navigation button, .source, .sections button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -121,9 +121,8 @@
     }
 }
 
-.mediaCard, .source, .sections button, .save {
+.mediaCard, .source, .sections button {
     @include card.card;
-    @include paper.texture;
 }
 
 .mediaCard {
@@ -132,7 +131,7 @@
     > button { border-radius: 0; }
 }
 
-.identity, .mediaActions, .save {
+.identity, .mediaActions {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -231,9 +230,7 @@
         }
 
         &[aria-current] {
-            border-color: color-mix(in srgb, var(--color-active) 65%, var(--color-border));
-            background-color: color-mix(in srgb, var(--color-active) 13%, var(--color-surface));
-            color: var(--color-active);
+            @include selected.selected;
         }
 
         @include media.desktop {
@@ -305,39 +302,8 @@
     small { max-width: 60%; }
 }
 
-.save {
-    justify-content: space-between;
-    width: 100%;
-    padding: var(--space-3);
-    color: var(--color-text-muted);
-    font: var(--font-ui-xs);
-
-    @include media.tablet {
-        position: sticky;
-        bottom: 0;
-        z-index: 2;
-    }
-
-    button {
-        width: auto;
-        max-width: 67%;
-        height: auto;
-        min-height: 44px;
-        padding: 8px 13px;
-        border-radius: var(--radius-md);
-        white-space: normal;
-
-        &:disabled {
-            background: var(--color-category-bg);
-            opacity: 1;
-            color: var(--color-text-muted);
-            border-color: transparent;
-        }
-    }
-}
-
 @media (width < 768px) {
-    main:has(.compact, .info) {
+    main:has(.layout) {
         margin-bottom: calc(80px + env(safe-area-inset-bottom));
         padding-bottom: var(--space-4);
     }
@@ -348,19 +314,9 @@
         padding-top: var(--space-2);
     }
 
-    .save {
-        padding: var(--space-2);
-
-        button {
-            padding-inline: 10px;
-            font-size: 13px;
-        }
-    }
-
     .fields :is(input, textarea, button) { scroll-margin-block: 90px; }
 }
 
-.saved { color: var(--color-success); }
 .error { color: var(--color-error); }
 
 .info {

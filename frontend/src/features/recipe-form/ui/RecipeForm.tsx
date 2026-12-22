@@ -17,6 +17,7 @@ import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { Modal } from "@/shared/ui/Modal";
+import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 
@@ -26,6 +27,7 @@ import type { FormSectionId, RecipeFormProps } from "../model/types";
 import { useDraftAutosave } from "../model/useDraftAutosave";
 import LeaveSheet, { type LeaveAction } from "./LeaveSheet/LeaveSheet";
 import { type EditorView, RecipeEditor } from "./RecipeEditor";
+import { SaveBar } from "./SaveBar/SaveBar";
 
 import styles from "./RecipeForm.module.scss";
 
@@ -202,14 +204,22 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const submit = handleSubmit(handleSave, handleInvalid);
 
+    const saveBar = (
+        <SaveBar
+            formId={formId}
+            status={autosave.status}
+            pending={isPending || uploads > 0}
+            submitLabel={submitLabel}
+            floating={mode === "phone"}
+        />
+    );
+
     return (
         <FormProvider {...methods}>
             {isDesktop ? (
-                <PageTitle title={heading}>
-                    <button className={styles.back} type="button" onClick={back}>← {t("common:back")}</button>
-                </PageTitle>
+                <PageTitle title={heading} onBack={back}>{saveBar}</PageTitle>
             ) : (
-                <PageHeader className={styles.header}>
+                <PageHeader className={styles.header} actions={mode === "tablet" && saveBar}>
                     <div className={styles.heading}>
                         <h1 className={styles.title}>{heading}</h1>
                         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
@@ -224,10 +234,10 @@ const RecipeForm = (props: RecipeFormProps) => {
                     />
                 </PageHeader>
             )}
+            {mode === "phone" && <PageFooter>{saveBar}</PageFooter>}
 
             <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
                 <RecipeEditor
-                    formId={formId}
                     phone={mode === "phone"}
                     section={section}
                     setSection={setSection}
@@ -235,9 +245,6 @@ const RecipeForm = (props: RecipeFormProps) => {
                     setView={setView}
                     sourceUrl={source?.sourceUrl}
                     sourceImage={props.sourceImage ?? source?.sourceImage}
-                    status={autosave.status}
-                    pending={isPending || uploads > 0}
-                    submitLabel={submitLabel}
                 />
             </form>
 
