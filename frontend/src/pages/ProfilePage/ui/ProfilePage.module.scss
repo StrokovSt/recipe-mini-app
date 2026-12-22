@@ -45,17 +45,6 @@
     padding: var(--space-6) var(--space-4) var(--space-5);
     overflow: hidden;
 
-    &::before {
-        content: "";
-        position: absolute;
-        top: calc(var(--size-profile-ring) / -3);
-        right: calc(var(--size-profile-ring) / -3);
-        width: var(--size-profile-ring);
-        height: var(--size-profile-ring);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-full);
-    }
-
     .avatar {
         display: flex;
         align-items: center;
@@ -198,7 +187,8 @@
             box-shadow: none;
         }
 
-        .user::before { content: none; }
+        // Здесь это не карточки, а части одной страницы: фактура бумаги им не нужна
+        .user::before, .stat::before { content: none; }
 
         .avatar {
             width: 100px;

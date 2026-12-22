@@ -6,7 +6,7 @@ import styles from "./SectionCard.module.scss";
 interface SectionCardProps {
     title: string;
     description?: string;
-    // Знак в рамке-печати справа от заголовка, например «一»
+    // Знак в рамке-печати слева от заголовка, например «一»
     mark?: string;
     // Кнопка в шапке справа, например «+ Группа»
     action?: ReactNode;
@@ -21,16 +21,16 @@ export const SectionCard = (props: SectionCardProps) => {
     return (
         <section className={clsx(styles.card, className)}>
             <header className={styles.header}>
-                <div className={styles.heading}>
-                    <h2 className={styles.title}>{title}</h2>
-                    {description && <p className={styles.description}>{description}</p>}
-                </div>
-                {action}
                 {mark && (
                     <span className={styles.mark} aria-hidden>
                         {mark}
                     </span>
                 )}
+                <div className={styles.heading}>
+                    <h2 className={styles.title}>{title}</h2>
+                    {description && <p className={styles.description}>{description}</p>}
+                </div>
+                {action}
             </header>
 
             {children}

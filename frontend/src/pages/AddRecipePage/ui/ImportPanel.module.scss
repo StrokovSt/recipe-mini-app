@@ -1,11 +1,9 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
-@use "@/shared/styles/paper";
 @use "@/shared/styles/states";
 
 .card {
     @include card.card;
-    @include paper.texture;
 
     min-width: 0;
     font: var(--font-ui-sm);

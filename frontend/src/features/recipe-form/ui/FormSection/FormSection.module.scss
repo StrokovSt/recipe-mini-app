@@ -1,9 +1,6 @@
 @use "@/shared/styles/media";
-@use "@/shared/styles/paper";
 
 .section.section {
-    @include paper.texture;
-
     @media (width < 768px) {
         gap: 9px;
         padding: 12px;
@@ -16,11 +13,6 @@
         align-items: center;
         padding-bottom: var(--space-3);
         border-bottom: 1px solid var(--color-border);
-
-        > span {
-            order: -1;
-            border-radius: 5px;
-        }
     }
 }
 

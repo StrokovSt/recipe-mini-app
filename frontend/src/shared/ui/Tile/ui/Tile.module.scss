@@ -13,8 +13,9 @@
     min-height: var(--tile-height, 62px);
     padding-right: 12px;
     border: 1px solid var(--tile-border, var(--color-border));
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     background: var(--tile-bg, var(--color-surface));
+    box-shadow: var(--shadow-sm);
     color: var(--color-text);
     transition: border-color var(--transition-base), box-shadow var(--transition-base);
 

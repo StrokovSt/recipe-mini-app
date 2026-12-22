@@ -1,5 +1,4 @@
 @use "@/shared/styles/card";
-@use "@/shared/styles/paper";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -86,7 +85,6 @@
 
     .intro {
         @include card.card;
-        @include paper.texture;
 
         display: flex;
         flex-direction: column;
@@ -151,7 +149,6 @@
 
     .featureTile {
         @include card.card;
-        @include paper.texture;
 
         display: flex;
         align-items: center;

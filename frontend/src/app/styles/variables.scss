@@ -50,7 +50,7 @@
     --space-6: 24px;
 
     // Боковой отступ страниц от края экрана; на узких телефонах меньше (ниже)
-    --space-page: var(--space-5);
+    --space-page: var(--space-4);
 
     // ─── Sizes ────────────────────────────────────────────────
     --size-app-max-width: 1024px;
@@ -106,7 +106,6 @@
     --size-petal: 20px; /* лепесток, вылетающий из «+» */
     --size-avatar: 40px;
     --size-profile-avatar: 72px; /* аватар на странице профиля */
-    --size-profile-ring: 120px; /* декоративное кольцо в углу карточки профиля */
     --size-menu-icon: 40px;
     --size-dropdown-min-width: 170px;
     --size-dropdown-icon: 18px;
@@ -115,7 +114,6 @@
     --size-seal-sm: 22px; /* высота печати «Шаг N» на рамке шага в форме рецепта */
     --size-tab-error-dot: 8px; /* точка на печати вкладки, где есть ошибки */
     --size-seal-menu-width: 44px; /* пилюля ⋯ на рамке шага и низкой плитки (теги) */
-    --size-seal-menu-height: 28px;
     --size-step-photo-chip: 36px; /* кнопка «Фото» у шага без фото */
     --size-about-stamp: 128px; /* круглая печать на странице «О приложении» */
     --size-about-text: 280px; /* ширина описания под названием */
@@ -232,8 +230,9 @@
 
     // ─── Border radius ────────────────────────────────────────
     --radius-sm: 6px;
+    --radius-control: 9px; /* кнопка или вариант внутри поля и переключателя */
     --radius-md: 12px;
-    --radius-lg: 20px;
+    --radius-lg: 16px;
     --radius-full: 50%;
     --radius-pill: 999px; /* кнопка-пилюля: полукруглые края при любой ширине */
 

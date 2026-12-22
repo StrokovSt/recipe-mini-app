@@ -15,7 +15,7 @@
         margin-bottom: var(--space-1);
     }
 
-    // Заголовок занимает всё место, кнопка и печать прижаты вправо
+    // Заголовок занимает всё место, кнопка прижата вправо
     .heading {
         flex: 1;
         min-width: 0;
@@ -28,6 +28,7 @@
         width: var(--size-section-mark);
         height: var(--size-section-mark);
         border: 1px solid var(--color-active);
+        border-radius: 5px;
         color: var(--color-active);
         font: var(--font-header-xs);
         transform: rotate(-3deg);

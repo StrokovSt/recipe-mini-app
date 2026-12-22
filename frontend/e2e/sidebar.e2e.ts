@@ -59,7 +59,7 @@ test("Панель и край страницы перемещаются вме�
     }
 });
 
-test("При сворачивании карточки сохраняют ширину, переход к созданию не сдвигает меню", async ({ page }) => {
+test("Карточки доходят до правого края и при свёрнутом меню, переход к созданию не сдвигает меню", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("onboardingDone", "true"));
     await mockApi(page, { animations: true });
     const nav = page.locator("#desktop-library");
@@ -68,11 +68,15 @@ test("При сворачивании карточки сохраняют шир
         await page.goto(path);
         const card = page.locator("main article:has(a)").first();
         await expect(card).toBeVisible();
-        const width = (await card.boundingBox())!.width;
         for (const size of [69, 256]) {
             await toggle.click();
             await expect(nav).toHaveCSS("width", size + "px");
-            expect((await card.boundingBox())!.width).toBeCloseTo(width);
+            await expect.poll(() => card.evaluate(element => {
+                const grid = element.parentElement!;
+                const { gridTemplateColumns, columnGap } = getComputedStyle(grid);
+                const columns = gridTemplateColumns.split(" ").map(parseFloat);
+                return columns.reduce((sum, width) => sum + width, 0) + (columns.length - 1) * parseFloat(columnGap) - grid.clientWidth;
+            })).toBeCloseTo(0, 0);
         }
     }
     const home = nav.locator('a[href="/"]');

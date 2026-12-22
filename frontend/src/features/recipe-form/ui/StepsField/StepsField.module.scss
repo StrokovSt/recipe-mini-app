@@ -75,7 +75,7 @@
     }
 }
 
-// ⋯ пилюлей на рамке справа, открывает меню шага
+// Круглая ⋯ справа, открывает меню шага
 .menuButton {
     @include tap-area.tap-area;
 
@@ -84,10 +84,10 @@
     right: 0;
     display: grid;
     width: 34px;
-    height: var(--size-seal-menu-height);
+    height: 34px;
     padding: 0;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-full);
     outline: none;
     background: var(--color-surface);
     color: var(--color-text-muted);
