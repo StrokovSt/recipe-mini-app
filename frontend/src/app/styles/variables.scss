@@ -316,8 +316,9 @@
     :root { --size-cat: clamp(68px, 62dvh - 132px, 88px); } /* с кругом clamp(54px, 50dvh - 106px, 70px) */
 }
 
-// Анимации выключены в настройках (shared/lib/animations): переходы и CSS-анимации без длительности
-:root[data-animations="off"] {
+// Анимации выключены в настройках (shared/lib/animations): переходы и CSS-анимации без длительности.
+// То же самое на мгновение смены темы (setTheme)
+:root:is([data-animations="off"], [data-theme-switching]) {
     --transition-fast: 0s;
     --transition-base: 0s;
     --transition-slow: 0s;

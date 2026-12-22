@@ -23,7 +23,15 @@ export function syncThemeColor() {
 
 export function setTheme(theme: Theme) {
     const apply = () => {
-        document.documentElement.setAttribute("data-theme", theme);
+        const root = document.documentElement;
+
+        // Тема меняется целиком: новый вид страницы проявляется поверх старого. Без этого кнопки и поля
+        // со своими переходами цвета остались бы в прежней теме и перекрашивались отдельно от страницы.
+        // Переходы не запустятся, если новые цвета посчитаны до того, как их снова включили
+        root.setAttribute("data-theme-switching", "");
+        root.setAttribute("data-theme", theme);
+        void document.body.offsetHeight;
+        root.removeAttribute("data-theme-switching");
         syncThemeColor();
     };
 

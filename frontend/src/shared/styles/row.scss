@@ -1,5 +1,8 @@
-// Плашка-строка внутри карточки настроек (тумблер, выбор языка): подложка цвета фона в рамке
+// Плашка-строка внутри карточки настроек (тумблер, выбор языка): подложка цвета фона в рамке.
+// Высота у всех строк одна, по самой высокой — с круглым значком языка
 @mixin row {
+    align-content: center;
+    min-height: calc(var(--size-menu-icon) + 2 * var(--space-3) + 2px);
     padding: var(--space-3);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);

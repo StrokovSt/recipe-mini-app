@@ -60,6 +60,10 @@
         color: var(--color-active);
     }
 
+    // Значок выше двух строк текста: держим их вместе, как в строке с тумблером
+    .name { align-self: end; }
+    .english { align-self: start; }
+
     @include states.hover {
         border-color: var(--color-active);
 
