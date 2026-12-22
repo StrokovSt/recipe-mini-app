@@ -100,6 +100,17 @@ export const ImportField = (props: ImportFieldProps) => {
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
         >
+            <input
+                id={fileId}
+                type="file"
+                accept="image/*"
+                className={styles.file}
+                disabled={disabled}
+                onChange={event => {
+                    pickPhoto(event.target.files);
+                    event.target.value = "";
+                }}
+            />
             {photo ? (
                 <>
                     <img className={styles.preview} src={photo.url} alt="" />
@@ -119,19 +130,19 @@ export const ImportField = (props: ImportFieldProps) => {
                 </>
             ) : (
                 <>
-                    <textarea
-                        ref={input}
-                        rows={3}
-                        aria-label={t("import.field")}
-                        aria-invalid={invalid}
-                        placeholder={t("import.field")}
-                        value={value}
-                        onChange={event => onChange(event.target.value)}
-                        onKeyDown={handleKeyDown}
-                        onPaste={handlePaste}
-                    />
-                    <div className={styles.tools}>
-                        {found ? (
+                    <div className={styles.box}>
+                        <textarea
+                            ref={input}
+                            rows={3}
+                            aria-label={t("import.field")}
+                            aria-invalid={invalid}
+                            placeholder={t("import.field")}
+                            value={value}
+                            onChange={event => onChange(event.target.value)}
+                            onKeyDown={handleKeyDown}
+                            onPaste={handlePaste}
+                        />
+                        {found && (
                             <span className={styles.found}>
                                 {"url" in found ? <LinkIcon aria-hidden /> : <FormIcon aria-hidden />}
                                 <span>{"url" in found ? `${t("import.foundLink")} · ${getHost(found.url)}` : t("import.foundText")}</span>
@@ -146,28 +157,20 @@ export const ImportField = (props: ImportFieldProps) => {
                                     }}
                                 />
                             </span>
-                        ) : (
+                        )}
+                    </div>
+                    <div className={styles.tools}>
+                        {!found && (
                             <button type="button" className={clsx(styles.action, styles.paste)} onClick={paste}>{t("editor.paste")}</button>
                         )}
                         <label htmlFor={fileId} className={styles.action} title={t("import.photoButton")}>
                             <ImageIcon aria-hidden />
-                            {/* С заполненным полем подпись к значку уже не помещается рядом с меткой */}
+                            {/* Рядом с меткой подпись к значку уже не помещается, на телефоне места хватает */}
                             <span className={clsx(found && styles.hiddenLabel)}>{t("import.photoButton")}</span>
                         </label>
                     </div>
                 </>
             )}
-            <input
-                id={fileId}
-                type="file"
-                accept="image/*"
-                className={styles.file}
-                disabled={disabled}
-                onChange={event => {
-                    pickPhoto(event.target.files);
-                    event.target.value = "";
-                }}
-            />
         </div>
     );
 };
