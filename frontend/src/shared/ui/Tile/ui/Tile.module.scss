@@ -1,7 +1,6 @@
 @use "@/shared/styles/media";
 @use "@/shared/styles/paper";
 @use "@/shared/styles/states";
-@use "@/shared/styles/tap-area";
 
 .tile {
     @include paper.texture;
@@ -77,51 +76,5 @@
         margin-top: 2px;
         color: var(--color-text-muted);
         font: var(--font-ui-xs);
-    }
-}
-
-.seal {
-    @include tap-area.tap-area;
-
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: 1px solid var(--color-border);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
-    color: var(--color-text);
-    cursor: pointer;
-
-    svg {
-        width: 21px;
-        height: 21px;
-    }
-
-    svg.ring {
-        position: absolute;
-        width: 40px;
-        height: 40px;
-        pointer-events: none;
-        stroke: currentcolor;
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-        stroke-linecap: round;
-        opacity: 0;
-        transition: stroke-dashoffset var(--transition-slow), opacity var(--transition-base);
-        transform: rotate(-105deg);
-    }
-
-    &:hover, &:focus-visible, &[data-open], &[data-focus] {
-        border-color: currentcolor;
-        color: var(--color-active);
-
-        .ring {
-            opacity: 0.85;
-            stroke-dashoffset: 0.06;
-        }
     }
 }

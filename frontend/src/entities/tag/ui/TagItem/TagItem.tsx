@@ -7,7 +7,7 @@ import type { Tag } from '@recipe/common';
 
 import DeleteIcon from '@/shared/assets/icons/icon-delete.svg?react';
 import EditIcon from '@/shared/assets/icons/icon-edit.svg?react';
-import MoreIcon from '@/shared/assets/icons/icon-more.svg?react';
+import { SealButton } from '@/shared/ui/Buttons';
 import { Dropdown } from '@/shared/ui/Dropdown';
 
 import { TAG_COLOR_COUNT } from '../../config/tagColors';
@@ -43,11 +43,7 @@ const TagItem = (props: TagItemProps) => {
                 <small>{recipeCount}</small>
             </Link>
             <Dropdown
-                trigger={(
-                    <button type="button" className={styles.more} aria-label={t('tags.actions', { name: tag.name })}>
-                        <MoreIcon aria-hidden />
-                    </button>
-                )}
+                trigger={<SealButton small className={styles.more} aria-label={t('tags.actions', { name: tag.name })} />}
                 items={menu}
             />
         </span>

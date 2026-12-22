@@ -48,8 +48,15 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
 }
 
 // Пилюля ниже пальца: зоны нажатия выходят за неё сверху и снизу, но не заходят друг на друга
-.link, .more {
+.link {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 4px 6px 4px 11px;
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    color: inherit;
 
     &::after {
         content: "";
@@ -57,20 +64,10 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
         inset: -6px 0;
     }
 
-    &:focus-visible, &[data-focus] {
+    &:focus-visible {
         outline: 2px solid var(--color-active);
         outline-offset: 1px;
     }
-}
-
-.link {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-    padding: 4px 4px 4px 11px;
-    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
-    color: inherit;
 
     .name { overflow-wrap: anywhere; }
 
@@ -82,29 +79,9 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
     }
 }
 
-.more {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 34px;
-    padding: 0;
-    border: none;
-    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
-    background: none;
-    color: var(--color-text-soft);
-    cursor: pointer;
+.chip .more {
+    align-self: center;
+    margin-right: 4px;
 
-    svg {
-        width: 22px;
-        height: 22px;
-        padding: 2px;
-        border-radius: 50%;
-        transition: background-color var(--transition-base);
-    }
-
-    &:hover, &:focus-visible, &[data-open] {
-        color: var(--color-active);
-
-        svg { background-color: color-mix(in srgb, currentcolor 12%, transparent); }
-    }
+    &::after { width: calc(100% + 8px); }
 }

@@ -1,0 +1,51 @@
+@use "@/shared/styles/tap-area";
+
+.seal {
+    --seal-size: 34px;
+
+    @include tap-area.tap-area;
+
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--seal-size);
+    height: var(--seal-size);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+    color: var(--color-text);
+    cursor: pointer;
+
+    svg {
+        width: calc(0.62 * var(--seal-size));
+        height: calc(0.62 * var(--seal-size));
+    }
+
+    svg.ring {
+        position: absolute;
+        width: calc(var(--seal-size) + 6px);
+        height: calc(var(--seal-size) + 6px);
+        pointer-events: none;
+        stroke: currentcolor;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        stroke-linecap: round;
+        opacity: 0;
+        transition: stroke-dashoffset var(--transition-slow), opacity var(--transition-base);
+        transform: rotate(-105deg);
+    }
+
+    &:hover, &:focus-visible, &[data-open], &[data-focus] {
+        border-color: currentcolor;
+        color: var(--color-active);
+
+        .ring {
+            opacity: 0.85;
+            stroke-dashoffset: 0.06;
+        }
+    }
+}
+
+.small { --seal-size: 24px; }
