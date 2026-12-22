@@ -149,9 +149,16 @@
         flex-direction: column;
         min-height: 0;
 
+        // Углы свои, не только обрезка карточкой: в переходе к предпросмотру обложка рисуется отдельно от неё
         > button {
             flex: 1;
             min-height: 0;
+            border-radius: inherit;
+
+            &:not(:only-child) {
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+            }
         }
     }
 }

@@ -31,6 +31,8 @@ export function MediaPreview({ cover, video, compact, shortcut, large }: Props) 
     return (
         <>
             <button type="button" onClick={() => setOpen(true)}
+                // Обложка в форме и в предпросмотре одна и та же: при переходе между ними она меняет высоту, а не мигает
+                data-screen-shared={large || undefined}
                 className={shortcut ? styles.shortcut : clsx(styles.poster, compact && styles.small)}
                 aria-label={t(video ? "playVideo" : "openPhoto")}>
                 {shortcut ? <><PlayIcon />{t("recipeForm:editor.video")}</> : (

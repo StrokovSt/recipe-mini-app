@@ -53,21 +53,43 @@ test("Категории и теги на компьютере сменяют д
     expect(faded.some(text => text.includes("Быстро"))).toBe(true);
 });
 
-test("Предпросмотр плавно сменяет форму и возвращает к ней", async ({ page }) => {
+test("Предпросмотр плавно сменяет форму и возвращает к ней, ничего не мигает", async ({ page }) => {
+    // Как складываются снимки экрана в каждом переходе. Без plus-lighter в середине бледнеет вся страница,
+    // а прежний снимок обложки двоится с новой: она другой высоты
     await page.addInitScript(() => {
+        const blends: string[] = [];
+        Object.assign(window, { blends });
         const start = document.startViewTransition.bind(document);
-        Object.assign(window, { transitions: 0 });
         document.startViewTransition = ((update: () => void) => {
-            Object.assign(window, { transitions: Number(Reflect.get(window, "transitions")) + 1 });
-            return start(update);
+            const transition = start(update);
+            void transition.ready.then(() => {
+                const get = (name: string) => getComputedStyle(document.documentElement, `::view-transition-${name}`);
+                blends.push([get("old(root)").mixBlendMode, get("new(root)").mixBlendMode, get("old(screen-shared)").display].join(" "));
+            }, () => undefined);
+            return transition;
         }) as typeof document.startViewTransition;
     });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/edit/r0");
-    await page.getByRole("button", { name: "Предпросмотр" }).click();
+    const preview = page.getByRole("button", { name: "Предпросмотр" });
+    const toForm = page.getByRole("button", { name: "Продолжить редактирование" });
+    const title = page.locator('input[name="title"]');
+    const takeBlends = () => page.evaluate(() => (Reflect.get(window, "blends") as string[]).splice(0));
+    await preview.click();
     await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
-    await expect(page.locator('input[name="title"]')).toBeHidden();
+    await expect(title).toBeHidden();
+    await expect.poll(takeBlends).toEqual(["plus-lighter plus-lighter none"]);
     await page.goBack();
-    await expect(page.locator('input[name="title"]')).toBeVisible();
-    expect(await page.evaluate(() => Reflect.get(window, "transitions"))).toBe(2);
+    await expect(title).toBeVisible();
+    await expect.poll(takeBlends).toEqual(["plus-lighter plus-lighter none"]);
+
+    // Новый переход раньше, чем закончился прошлый
+    await preview.click();
+    await toForm.click();
+    await preview.click();
+    await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
     await expect(page.locator("html")).not.toHaveAttribute("data-screen-change");
+    // Обложка стоит во всю высоту, а не осталась на полпути
+    const cover = page.locator("[data-screen-shared]:visible");
+    await expect.poll(() => cover.evaluate(el => el.parentElement!.clientHeight - el.clientHeight)).toBe(0);
 });

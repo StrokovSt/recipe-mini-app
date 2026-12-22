@@ -149,8 +149,22 @@
 
 // Смена экрана внутри страницы, например предпросмотр: без блюра и короче (animateScreenChange)
 :root[data-screen-change] {
-    &::view-transition-old(root) { animation: screen-fade-out var(--transition-base) both; }
-    &::view-transition-new(root) { animation: screen-fade-in var(--transition-base) both; }
+    [data-screen-shared] { view-transition-name: screen-shared; }
+
+    // plus-lighter складывает оба снимка: одинаковое на них (меню, фон) остаётся ровно как было, а не бледнеет
+    &::view-transition-old(root) {
+        animation: screen-fade-out var(--transition-base) both;
+        mix-blend-mode: plus-lighter;
+    }
+
+    &::view-transition-new(root) {
+        animation: screen-fade-in var(--transition-base) both;
+        mix-blend-mode: plus-lighter;
+    }
+
+    // Обложка: прежний снимок не нужен, новая сама меняет высоту
+    &::view-transition-group(screen-shared), &::view-transition-new(screen-shared) { animation: none; }
+    &::view-transition-old(screen-shared) { display: none; }
 }
 
 @keyframes screen-fade-out {
