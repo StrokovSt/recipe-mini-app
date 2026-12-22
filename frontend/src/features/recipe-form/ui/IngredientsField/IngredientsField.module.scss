@@ -1,5 +1,4 @@
 @use "@/shared/styles/states";
-@use "@/shared/styles/tap-area";
 @use "../compact";
 
 // Уже этой ширины группы строка ингредиента делится на две: название и количество с единицей.
@@ -32,6 +31,7 @@ $row-split-width: 540px;
         --color-border-field: color-mix(in srgb, var(--color-active) 40%, transparent);
         --tg-hint: color-mix(in srgb, var(--color-active) 70%, transparent);
         --tg-text: var(--color-active);
+        --color-field-focus-bg: transparent;
 
         flex: 1;
         min-width: 0;
@@ -90,23 +90,22 @@ $row-split-width: 540px;
     .row {
         display: grid;
         align-items: end;
-        grid-template-columns: minmax(0, 1fr) 86px 86px 42px 28px;
-        grid-template-areas: "name amount unit done remove";
+        grid-template-columns: minmax(0, 1fr) 86px 86px 44px 44px;
+        grid-template-areas: "name amount unit remove done";
         gap: var(--space-2);
         padding: var(--space-2) 0;
 
         @container (width < #{$row-split-width}) {
             grid-template-areas:
-                "name name name remove"
-                "amount unit done done";
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6px 28px;
+                "name name name name"
+                "amount unit remove done";
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 44px;
         }
     }
 
     .name { grid-area: name; }
     .amount { grid-area: amount; }
     .unit { grid-area: unit; }
-    .row .remove { grid-area: remove; }
 
     .name, .amount, .unit {
         --color-border-field: transparent;
@@ -124,6 +123,127 @@ $row-split-width: 540px;
         }
 
         &:focus-within { border-color: var(--color-active); }
+    }
+
+    ul:empty { display: none; }
+
+    .trash {
+        display: grid;
+        grid-area: remove;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: none;
+        color: var(--color-error);
+        cursor: pointer;
+        place-items: center;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        @include states.hover { border-color: currentcolor; }
+    }
+
+    .quick {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+
+        p {
+            color: var(--color-text-muted);
+            font: var(--font-ui-sm);
+        }
+    }
+
+    .quickField {
+        display: flex;
+        align-items: flex-end;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-app-bg);
+        transition: border-color var(--transition-base);
+
+        &:focus-within { border-color: var(--color-active); }
+
+        textarea {
+            flex: 1;
+            min-width: 0;
+            min-height: 46px;
+            max-height: 160px;
+            padding: 12px 13px;
+            border: none;
+            outline: none;
+            background: none;
+            color: var(--tg-text);
+            font: var(--font-ui-md);
+            field-sizing: content;
+            resize: none;
+
+            &::placeholder { color: var(--color-text-muted); }
+        }
+
+        button {
+            display: grid;
+            flex: none;
+            width: 38px;
+            height: 38px;
+            margin: 3px;
+            padding: 0;
+            border: none;
+            border-radius: var(--radius-control);
+            background: var(--color-active);
+            color: var(--color-active-text);
+            cursor: pointer;
+            place-items: center;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+
+            &:disabled {
+                background: none;
+                color: var(--color-text-muted);
+                cursor: default;
+            }
+        }
+    }
+
+    // Что нашли в набранном тексте
+    .found li {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 4px 13px;
+        color: var(--color-active);
+        font: var(--font-ui-sm);
+        overflow-wrap: anywhere;
+
+        strong { font-weight: 600; }
+        span { flex: none; }
+    }
+
+    .addList {
+        min-height: 44px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-active-bg);
+        color: var(--color-active);
+        font: 600 14px / 19px var(--font-family-ui);
+        cursor: pointer;
+    }
+
+    .addGroup {
+        justify-content: center;
+        width: 100%;
+        height: 46px;
+        margin-top: var(--space-2);
+        border: 1px dashed var(--color-border-strong);
+        border-radius: var(--radius-md);
+        background: none;
     }
 
     .done {
@@ -152,51 +272,8 @@ $row-split-width: 540px;
         @include states.hover(":enabled") { box-shadow: var(--interaction-ring); }
     }
 
-        .remove {
+    .remove {
         @include compact.remove;
-    }
-
-    // «+ Ингредиент» слева, «Вставить списком» справа
-    .actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-2);
-        margin-top: var(--space-1);
-    }
-
-    // Текстовая кнопка, тише «+ Ингредиент»: ей пользуются реже
-    .paste {
-        @include tap-area.tap-area;
-
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-1);
-        padding: var(--space-2) 0;
-        border: none;
-        border-radius: var(--radius-sm);
-        outline: none;
-        background: none;
-        color: var(--color-text-soft);
-        font: var(--font-ui-sm);
-        font-weight: var(--font-weight-bold);
-        cursor: pointer;
-        transition: color var(--transition-base);
-
-        svg {
-            width: var(--size-add-button-icon);
-            height: var(--size-add-button-icon);
-        }
-
-        @include states.hover {
-            color: var(--color-active);
-        }
-
-        &:focus-visible {
-            box-shadow: 0 0 0 3px var(--color-accent-shadow);
-        }
     }
 }
 

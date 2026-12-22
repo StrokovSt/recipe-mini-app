@@ -71,10 +71,8 @@
         "addGroup": "Gruppo",
         "removed": "Ingrediente rimosso",
         "groupRemoved": "Gruppo rimosso",
-        "paste": "Incolla un elenco",
-        "pasteHint": "Un ingrediente per riga. Quantità e unità le riconosciamo noi.",
-        "pasteLabel": "Elenco degli ingredienti",
-        "pastePreview": "Risultato: {{count}}",
+        "quickPlaceholder": "Farina 300 g",
+        "quickHint": "La quantità la riconosciamo noi. Puoi anche incollare tutto l'elenco in una volta.",
         "pasteSubmit_one": "Aggiungi {{count}} ingrediente",
         "pasteSubmit_many": "Aggiungi {{count}} di ingredienti",
         "pasteSubmit_other": "Aggiungi {{count}} ingredienti"

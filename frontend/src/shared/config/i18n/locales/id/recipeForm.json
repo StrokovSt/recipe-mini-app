@@ -71,10 +71,8 @@
         "addGroup": "Grup",
         "removed": "Bahan dihapus",
         "groupRemoved": "Grup dihapus",
-        "paste": "Tempel daftar",
-        "pasteHint": "Satu bahan per baris. Jumlah dan satuan akan kami kenali.",
-        "pasteLabel": "Daftar bahan",
-        "pastePreview": "Hasil: {{count}}",
+        "quickPlaceholder": "Tepung 300 g",
+        "quickHint": "Jumlahnya akan kami kenali. Anda juga bisa menempelkan seluruh daftar sekaligus.",
         "pasteSubmit_other": "Tambahkan {{count}} bahan"
     },
     "steps": {

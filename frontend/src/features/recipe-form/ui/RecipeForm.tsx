@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useIsMutating, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type BaseSyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type FieldErrors, FormProvider, type Resolver, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useBlocker, useNavigate } from "react-router-dom";
@@ -22,7 +22,8 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 
 import { toMedia } from "../model/cover";
-import { dropEmptyRows, EMPTY_FORM_VALUES, EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues, recipeSchema } from "../model/schema";
+import { flushPending, type PendingInput, PendingInputContext } from "../model/pendingInput";
+import { dropEmptyRows, EMPTY_FORM_VALUES, isEmptyIngredient, type RecipeFormValues, recipeSchema } from "../model/schema";
 import type { RecipeFormProps } from "../model/types";
 import { useDraftAutosave } from "../model/useDraftAutosave";
 import { useEditorScreen } from "../model/useEditorScreen";
@@ -53,10 +54,8 @@ const RecipeForm = (props: RecipeFormProps) => {
         const groups = values.ingredients.length ? values.ingredients : EMPTY_FORM_VALUES.ingredients;
         return {
             ...values,
-            ingredients: groups.map(group => ({
-                ...group,
-                items: group.items.some(isEmptyIngredient) ? group.items : [...group.items, EMPTY_INGREDIENT],
-            })),
+            // Новые ингредиенты вводят в отдельное поле, пустые строки старых черновиков не нужны
+            ingredients: groups.map(group => ({ ...group, items: group.items.filter(item => !isEmptyIngredient(item)) })),
         };
     });
     const methods = useForm<RecipeFormValues>({
@@ -68,8 +67,13 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const { handleSubmit, formState: { submitCount, isDirty } } = methods;
     const formId = useId();
+    const [pending] = useState<PendingInput>(() => new Set());
     const formRef = useRef<HTMLFormElement>(null);
-    const { section, view, open, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen(mode === "phone");
+    const { section, view, open: openScreen, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen(mode === "phone");
+    const open: typeof openScreen = (screen) => {
+        flushPending(pending);
+        openScreen(screen);
+    };
     const heading = view === "edit" ? title : t(`editor.${view}`);
     const back = canGoBack ? closeScreen : goBack;
     const uploads = useIsMutating({ mutationKey: ["recipe", "uploadMedia"] });
@@ -105,7 +109,7 @@ const RecipeForm = (props: RecipeFormProps) => {
     // чем история вернётся на нужную запись
     const isSavedRef = useRef(false);
     const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-        (isDirty || !!draft?.isImported) && !isLeavingRef.current && !isSavedRef.current && currentLocation.pathname !== nextLocation.pathname
+        (isDirty || pending.size > 0 || !!draft?.isImported) && !isLeavingRef.current && !isSavedRef.current && currentLocation.pathname !== nextLocation.pathname
     );
 
     // Сохранение не удалось: снова спрашиваем при уходе
@@ -127,7 +131,14 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const leaveActions: LeaveAction[] = draft
         ? [
-            { label: t("leave.draft.keep"), variant: "primary", onClick: leave },
+            {
+                label: t("leave.draft.keep"),
+                variant: "primary",
+                onClick: () => {
+                    flushPending(pending);
+                    leave();
+                },
+            },
             {
                 label: t("leave.draft.delete"),
                 variant: "danger",
@@ -205,7 +216,11 @@ const RecipeForm = (props: RecipeFormProps) => {
         open({ view: "edit", section: inMain ? "main" : errors.ingredients ? "ingredients" : "steps" });
     };
 
-    const submit = handleSubmit(handleSave, handleInvalid);
+    const save = handleSubmit(handleSave, handleInvalid);
+    const submit = (event?: BaseSyntheticEvent) => {
+        flushPending(pending);
+        return save(event);
+    };
 
     const saveBar = (
         <SaveBar
@@ -240,15 +255,17 @@ const RecipeForm = (props: RecipeFormProps) => {
             {mode === "phone" && <PageFooter>{saveBar}</PageFooter>}
 
             <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
-                <RecipeEditor
-                    phone={mode === "phone"}
-                    section={section}
-                    view={view}
-                    open={open}
-                    onBack={closeScreen}
-                    sourceUrl={source?.sourceUrl}
-                    sourceImage={props.sourceImage ?? source?.sourceImage}
-                />
+                <PendingInputContext value={pending}>
+                    <RecipeEditor
+                        phone={mode === "phone"}
+                        section={section}
+                        view={view}
+                        open={open}
+                        onBack={closeScreen}
+                        sourceUrl={source?.sourceUrl}
+                        sourceImage={props.sourceImage ?? source?.sourceImage}
+                    />
+                </PendingInputContext>
             </form>
 
             <LeaveSheet

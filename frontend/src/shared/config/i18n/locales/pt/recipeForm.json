@@ -71,10 +71,8 @@
         "addGroup": "Grupo",
         "removed": "Ingrediente removido",
         "groupRemoved": "Grupo removido",
-        "paste": "Colar uma lista",
-        "pasteHint": "Um ingrediente por linha. Nós identificamos quantidades e unidades.",
-        "pasteLabel": "Lista de ingredientes",
-        "pastePreview": "Resultado: {{count}}",
+        "quickPlaceholder": "Farinha 300 g",
+        "quickHint": "Nós identificamos a quantidade. Você também pode colar a lista inteira de uma vez.",
         "pasteSubmit_one": "Adicionar {{count}} ingrediente",
         "pasteSubmit_many": "Adicionar {{count}} de ingredientes",
         "pasteSubmit_other": "Adicionar {{count}} ingredientes"

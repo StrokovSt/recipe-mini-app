@@ -71,10 +71,8 @@
         "addGroup": "그룹",
         "removed": "재료가 삭제되었습니다",
         "groupRemoved": "그룹이 삭제되었습니다",
-        "paste": "목록으로 붙여넣기",
-        "pasteHint": "재료를 한 줄에 하나씩 입력해 주세요. 양과 단위는 자동으로 인식합니다.",
-        "pasteLabel": "재료 목록",
-        "pastePreview": "결과: {{count}}",
+        "quickPlaceholder": "밀가루 300 g",
+        "quickHint": "양은 자동으로 인식합니다. 목록 전체를 한 번에 붙여 넣어도 됩니다.",
         "pasteSubmit_other": "재료 {{count}}개 추가"
     },
     "steps": {

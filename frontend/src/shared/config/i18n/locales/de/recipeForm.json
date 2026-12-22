@@ -71,10 +71,8 @@
         "addGroup": "Gruppe",
         "removed": "Zutat entfernt",
         "groupRemoved": "Gruppe entfernt",
-        "paste": "Als Liste einfügen",
-        "pasteHint": "Jede Zutat in eine eigene Zeile. Mengen und Einheiten erkennen wir selbst.",
-        "pasteLabel": "Zutatenliste",
-        "pastePreview": "Ergebnis: {{count}}",
+        "quickPlaceholder": "Mehl 300 g",
+        "quickHint": "Die Menge erkennen wir selbst. Sie können auch die ganze Liste auf einmal einfügen.",
         "pasteSubmit_one": "{{count}} Zutat hinzufügen",
         "pasteSubmit_other": "{{count}} Zutaten hinzufügen"
     },

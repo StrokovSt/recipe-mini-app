@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 
 import { useFormatQuantity } from "@/entities/recipe";
 import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
+import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import EditIcon from "@/shared/assets/icons/icon-edit.svg?react";
 import GripIcon from "@/shared/assets/icons/icon-grip.svg?react";
-import { IconButton } from "@/shared/ui/Buttons";
 import { Input } from "@/shared/ui/Input";
 
 import { getArrowMove } from "../../model/reorder";
@@ -24,11 +24,10 @@ interface IngredientRowProps {
     onRemove: (row: HTMLElement) => void;
     count: number;
     reorder: ReorderItem;
-    onDone: () => void;
 }
 
 const IngredientRow = (props: IngredientRowProps) => {
-    const { groupIndex, index, onRemove, onDone, count, reorder } = props;
+    const { groupIndex, index, onRemove, count, reorder } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { control, register, setFocus, formState: { errors } } = useFormContext<RecipeFormValues>();
     const rowRef = useRef<HTMLLIElement>(null);
@@ -42,7 +41,6 @@ const IngredientRow = (props: IngredientRowProps) => {
     const done = () => {
         if (!item.name.trim() || (item.amount !== null && item.amount <= 0)) return;
         setEditing(false);
-        onDone();
     };
     const onKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
         if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement) || event.defaultPrevented) return;
@@ -108,15 +106,9 @@ const IngredientRow = (props: IngredientRowProps) => {
                         )}
                     />
                     <button type="button" className={styles.done} disabled={!item.name.trim() || (item.amount !== null && item.amount <= 0)}
-                        aria-label={t("ingredients.add") + " · " + t("common:save")} onClick={done}><CheckIcon /></button>
-                    <IconButton
-                        icon="close"
-                        variant="empty"
-                        type="button"
-                        className={styles.remove}
-                        aria-label={t("ingredients.remove")}
-                        onClick={() => rowRef.current && onRemove(rowRef.current)}
-                    />
+                        aria-label={t("ingredients.name") + " · " + t("common:save")} onClick={done}><CheckIcon /></button>
+                    <button type="button" className={styles.trash} aria-label={t("ingredients.remove")}
+                        onClick={() => rowRef.current && onRemove(rowRef.current)}><DeleteIcon /></button>
                 </div>
             )}
         </Reorder.Item>

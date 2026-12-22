@@ -82,4 +82,17 @@ describe("parseIngredientList", () => {
     it("ноль — без количества", () => {
         expect(one("Мука 0 г")).toEqual({ name: "Мука", amount: null, unit: "g" });
     });
+
+    // Подсказка в поле обещает, что так писать можно
+    it("разбирает пример из подсказки на каждом языке", () => {
+        const dictionaries = import.meta.glob<{ ingredients: { quickPlaceholder: string }; label: UnitLabels }>(
+            "@/shared/config/i18n/locales/*/{recipeForm,units}.json", { eager: true, import: "default" });
+        const paths = Object.keys(dictionaries).filter((path) => path.endsWith("recipeForm.json"));
+        expect(paths).toHaveLength(13);
+
+        for (const path of paths) {
+            const labels = dictionaries[path.replace("recipeForm", "units")].label;
+            expect(one(dictionaries[path].ingredients.quickPlaceholder, labels), path).toMatchObject({ amount: 300, unit: "g" });
+        }
+    });
 });

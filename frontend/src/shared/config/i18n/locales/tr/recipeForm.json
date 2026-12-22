@@ -71,10 +71,8 @@
         "addGroup": "Grup",
         "removed": "Malzeme kaldırıldı",
         "groupRemoved": "Grup kaldırıldı",
-        "paste": "Liste olarak yapıştır",
-        "pasteHint": "Her malzemeyi yeni bir satıra yazın. Miktarları ve birimleri biz ayırırız.",
-        "pasteLabel": "Malzeme listesi",
-        "pastePreview": "Sonuç: {{count}}",
+        "quickPlaceholder": "Un 300 g",
+        "quickHint": "Miktarı biz ayırırız. Listenin tamamını tek seferde de yapıştırabilirsiniz.",
         "pasteSubmit_one": "{{count}} malzeme ekle",
         "pasteSubmit_other": "{{count}} malzeme ekle"
     },

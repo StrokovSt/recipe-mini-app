@@ -71,10 +71,8 @@
         "addGroup": "グループ",
         "removed": "材料を削除しました",
         "groupRemoved": "グループを削除しました",
-        "paste": "リストを貼り付け",
-        "pasteHint": "材料は1行に1つずつ入力してください。分量と単位は自動で読み取ります。",
-        "pasteLabel": "材料リスト",
-        "pastePreview": "結果：{{count}}",
+        "quickPlaceholder": "小麦粉 300 g",
+        "quickHint": "分量は自動で読み取ります。リストをまとめて貼り付けることもできます。",
         "pasteSubmit_other": "材料を{{count}}件追加"
     },
     "steps": {

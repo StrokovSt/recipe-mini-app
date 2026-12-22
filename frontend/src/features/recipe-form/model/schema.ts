@@ -38,7 +38,6 @@ const stepSchema = z.object({
     { path: ["text"], error: () => i18next.t("recipeForm:validation.stepEmpty") },
 );
 
-export const EMPTY_INGREDIENT: Ingredient = { name: "", amount: null, unit: null };
 export const EMPTY_STEP: RecipeStep = { text: "", images: [] };
 
 // Пустая строка удаляется молча, без «Вернуть»

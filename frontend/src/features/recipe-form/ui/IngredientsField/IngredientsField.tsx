@@ -6,7 +6,7 @@ import { collapseAndRemove, insertAndExpand } from "@/shared/lib/animations";
 import { IconButton } from "@/shared/ui/Buttons";
 import { Input } from "@/shared/ui/Input";
 
-import { EMPTY_INGREDIENT, isEmptyIngredient, type RecipeFormValues } from "../../model/schema";
+import { isEmptyIngredient, type RecipeFormValues } from "../../model/schema";
 import { useUndoToast } from "../../model/useUndoToast";
 import GroupItems from "./GroupItems";
 
@@ -15,7 +15,7 @@ import styles from "./IngredientsField.module.scss";
 // Вкладка «Ингредиенты»: группы, в каждой название группы и строки ингредиентов
 const IngredientsField = () => {
     const { t } = useTranslation("recipeForm");
-    const { control, register, setFocus, getValues, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { control, register, getValues, formState: { errors } } = useFormContext<RecipeFormValues>();
     const { fields: groups, append, insert, remove } = useFieldArray({ control, name: "ingredients" });
     const showUndo = useUndoToast();
     const listRef = useRef<HTMLDivElement>(null);
@@ -47,14 +47,14 @@ const IngredientsField = () => {
                 {groups.map((group, groupIndex) => (
                     <div key={group.id} className={styles.group}>
                         {(groups.length > 1 || group.title) && <div className={styles.groupHeader}>
-                            {/* Enter в названии группы ведёт к первому ингредиенту, а не отправляет форму */}
+                            {/* Enter в названии группы ведёт в поле нового ингредиента, а не отправляет форму */}
                             <Input
                                 variant="line"
                                 enterKeyHint="next"
                                 onKeyDown={(event) => {
                                     if (event.key !== "Enter") return;
                                     event.preventDefault();
-                                    setFocus(`ingredients.${groupIndex}.items.0.name`);
+                                    event.currentTarget.closest(`.${styles.group}`)?.querySelector("textarea")?.focus();
                                 }}
                                 register={register(`ingredients.${groupIndex}.title`)}
                                 label={t("ingredients.groupTitle")}
@@ -71,7 +71,7 @@ const IngredientsField = () => {
                                 />
                             )}
                         </div>}
-                        <GroupItems groupIndex={groupIndex} onGroup={() => append({ title: null, items: [EMPTY_INGREDIENT] })} />
+                        <GroupItems isLast={groupIndex === groups.length - 1} groupIndex={groupIndex} onGroup={() => append({ title: null, items: [] })} />
                     </div>
                 ))}
             </div>
