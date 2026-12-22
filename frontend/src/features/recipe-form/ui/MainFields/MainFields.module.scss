@@ -1,3 +1,4 @@
+@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 @use "../compact";
 
@@ -47,11 +48,17 @@
     }
 }
 
-// Порции и время в одну строку
+// Порции, подготовка и готовка в одну строку. На телефоне порции отдельной строкой: втроём подписи не помещаются
 .numbers {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-3);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+
+    @media (width < media.$tablet) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > :first-child { grid-column: 1 / -1; }
+    }
 }
 
 .picker {

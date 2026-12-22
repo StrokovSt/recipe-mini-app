@@ -14,6 +14,7 @@ import CategorySelect from "../CategorySelect/CategorySelect";
 import NutritionFields from "../NutritionFields/NutritionFields";
 import ServingsField from "../ServingsField/ServingsField";
 import TagsSelect from "../TagsSelect/TagsSelect";
+import MinutesField from "./MinutesField";
 
 import styles from "./MainFields.module.scss";
 
@@ -57,24 +58,8 @@ const MainFields = () => {
                     name="servings"
                     render={({ field }) => <ServingsField value={field.value ?? 1} onChange={field.onChange} />}
                 />
-                <Controller
-                    control={control}
-                    name="cookTime"
-                    render={({ field }) => (
-                        <label className={styles.field}>
-                            {t("recipe.cookTime")}
-                            <span className={styles.time}>
-                                <input {...field} inputMode="numeric" value={field.value ?? ""} placeholder="—"
-                                    onChange={event => {
-                                        const digits = event.target.value.replace(/\D/g, "");
-                                        field.onChange(digits ? Number(digits) : null);
-                                    }} />
-                                <span>{t("recipe.timeSuffix")}</span>
-                            </span>
-                            {errors.cookTime && <span role="alert">{errors.cookTime.message}</span>}
-                        </label>
-                    )}
-                />
+                <MinutesField name="prepTime" />
+                <MinutesField name="cookTime" />
             </div>
 
             <details className={styles.picker}>
