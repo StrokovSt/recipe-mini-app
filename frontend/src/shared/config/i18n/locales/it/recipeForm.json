@@ -112,6 +112,7 @@
         "foundLink": "Link",
         "foundText": "Testo della ricetta",
         "clear": "Svuota il campo",
+        "clipboardEmpty": "Negli appunti non c’è testo",
         "tooShort": "Aggiunga un link o la ricetta completa: ingredienti e passaggi",
         "note": "L’IA preparerà una bozza modificabile",
         "done": "Ricetta riconosciuta",

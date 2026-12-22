@@ -111,6 +111,7 @@
         "foundLink": "Bağlantı",
         "foundText": "Tarif metni",
         "clear": "Alanı temizle",
+        "clipboardEmpty": "Panoda metin yok",
         "tooShort": "Bağlantı veya tarifin tamamını ekleyin: malzemeler ve adımlar",
         "note": "Yapay zekâ düzenleyebileceğiniz bir taslak hazırlayacak",
         "done": "Tarif tanındı",

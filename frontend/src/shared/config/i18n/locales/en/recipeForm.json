@@ -111,6 +111,7 @@
         "foundLink": "Link",
         "foundText": "Recipe text",
         "clear": "Clear the field",
+        "clipboardEmpty": "There is no text on the clipboard",
         "tooShort": "Add a link or the whole recipe: ingredients and steps",
         "note": "AI will prepare a draft you can edit",
         "done": "Recipe recognized",

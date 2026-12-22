@@ -112,6 +112,7 @@
         "foundLink": "Lien",
         "foundText": "Texte de la recette",
         "clear": "Effacer le champ",
+        "clipboardEmpty": "Le presse-papiers ne contient pas de texte",
         "tooShort": "Ajoutez un lien ou la recette entière : ingrédients et étapes",
         "note": "L’IA préparera un brouillon modifiable",
         "done": "Recette reconnue",

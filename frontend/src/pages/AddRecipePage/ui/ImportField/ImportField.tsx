@@ -8,6 +8,7 @@ import FormIcon from "@/shared/assets/icons/icon-form.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
 import { IconButton } from "@/shared/ui/Buttons";
+import { showToast } from "@/shared/ui/Toast";
 
 import styles from "./ImportField.module.scss";
 
@@ -49,10 +50,16 @@ export const ImportField = (props: ImportFieldProps) => {
         return !!file;
     };
 
+    // Узнать заранее, есть ли что вставить, браузеры не дают: только прочитать буфер по нажатию.
+    // Поэтому кнопка видна всегда, а о пустом буфере говорим
     const paste = async () => {
         try {
-            const text = await navigator.clipboard.readText();
-            if (text && !input.current?.value) onChange(text.trim());
+            const text = (await navigator.clipboard.readText()).trim();
+            if (!text) {
+                showToast({ text: t("import.clipboardEmpty") });
+                return;
+            }
+            if (!input.current?.value) onChange(text);
         }
         catch {
             // Без доступа к буферу оставляем обычную системную вставку

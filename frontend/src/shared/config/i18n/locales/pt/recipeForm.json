@@ -112,6 +112,7 @@
         "foundLink": "Link",
         "foundText": "Texto da receita",
         "clear": "Limpar o campo",
+        "clipboardEmpty": "Não há texto na área de transferência",
         "tooShort": "Adicione um link ou a receita completa: ingredientes e etapas",
         "note": "A IA vai preparar um rascunho editável",
         "done": "Receita reconhecida",

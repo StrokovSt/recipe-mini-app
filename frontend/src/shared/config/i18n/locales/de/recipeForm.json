@@ -111,6 +111,7 @@
         "foundLink": "Link",
         "foundText": "Rezepttext",
         "clear": "Feld leeren",
+        "clipboardEmpty": "In der Zwischenablage ist kein Text",
         "tooShort": "Fügen Sie einen Link oder das ganze Rezept ein: Zutaten und Schritte",
         "note": "Die KI erstellt einen Entwurf, den Sie bearbeiten können",
         "done": "Rezept erkannt",

@@ -110,6 +110,7 @@
         "foundLink": "Tautan",
         "foundText": "Teks resep",
         "clear": "Kosongkan kolom",
+        "clipboardEmpty": "Tidak ada teks di papan klip",
         "tooShort": "Tambahkan tautan atau resep lengkap: bahan dan langkah",
         "note": "AI akan menyiapkan draf yang bisa Anda ubah",
         "done": "Resep dikenali",

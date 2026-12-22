@@ -110,6 +110,7 @@
         "foundLink": "链接",
         "foundText": "食谱文字",
         "clear": "清空输入框",
+        "clipboardEmpty": "剪贴板中没有文字",
         "tooShort": "请添加链接或完整食谱：食材和步骤",
         "note": "AI 会生成一份可编辑的草稿",
         "done": "食谱已识别",

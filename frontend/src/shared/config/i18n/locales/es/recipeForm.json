@@ -112,6 +112,7 @@
         "foundLink": "Enlace",
         "foundText": "Texto de la receta",
         "clear": "Borrar el campo",
+        "clipboardEmpty": "No hay texto en el portapapeles",
         "tooShort": "Añada un enlace o la receta completa: ingredientes y pasos",
         "note": "La IA preparará un borrador que podrá editar",
         "done": "Receta reconocida",

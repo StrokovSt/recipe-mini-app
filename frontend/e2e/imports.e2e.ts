@@ -173,3 +173,21 @@ test("скриншот из буфера обмена попадает в пол
     await field.press("Enter");
     await expect.poll(() => state.sent).toEqual([{ url: PARSED.sourceUrl }]);
 });
+
+test("«Вставить» берёт текст из буфера, о пустом буфере говорит", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await mockServer(page, { status: "done", claimed: true, drafts: [], claims: 0 });
+    await page.goto("/add");
+    const field = page.getByLabel("Вставьте ссылку или текст рецепта");
+    const paste = page.getByRole("button", { name: "Вставить", exact: true });
+
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await paste.tap();
+    await expect(page.getByText("В буфере обмена нет текста")).toBeVisible();
+    await expect(field).toHaveValue("");
+
+    await page.evaluate((url) => navigator.clipboard.writeText(url), PARSED.sourceUrl);
+    await paste.tap();
+    await expect(field).toHaveValue(PARSED.sourceUrl);
+    await expect(paste).toBeHidden();
+});
