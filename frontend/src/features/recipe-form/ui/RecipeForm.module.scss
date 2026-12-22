@@ -100,7 +100,7 @@
     @include media.desktop { max-height: 100%; }
 }
 
-.textAction, .mediaActions button, .navigation button, .source, .sections button {
+.textAction, .mediaActions button, .navigation button, .sections button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -134,7 +134,7 @@
     }
 }
 
-.mediaCard, .source, .sections button {
+.mediaCard, .sections button {
     @include card.card;
 }
 
@@ -162,11 +162,6 @@
 
         .mediaCard { flex: 1; }
     }
-}
-
-// Оригинал сверяют: фото страницы видно целиком, без обрезки
-.original > button img {
-    @include media.desktop { object-fit: contain; }
 }
 
 .identity, .mediaActions {
@@ -211,21 +206,6 @@
         border-color: var(--color-border);
     }
 }
-
-.source {
-    padding: var(--space-3);
-    text-decoration: none;
-
-    span {
-        margin-right: auto;
-        overflow: hidden;
-        color: var(--color-text-muted);
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-}
-
-.external { transform: rotate(-45deg); }
 
 .sections {
     gap: var(--space-2);

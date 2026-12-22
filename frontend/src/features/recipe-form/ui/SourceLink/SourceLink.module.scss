@@ -1,0 +1,60 @@
+@use "@/shared/styles/card";
+@use "@/shared/styles/media";
+@use "@/shared/styles/states";
+
+.source {
+    @include card.card;
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3);
+    color: var(--color-active);
+    font: 600 14px/19px var(--font-family-ui);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+
+    > svg {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-active);
+        outline-offset: 2px;
+    }
+
+    @include states.hover {
+        border-color: color-mix(in srgb, var(--color-active) 52%, transparent);
+        background-color: var(--color-hover-bg);
+        box-shadow: var(--interaction-ring);
+    }
+}
+
+.text {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-2);
+    min-width: 0;
+
+    // Планшет: колонка узкая, адрес сайта над подписью
+    @media (media.$tablet <= width < media.$desktop) { flex-direction: column; }
+
+    // Длинный адрес уступает место подписи
+    small {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    strong { flex: none; }
+}
+
+.external { transform: rotate(-45deg); }

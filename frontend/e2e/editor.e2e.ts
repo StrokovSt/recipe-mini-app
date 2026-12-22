@@ -114,8 +114,10 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             });
             await page.goto("/edit/r0");
             await expect(btn(page, "Смотреть видео")).toBeVisible();
-            await page.getByRole("button", { name: /Сверить/ }).click();
-            await expect(page.getByRole("link", { name: /Открыть оригинал/ })).toHaveAttribute("href", youtube);
+            const original = page.getByRole("link", { name: /Открыть оригинал/ });
+            await expect(original).toHaveAttribute("href", youtube);
+            await expect(original).toHaveAttribute("target", "_blank");
+            await btn(page, "Предпросмотр").first().click();
             // На компьютере стрелок «Назад» нет, к форме возвращает кнопка вместо «Предпросмотра»
             if (width >= 1200) {
                 await expect(page.locator("main").getByRole("button", { name: /Назад/ })).toHaveCount(0);
@@ -332,9 +334,8 @@ test("Импорт по фото при заполненной ссылке, о�
         expect(request).toMatchObject({ base64: expect.any(String), mimeType: expect.stringMatching(/^image\//) });
         expect(request).not.toHaveProperty("url");
     }
-    await page.getByRole("button", { name: /Сверить/ }).click();
-    await expect(btn(page, "Открыть фото")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Пирог" })).toBeVisible();
+    await page.getByRole("button", { name: /Открыть оригинал/ }).click();
+    await expect(page.getByRole("dialog").locator("img")).toHaveAttribute("src", /^blob:/);
 });
 test("Обложка и ролик меняются независимо, отмена не стирает видео", async ({ page }) => {
     const committed: unknown[] = [];
@@ -383,7 +384,7 @@ test("Переход через три размера окна сохраняе�
     }
 });
 
-test("Черновик из фото сверяют с оригиналом и после перезагрузки, правки его не теряют", async ({ page }) => {
+test("Фото-оригинал открывается и после перезагрузки, правки черновика его не теряют", async ({ page }) => {
     const draft = { id: "photo1", origin: "ai", importKind: "image", source: "other", data: {
         values: { title: "Пирог", ingredients: [], steps: [], tagIds: [], cover: null }, sourceUrl: "", sourceImage: photo,
     } };
@@ -393,9 +394,11 @@ test("Черновик из фото сверяют с оригиналом и �
         return route.fulfill({ json: draft });
     });
     await page.goto("/add/draft/photo1");
-    await page.getByRole("button", { name: /Сверить/ }).click();
-    await expect(btn(page, "Открыть фото").locator("img")).toHaveAttribute("src", photo);
-    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    await page.getByRole("button", { name: /Открыть оригинал/ }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("img")).toHaveAttribute("src", photo);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
     await btn(page, "Основное").click();
     await page.locator('input[name="title"]').fill("Яблочный пирог");
     await expect.poll(() => updates.at(-1)).toMatchObject({ title: "Яблочный пирог", data: { sourceImage: photo } });

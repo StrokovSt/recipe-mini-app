@@ -7,8 +7,8 @@ export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl" | "sour
 
 export type FormSectionId = "main" | "ingredients" | "steps";
 
-// Форма, предпросмотр рецепта или сверка с оригиналом
-export type EditorView = "edit" | "preview" | "verify";
+// Форма или предпросмотр рецепта
+export type EditorView = "edit" | "preview";
 
 export interface EditorScreen {
     section: FormSectionId;

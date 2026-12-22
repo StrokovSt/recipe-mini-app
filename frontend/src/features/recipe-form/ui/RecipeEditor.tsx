@@ -13,7 +13,6 @@ import Chevron from "@/shared/assets/icons/icon-chevron.svg?react";
 import Edit from "@/shared/assets/icons/icon-edit.svg?react";
 import Forward from "@/shared/assets/icons/icon-forward.svg?react";
 import Image from "@/shared/assets/icons/icon-image.svg?react";
-import Link from "@/shared/assets/icons/icon-link.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
 import type { LayoutMode } from "@/shared/lib/layout";
@@ -29,6 +28,7 @@ import MainFields from "./MainFields/MainFields";
 import { MediaEditor } from "./Media/MediaEditor";
 import { MediaPreview } from "./Media/MediaPreview";
 import { RecipeReview } from "./RecipeReview";
+import { SourceLink } from "./SourceLink/SourceLink";
 import StepsField from "./StepsField/StepsField";
 
 import styles from "./RecipeForm.module.scss";
@@ -50,17 +50,6 @@ const sections = [
     { id: "steps", mark: "三", icon: stew },
 ] as const;
 
-function originalLink(url?: string) {
-    if (!url) return;
-    try {
-        const original = new URL(url);
-        if (/^https?:$/.test(original.protocol)) return original;
-    }
-    catch {
-        return undefined;
-    }
-}
-
 export function RecipeEditor(props: Props) {
     const { isNew, mode, section, view, open, onBack, sourceUrl, sourceImage } = props;
     const phone = mode === "phone";
@@ -80,7 +69,6 @@ export function RecipeEditor(props: Props) {
         ingredients: products ? t("editor.products", { count: products }) : t("editor.ingredientsHint"),
         steps: steps ? [t("editor.stepCount", { count: steps }), photos ? t("editor.photos", { count: photos }) : ""].filter(Boolean).join(" · ") : t("editor.stepsHint"),
     };
-    const original = originalLink(sourceUrl);
     const video = resolveVideo(explicitVideo, sourceUrl, hidden);
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
     const details = [
@@ -179,13 +167,7 @@ export function RecipeEditor(props: Props) {
                             </button>
                         </div>
                     </div>
-                    {(original || sourceImage) && (
-                        <button className={styles.source} type="button" onClick={() => show("verify")}>
-                            <Link />
-                            <span>{getYoutubeId(sourceUrl) ? "YouTube" : original?.hostname ?? t("import.photoSource")}</span>
-                            <strong>{t("editor.verify")}</strong>
-                        </button>
-                    )}
+                    <SourceLink url={sourceUrl} image={sourceImage} />
                     {mode === "tablet" && (
                         <nav className={styles.sections} aria-label={t("form.editTitle")}>
                             {sections.map(({ id, icon }) => (
@@ -222,8 +204,6 @@ export function RecipeEditor(props: Props) {
                 <RecipeReview mode={mode} side={side}
                     tabs={isWide && renderTabs(side, ["ingredients", "steps"], id => open({ section: id, view }))}
                     values={getValues()} video={video} details={details}
-                    original={view === "verify" ? original : undefined}
-                    image={view === "verify" ? sourceImage : undefined}
                     onBack={onBack} onEdit={edit} />
             )}
             {media && (

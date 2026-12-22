@@ -1,11 +1,9 @@
-import clsx from "clsx";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getYoutubeId, useFormatQuantity } from "@/entities/recipe";
+import { useFormatQuantity } from "@/entities/recipe";
 import { useTags } from "@/entities/tag";
 import Back from "@/shared/assets/icons/icon-back.svg?react";
-import Forward from "@/shared/assets/icons/icon-forward.svg?react";
 import type { LayoutMode } from "@/shared/lib/layout";
 
 import { NUTRITION_FIELDS } from "../model/constants";
@@ -25,24 +23,12 @@ interface Props {
     values: RecipeFormValues;
     details: string;
     video?: string | null;
-    original?: URL;
-    image?: File | string | null;
     onBack: () => void;
     onEdit: (section: FormSectionId) => void;
 }
 
-function OriginalPhoto({ file, large }: { file: File; large: boolean }) {
-    const [src, setSrc] = useState<string>();
-    useEffect(() => {
-        const url = URL.createObjectURL(file);
-        setSrc(url);
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
-    return <MediaPreview cover={src} large={large} />;
-}
-
-export function RecipeReview({ mode, side, tabs, values, details, video, original, image, onBack, onEdit }: Props) {
-    const { t } = useTranslation(["recipeForm", "common", "recipe"]);
+export function RecipeReview({ mode, side, tabs, values, details, video, onBack, onEdit }: Props) {
+    const { t } = useTranslation(["recipeForm", "common"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
     const { title, description, ingredients, steps, tagIds, cover } = dropEmptyRows(values);
@@ -103,30 +89,15 @@ export function RecipeReview({ mode, side, tabs, values, details, video, origina
             )}
         </FormSection>
     );
-    const isOriginal = !!original || !!image;
-    const hasMedia = isOriginal || !!cover || !!video;
+    const hasMedia = !!cover || !!video;
 
     return (
         <div className={styles.layout}>
             {/* Компьютер: слева только фото или видео, как на странице рецепта. Уже — вместе со сведениями */}
             {(hasMedia || !isDesktop) && (
                 <div className={styles.aside}>
-                    <div className={clsx(styles.mediaCard, isOriginal && styles.original)}>
-                        {isOriginal ? (
-                            <>
-                                {image && (typeof image === "string"
-                                    ? <MediaPreview cover={image} large={isDesktop} />
-                                    : <OriginalPhoto file={image} large={isDesktop} />)}
-                                {original && (
-                                    <>
-                                        {getYoutubeId(original.href) && <MediaPreview video={original.href} />}
-                                        <a className={styles.source} href={original.href} target="_blank" rel="noopener noreferrer">
-                                            <span>{original.hostname}</span><strong>{t("recipe:source")}</strong><Forward className={styles.external} aria-hidden />
-                                        </a>
-                                    </>
-                                )}
-                            </>
-                        ) : <MediaPreview cover={cover} video={video} large={isDesktop} />}
+                    <div className={styles.mediaCard}>
+                        <MediaPreview cover={cover} video={video} large={isDesktop} />
                         {!isDesktop && info}
                     </div>
                 </div>

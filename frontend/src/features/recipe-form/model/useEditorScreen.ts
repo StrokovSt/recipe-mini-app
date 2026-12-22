@@ -12,7 +12,7 @@ const START: ScreenEntry = { section: "main", view: "edit", depth: 0 };
 
 const readEntry = (): ScreenEntry => window.history.state?.[HISTORY_KEY] ?? START;
 
-// Глубина экрана: просмотр и сверка открываются поверх формы. Разделы — вкладки, они сменяют друг друга
+// Глубина экрана: просмотр открывается поверх формы. Разделы — вкладки, они сменяют друг друга
 const getDepth = ({ view }: EditorScreen) => (view === "edit" ? 0 : 1);
 
 // Раздел и просмотр лежат в истории браузера: системная «Назад» возвращает из просмотра в форму,
