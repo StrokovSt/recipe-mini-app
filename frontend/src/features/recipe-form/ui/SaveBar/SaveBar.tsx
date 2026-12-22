@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 
+import ResetIcon from "@/shared/assets/icons/icon-reset.svg?react";
 import { OutlineButton, RegularButton } from "@/shared/ui/Buttons";
 
 import type { DraftStatus } from "../../model/useDraftAutosave";
@@ -16,11 +17,13 @@ interface SaveBarProps {
     // Плашка у нижнего края телефона, состояние черновика там в шапке. Иначе строка рядом с заголовком страницы
     floating?: boolean;
     onPreview?: () => void;
+    // Нет правок — нет и кнопки отмены
+    onReset?: () => void;
 }
 
 // Сохранение рецепта. Всегда на виду, до кнопки не нужно прокручивать форму.
 // Кнопка активна и без названия: нажатие покажет, какое поле не заполнено
-export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview }: SaveBarProps) => {
+export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview, onReset }: SaveBarProps) => {
     const { t } = useTranslation("recipeForm");
 
     return (
@@ -29,6 +32,12 @@ export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPrev
                 <span role="status" className={clsx(status === "error" && styles.error, status === "saved" && styles.saved)}>
                     {status !== "idle" && t(`draftStatus.${status}`)}
                 </span>
+            )}
+            {onReset && (
+                <button type="button" className={styles.reset} aria-label={t("editor.reset")} onClick={onReset}>
+                    <ResetIcon />
+                    <span>{t("editor.reset")}</span>
+                </button>
             )}
             {onPreview && <OutlineButton type="button" label={t("editor.preview")} onClick={onPreview} />}
             <RegularButton type="submit" form={formId} label={submitLabel} disabled={pending} />

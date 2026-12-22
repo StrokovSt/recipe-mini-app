@@ -179,6 +179,8 @@
         "fileLimit": "Jusqu’à {{size}} Mo",
         "videoNote": "Lancez la vidéo depuis la couverture.",
         "preview": "Aperçu",
+        "reset": "Annuler les modifications",
+        "resetDone": "Modifications annulées",
         "verify": "Comparer",
         "mainHint": "Titre, durée et portions",
         "ingredientsHint": "Ajouter des ingrédients",

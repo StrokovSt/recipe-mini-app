@@ -11,6 +11,7 @@ import { buildRoute } from "@/app/router/routes";
 import { DRAFT_KEYS } from "@/entities/draft";
 import { useCreateRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
+import ResetIcon from "@/shared/assets/icons/icon-reset.svg?react";
 import { getAnimations } from "@/shared/lib/animations";
 import { getErrorMessage } from "@/shared/lib/errors";
 import { useGoBack } from "@/shared/lib/hooks";
@@ -28,6 +29,7 @@ import { dropEmptyRows, EMPTY_FORM_VALUES, isEmptyIngredient, type RecipeFormVal
 import type { RecipeFormProps } from "../model/types";
 import { useDraftAutosave } from "../model/useDraftAutosave";
 import { useEditorScreen } from "../model/useEditorScreen";
+import { useUndoToast } from "../model/useUndoToast";
 import LeaveSheet, { type LeaveAction } from "./LeaveSheet/LeaveSheet";
 import { RecipeEditor } from "./RecipeEditor";
 import { SaveBar } from "./SaveBar/SaveBar";
@@ -100,6 +102,17 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const { mutate: createRecipe, isPending: isSaving } = useCreateRecipe();
     const isPending = isPendingProp ?? isSaving;
+    // «Отменить изменения»: форма как при открытии страницы. Передумали — правки возвращаются из уведомления
+    const showUndo = useUndoToast();
+    const reset = () => {
+        flushPending(pending);
+        const values = structuredClone(methods.getValues());
+        methods.reset();
+        showUndo(t("editor.resetDone"), () => methods.reset(values, { keepDefaultValues: true }));
+    };
+    // Пока грузится фото, отменять рано: оно придёт уже после отмены
+    const onReset = isDirty && view === "edit" && !uploads && !isPending ? reset : undefined;
+
     // Пока рецепт сохраняется — котик
     useLoader(isPending);
     // Рецепт не сохранился (лимит рецептов, нет сети): объясняем в окне. Текст отдельно от isOpen,
@@ -235,6 +248,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             pending={isPending || uploads > 0}
             submitLabel={submitLabel}
             floating={phone}
+            onReset={phone ? undefined : onReset}
             onPreview={phone && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
         />
     );
@@ -253,6 +267,11 @@ const RecipeForm = (props: RecipeFormProps) => {
                             </p>
                         )}
                     </div>
+                    {phone && onReset && (
+                        <IconButton round className={styles.reset} type="button" aria-label={t("editor.reset")} onClick={onReset}>
+                            <ResetIcon />
+                        </IconButton>
+                    )}
                     <IconButton
                         icon="back"
                         round

@@ -195,6 +195,39 @@ test("Вставленный список разбирается целиком,
     await expect(btn(page, "Изменить Молоко")).toBeVisible();
 });
 
+for (const [name, width] of [["телефон", 390], ["компьютер", 1440]] as const) {
+    test(`Отмена изменений возвращает рецепт как при открытии, её тоже можно отменить: ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/edit/r1");
+        const title = page.locator('input[name="title"]');
+        const reset = btn(page, "Отменить изменения");
+        await expect(title).toHaveValue("Шакшука");
+        await expect(reset).toHaveCount(0);
+
+        await title.fill("Шакшука с перцем");
+        await btn(page, "Ингредиенты").click();
+        await field(page).fill("Перец 2 шт.");
+        await field(page).press("Enter");
+        await expect(btn(page, "Изменить Перец")).toBeVisible();
+
+        await reset.click();
+        await expect(btn(page, "Изменить Перец")).toHaveCount(0);
+        await expect(btn(page, "Изменить Свёкла")).toBeVisible();
+        await expect(reset).toHaveCount(0);
+
+        await btn(page, "Вернуть").click();
+        await expect(btn(page, "Изменить Перец")).toBeVisible();
+        await expect(reset).toBeVisible();
+        await reset.click();
+
+        // Правок больше нет: выходим без вопроса
+        await btn(page, "Основное").click();
+        await expect(title).toHaveValue("Шакшука");
+        await btn(page, "Назад").click();
+        await expect(page).not.toHaveURL(/\/edit\//);
+    });
+}
+
 test("Импорт по фото при заполненной ссылке, оригинал и ошибочный ответ", async ({ page }) => {
     const requests: unknown[] = [];
     const summary = { id: "photo", kind: "image", sourceUrl: "", status: "pending", createdAt: new Date().toISOString() };

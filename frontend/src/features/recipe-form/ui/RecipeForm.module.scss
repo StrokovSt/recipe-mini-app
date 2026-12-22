@@ -36,6 +36,18 @@
         height: var(--size-menu-button);
         margin-left: auto;
     }
+
+    // «Отменить изменения» левее «Назад», в той же ячейке шапки
+    .reset {
+        flex-shrink: 0;
+        justify-self: start;
+        width: var(--size-menu-button);
+        height: var(--size-menu-button);
+
+        svg { transform: scaleX(-1); }
+    }
+
+    &:has(.reset) { --header-actions-width: calc(2 * var(--size-menu-button) + var(--space-1)); }
 }
 
 .layout {

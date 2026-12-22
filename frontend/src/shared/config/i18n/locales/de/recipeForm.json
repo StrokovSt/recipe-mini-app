@@ -178,6 +178,8 @@
         "fileLimit": "Bis {{size}} MB",
         "videoNote": "Video direkt über das Titelbild abspielen.",
         "preview": "Vorschau",
+        "reset": "Änderungen verwerfen",
+        "resetDone": "Änderungen verworfen",
         "verify": "Vergleichen",
         "mainHint": "Titel, Dauer und Portionen",
         "ingredientsHint": "Zutaten hinzufügen",

@@ -179,6 +179,8 @@
         "fileLimit": "Até {{size}} MB",
         "videoNote": "Reproduza o vídeo a partir da capa.",
         "preview": "Prévia",
+        "reset": "Desfazer alterações",
+        "resetDone": "Alterações desfeitas",
         "verify": "Comparar",
         "mainHint": "Título, tempo e porções",
         "ingredientsHint": "Adicionar ingredientes",

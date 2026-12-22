@@ -178,6 +178,8 @@
         "fileLimit": "Up to {{size}} MB",
         "videoNote": "Play the video from the cover.",
         "preview": "Preview",
+        "reset": "Undo changes",
+        "resetDone": "Changes undone",
         "verify": "Compare",
         "mainHint": "Title, time and servings",
         "ingredientsHint": "Add ingredients",

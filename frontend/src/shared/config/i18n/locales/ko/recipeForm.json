@@ -177,6 +177,8 @@
         "fileLimit": "최대 {{size}}MB",
         "videoNote": "표지에서 동영상을 재생하세요.",
         "preview": "미리보기",
+        "reset": "변경 취소",
+        "resetDone": "변경을 취소했습니다",
         "verify": "비교",
         "mainHint": "제목, 시간, 인분",
         "ingredientsHint": "재료 추가",

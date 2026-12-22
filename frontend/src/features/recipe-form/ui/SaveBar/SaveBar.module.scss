@@ -1,4 +1,6 @@
 @use "@/shared/styles/card";
+@use "@/shared/styles/media";
+@use "@/shared/styles/states";
 
 .bar {
     display: flex;
@@ -34,6 +36,42 @@
 
     // Сохранение шире: оно главное
     button[type="submit"] { flex-grow: 4; }
+}
+
+// Тихая кнопка: отменяют редко. На планшете места под подпись нет, остаётся значок
+.bar .reset {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 44px;
+    padding: 0 var(--space-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--color-text-soft);
+    font: 600 14px / 19px var(--font-family-ui);
+    cursor: pointer;
+    transition: color var(--transition-base);
+
+    // Стрелка против часовой: «вернуть», а не «обновить»
+    svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        transform: scaleX(-1);
+    }
+
+    @include states.hover { color: var(--color-active); }
+
+    &:focus-visible {
+        outline: 2px solid var(--color-active);
+        outline-offset: 2px;
+    }
+
+    @media (width < media.$desktop) {
+        span { display: none; }
+    }
 }
 
 .saved { color: var(--color-success); }

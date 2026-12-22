@@ -29,6 +29,10 @@ async function mockDrafts(page: Page) {
 
         server.attempts += 1;
         if (server.mode === "offline") return route.abort();
+        if (method === "DELETE") {
+            server.drafts.delete(id);
+            return route.fulfill({ status: 204 });
+        }
         const body = route.request().postDataJSON();
         if (method === "PATCH" && !server.drafts.has(id)) return route.fulfill({ status: 404, json: { error: "Черновик не найден" } });
         const draft = { ...body, id: id ?? body.id ?? `server${server.attempts}` };
@@ -124,4 +128,20 @@ test("Перезагрузка новой формы открывает её ч�
     await expect(title(page)).toHaveValue("Суп с лапшой");
     await back(page).click();
     await expect(page).toHaveURL(/\/add$/);
+});
+
+test("Отменили всё в новом рецепте: правка уходит в черновик, а при выходе пустой черновик удаляется", async ({ page }) => {
+    const server = await mockDrafts(page);
+    await page.goto("/add");
+    await page.getByRole("button", { name: /Создать вручную/ }).click();
+    await title(page).fill("Суп");
+    await expect.poll(() => [...server.drafts.values()].map(draft => draft.title)).toEqual(["Суп"]);
+
+    await btn(page, "Отменить изменения").click();
+    await expect(title(page)).toHaveValue("");
+    await expect.poll(() => [...server.drafts.values()].map(draft => draft.title)).toEqual([""]);
+
+    await back(page).click();
+    await expect(page).toHaveURL(/\/add$/);
+    await expect.poll(() => server.drafts.size).toBe(0);
 });

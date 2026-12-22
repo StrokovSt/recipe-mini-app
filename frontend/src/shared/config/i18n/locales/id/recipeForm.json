@@ -177,6 +177,8 @@
         "fileLimit": "Maks. {{size}} MB",
         "videoNote": "Putar video dari sampul.",
         "preview": "Pratinjau",
+        "reset": "Batalkan perubahan",
+        "resetDone": "Perubahan dibatalkan",
         "verify": "Bandingkan",
         "mainHint": "Judul, waktu, dan porsi",
         "ingredientsHint": "Tambah bahan",

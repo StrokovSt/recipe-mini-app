@@ -165,6 +165,12 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
 
             if (isPausedRef.current) return;
 
+            // Начали новый рецепт и всё отменили: пустой черновик в списке не нужен
+            if (!draft.id && draft.origin === "manual" && serverStateRef.current !== "none" && !form.formState.isDirty) {
+                void discard();
+                return;
+            }
+
             // Черновик могут открыть снова раньше, чем он досохранится: тогда он сначала дождётся этой записи
             const id = draftIdRef.current;
             const flush = () => save().then(() => !hasChangesRef.current);
