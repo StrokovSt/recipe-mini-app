@@ -28,6 +28,8 @@ import styles from "./AddRecipePage.module.scss";
 
 // Сколько последних черновиков видно здесь, остальные на странице «Все черновики»
 const DRAFTS_PREVIEW = 3;
+// На планшете карточки по две в ряд
+const TABLET_DRAFTS_PREVIEW = 4;
 // Когда до лимита рецептов осталось столько или меньше, предупреждаем заранее
 const LIMIT_WARNING_LEFT = 5;
 
@@ -136,7 +138,7 @@ const AddRecipePage = () => {
 
             {(showDrafts || importing.length > 0) && (
                 <section>
-                    <DraftList drafts={drafts.slice(0, DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
+                    <DraftList drafts={drafts.slice(0, mode === "tablet" ? TABLET_DRAFTS_PREVIEW : DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
                         {retrying ? <Spinner inline /> : failed.length > 0 && (
                             <div className={styles.failure}>
                                 <LoadErrorMessage

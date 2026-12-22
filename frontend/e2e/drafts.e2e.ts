@@ -24,7 +24,7 @@ test("Сетка черновиков зависит от ширины спис�
             await expect.poll(() => cards.evaluateAll(items => {
                 const boxes = items.map(item => item.getBoundingClientRect());
                 return new Set(boxes.map(box => box.x)).size;
-            })).toBe(url === "/add" && width >= 768 ? 3 : columns);
+            })).toBe(url === "/add" ? Math.min(columns, 2) : columns);
             const widths = await cards.evaluateAll(items => items.map(item => item.clientWidth));
             expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
         }
