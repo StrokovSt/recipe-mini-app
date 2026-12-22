@@ -35,9 +35,9 @@ const isTemporary = (error: unknown) =>
     !(error instanceof ApiError) || error.status >= 500 || error.status === 408 || error.status === 429;
 
 // Адрес пустой формы → адрес её черновика: после перезагрузки откроется он, а не новая пустая форма.
-// Мимо роутера: для него это была бы другая страница, и форма открылась бы заново посреди ввода
+// Меняем только параметр и мимо роутера. С другим путём роутер принял бы «Назад» из шторки за уход со страницы
 const showDraftUrl = (id: string) => {
-    if (window.location.pathname === AppRoute.CreateRecipe) window.history.replaceState(window.history.state, "", buildRoute.draft(id));
+    if (window.location.pathname === AppRoute.CreateRecipe) window.history.replaceState(window.history.state, "", buildRoute.ownDraft(id));
 };
 
 // Автосохранение формы в черновик. Первое изменение создаёт черновик, дальше он обновляется.
@@ -145,7 +145,13 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
             if (isFailedRef.current && hasChangesRef.current && !isPausedRef.current) event.preventDefault();
         };
 
+        // «Назад» внутри формы ведёт на запись, сделанную до создания черновика: в её адресе черновика ещё нет
+        const handlePopState = () => {
+            if (serverStateRef.current === "created") showDraftUrl(draftIdRef.current);
+        };
+
         document.addEventListener("visibilitychange", handleVisibilityChange);
+        window.addEventListener("popstate", handlePopState);
         window.addEventListener("online", save);
         window.addEventListener("beforeunload", handleBeforeUnload);
 
@@ -153,6 +159,7 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
             isOpenRef.current = false;
             subscription.unsubscribe();
             document.removeEventListener("visibilitychange", handleVisibilityChange);
+            window.removeEventListener("popstate", handlePopState);
             window.removeEventListener("online", save);
             window.removeEventListener("beforeunload", handleBeforeUnload);
 

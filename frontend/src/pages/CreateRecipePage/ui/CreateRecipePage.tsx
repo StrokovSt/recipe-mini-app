@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { useDraft } from "@/entities/draft";
@@ -13,7 +14,11 @@ import { BookPage } from "@/widgets/BookPage";
 // Форма сама сохраняется в черновик
 const CreateRecipePage = () => {
     const { t } = useTranslation("recipeForm");
-    const { id } = useParams<{ id: string }>();
+    const { id: openedId } = useParams<{ id: string }>();
+    // Черновик, который создала сама форма, появляется в адресе посреди ввода: берём его только при открытии страницы
+    const [searchParams] = useSearchParams();
+    const [savedId] = useState(() => searchParams.get("draft"));
+    const id = openedId ?? savedId ?? undefined;
     const { parsed, isImported, sourceImage } = (useLocation().state as RecipeDraftState | null) ?? {};
     const { data: draft, isLoading, error, refetch } = useDraft<RecipeDraftData>(id);
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка

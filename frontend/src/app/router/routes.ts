@@ -23,6 +23,8 @@ export const buildRoute = {
     recipe: (id: string) => `/recipe/${id}`,
     editRecipe: (id: string) => `/edit/${id}`,
     draft: (id: string) => `/add/draft/${id}`,
+    // Черновик, который форма нового рецепта создала сама: страница остаётся той же
+    ownDraft: (id: string) => `/add/form?draft=${id}`,
     // Главная с включённым фильтром
     homeByCategory: (id: string) => `/?category=${id}`,
     homeByTag: (id: string) => `/?tag=${id}`,

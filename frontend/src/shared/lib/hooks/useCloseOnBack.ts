@@ -1,8 +1,9 @@
 import { useEffect, useEffectEvent, useId, useRef } from "react";
 
-// Отметка своей записи в истории: по ней понятно, что мы всё ещё на ней.
-// В отметке id окна: следующее окно, открытое сразу за этим, своей записью не собьёт проверку
+// Отметка своей записи в истории: id открытых окон снизу вверх. По ней понятно, какое окно сейчас верхнее
+// и что «Назад» закрыла окно поверх нашего, а не наше
 const HISTORY_MARK = "closeOnBack";
+const readMarks = (): string[] => window.history.state?.[HISTORY_MARK] ?? [];
 
 // Пока окно открыто, системная «Назад» на телефоне закрывает его, а не уводит со страницы:
 // в истории лежит лишняя запись с тем же адресом, «Назад» снимает её и вызывает onClose.
@@ -11,8 +12,11 @@ const HISTORY_MARK = "closeOnBack";
 export const useCloseOnBack = (isOpen: boolean, onClose: () => void) => {
     const id = useId();
     const hasHistoryEntryRef = useRef(false);
+    // Сколько отметок стало с нашей. Сравниваем число, а не id: после перезагрузки в истории остаются старые id
+    const markCountRef = useRef(0);
 
     const handlePopState = useEffectEvent(() => {
+        if (readMarks().length >= markCountRef.current) return;
         hasHistoryEntryRef.current = false;
         onClose();
     });
@@ -21,7 +25,8 @@ export const useCloseOnBack = (isOpen: boolean, onClose: () => void) => {
         if (!isOpen) return;
 
         if (!hasHistoryEntryRef.current) {
-            window.history.pushState({ ...window.history.state, [HISTORY_MARK]: id }, "");
+            window.history.pushState({ ...window.history.state, [HISTORY_MARK]: [...readMarks(), id] }, "");
+            markCountRef.current = readMarks().length;
             hasHistoryEntryRef.current = true;
         }
         window.addEventListener("popstate", handlePopState);
@@ -36,7 +41,7 @@ export const useCloseOnBack = (isOpen: boolean, onClose: () => void) => {
 
         hasHistoryEntryRef.current = false;
         window.setTimeout(() => {
-            if (window.history.state?.[HISTORY_MARK] === id) window.history.back();
+            if (readMarks().slice(-1)[0] === id) window.history.back();
         });
     }, [isOpen, id]);
 
