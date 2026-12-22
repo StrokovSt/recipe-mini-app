@@ -1,4 +1,5 @@
 @use "@/shared/styles/media";
+@use "@/shared/styles/title-brush";
 
 .readerState {
     display: flex;
@@ -7,11 +8,6 @@
 }
 
 .reader {
-    padding: 0 var(--space-6) var(--space-6);
-    border: 1px solid var(--color-header-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-header-bg);
-    box-shadow: var(--shadow-md);
     overflow-wrap: anywhere;
 }
 
@@ -20,9 +16,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: var(--space-5);
-        border-bottom: 1px solid var(--color-header-border);
-        padding-block: var(--space-2);
+        margin-bottom: var(--space-3);
     }
 
     .returnLink {
@@ -45,9 +39,7 @@
 
     .aside:not(:empty) {
         display: block;
-        float: right;
-        width: clamp(128px, 16vw, 168px);
-        margin: 0 0 var(--space-3) var(--space-4);
+        min-height: 0;
     }
 
     @media (orientation: landscape) {
@@ -96,6 +88,8 @@
     }
 
     .title {
+        @include title-brush.line;
+
         font: var(--font-header-lg);
         font-weight: var(--font-weight-bold);
     }
@@ -110,7 +104,7 @@
     }
 }
 
-// Телефон и планшет: обёрток нет, блоки идут столбиком, как раньше
+// Телефон: обёрток нет, блоки идут столбиком
 .layout,
 .aside,
 .main {
@@ -144,5 +138,26 @@
         flex-direction: column;
         gap: var(--space-5);
         min-width: 0;
+    }
+}
+
+// Планшет: фото и сведения рядом, одной высоты, под ними ингредиенты и шаги во всю ширину
+@media (media.$tablet <= width < media.$desktop) {
+    .reader {
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            gap: var(--space-4);
+        }
+
+        .main > :last-child {
+            grid-column: 1 / -1;
+        }
+
+        .aside > * {
+            height: 100%;
+            border-radius: var(--radius-lg);
+            aspect-ratio: auto;
+        }
     }
 }

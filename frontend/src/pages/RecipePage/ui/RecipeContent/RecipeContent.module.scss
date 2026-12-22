@@ -1,5 +1,4 @@
 @use "@/shared/styles/card";
-@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
 .content {
@@ -12,19 +11,6 @@
     h2 {
         font: var(--font-header-lg);
         font-weight: var(--font-weight-bold);
-    }
-
-    @media (media.$tablet <= width < media.$desktop) {
-        clear: both;
-        padding: var(--space-6) 0 0;
-        border: none;
-        background: none;
-        box-shadow: none;
-
-        h2 {
-            font: var(--font-header-xl);
-            font-weight: var(--font-weight-bold);
-        }
     }
 }
 
