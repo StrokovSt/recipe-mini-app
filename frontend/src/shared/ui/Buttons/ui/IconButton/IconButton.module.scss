@@ -127,7 +127,9 @@
     border: none;
     color: var(--color-icon);
 
+    // Рамки у кнопки нет, поэтому и при наведении её не обводим
     @include states.hover(":not(:disabled)") {
+        box-shadow: none;
         color: var(--color-active);
     }
 }
