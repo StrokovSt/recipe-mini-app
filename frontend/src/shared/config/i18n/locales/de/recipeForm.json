@@ -71,8 +71,8 @@
         "addGroup": "Gruppe",
         "removed": "Zutat entfernt",
         "groupRemoved": "Gruppe entfernt",
-        "quickPlaceholder": "Mehl 300 g",
-        "quickHint": "Die Menge erkennen wir selbst. Sie können auch die ganze Liste auf einmal einfügen.",
+        "quickExample": "Mehl 300 g",
+        "quickHint": "Es geht auch in einer Zeile: „{{example}}“. Oder fügen Sie die ganze Liste auf einmal ein.",
         "pasteSubmit_one": "{{count}} Zutat hinzufügen",
         "pasteSubmit_other": "{{count}} Zutaten hinzufügen"
     },

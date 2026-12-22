@@ -71,8 +71,8 @@
         "addGroup": "Grup",
         "removed": "Bahan dihapus",
         "groupRemoved": "Grup dihapus",
-        "quickPlaceholder": "Tepung 300 g",
-        "quickHint": "Jumlahnya akan kami kenali. Anda juga bisa menempelkan seluruh daftar sekaligus.",
+        "quickExample": "Tepung 300 g",
+        "quickHint": "Bisa juga ditulis dalam satu baris: “{{example}}”, atau tempelkan seluruh daftar sekaligus.",
         "pasteSubmit_other": "Tambahkan {{count}} bahan"
     },
     "steps": {

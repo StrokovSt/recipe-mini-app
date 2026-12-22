@@ -71,8 +71,8 @@
         "addGroup": "Grup",
         "removed": "Malzeme kaldırıldı",
         "groupRemoved": "Grup kaldırıldı",
-        "quickPlaceholder": "Un 300 g",
-        "quickHint": "Miktarı biz ayırırız. Listenin tamamını tek seferde de yapıştırabilirsiniz.",
+        "quickExample": "Un 300 g",
+        "quickHint": "Tek satırda da yazabilirsiniz: “{{example}}”, ya da listenin tamamını yapıştırabilirsiniz.",
         "pasteSubmit_one": "{{count}} malzeme ekle",
         "pasteSubmit_other": "{{count}} malzeme ekle"
     },

@@ -71,8 +71,8 @@
         "addGroup": "Gruppo",
         "removed": "Ingrediente rimosso",
         "groupRemoved": "Gruppo rimosso",
-        "quickPlaceholder": "Farina 300 g",
-        "quickHint": "La quantità la riconosciamo noi. Puoi anche incollare tutto l'elenco in una volta.",
+        "quickExample": "Farina 300 g",
+        "quickHint": "Puoi anche scriverlo in una riga: «{{example}}», o incollare tutto l'elenco in una volta.",
         "pasteSubmit_one": "Aggiungi {{count}} ingrediente",
         "pasteSubmit_many": "Aggiungi {{count}} di ingredienti",
         "pasteSubmit_other": "Aggiungi {{count}} ingredienti"

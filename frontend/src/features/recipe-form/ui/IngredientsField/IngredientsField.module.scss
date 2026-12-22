@@ -158,61 +158,46 @@ $row-split-width: 540px;
         }
     }
 
-    .quickField {
-        display: flex;
-        align-items: flex-end;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        background: var(--color-app-bg);
-        transition: border-color var(--transition-base);
+    // Те же поля, что при правке строки, только вместо корзины сразу галочка
+    .addRow {
+        display: grid;
+        align-items: end;
+        grid-template-columns: minmax(0, 1fr) 86px 86px 44px;
+        grid-template-areas: "name amount unit done";
+        gap: var(--space-2);
 
-        &:focus-within { border-color: var(--color-active); }
-
-        textarea {
-            flex: 1;
-            min-width: 0;
-            min-height: 46px;
-            max-height: 160px;
-            padding: 12px 13px;
-            border: none;
-            outline: none;
-            background: none;
-            color: var(--tg-text);
-            font: var(--font-ui-md);
-            field-sizing: content;
-            resize: none;
-
-            &::placeholder { color: var(--color-text-muted); }
-        }
-
-        button {
-            display: grid;
-            flex: none;
-            width: 38px;
-            height: 38px;
-            margin: 3px;
-            padding: 0;
-            border: none;
-            border-radius: var(--radius-control);
-            background: var(--color-active);
-            color: var(--color-active-text);
-            cursor: pointer;
-            place-items: center;
-
-            svg {
-                width: 18px;
-                height: 18px;
-            }
-
-            &:disabled {
-                background: none;
-                color: var(--color-text-muted);
-                cursor: default;
-            }
+        @container (width < #{$row-split-width}) {
+            grid-template-areas:
+                "name name name"
+                "amount unit done";
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
         }
     }
 
-    // Что нашли в набранном тексте
+    .addName {
+        grid-area: name;
+        width: 100%;
+        min-height: 44px;
+        max-height: 160px;
+        padding: 10px var(--space-3);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        outline: none;
+        background: var(--color-app-bg);
+        color: var(--tg-text);
+        font: var(--font-ui-md);
+        field-sizing: content;
+        resize: none;
+        transition: border-color var(--transition-base);
+
+        &::placeholder { color: var(--color-text-muted); }
+        &:focus { border-color: var(--color-active); }
+
+        // Вставили список: поля количества скрыты, места хватает на всю ширину
+        &:only-child { grid-column: 1 / -1; }
+    }
+
+    // Что нашли во вставленном списке
     .found li {
         display: flex;
         justify-content: space-between;

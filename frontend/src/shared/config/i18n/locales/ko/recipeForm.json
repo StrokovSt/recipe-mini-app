@@ -71,8 +71,8 @@
         "addGroup": "그룹",
         "removed": "재료가 삭제되었습니다",
         "groupRemoved": "그룹이 삭제되었습니다",
-        "quickPlaceholder": "밀가루 300 g",
-        "quickHint": "양은 자동으로 인식합니다. 목록 전체를 한 번에 붙여 넣어도 됩니다.",
+        "quickExample": "밀가루 300 g",
+        "quickHint": "‘{{example}}’처럼 한 줄로 입력하거나 목록 전체를 한 번에 붙여 넣을 수도 있습니다.",
         "pasteSubmit_other": "재료 {{count}}개 추가"
     },
     "steps": {

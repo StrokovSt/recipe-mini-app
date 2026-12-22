@@ -151,7 +151,10 @@ test("Ввод с телефона, порядок, выход и восстан
     await page.getByPlaceholder("Например, рамен с грибами").first().fill("Суп");
     await btn(page, "Ингредиенты").click();
     await field(page).fill("Морковь");
+    // Без количества Enter сначала ведёт к нему, второй добавляет
     await field(page).press("Enter");
+    await expect(page.getByLabel("Кол.").last()).toBeFocused();
+    await page.keyboard.press("Enter");
     await field(page).fill("Лук 2 шт.");
     await btn(page, "Добавить 1 ингредиент").click();
     await btn(page, "Лук").press("ArrowUp");
@@ -173,6 +176,36 @@ test("Ввод с телефона, порядок, выход и восстан
     await page.goto("/add/draft/draft1");
     await btn(page, "Ингредиенты").click();
     await expect(btn(page, "Изменить Лук-порей")).toBeVisible();
+});
+
+test("Количество и единицу нового ингредиента указывают в своих полях или одной строкой", async ({ page }) => {
+    await page.goto("/add/form");
+    await btn(page, "Ингредиенты").click();
+    const amount = page.getByLabel("Кол.").last();
+    const unit = page.getByLabel("Ед.").last();
+    const add = btn(page, "Добавить 1 ингредиент");
+    await expect(add).toBeDisabled();
+
+    // Число в названии остаётся в нём, если количество указали отдельно
+    await amount.fill("200");
+    await field(page).fill("Сливки 33");
+    await unit.click();
+    await page.getByRole("dialog").getByRole("button", { name: "мл", exact: true }).click();
+    await expect(add).toBeFocused();
+    await add.click();
+    await expect(btn(page, "Изменить Сливки 33")).toContainText("200 мл");
+    await expect(field(page)).toBeFocused();
+    await expect(amount).toHaveValue("");
+    await expect(unit).toHaveValue("");
+
+    // Одной строкой: найденное сразу видно в полях, его можно поправить
+    await field(page).fill("мука 300 г");
+    await expect(amount).toHaveValue("300");
+    await expect(unit).toHaveValue("г");
+    await amount.fill("350");
+    await expect(field(page)).toHaveValue("мука");
+    await amount.press("Enter");
+    await expect(btn(page, "Изменить мука")).toContainText("350 г");
 });
 
 test("Вставленный список разбирается целиком, группа одна на весь раздел", async ({ page }) => {

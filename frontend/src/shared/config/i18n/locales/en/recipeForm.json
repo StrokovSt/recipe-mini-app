@@ -71,8 +71,8 @@
         "addGroup": "Group",
         "removed": "Ingredient removed",
         "groupRemoved": "Group removed",
-        "quickPlaceholder": "Flour 300 g",
-        "quickHint": "We'll pick out the amount. You can also paste the whole list at once.",
+        "quickExample": "Flour 300 g",
+        "quickHint": "You can also type it in one line: “{{example}}”, or paste the whole list at once.",
         "pasteSubmit_one": "Add {{count}} ingredient",
         "pasteSubmit_other": "Add {{count}} ingredients"
     },

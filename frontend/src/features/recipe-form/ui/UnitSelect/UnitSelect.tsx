@@ -14,6 +14,8 @@ import styles from "./UnitSelect.module.scss";
 interface UnitSelectProps {
     value: UnitCode | null;
     onChange: (unit: UnitCode | null) => void;
+    // Куда перейти после выбора. Без него в следующее поле формы
+    onNext?: () => void;
     className?: string;
 }
 
@@ -73,7 +75,7 @@ const UnitOptions = ({ value, onSelect }: UnitOptionsProps) => {
 
 // Поле с единицей ингредиента (выглядит как остальные поля строки, без видимой подписи), по тапу или фокусу шторка со всеми единицами по группам.
 // Поле не readOnly, иначе «Далее» на клавиатуре его пропускает; печатать в нём нельзя: inputMode none и значение не меняется
-const UnitSelect = ({ value, onChange, className }: UnitSelectProps) => {
+const UnitSelect = ({ value, onChange, onNext, className }: UnitSelectProps) => {
     const { t } = useTranslation(["recipeForm", "units"]);
     const [isOpen, setIsOpen] = useState(false);
     // Шторка при закрытии возвращает фокус в поле: после выбора передаём его дальше, после отмены оставляем
@@ -93,7 +95,8 @@ const UnitSelect = ({ value, onChange, className }: UnitSelectProps) => {
         const after = afterCloseRef.current;
         afterCloseRef.current = null;
 
-        if (after === "next") focusNextField(event.currentTarget);
+        if (after === "next" && onNext) onNext();
+        else if (after === "next") focusNextField(event.currentTarget);
         else if (after === null) setIsOpen(true);
     };
 

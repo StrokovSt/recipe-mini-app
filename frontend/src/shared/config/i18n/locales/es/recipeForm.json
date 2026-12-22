@@ -71,8 +71,8 @@
         "addGroup": "Grupo",
         "removed": "Ingrediente eliminado",
         "groupRemoved": "Grupo eliminado",
-        "quickPlaceholder": "Harina 300 g",
-        "quickHint": "Nosotros detectamos la cantidad. También puede pegar la lista entera de una vez.",
+        "quickExample": "Harina 300 g",
+        "quickHint": "También puede escribirlo en una línea: «{{example}}», o pegar la lista entera de una vez.",
         "pasteSubmit_one": "Añadir {{count}} ingrediente",
         "pasteSubmit_many": "Añadir {{count}} de ingredientes",
         "pasteSubmit_other": "Añadir {{count}} ingredientes"

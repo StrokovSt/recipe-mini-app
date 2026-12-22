@@ -71,8 +71,8 @@
         "addGroup": "Grupo",
         "removed": "Ingrediente removido",
         "groupRemoved": "Grupo removido",
-        "quickPlaceholder": "Farinha 300 g",
-        "quickHint": "Nós identificamos a quantidade. Você também pode colar a lista inteira de uma vez.",
+        "quickExample": "Farinha 300 g",
+        "quickHint": "Também dá para escrever em uma linha: “{{example}}”, ou colar a lista inteira de uma vez.",
         "pasteSubmit_one": "Adicionar {{count}} ingrediente",
         "pasteSubmit_many": "Adicionar {{count}} de ingredientes",
         "pasteSubmit_other": "Adicionar {{count}} ingredientes"

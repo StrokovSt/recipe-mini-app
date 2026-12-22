@@ -71,8 +71,8 @@
         "addGroup": "グループ",
         "removed": "材料を削除しました",
         "groupRemoved": "グループを削除しました",
-        "quickPlaceholder": "小麦粉 300 g",
-        "quickHint": "分量は自動で読み取ります。リストをまとめて貼り付けることもできます。",
+        "quickExample": "小麦粉 300 g",
+        "quickHint": "「{{example}}」のように1行で入力したり、リストをまとめて貼り付けたりすることもできます。",
         "pasteSubmit_other": "材料を{{count}}件追加"
     },
     "steps": {

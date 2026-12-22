@@ -71,8 +71,8 @@
         "addGroup": "分组",
         "removed": "食材已删除",
         "groupRemoved": "分组已删除",
-        "quickPlaceholder": "面粉 300 克",
-        "quickHint": "用量会自动识别，也可以一次粘贴整个清单。",
+        "quickExample": "面粉 300 克",
+        "quickHint": "也可以写成一行，例如“{{example}}”，或一次粘贴整个清单。",
         "pasteSubmit_other": "添加 {{count}} 种食材"
     },
     "steps": {
