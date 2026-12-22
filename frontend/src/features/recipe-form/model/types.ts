@@ -10,9 +10,8 @@ export type FormSectionId = "main" | "ingredients" | "steps";
 // Форма, предпросмотр рецепта или сверка с оригиналом
 export type EditorView = "edit" | "preview" | "verify";
 
-// Экран редактора. На телефоне без раздела виден обзор, на широком экране сразу «Основное»
 export interface EditorScreen {
-    section: FormSectionId | null;
+    section: FormSectionId;
     view: EditorView;
 }
 

@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useIsMutating, useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
 import { type BaseSyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type FieldErrors, FormProvider, type Resolver, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -30,6 +31,7 @@ import { useEditorScreen } from "../model/useEditorScreen";
 import LeaveSheet, { type LeaveAction } from "./LeaveSheet/LeaveSheet";
 import { RecipeEditor } from "./RecipeEditor";
 import { SaveBar } from "./SaveBar/SaveBar";
+import { SectionTabs } from "./SectionTabs/SectionTabs";
 
 import styles from "./RecipeForm.module.scss";
 
@@ -46,6 +48,7 @@ const RecipeForm = (props: RecipeFormProps) => {
         draft,
     } = props;
     const mode = useLayoutMode();
+    const phone = mode === "phone";
     const isDesktop = mode === "desktop" || mode === "wide";
     const navigate = useNavigate();
     const goBack = useGoBack(AppRoute.Home);
@@ -69,7 +72,7 @@ const RecipeForm = (props: RecipeFormProps) => {
     const formId = useId();
     const [pending] = useState<PendingInput>(() => new Set());
     const formRef = useRef<HTMLFormElement>(null);
-    const { section, view, open: openScreen, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen(mode === "phone");
+    const { section, view, open: openScreen, canGoBack, back: closeScreen, leave: leaveEditor } = useEditorScreen();
     const open: typeof openScreen = (screen) => {
         flushPending(pending);
         openScreen(screen);
@@ -91,6 +94,9 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     const queryClient = useQueryClient();
     const autosave = useDraftAutosave({ form: methods, draft, source });
+
+    // На телефоне состояние черновика видно в шапке под названием. Пока ничего не меняли, там подпись страницы
+    const status = phone && (isDirty || autosave.status === "error") && autosave.status !== "idle" ? autosave.status : null;
 
     const { mutate: createRecipe, isPending: isSaving } = useCreateRecipe();
     const isPending = isPendingProp ?? isSaving;
@@ -228,7 +234,8 @@ const RecipeForm = (props: RecipeFormProps) => {
             status={autosave.status}
             pending={isPending || uploads > 0}
             submitLabel={submitLabel}
-            floating={mode === "phone"}
+            floating={phone}
+            onPreview={phone && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
         />
     );
 
@@ -240,7 +247,11 @@ const RecipeForm = (props: RecipeFormProps) => {
                 <PageHeader className={styles.header} actions={mode === "tablet" && saveBar}>
                     <div className={styles.heading}>
                         <h1 className={styles.title}>{heading}</h1>
-                        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+                        {(status || subtitle) && (
+                            <p role="status" className={clsx(styles.subtitle, status === "error" && styles.error)}>
+                                {status ? t(`draftStatus.${status}`) : subtitle}
+                            </p>
+                        )}
                     </div>
                     <IconButton
                         icon="back"
@@ -250,14 +261,15 @@ const RecipeForm = (props: RecipeFormProps) => {
                         aria-label={t("common:back")}
                         onClick={back}
                     />
+                    {phone && view === "edit" && <SectionTabs active={section} onSelect={id => open({ section: id, view: "edit" })} />}
                 </PageHeader>
             )}
-            {mode === "phone" && <PageFooter>{saveBar}</PageFooter>}
+            {phone && <PageFooter>{saveBar}</PageFooter>}
 
             <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
                 <PendingInputContext value={pending}>
                     <RecipeEditor
-                        phone={mode === "phone"}
+                        phone={phone}
                         section={section}
                         view={view}
                         open={open}

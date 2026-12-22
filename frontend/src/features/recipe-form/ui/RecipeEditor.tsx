@@ -15,8 +15,9 @@ import Link from "@/shared/assets/icons/icon-link.svg?react";
 import Play from "@/shared/assets/icons/icon-play.svg?react";
 import Manual from "@/shared/assets/icons/manual.svg?react";
 
-import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
+import type { RecipeFormValues } from "../model/schema";
 import type { EditorScreen, EditorView, FormSectionId } from "../model/types";
+import { useSections } from "../model/useSections";
 import FormSection from "./FormSection/FormSection";
 import IngredientsField from "./IngredientsField/IngredientsField";
 import MainFields from "./MainFields/MainFields";
@@ -29,7 +30,7 @@ import styles from "./RecipeForm.module.scss";
 
 interface Props {
     phone: boolean;
-    section: FormSectionId | null;
+    section: FormSectionId;
     view: EditorView;
     open: (screen: EditorScreen) => void;
     onBack: () => void;
@@ -57,27 +58,21 @@ function originalLink(url?: string) {
 export function RecipeEditor(props: Props) {
     const { phone, section, view, open, onBack, sourceUrl, sourceImage } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
-    const { setValue, getValues, control, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { setValue, getValues, control } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
     const { data: categories } = useCategories();
     const [title, cover, explicitVideo, hidden, categoryId, servings, cookTime, prepTime] = useWatch({
         control, name: ["title", "cover", "video", "hideSourceVideo", "categoryId", "servings", "cookTime", "prepTime"],
     });
-    const [groups, rows] = useWatch({ control, name: ["ingredients", "steps"] });
-    const { ingredients, steps } = dropEmptyRows({ ingredients: groups, steps: rows });
-    const products = ingredients.reduce((n, group) => n + group.items.length, 0);
-    const photos = steps.reduce((n, item) => n + item.images.length, 0);
+    const { products, steps, photos, hasError } = useSections();
     const captions = {
         main: t("editor.mainHint"),
         ingredients: products ? t("editor.products", { count: products }) : t("editor.ingredientsHint"),
-        steps: steps.length ? [t("editor.stepCount", { count: steps.length }), photos ? t("editor.photos", { count: photos }) : ""].filter(Boolean).join(" · ") : t("editor.stepsHint"),
+        steps: steps ? [t("editor.stepCount", { count: steps }), photos ? t("editor.photos", { count: photos }) : ""].filter(Boolean).join(" · ") : t("editor.stepsHint"),
     };
-    const active = section ?? "main";
-    const index = sections.findIndex(item => item.id === active);
+    const index = sections.findIndex(item => item.id === section);
     const prev = sections[index - 1]?.id;
     const next = sections[index + 1]?.id;
-    const overview = phone && !section;
-    const compact = phone && !!section;
     const original = originalLink(sourceUrl);
     const video = resolveVideo(explicitVideo, sourceUrl, hidden);
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
@@ -87,90 +82,77 @@ export function RecipeEditor(props: Props) {
         servings ? t("common:servingsShort", { count: servings }) : "",
     ].filter(Boolean).join(" · ");
     const hasTitle = !!title.trim();
-    // В «Основном» все поля, кроме ингредиентов и шагов: название, время, порции, КБЖУ
-    const hasError = (id: FormSectionId) => id === "main"
-        ? Object.keys(errors).some(key => key !== "ingredients" && key !== "steps")
-        : !!errors[id];
     const edit = (id: FormSectionId) => open({ section: id, view: "edit" });
     const show = (next: EditorView) => open({ section, view: next });
 
     return (
         <>
             <div className={styles.layout} hidden={view !== "edit"}>
-                <aside className={clsx(styles.aside, compact && styles.compact)}>
-                    {!compact && (
-                        <>
-                            <div className={styles.mediaCard}>
-                                <MediaPreview cover={cover} video={video} />
-                                <div className={clsx(styles.identity, !cover && !video && styles.landscape)}>
-                                    {!cover && !video && <Manual aria-hidden />}
-                                    {phone && (!cover && !video) ? (
-                                        <label>
-                                            {t("recipe.title")}
-                                            <input value={title} placeholder={t("editor.example")}
-                                                onChange={event => setValue("title", event.target.value, { shouldDirty: true })} />
-                                        </label>
-                                    ) : (
-                                        <div>
-                                            <h3>{title || t("editor.media")}</h3>
-                                            <small>{hasTitle ? details : t("editor.later")}</small>
-                                        </div>
-                                    )}
-                                    {phone && (cover || video) && (
-                                        <button type="button" aria-label={t("common:edit")} onClick={() => edit("main")}><Edit /></button>
-                                    )}
-                                </div>
-                                <div className={styles.mediaActions}>
-                                    <button type="button" onClick={() => setMedia("cover")}><Image />{t("sections.cover")}</button>
-                                    <button type="button" onClick={() => setMedia("video")}>
-                                        {video ? <Edit /> : <Play />}{t(video ? "editor.video" : "editor.addVideo")}
-                                    </button>
+                {/* На телефоне разделы стоят вкладками в шапке, а обложка и источник относятся к «Основному» */}
+                <aside className={styles.aside} hidden={phone && section !== "main"}>
+                    <div className={styles.mediaCard}>
+                        <MediaPreview cover={cover} video={video} />
+                        {!phone && (
+                            <div className={clsx(styles.identity, !cover && !video && styles.landscape)}>
+                                {!cover && !video && <Manual aria-hidden />}
+                                <div>
+                                    <h3>{title || t("editor.media")}</h3>
+                                    <small>{hasTitle ? details : t("editor.later")}</small>
                                 </div>
                             </div>
-                            {(original || sourceImage) && (
-                                <button className={styles.source} type="button" onClick={() => show("verify")}>
-                                    <Link />
-                                    <span>{getYoutubeId(sourceUrl) ? "YouTube" : original?.hostname ?? t("import.photoSource")}</span>
-                                    <strong>{t("editor.verify")}</strong>
-                                </button>
-                            )}
-                        </>
-                    )}
-                    <nav className={clsx(styles.sections, compact && styles.tabs)} aria-label={t("form.editTitle")}>
-                        {sections.map(({ id, icon }) => (
-                            <button type="button" key={id} aria-current={!overview && active === id ? "step" : undefined}
-                                aria-label={t(`sections.${id}`)} onClick={() => edit(id)}>
-                                <img alt="" src={icon} />
-                                <span>
-                                    <strong>{t(`sections.${id}`)}</strong>
-                                    {!compact && <small>{captions[id]}</small>}
-                                </span>
-                                {hasError(id) && <b className={styles.error}>!</b>}
-                                {!compact && <Chevron aria-hidden />}
+                        )}
+                        <div className={styles.mediaActions}>
+                            <button type="button" onClick={() => setMedia("cover")}><Image />{t("sections.cover")}</button>
+                            <button type="button" onClick={() => setMedia("video")}>
+                                {video ? <Edit /> : <Play />}{t(video ? "editor.video" : "editor.addVideo")}
                             </button>
-                        ))}
-                    </nav>
+                        </div>
+                    </div>
+                    {(original || sourceImage) && (
+                        <button className={styles.source} type="button" onClick={() => show("verify")}>
+                            <Link />
+                            <span>{getYoutubeId(sourceUrl) ? "YouTube" : original?.hostname ?? t("import.photoSource")}</span>
+                            <strong>{t("editor.verify")}</strong>
+                        </button>
+                    )}
+                    {!phone && (
+                        <nav className={styles.sections} aria-label={t("form.editTitle")}>
+                            {sections.map(({ id, icon }) => (
+                                <button type="button" key={id} aria-current={section === id ? "step" : undefined}
+                                    aria-label={t(`sections.${id}`)} onClick={() => edit(id)}>
+                                    <img alt="" src={icon} />
+                                    <span>
+                                        <strong>{t(`sections.${id}`)}</strong>
+                                        <small>{captions[id]}</small>
+                                    </span>
+                                    {hasError(id) && <b className={styles.error}>!</b>}
+                                    <Chevron aria-hidden />
+                                </button>
+                            ))}
+                        </nav>
+                    )}
                 </aside>
                 <div className={styles.body}>
-                    <div hidden={overview}>
-                        <FormSection mark={sections[index].mark} title={t(`sections.${active}`)}
-                            action={compact && video ? <MediaPreview shortcut video={video} /> :
-                                active !== "steps" ? <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button> :
-                                active === "steps" && !phone ? <small>{t("editor.photoLimit")}</small> : null}>
-                            {/* Сохраняем поля, состояние списков и текущие загрузки при смене раздела. */}
-                            <div hidden={active !== "main"} className={styles.fields}><MainFields /></div>
-                            <div hidden={active !== "ingredients"} className={styles.fields}><IngredientsField /></div>
-                            <div hidden={active !== "steps"} className={styles.fields}><StepsField /></div>
+                    <FormSection hasHeader={!phone} mark={sections[index].mark} title={t(`sections.${section}`)}
+                        action={section === "steps"
+                            ? <small>{t("editor.photoLimit")}</small>
+                            : <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
+                        {/* Сохраняем поля, состояние списков и текущие загрузки при смене раздела. */}
+                        <div hidden={section !== "main"} className={styles.fields}><MainFields /></div>
+                        <div hidden={section !== "ingredients"} className={styles.fields}><IngredientsField /></div>
+                        <div hidden={section !== "steps"} className={styles.fields}><StepsField /></div>
+                        {/* На телефоне назад ведут вкладки, а предпросмотр всегда внизу экрана */}
+                        {(!phone || next) && (
                             <div className={styles.navigation}>
-                                {prev ? <button type="button" onClick={() => edit(prev)}>← {t(`sections.${prev}`)}</button> :
-                                    phone ? <button type="button" onClick={onBack}>← {t("common:back")}</button> :
-                                        <small>{t("editor.order")}</small>}
-                                <button type="button" onClick={() => next ? edit(next) : show("preview")}>
+                                {!phone && (prev
+                                    ? <button type="button" onClick={() => edit(prev)}>← {t(`sections.${prev}`)}</button>
+                                    : <small>{t("editor.order")}</small>)}
+                                <button type="button" className={styles.next} onClick={() => next ? edit(next) : show("preview")}>
                                     {next ? t(`sections.${next}`) : t("editor.preview")} →
                                 </button>
                             </div>
-                        </FormSection>
-                    </div>
+                        )}
+                    </FormSection>
                 </div>
             </div>
             {view !== "edit" && (

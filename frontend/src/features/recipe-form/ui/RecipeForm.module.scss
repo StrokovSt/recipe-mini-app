@@ -77,17 +77,11 @@
     @include media.desktop { gap: var(--space-5); }
 }
 
-.compact {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-}
-
 .body {
     @include media.tablet { gap: var(--space-4); }
 }
 
-.textAction, .mediaActions button, .identity button, .navigation button, .source, .sections button {
+.textAction, .mediaActions button, .navigation button, .source, .sections button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -149,24 +143,6 @@
         height: 60px;
     }
     h3 { font: 700 18px/24px var(--font-family-header); }
-
-    label {
-        flex: 1;
-        font: 600 13px/18px var(--font-family-ui);
-
-        input {
-            width: 100%;
-            margin-top: var(--space-1);
-            padding: 11px;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            background: var(--color-app-bg);
-            color: var(--tg-text);
-            font: var(--font-ui-md);
-            &:focus { outline: 1px solid var(--color-active); }
-        }
-    }
-    button { margin-left: auto; }
 
     &.landscape {
         min-height: clamp(96px, 9vw, 140px);
@@ -247,39 +223,6 @@
     }
 }
 
-.tabs {
-    @include card.card;
-    display: grid;
-    grid-template-columns: 1fr 1.1fr 1.18fr;
-    gap: 2px;
-    padding: 4px;
-
-    button {
-        flex-direction: column;
-        justify-content: center;
-        gap: 2px;
-        min-width: 0;
-        min-height: 56px;
-        padding: 4px 0;
-        border: 1px solid transparent;
-        border-radius: var(--radius-md);
-        box-shadow: none;
-        text-align: center;
-
-        img {
-            width: 27px;
-            height: 24px;
-        }
-        strong { font: 600 clamp(10px, 3vw, 14px) / 16px var(--font-family-ui); }
-
-        b {
-            position: absolute;
-            top: 2px;
-            right: 5px;
-        }
-    }
-}
-
 .navigation {
     display: flex;
     align-items: center;
@@ -293,7 +236,8 @@
         padding-inline: 4px;
         font-size: clamp(12px, 3.4vw, 14px);
 
-        &:nth-child(2) {
+        &.next {
+            margin-left: auto;
             padding-inline: var(--space-2);
             border-color: var(--color-border);
             background-color: var(--color-active-bg);
@@ -314,7 +258,7 @@
         padding-top: var(--space-2);
     }
 
-    .fields :is(input, textarea, button) { scroll-margin-block: 90px; }
+    .fields :is(input, textarea, button) { scroll-margin-block: calc(var(--size-page-header) + var(--space-4)) 90px; }
 }
 
 .error { color: var(--color-error); }

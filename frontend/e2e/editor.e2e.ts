@@ -8,6 +8,7 @@ const photo = "https://example.org/photo.png";
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 const image = { name: "step.png", mimeType: "image/png", buffer: png };
 const btn = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+const field = (page: Page) => page.getByLabel("Ингредиент", { exact: true }).last();
 const save = (page: Page) => page.locator('button[form][type="submit"]:visible').last();
 
 test.beforeEach(async ({ page }) => {
@@ -44,13 +45,15 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
                 return route.fulfill({ json: { ...route.request().postDataJSON(), id: "r1", category: { id: "c0", name: "Разное" }, tags: [] } });
             });
             await page.goto("/add/form");
-            await expect(save(page)).toBeDisabled();
             if (width > 390) {
                 const side = await page.locator("main aside").boundingBox();
                 const main = await page.locator("main form section:visible").first().boundingBox();
                 expect(side!.y).toBeCloseTo(main!.y, 0);
                 expect(side!.x + side!.width).toBeLessThan(main!.x);
             }
+            // Без названия кнопка активна и показывает, чего не хватает
+            await save(page).click();
+            await expect(page.getByText("Название обязательно")).toBeVisible();
             await btn(page, "Добавить видео").click();
             const dialog = page.getByRole("dialog");
             await dialog.locator('input[type="url"]').fill("example");
@@ -60,22 +63,22 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await btn(page, "Смотреть видео").click();
             await expect(dialog.locator("iframe")).toHaveAttribute("src", /embed\/M7lc1UVf-VE/);
             await dialog.getByRole("button", { name: "Закрыть" }).click();
-            await btn(page, "Основное").click();
             await page.locator('input[name="title"]').fill("Рамен");
             await btn(page, "Ингредиенты →").click();
-            await page.getByLabel("Ингредиент", { exact: true }).first().fill("Яйцо");
+            await field(page).fill("Яйцо 2 шт.");
             await btn(page, "Приготовление →").click();
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles(Array(6).fill(image));
             await expect(page.getByRole("alert")).toContainText("До 5 фото");
             await page.locator('main input[accept="image/*"][multiple]').first().setInputFiles([image, image]);
             await expect(btn(page, "Фото 2")).toBeVisible();
-            await btn(page, "← Ингредиенты").click();
-            await expect(page.getByLabel("Ингредиент", { exact: true }).first()).toHaveValue("Яйцо");
+            // Галочку не нажимали: строка добавилась сама при переходе
+            await btn(page, "Ингредиенты").click();
+            await expect(btn(page, "Изменить Яйцо")).toContainText("2 шт.");
             await save(page).click();
             await expect(page.getByText("Шаг не может быть пустым")).toBeVisible();
             expect(writes).toHaveLength(0);
             await page.locator("main textarea:visible").first().fill("Отварить яйцо");
-            await btn(page, "Предпросмотр →").click();
+            await btn(page, width > 390 ? "Предпросмотр →" : "Предпросмотр").click();
             await expect(page.getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
             await expect(page.locator("p").filter({ hasText: "Отварить яйцо" })).toBeVisible();
             await expect(btn(page, "Открыть фото")).toHaveCount(2);
@@ -83,10 +86,10 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await save(page).click();
             await expect(page).toHaveURL(/\/recipe\/r1$/);
             await expect(page.locator("main form")).toHaveCount(0);
-            await expect(page.getByRole("checkbox", { name: "Яйцо" })).toBeVisible();
+            await expect(page.getByRole("checkbox", { name: /Яйцо/ })).toBeVisible();
             expect(writes).toEqual([expect.objectContaining({
                 title: "Рамен", draftId: "draft1", media: [{ type: "video", url: youtube }],
-                ingredients: [expect.objectContaining({ items: [expect.objectContaining({ name: "Яйцо" })] })],
+                ingredients: [expect.objectContaining({ items: [{ name: "Яйцо", amount: 2, unit: "pcs" }] })],
                 steps: [{ text: "Отварить яйцо", images: [photo, photo] }],
             })]);
         });
@@ -143,32 +146,53 @@ test("Ввод с телефона, порядок, выход и восстан
     await page.goto("/add/form");
     await btn(page, "Ингредиенты").click();
     await btn(page, "Основное").click();
-    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
     await page.waitForTimeout(1200);
     expect(drafts).toHaveLength(0);
     await page.getByPlaceholder("Например, рамен с грибами").first().fill("Суп");
     await btn(page, "Ингредиенты").click();
-    for (const ingredient of ["Морковь", "Лук"]) {
-        await page.getByLabel("Ингредиент", { exact: true }).last().fill(ingredient);
-        await btn(page, "Ингредиент · Сохранить").last().click();
-    }
+    await field(page).fill("Морковь");
+    await field(page).press("Enter");
+    await field(page).fill("Лук 2 шт.");
+    await btn(page, "Добавить 1 ингредиент").click();
     await btn(page, "Лук").press("ArrowUp");
     await btn(page, "Изменить Лук").click();
     await page.getByLabel("Ингредиент", { exact: true }).first().fill("Лук-порей");
     await btn(page, "Ингредиент · Сохранить").first().click();
     await btn(page, "Основное").click();
     await expect(page.locator('input[name="title"]')).toHaveValue("Суп");
-    await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
+    // Не добавленная строка попадает в черновик вместе с остальными
+    await btn(page, "Ингредиенты").click();
+    await field(page).fill("Сельдерей");
     await page.locator("header").getByRole("button", { name: "Назад" }).first().click();
     await btn(page, "Оставить в черновиках").click();
     await expect.poll(() => drafts.at(-1)).toMatchObject({
         title: "Суп", data: { values: { ingredients: [{ items: [
-            expect.objectContaining({ name: "Лук-порей" }), expect.objectContaining({ name: "Морковь" }), expect.objectContaining({ name: "" }),
+            { name: "Лук-порей", amount: 2, unit: "pcs" }, expect.objectContaining({ name: "Морковь" }), expect.objectContaining({ name: "Сельдерей" }),
         ] }] } },
     });
     await page.goto("/add/draft/draft1");
     await btn(page, "Ингредиенты").click();
     await expect(btn(page, "Изменить Лук-порей")).toBeVisible();
+});
+
+test("Вставленный список разбирается целиком, группа одна на весь раздел", async ({ page }) => {
+    await page.goto("/add/form");
+    await btn(page, "Ингредиенты").click();
+    await field(page).fill("Для соуса:\n200 г муки\nМолоко — 1,5 л\nСоль по вкусу");
+    await btn(page, "Добавить 3 ингредиента").click();
+    await expect(btn(page, "Изменить Молоко")).toContainText("1,5 л");
+    await expect(field(page)).toHaveValue("");
+
+    await btn(page, "Группа").click();
+    await expect(btn(page, "Группа")).toHaveCount(1);
+    await expect(page.getByLabel("Название группы")).toHaveCount(2);
+
+    // Последнюю строку тоже можно удалить и вернуть
+    await btn(page, "Изменить Молоко").click();
+    await btn(page, "Удалить ингредиент").click();
+    await expect(btn(page, "Изменить Молоко")).toHaveCount(0);
+    await btn(page, "Вернуть").click();
+    await expect(btn(page, "Изменить Молоко")).toBeVisible();
 });
 
 test("Импорт по фото при заполненной ссылке, оригинал и ошибочный ответ", async ({ page }) => {
@@ -243,7 +267,7 @@ test("Переход через три размера окна сохраняе�
         await expect(title).toHaveValue("Лапша");
         for (const section of ["Ингредиенты", "Приготовление", "Основное"]) {
             await btn(page, section).click();
-            await expect(page.getByRole("heading", { name: section, exact: true })).toBeVisible();
+            await expect(btn(page, section)).toHaveAttribute("aria-current", "step");
             const diff = await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth);
             expect(diff).toBe(0);
         }

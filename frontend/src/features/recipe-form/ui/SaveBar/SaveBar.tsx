@@ -1,10 +1,8 @@
 import clsx from "clsx";
-import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { RegularButton } from "@/shared/ui/Buttons";
+import { OutlineButton, RegularButton } from "@/shared/ui/Buttons";
 
-import type { RecipeFormValues } from "../../model/schema";
 import type { DraftStatus } from "../../model/useDraftAutosave";
 
 import styles from "./SaveBar.module.scss";
@@ -15,26 +13,25 @@ interface SaveBarProps {
     status: DraftStatus;
     pending: boolean;
     submitLabel: string;
-    // Плашка у нижнего края телефона. Иначе строка рядом с заголовком страницы
+    // Плашка у нижнего края телефона, состояние черновика там в шапке. Иначе строка рядом с заголовком страницы
     floating?: boolean;
+    onPreview?: () => void;
 }
 
-// Сохранение рецепта и состояние черновика. Всегда на виду, до кнопки не нужно прокручивать форму
-export const SaveBar = ({ formId, status, pending, submitLabel, floating }: SaveBarProps) => {
+// Сохранение рецепта. Всегда на виду, до кнопки не нужно прокручивать форму.
+// Кнопка активна и без названия: нажатие покажет, какое поле не заполнено
+export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview }: SaveBarProps) => {
     const { t } = useTranslation("recipeForm");
-    const { control } = useFormContext<RecipeFormValues>();
-    const hasTitle = !!useWatch({ control, name: "title" }).trim();
-
-    // Сбой важнее подсказки: правки есть, но они не сохранены
-    const isStatusShown = status === "error" || (hasTitle && status !== "idle");
-    const text = isStatusShown ? t(`draftStatus.${status}`) : hasTitle ? "" : t("editor.enterTitle");
 
     return (
         <div className={clsx(styles.bar, floating && styles.floating)}>
-            <span role="status" className={clsx(status === "error" && styles.error, status === "saved" && hasTitle && styles.saved)}>
-                {text}
-            </span>
-            <RegularButton type="submit" form={formId} label={submitLabel} disabled={!hasTitle || pending} />
+            {!floating && (
+                <span role="status" className={clsx(status === "error" && styles.error, status === "saved" && styles.saved)}>
+                    {status !== "idle" && t(`draftStatus.${status}`)}
+                </span>
+            )}
+            {onPreview && <OutlineButton type="button" label={t("editor.preview")} onClick={onPreview} />}
+            <RegularButton type="submit" form={formId} label={submitLabel} disabled={pending} />
         </div>
     );
 };

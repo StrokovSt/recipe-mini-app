@@ -1,0 +1,68 @@
+$tabs-height: 44px;
+
+// Шапка с вкладками выше обычной: от её высоты считаются отступ страницы и сама полоса
+:root:has(.tabs) {
+    --size-page-header: calc(var(--size-menu-button) + 17px + var(--safe-top) + #{$tabs-height});
+}
+
+// Во всю ширину шапки, черта выбранной вкладки лежит на её нижнем крае
+.tabs {
+    display: flex;
+    justify-content: space-between;
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+    margin: 4px 0 -8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    // Кнопки шапки круглые, вкладкам нужен свой вид: вес селектора выше, чем у общего
+    button:not([aria-pressed="true"]) {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        width: auto;
+        height: $tabs-height;
+        padding: 0 2px;
+        border: none;
+        border-radius: 0;
+        outline: none;
+        background: none;
+        box-shadow: none;
+        color: var(--color-text-muted);
+        font: 600 clamp(13px, 3.9vw, 16px) / 20px var(--font-family-ui);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color var(--transition-base);
+
+        &::before { display: none; }
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background: transparent;
+            transition: background-color var(--transition-base);
+        }
+
+        &[aria-current] {
+            color: var(--color-active);
+
+            &::after { background: var(--color-active); }
+        }
+
+        &:focus-visible span { text-decoration: underline; }
+
+        small {
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        b { color: var(--color-error); }
+    }
+}

@@ -7,19 +7,18 @@ interface ScreenEntry extends EditorScreen {
     depth: number;
 }
 
-const HISTORY_KEY = "recipeEditor";
-const START: ScreenEntry = { section: null, view: "edit", depth: 0 };
+const HISTORY_KEY = "editorScreen";
+const START: ScreenEntry = { section: "main", view: "edit", depth: 0 };
 
 const readEntry = (): ScreenEntry => window.history.state?.[HISTORY_KEY] ?? START;
 
-// Глубина экрана: на телефоне раздел открывается поверх обзора, просмотр и сверка везде поверх формы
-const getDepth = ({ section, view }: EditorScreen, isPhone: boolean) =>
-    (isPhone && section ? 1 : 0) + (view === "edit" ? 0 : 1);
+// Глубина экрана: просмотр и сверка открываются поверх формы. Разделы — вкладки, они сменяют друг друга
+const getDepth = ({ view }: EditorScreen) => (view === "edit" ? 0 : 1);
 
-// Раздел и просмотр лежат в истории браузера: системная «Назад» на телефоне возвращает
-// на экран выше, а не выбрасывает из формы. Пишем мимо роутера, как useCloseOnBack: адрес не меняется,
+// Раздел и просмотр лежат в истории браузера: системная «Назад» возвращает из просмотра в форму,
+// а не выбрасывает из неё. Пишем мимо роутера, как useCloseOnBack: адрес не меняется,
 // и для роутера это та же страница. После перезагрузки открывается тот же экран
-export const useEditorScreen = (isPhone: boolean) => {
+export const useEditorScreen = () => {
     const [entry, setEntry] = useState(readEntry);
     const [routeIndex] = useState(() => window.history.state?.idx);
     // Что сделать, когда история вернётся на нужную запись: history.go срабатывает не сразу
@@ -38,7 +37,7 @@ export const useEditorScreen = (isPhone: boolean) => {
     };
 
     const open = (screen: EditorScreen) => {
-        const depth = getDepth(screen, isPhone);
+        const depth = getDepth(screen);
         if (depth > readEntry().depth) write({ ...screen, depth: readEntry().depth + 1 }, "pushState");
         else goBackTo(depth, () => write({ ...screen, depth }, "replaceState"));
     };
