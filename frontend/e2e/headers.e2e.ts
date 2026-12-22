@@ -64,6 +64,29 @@ test("Телефон: шапка прозрачная, пока под ней о
     await expect.poll(glass).toBe("1");
 });
 
+test("Телефон: уходим из рецепта, и тень под шапкой гаснет вместе с фото", async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem("animations"));
+    await mockApi(page, { animations: true });
+    await page.goto("/recipe/r3");
+    await page.waitForSelector("#splash", { state: "hidden" });
+    const header = page.locator("#root > header");
+    const shadow = () => header.evaluate(node => getComputedStyle(node, "::after").opacity);
+    await expect.poll(shadow).toBe("1");
+
+    // Тень в последнем кадре, где в шапке ещё «Рецепт»: фото к этому времени уже погасло
+    const last = header.evaluate(node => new Promise<number>(resolve => {
+        let opacity = 1;
+        const tick = () => {
+            if (!node.textContent?.startsWith("Рецепт")) return resolve(opacity);
+            opacity = Number(getComputedStyle(node, "::after").opacity);
+            requestAnimationFrame(tick);
+        };
+        tick();
+    }));
+    await page.locator('footer [data-onboarding="sections"]').click();
+    expect(await last).toBeLessThan(0.5);
+});
+
 test("Телефон: у рецепта без обложки шапка обычная", async ({ page }) => {
     await page.route("**/api/recipes/r3", route => route.fulfill({ json: {
         id: "r3", title: "Рис", category: { id: "c1", name: "Гарниры" },

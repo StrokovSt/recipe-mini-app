@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useIsPresent } from "motion/react";
 import { type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 
@@ -23,12 +24,14 @@ interface PageHeaderProps {
 export function PageHeader(props: PageHeaderProps) {
     const { children, className, searchRef, actions, overMedia } = props;
     const bar = usePageHeaderBar();
+    // Страница уходит вместе с фото: шапка становится обычной сразу, а не темнеет над пустым местом
+    const isPresent = useIsPresent();
 
     if (!bar) return null;
 
     return createPortal(
         <>
-            <div className={clsx(styles.header, className)} data-over-media={overMedia || undefined}>{children}</div>
+            <div className={clsx(styles.header, className)} data-over-media={(overMedia && isPresent) || undefined}>{children}</div>
             {searchRef && <div className={styles.search} ref={searchRef} />}
             {actions && <div className={styles.actions}>{actions}</div>}
         </>,
