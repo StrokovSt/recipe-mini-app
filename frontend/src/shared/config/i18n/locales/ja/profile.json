@@ -7,7 +7,6 @@
     },
     "info": {
         "title": "個人情報",
-        "name": "名前",
         "telegramId": "Telegram ID",
         "language": "言語"
     },

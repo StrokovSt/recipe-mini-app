@@ -80,10 +80,8 @@ const RecipePage = () => {
             fill
             header={
                 <PageHeader className={styles.header}>
-                    <div className={styles.heading}>
-                        <p className={styles.title}>{t("pageTitle")}</p>
-                        <p className={styles.subtitle}>{recipe.category.name}</p>
-                    </div>
+                    {/* Категория есть на карточке, в шапке её не повторяем */}
+                    <p className={styles.title}>{t("pageTitle")}</p>
                     {backButton}
                 </PageHeader>
             }

@@ -57,24 +57,11 @@
     }
 
     // h1 на странице — название рецепта в карточке, здесь подпись страницы, как у заголовков других страниц
-    .heading {
-        min-width: 0;
-    }
-
     .title {
         @include title-brush.line;
 
         font: var(--font-header-lg);
         font-weight: var(--font-weight-bold);
-    }
-
-    .subtitle {
-        overflow: hidden;
-        color: var(--tg-hint);
-        font: var(--font-sm);
-        font-style: italic;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 }
 

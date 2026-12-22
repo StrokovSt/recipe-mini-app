@@ -9,7 +9,6 @@
     },
     "info": {
         "title": "Persönliche Daten",
-        "name": "Name",
         "telegramId": "Telegram-ID",
         "language": "Sprache"
     },

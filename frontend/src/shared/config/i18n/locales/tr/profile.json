@@ -9,7 +9,6 @@
     },
     "info": {
         "title": "Kişisel bilgiler",
-        "name": "Ad",
         "telegramId": "Telegram kimliği",
         "language": "Dil"
     },

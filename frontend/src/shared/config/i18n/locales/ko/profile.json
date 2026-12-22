@@ -7,7 +7,6 @@
     },
     "info": {
         "title": "개인 정보",
-        "name": "이름",
         "telegramId": "텔레그램 ID",
         "language": "언어"
     },

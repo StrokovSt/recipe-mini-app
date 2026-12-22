@@ -89,10 +89,6 @@ const ProfilePage = () => {
                 <div className={styles.info}>
                     {mode === "wide" && <h2>{t("info.title")}</h2>}
                     <dl>
-                        <div className={styles.row}>
-                            <dt>{t("info.name")}</dt>
-                            <dd>{name}</dd>
-                        </div>
                         {user && (
                             <div className={styles.row}>
                                 <dt>{t("info.telegramId")}</dt>
