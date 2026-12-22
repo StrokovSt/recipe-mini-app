@@ -20,15 +20,16 @@ interface TileProps {
 // Ссылка и меню разделены, чтобы действия с карточкой не открывали её.
 export const Tile = (props: TileProps) => {
     const { icon, title, to, subtitle, menu, menuLabel, className } = props;
+    const single = menu.length === 1 ? menu[0] : undefined;
+    // Кружок кистью рисуется при наведении, одинаково у «⋯» и у единственного действия
     const trigger = (
         <>
-            <MoreIcon aria-hidden />
+            {single?.icon ?? <MoreIcon aria-hidden />}
             <svg className={styles.ring} viewBox="0 0 40 40" fill="none" aria-hidden>
                 <circle cx="20" cy="20" r="18.5" pathLength="1" />
             </svg>
         </>
     );
-    const single = menu.length === 1 ? menu[0] : undefined;
 
     return (
         <article className={clsx(styles.tile, className)}>
@@ -41,7 +42,7 @@ export const Tile = (props: TileProps) => {
             </Link>
             {single ? (
                 <button type="button" className={styles.seal} aria-label={single.label} onClick={single.onClick}>
-                    {single.icon}
+                    {trigger}
                 </button>
             ) : (
                 <Dropdown
