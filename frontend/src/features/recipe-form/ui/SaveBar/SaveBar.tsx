@@ -17,13 +17,15 @@ interface SaveBarProps {
     // Плашка у нижнего края телефона, состояние черновика там в шапке. Иначе строка рядом с заголовком страницы
     floating?: boolean;
     onPreview?: () => void;
+    // Компьютер: из предпросмотра обратно к форме, на месте кнопки «Предпросмотр»
+    onEdit?: () => void;
     // Нет правок — нет и кнопки отмены
     onReset?: () => void;
 }
 
 // Сохранение рецепта. Всегда на виду, до кнопки не нужно прокручивать форму.
 // Кнопка активна и без названия: нажатие покажет, какое поле не заполнено
-export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview, onReset }: SaveBarProps) => {
+export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview, onEdit, onReset }: SaveBarProps) => {
     const { t } = useTranslation("recipeForm");
 
     return (
@@ -40,6 +42,7 @@ export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPrev
                 </button>
             )}
             {onPreview && <OutlineButton type="button" label={t("editor.preview")} onClick={onPreview} />}
+            {onEdit && <OutlineButton type="button" label={t("leave.draft.continue")} onClick={onEdit} />}
             <RegularButton type="submit" form={formId} label={submitLabel} disabled={pending} />
         </div>
     );

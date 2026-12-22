@@ -123,9 +123,12 @@ export function RecipeReview({ mode, values, details, video, original, image, on
                                         )}
                                     </div>
                                 ))}
-                                <div className={styles.navigation}>
-                                    <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
-                                </div>
+                                {/* На компьютере вернуться к форме можно кнопкой вверху */}
+                                {!isDesktop && (
+                                    <div className={styles.navigation}>
+                                        <button type="button" onClick={onBack}><Back aria-hidden />{t("common:back")}</button>
+                                    </div>
+                                )}
                             </FormSection>
                         ),
                     },

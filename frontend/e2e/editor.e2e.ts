@@ -116,7 +116,12 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(btn(page, "Смотреть видео")).toBeVisible();
             await page.getByRole("button", { name: /Сверить/ }).click();
             await expect(page.getByRole("link", { name: /Открыть оригинал/ })).toHaveAttribute("href", youtube);
-            await page.locator("main form").getByRole("button", { name: /Назад/ }).click();
+            // На компьютере стрелок «Назад» нет, к форме возвращает кнопка вместо «Предпросмотра»
+            if (width >= 1200) {
+                await expect(page.locator("main").getByRole("button", { name: /Назад/ })).toHaveCount(0);
+                await btn(page, "Продолжить редактирование").click();
+            }
+            else await page.locator("main form").getByRole("button", { name: /Назад/ }).click();
             await btn(page, "Видео").click();
             await btn(page, "Файл").click();
             const upload = page.getByRole("dialog").locator('input[type="file"]');
@@ -293,7 +298,7 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
         // Правок больше нет: выходим без вопроса
         await openSection(page, "Основное");
         await expect(title).toHaveValue("Шакшука");
-        await btn(page, "Назад").click();
+        await (width < 1200 ? btn(page, "Назад").click() : page.goBack());
         await expect(page).not.toHaveURL(/\/edit\//);
     });
 }

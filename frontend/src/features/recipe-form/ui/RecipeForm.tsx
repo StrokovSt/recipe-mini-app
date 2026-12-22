@@ -257,13 +257,14 @@ const RecipeForm = (props: RecipeFormProps) => {
             floating={phone}
             onReset={phone ? undefined : onReset}
             onPreview={mode !== "tablet" && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
+            onEdit={isDesktop && canGoBack ? closeScreen : undefined}
         />
     );
 
     return (
         <FormProvider {...methods}>
             {isDesktop ? (
-                <PageTitle title={heading} onBack={back}>{saveBar}</PageTitle>
+                <PageTitle title={heading}>{saveBar}</PageTitle>
             ) : (
                 <PageHeader className={styles.header} actions={mode === "tablet" && saveBar}>
                     <div className={styles.heading}>
