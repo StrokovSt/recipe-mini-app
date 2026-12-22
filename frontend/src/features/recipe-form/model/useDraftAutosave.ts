@@ -5,6 +5,8 @@ import type { UseFormReturn } from "react-hook-form";
 
 import { RECIPE_LIMITS } from "@recipe/common";
 
+import { AppRoute } from "@/app/router";
+import { buildRoute } from "@/app/router/routes";
 import { clearPendingSave, DRAFT_KEYS, draftApi, setPendingSave } from "@/entities/draft";
 import { ApiError } from "@/shared/api";
 import { createId } from "@/shared/lib/id";
@@ -31,6 +33,12 @@ interface DraftAutosaveOptions {
 // Повтор поможет, если нет связи или сервер временно не отвечает. Неверные данные он отклонит снова
 const isTemporary = (error: unknown) =>
     !(error instanceof ApiError) || error.status >= 500 || error.status === 408 || error.status === 429;
+
+// Адрес пустой формы → адрес её черновика: после перезагрузки откроется он, а не новая пустая форма.
+// Мимо роутера: для него это была бы другая страница, и форма открылась бы заново посреди ввода
+const showDraftUrl = (id: string) => {
+    if (window.location.pathname === AppRoute.CreateRecipe) window.history.replaceState(window.history.state, "", buildRoute.draft(id));
+};
 
 // Автосохранение формы в черновик. Первое изменение создаёт черновик, дальше он обновляется.
 // Запросы идут строго по очереди. id черновика придумываем сами: если ответ потерялся,
@@ -69,6 +77,7 @@ export function useDraftAutosave({ form, draft, source }: DraftAutosaveOptions) 
         const { id } = await draftApi.create({ id: draftIdRef.current, title, origin: draft.origin, source: source?.source, data });
         draftIdRef.current = id;
         serverStateRef.current = "created";
+        if (isOpenRef.current) showDraftUrl(id);
     };
 
     const saveNow = async () => {

@@ -104,3 +104,24 @@ test("Ушли с формы без связи: правки досохраня�
     await page.locator("main article a").first().click();
     await expect.poll(() => [...server.drafts.values()].map(draft => draft.title)).toEqual(["Суп с лапшой"]);
 });
+
+test("Перезагрузка новой формы открывает её черновик, а «Назад» ведёт туда, откуда пришли", async ({ page }) => {
+    const server = await mockDrafts(page);
+    await page.goto("/add");
+    await page.getByRole("button", { name: /Создать вручную/ }).click();
+    await title(page).fill("Суп");
+    await expect(page).toHaveURL(/\/add\/draft\/c\w+$/);
+
+    // Адрес сменился, а форма осталась на месте: ввод продолжается, уход по-прежнему спрашивает
+    await title(page).fill("Суп с лапшой");
+    await back(page).click();
+    await btn(page, "Продолжить редактирование").click();
+    await expect(title(page)).toHaveValue("Суп с лапшой");
+    await expect(page).toHaveURL(/\/add\/draft\/c\w+$/);
+    await expect.poll(() => [...server.drafts.values()].map(draft => draft.title)).toEqual(["Суп с лапшой"]);
+
+    await page.reload();
+    await expect(title(page)).toHaveValue("Суп с лапшой");
+    await back(page).click();
+    await expect(page).toHaveURL(/\/add$/);
+});
