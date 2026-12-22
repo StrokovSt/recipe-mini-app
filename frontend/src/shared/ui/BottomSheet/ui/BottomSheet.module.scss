@@ -1,5 +1,6 @@
 @use "@/shared/styles/bar";
 @use "@/shared/styles/media";
+@use "@/shared/styles/stable-scroll";
 @use "@/shared/styles/states";
 
 .root {
@@ -138,6 +139,8 @@
     margin: 0 calc(-1 * var(--space-5));
     padding: 0 var(--space-5);
     overflow-y: auto;
+
+    @include stable-scroll.padding-right(var(--space-5));
 
     // Отступы от линий шапки и футера
     .header + & {

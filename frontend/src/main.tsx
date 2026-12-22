@@ -10,6 +10,7 @@ import { initAnimations } from './shared/lib/animations'
 import { loadFonts } from './shared/lib/fonts'
 import { initI18n, warmUpNumberFormat } from './shared/lib/i18n'
 import { initInstallPrompt } from './shared/lib/pwa'
+import { initScrollbarWidth } from './shared/lib/scroll'
 import { hideSplashWhen } from './shared/lib/splash'
 import { loadTelegram } from './shared/lib/telegram'
 import { initTheme } from './shared/lib/theme'
@@ -24,6 +25,7 @@ import '@fontsource-variable/noto-serif/wght-italic.css'
 import './app/styles/index.scss'
 
 initAnimations()
+initScrollbarWidth()
 initInstallPrompt()
 
 firstPageShown.then(preloadOnFirstAction)

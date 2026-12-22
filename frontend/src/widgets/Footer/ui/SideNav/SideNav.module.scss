@@ -154,9 +154,12 @@
 }
 
 .categories {
-    width: calc(var(--size-sidebar) - 25px);
+    width: calc(var(--size-sidebar) - 25px + var(--size-scrollbar-gutter));
     min-height: 0;
     overflow-y: auto;
+
+    // Полоса прокрутки ложится в поле панели, числа справа остаются в одном столбце со ссылками выше
+    scrollbar-gutter: stable;
 
     h2 {
         display: flex;

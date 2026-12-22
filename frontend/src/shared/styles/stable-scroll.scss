@@ -1,0 +1,7 @@
+// Прокрутка, от которой контент не прыгает: место под полосу занято всегда и берётся из поля справа.
+// Поля остаются одинаковыми, с полосой и без неё.
+// Ширину полосы даёт initScrollbarWidth
+@mixin padding-right($padding) {
+    padding-right: calc($padding - var(--size-scrollbar-gutter));
+    scrollbar-gutter: stable;
+}

@@ -1,3 +1,4 @@
+@use "@/shared/styles/stable-scroll";
 @use "@/shared/styles/states";
 
 .root {
@@ -36,6 +37,9 @@
     max-height: 85dvh;
     padding: var(--space-5);
     overflow-y: auto;
+
+    @include stable-scroll.padding-right(var(--space-5));
+
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     box-shadow: var(--shadow-lg);

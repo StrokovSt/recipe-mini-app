@@ -1,5 +1,6 @@
 @use "card";
 @use "paper";
+@use "stable-scroll";
 
 // Компьютер: колонки рецепта. Одни и те же у просмотра и редактора, чтобы при «Изменить» всё оставалось на местах.
 // Страница по высоте экрана и не прокручивается, прокрутка только внутри колонок с текстом
@@ -39,6 +40,9 @@
     min-width: 0;
     padding: var(--space-4);
     overflow: hidden auto;
+
+    @include stable-scroll.padding-right(var(--space-4));
+
     overscroll-behavior: contain;
 }
 
