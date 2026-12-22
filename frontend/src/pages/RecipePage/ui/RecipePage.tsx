@@ -143,7 +143,8 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                         {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
 
                         <RecipeInfo
-                            title={isDesktop ? undefined : recipe.title}
+                            // На компьютере и планшете название над карточкой
+                            title={isDesktop || tablet ? undefined : recipe.title}
                             category={isDesktop ? (
                                 <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{recipe.category.name}</Link>
                             ) : recipe.category.name}
@@ -151,8 +152,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                             time={totalTime}
                             tags={recipe.tags.map(({ tag }) => tag)}
                             nutrition={recipe}
-                            actions={isDesktop && <RecipeActions recipe={recipe} />}
-                            // На планшете «⋯» уже в полосе над рецептом (TabletRecipe)
+                            actions={(isDesktop || tablet) && <RecipeActions recipe={recipe} />}
                             menu={!isDesktop && !tablet && <RecipeActions recipe={recipe} isMenu />}
                         />
 
@@ -186,7 +186,6 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
 
 export function TabletRecipe({ id }: { id: string }) {
     const { data: recipe, isLoading, refetch, error } = useRecipe(id);
-    const { t } = useTranslation(["recipe", "footer"]);
     const { state, search } = useLocation();
     const navigate = useNavigate();
     const back = () => {
@@ -196,11 +195,8 @@ export function TabletRecipe({ id }: { id: string }) {
 
     return (
         <div className={recipe ? styles.reader : styles.readerState}>
-            <div className={styles.tools}>
-                <button type="button" className={styles.returnLink} onClick={back}>
-                    <span aria-hidden>←</span> {t("footer:collection")}
-                </button>
-                {recipe && <RecipeActions recipe={recipe} isMenu className={styles.more} />}
+            <div className={styles.bar}>
+                <PageTitle title={recipe?.title} onBack={back} />
             </div>
             {recipe ? <RecipeBody recipe={recipe} isDesktop={false} tablet />
                 : isLoading ? <Spinner inline />

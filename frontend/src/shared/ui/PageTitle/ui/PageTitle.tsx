@@ -32,7 +32,7 @@ export const PageTitle = (props: PageTitleProps) => {
                         onClick={onBack}
                     />
                 )}
-                <h1 className={styles.title}>{title}</h1>
+                {title && <h1 className={styles.title}>{title}</h1>}
                 {hint && <p className={styles.hint}>{hint}</p>}
             </div>
             {children}

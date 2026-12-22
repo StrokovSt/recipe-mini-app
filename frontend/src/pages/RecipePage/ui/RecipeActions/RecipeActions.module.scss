@@ -1,3 +1,4 @@
+@use "@/shared/styles/media";
 @use "@/shared/styles/states";
 
 // Строка пилюль по ширине текста внизу карточки рецепта, отделена линией
@@ -33,5 +34,17 @@
     @include states.active(":not(:disabled)") {
         border-color: var(--color-error);
         background: var(--color-error-light);
+    }
+}
+
+// Планшет: карточка узкая. Две главные кнопки делят строку, удаление одной иконкой
+@media (media.$tablet <= width < media.$desktop) {
+    .button { flex: 1 1 auto; }
+
+    .danger {
+        gap: 0;
+        width: 42px;
+        padding-inline: 0;
+        font-size: 0;
     }
 }

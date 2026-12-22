@@ -27,7 +27,7 @@ const COPIED_HINT_MS = 2000;
 
 interface RecipeActionsProps {
     recipe: Pick<Recipe, "id" | "title" | "telegraphUrl">;
-    // Телефон и планшет: кнопка «⋯» в шапке, действия во всплывающем меню. Компьютер: кнопки на виду в карточке
+    // Телефон: кнопка «⋯» на карточке, действия во всплывающем меню. Планшет и компьютер: кнопки на виду в карточке
     isMenu?: boolean;
     className?: string;
 }

@@ -13,48 +13,21 @@
 }
 
 .reader, .readerState {
-    .tools {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: var(--space-3);
-    }
-
-    .returnLink {
-        min-height: 44px;
-        background: none;
-        color: var(--color-active);
-        font: var(--font-ui-md);
-        font-weight: var(--font-weight-bold);
-        cursor: pointer;
-
-        &:focus-visible {
-            outline: var(--size-focus-ring) solid var(--color-active);
-        }
-    }
-
-    .more {
-        width: 44px;
-        height: 44px;
-    }
+    .bar { margin-bottom: var(--space-3); }
 
     .aside:not(:empty) {
         display: block;
         min-height: 0;
     }
 
+    // Список рецептов рядом, возвращаться некуда: «Назад» не нужна
     @media (orientation: landscape) {
-        .returnLink {
-            display: none;
-        }
-
-        .tools {
-            justify-content: flex-end;
-            margin: 0;
-            padding: var(--space-1) 0;
-            border: none;
-        }
+        .bar button { display: none; }
     }
+}
+
+@media (orientation: landscape) {
+    .readerState .bar { display: none; }
 }
 
 .page {
@@ -171,6 +144,7 @@
 
         .aside > * {
             height: 100%;
+            min-height: 240px;
             border-radius: var(--radius-lg);
             aspect-ratio: auto;
         }

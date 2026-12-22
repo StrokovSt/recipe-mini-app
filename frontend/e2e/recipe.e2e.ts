@@ -58,6 +58,31 @@ test("На компьютере страница рецепта не прокр�
     await expect(step).toHaveAttribute("aria-pressed", "true");
 });
 
+test("На планшете действия с рецептом на карточке, название над ней", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/recipe/r0");
+    const title = page.getByRole("heading", { level: 1, name: "Борщ с говядиной и пампушками" });
+    const share = page.getByRole("button", { name: "Поделиться" });
+    await expect(title).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Действия с рецептом" })).toHaveCount(0);
+    expect((await title.boundingBox())!.y).toBeLessThan((await share.boundingBox())!.y);
+    // Список рядом: возвращаться некуда
+    await expect(page.locator("main").getByRole("button", { name: "Назад" })).toBeHidden();
+
+    await page.getByRole("button", { name: "Удалить" }).click();
+    const confirm = page.getByRole("dialog").getByRole("button", { name: "Удалить" });
+    await expect(confirm).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(confirm).toBeHidden();
+    await page.getByRole("button", { name: "Изменить", exact: true }).click();
+    await expect(page).toHaveURL(/\/edit\/r0$/);
+
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto("/recipe/r0");
+    await page.locator("main").getByRole("button", { name: "Назад" }).click();
+    await expect(page).toHaveURL(/\/$/);
+});
+
 test("Не ссылка и не рецепт получает подсказку на языке приложения", async ({ page }) => {
     await page.goto("/add/import");
     const input = page.getByLabel("Вставьте ссылку или текст рецепта");
