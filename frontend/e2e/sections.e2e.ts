@@ -64,7 +64,8 @@ for (const width of [390, 768, 1440]) {
             await expect(creation.getByPlaceholder("Название тега")).toBeVisible();
         }
         await expect(headings).toHaveText(groups);
-        await page.getByRole("button", { name: "Изменить", exact: true }).click();
+        // «⋯» есть у каждого тега сразу, отдельного режима правки нет
+        await expect(page.getByRole("button", { name: "Изменить", exact: true })).toHaveCount(0);
         await page.getByRole("button", { name: /Действия с тегом «На ужин»/ }).click();
         await expect(page.getByRole("menuitem", { name: "Удалить" })).toBeVisible();
         await page.keyboard.press("Escape");
@@ -76,7 +77,7 @@ for (const width of [390, 768, 1440]) {
     });
 }
 
-test("У тегов на узком экране меню доступно в режиме редактирования", async ({ page }) => {
+test("У тегов на узком экране меню и переход к рецептам не мешают друг другу", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.route("**/api/tags", route => route.fulfill({ json: [
         { id: "t1", name: "Быстро", recipeCount: 3 },
@@ -88,13 +89,12 @@ test("У тегов на узком экране меню доступно в р
     const tag = unused.getByRole("link", { name: /Воскресный завтрак/ });
     await expect(tag).toBeVisible();
     expect(await unused.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-    await page.getByRole("button", { name: "Изменить", exact: true }).click();
     await unused.getByRole("button", { name: /Действия с тегом/ }).click();
     await expect(page.getByRole("menuitem", { name: "Удалить" })).toBeVisible();
     await page.getByRole("menuitem", { name: "Изменить" }).click();
     await expect(page.getByRole("dialog").getByRole("textbox")).toHaveValue(/Воскресный/);
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Готово" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await tag.click();
     await expect(page).toHaveURL(/\?tag=t2$/);
     await page.goBack();
@@ -113,12 +113,10 @@ test("Новое имя тега сразу видно в уже открыва�
     await expect(page.locator("main")).toContainText("#Быстро");
     await page.locator('a[href="/sections"]').click();
     await page.getByRole("radio", { name: /Теги/ }).click();
-    await page.getByRole("button", { name: "Изменить", exact: true }).click();
     await page.getByRole("button", { name: /Действия с тегом/ }).click();
     await page.getByRole("menuitem", { name: "Изменить" }).click();
     await page.getByRole("dialog").getByRole("textbox").fill("На ужин");
     await page.getByRole("button", { name: "Сохранить" }).click();
-    await page.getByRole("button", { name: "Готово" }).click();
     await page.locator("main a").filter({ hasText: "На ужин" }).click();
     await page.locator('main a[href*="/recipe/r0"]').click();
     await expect(page.locator("main")).toContainText("#На ужин");

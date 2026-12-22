@@ -52,15 +52,6 @@
         text-transform: inherit;
         cursor: pointer;
 
-        &[aria-pressed] {
-            order: 1;
-            color: var(--color-active);
-            font: var(--font-ui-xs);
-            font-weight: 600;
-            letter-spacing: normal;
-            text-transform: none;
-        }
-
         &:hover { color: var(--color-active); }
 
         svg {

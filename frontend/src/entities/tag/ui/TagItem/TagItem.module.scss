@@ -2,7 +2,7 @@
 @use "sass:map";
 @use "@/shared/styles/category-colors" as *;
 @use "@/shared/styles/paper";
-@use "@/shared/styles/tap-area";
+@use "@/shared/styles/states";
 
 // Цвета тегов берём из палитры категорий: семь непохожих оттенков.
 // Порядок такой, чтобы похожие (суп и ягоды, суп и паста) не стояли рядом даже на стыке круга.
@@ -17,7 +17,6 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
 
 .chip {
     @include paper.texture;
-    @include tap-area.tap-area;
 
     @each $name in $tag-palette {
         $colors: map.get($category-colors, $name);
@@ -34,17 +33,44 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
     }
 
     display: inline-flex;
-    align-items: center;
-    gap: 5px;
     max-width: 100%;
     min-height: 33px;
-    padding: 4px 11px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
     background: var(--color-surface);
     color: var(--color-text);
     font: 550 13px / 17px var(--font-family-ui);
-    cursor: pointer;
+    transition: border-color var(--transition-base);
+
+    @include states.hover { border-color: var(--tag-accent); }
+
+    &:has([data-open]) { border-color: var(--tag-accent); }
+}
+
+// Пилюля ниже пальца: зоны нажатия выходят за неё сверху и снизу, но не заходят друг на друга
+.link, .more {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -6px 0;
+    }
+
+    &:focus-visible, &[data-focus] {
+        outline: 2px solid var(--color-active);
+        outline-offset: 1px;
+    }
+}
+
+.link {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 4px 4px 4px 11px;
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    color: inherit;
 
     .name { overflow-wrap: anywhere; }
 
@@ -54,18 +80,31 @@ $tag-palette: salads, soups, fish, citrus, berries, veg, pasta;
         font-size: 11px;
         font-weight: 400;
     }
+}
 
-    &[aria-haspopup] { padding-right: 8px; }
+.more {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: none;
+    color: var(--color-text-soft);
+    cursor: pointer;
 
     svg {
-        flex: none;
         width: 22px;
         height: 22px;
         padding: 2px;
         border-radius: 50%;
-        background: color-mix(in srgb, currentcolor 10%, transparent);
+        transition: background-color var(--transition-base);
     }
 
-    &:hover, &[data-open] { border-color: var(--tag-accent); }
-    &:focus-visible, &[data-focus] { outline: 2px solid var(--color-active); }
+    &:hover, &:focus-visible, &[data-open] {
+        color: var(--color-active);
+
+        svg { background-color: color-mix(in srgb, currentcolor 12%, transparent); }
+    }
 }

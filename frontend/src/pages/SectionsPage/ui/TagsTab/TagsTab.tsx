@@ -16,8 +16,7 @@ import { SectionsLayout, type SectionTabProps } from "../SectionsLayout/Sections
 import styles from "./TagsTab.module.scss";
 
 export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
-    const { t } = useTranslation(["sections", "common", "onboarding"]);
-    const [editing, setEditing] = useState(false);
+    const { t } = useTranslation("sections");
     const { data, isLoading, error, isError, isPaused, isFetching, refetch } = useTags();
     const tags = data ?? [];
     // Список не пришёл (сервер не ответил или нет сети): вместо пустого раздела — ошибка и «Повторить»
@@ -31,7 +30,6 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
     const [deletingTag, setDeletingTag] = useState<Tag | null>(null);
 
     const openCreate = () => {
-        setEditing(false);
         setEditingTag(null);
         setIsFormOpen(true);
     };
@@ -68,17 +66,11 @@ export function TagsTab({ onlyUsed, onShowAll }: SectionTabProps) {
                 listClass={styles.list}
                 addLabel={t("tags.add")}
                 onAdd={openCreate}
-                editAction={(
-                    <button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>
-                        {editing ? t("onboarding:done") : t("common:edit")}
-                    </button>
-                )}
                 create={done => <TagForm inline onSuccess={done} />}
                 render={(tag, index) => (
                     <TagItem
                         key={tag.id}
                         tag={tag}
-                        editing={editing}
                         colorIndex={index}
                         to={buildRoute.homeByTag(tag.id)}
                         onEdit={openEdit}

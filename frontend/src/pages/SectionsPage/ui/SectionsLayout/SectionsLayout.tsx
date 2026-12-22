@@ -19,13 +19,12 @@ interface SectionsLayoutProps<T> extends SectionTabProps {
     listClass: string;
     addLabel: string;
     onAdd: () => void;
-    editAction?: ReactNode;
     create: (done: () => void) => ReactNode;
     render: (item: T, index: number) => ReactNode;
 }
 
 export function SectionsLayout<T extends { recipeCount?: number }>({
-    kind, items, onlyUsed, listClass, addLabel, onAdd, editAction, create, onShowAll, render,
+    kind, items, onlyUsed, listClass, addLabel, onAdd, create, onShowAll, render,
 }: SectionsLayoutProps<T>) {
     const { t } = useTranslation("sections");
     const mode = useLayoutMode();
@@ -61,7 +60,6 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                 <section>
                     <h2 className={styles.label}>
                         {t("used")} {desktop && <span>{used.length}</span>}
-                        {used.length > 0 && editAction}
                     </h2>
                     <div className={listClass}>{used.map(({ item, index }) => render(item, index))}</div>
                 </section>
@@ -73,7 +71,6 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                             {t("unused")} {desktop && <span>{unused.length}</span>}
                             <ChevronIcon aria-hidden />
                         </button>
-                        {!used.length && editAction}
                     </h2>
                     <div className={styles.panel} inert={collapsed}>
                         <div><div className={listClass}>{unused.map(({ item, index }) => render(item, index))}</div></div>

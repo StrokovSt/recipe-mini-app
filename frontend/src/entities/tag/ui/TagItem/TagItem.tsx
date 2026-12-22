@@ -20,39 +20,37 @@ interface TagItemProps {
     to: string;
     // Место тега в списке: цвета идут по кругу, соседние плитки всегда разного цвета
     colorIndex: number;
-    editing?: boolean;
     onEdit: (tag: Tag) => void;
     onDelete: (tag: Tag) => void;
 }
 
+// Название открывает рецепты с тегом, «⋯» рядом — действия с ним, как у карточек категорий
 const TagItem = (props: TagItemProps) => {
     const { tag, to, colorIndex, onEdit, onDelete } = props;
     const { t } = useTranslation(['sections', 'common']);
     const recipeCount = tag.recipeCount ?? 0;
     const color = styles[`color${colorIndex % TAG_COLOR_COUNT}`];
-    const hash = <span className={styles.hash} aria-hidden>#</span>;
-    const menuLabel = t('tags.actions', { name: tag.name });
     const menu = [
         { label: t('common:edit'), icon: <EditIcon />, onClick: () => onEdit(tag) },
         { label: t('common:delete'), icon: <DeleteIcon />, danger: true, onClick: () => onDelete(tag) },
     ];
 
-    const className = clsx(styles.chip, color);
-    const label = <>{hash}<span className={styles.name}>{tag.name}</span></>;
-
-    return props.editing ? (
-        <Dropdown
-            trigger={(
-                <button type="button" className={className} aria-label={menuLabel}>
-                    {label}<MoreIcon aria-hidden />
-                </button>
-            )}
-            items={menu}
-        />
-    ) : (
-        <Link to={to} className={className}>
-            {label}<small>{recipeCount}</small>
-        </Link>
+    return (
+        <span className={clsx(styles.chip, color)}>
+            <Link to={to} className={styles.link}>
+                <span className={styles.hash} aria-hidden>#</span>
+                <span className={styles.name}>{tag.name}</span>
+                <small>{recipeCount}</small>
+            </Link>
+            <Dropdown
+                trigger={(
+                    <button type="button" className={styles.more} aria-label={t('tags.actions', { name: tag.name })}>
+                        <MoreIcon aria-hidden />
+                    </button>
+                )}
+                items={menu}
+            />
+        </span>
     );
 };
 
