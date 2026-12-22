@@ -288,6 +288,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             <form id={formId} ref={formRef} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
                 <PendingInputContext value={pending}>
                     <RecipeEditor
+                        isNew={!!props.draft}
                         phone={phone}
                         section={section}
                         view={view}

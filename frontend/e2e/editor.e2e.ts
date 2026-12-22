@@ -178,6 +178,24 @@ test("Ввод с телефона, порядок, выход и восстан
     await expect(btn(page, "Изменить Лук-порей")).toBeVisible();
 });
 
+test("Категории и теги открыты в новом рецепте и свёрнуты при правке", async ({ page }) => {
+    await page.goto("/add/form");
+    const soups = btn(page, "Супы");
+    await expect(soups).toBeVisible();
+    await expect(btn(page, "#Быстро")).toBeVisible();
+    await soups.click();
+    // Свернули сами: выбранное видно в строке, другое поле её не открывает снова
+    await page.locator("summary", { hasText: "Категория" }).click();
+    await expect(soups).toBeHidden();
+    await expect(page.locator("summary", { hasText: "Категория" }).getByText("Супы")).toBeVisible();
+    await page.locator('input[name="title"]').fill("Суп");
+    await expect(soups).toBeHidden();
+
+    await page.goto("/edit/r0");
+    await expect(page.locator("summary", { hasText: "Теги" }).getByText("#Быстро")).toBeVisible();
+    await expect(btn(page, "#Быстро")).toBeHidden();
+});
+
 test("Количество и единицу нового ингредиента указывают в своих полях или одной строкой", async ({ page }) => {
     await page.goto("/add/form");
     await btn(page, "Ингредиенты").click();

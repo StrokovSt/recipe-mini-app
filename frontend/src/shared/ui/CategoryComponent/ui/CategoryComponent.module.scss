@@ -1,43 +1,43 @@
 @use "@/shared/styles/category-colors" as *;
 @use "@/shared/styles/states";
 
-// Плитка категории в цветах своей картинки (colorKey, category-colors.scss), без ключа — нейтральная
+// Пилюля категории: иконка слева от названия, ширина по тексту. В цветах своей картинки (colorKey, category-colors.scss), без ключа — нейтральная
 .category {
     --category-bg: var(--color-category-bg);
     --category-border: transparent;
     --category-accent: var(--color-active);
 
-    display: flex;
-    flex-direction: column;
+    display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-    padding: var(--space-3) var(--space-2);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
 
     border: 1px solid var(--category-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pill);
     outline: none;
     background: var(--category-bg);
 
     color: var(--color-category-text);
-    font: var(--font-ui-xs);
-    font-weight: var(--font-weight-bold);
-    text-align: center;
+    font: var(--font-ui-sm);
+    font-weight: var(--font-weight-medium);
 
-    cursor: pointer;
     transition: var(--transition-base);
     transition-property: border-color, background, box-shadow;
 
     :is(svg, img) {
         flex-shrink: 0;
-        width: var(--size-icon-xl);
-        height: var(--size-icon-xl);
+        width: var(--size-icon-lg);
+        height: var(--size-icon-lg);
         color: var(--color-accent);
 
         transition: color var(--transition-base);
     }
 
-    &:not([aria-pressed="true"]) {
+    &:is(button) { cursor: pointer; }
+
+    &:is(button):not([aria-pressed="true"]) {
         &:focus-visible {
             background: color-mix(in srgb, var(--category-accent) 8%, var(--category-bg));
         }
@@ -62,31 +62,9 @@
     }
 
     @include category-color-vars;
-
-    // Пилюля в строку: иконка слева от названия, ширина по тексту. Цвета те же, что у плитки
-    &.chip {
-        flex-direction: row;
-        gap: var(--space-2);
-        max-width: 100%;
-        padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
-        border-color: var(--category-border);
-        border-radius: var(--radius-pill);
-        font: var(--font-ui-sm);
-        font-weight: var(--font-weight-medium);
-
-        :is(svg, img) {
-            width: var(--size-icon-lg);
-            height: var(--size-icon-lg);
-        }
-
-        .label {
-            width: auto;
-        }
-    }
 }
 
 .label {
-    width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

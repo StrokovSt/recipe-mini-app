@@ -3,10 +3,12 @@ import { memo, useId, useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
-import { getCategoryIcon, useCategories } from "@/entities/category";
+import { getCategoryIcon, getCategoryIconName, useCategories } from "@/entities/category";
 import { useTags } from "@/entities/tag";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
 import { TRANSITION_BASE } from "@/shared/config/animation";
+import { CategoryComponent } from "@/shared/ui/CategoryComponent";
+import { TagComponent } from "@/shared/ui/Tag";
 
 import { NUTRITION_FIELDS } from "../../model/constants";
 import type { RecipeFormValues } from "../../model/schema";
@@ -21,7 +23,12 @@ import styles from "./MainFields.module.scss";
 const COLLAPSED = { height: 0, opacity: 0 };
 const EXPANDED = { height: "auto", opacity: 1 };
 
-const MainFields = () => {
+interface MainFieldsProps {
+    // Новый рецепт: категории и теги сразу открыты. При правке они обычно уже выбраны
+    isNew: boolean;
+}
+
+const MainFields = ({ isNew }: MainFieldsProps) => {
     const { t } = useTranslation("recipeForm");
     const { control, register, getValues, formState: { errors } } = useFormContext<RecipeFormValues>();
     const { data: categories } = useCategories();
@@ -29,7 +36,7 @@ const MainFields = () => {
     const [categoryId, tagIds] = useWatch({ control, name: ["categoryId", "tagIds"] });
     const category = categories?.find(c => c.id === categoryId);
     const CategoryIcon = category && getCategoryIcon(category.iconName);
-    const selected = tags?.filter(tag => tagIds.includes(tag.id)).map(tag => "#" + tag.name).join(" ");
+    const selected = tags?.filter(tag => tagIds.includes(tag.id));
     const nutritionId = useId();
 
     // КБЖУ вручную вводят редко: строка свёрнута, пока чисел нет (у импортированного рецепта они обычно есть).
@@ -62,16 +69,34 @@ const MainFields = () => {
                 <MinutesField name="cookTime" />
             </div>
 
-            <details className={styles.picker}>
-                <summary>{t("recipe.category")}<span>{CategoryIcon && <CategoryIcon />}{category?.name ?? t("editor.choose")}</span><ChevronIcon /></summary>
+            <details className={styles.picker} open={isNew}>
+                <summary>
+                    {t("recipe.category")}
+                    <span className={styles.value}>
+                        {category && CategoryIcon ? (
+                            <CategoryComponent
+                                label={category.name}
+                                icon={<CategoryIcon />}
+                                colorKey={getCategoryIconName(category.iconName).toLowerCase()}
+                            />
+                        ) : t("editor.choose")}
+                    </span>
+                    <ChevronIcon className={styles.chevron} aria-hidden />
+                </summary>
                 <Controller
                     control={control}
                     name="categoryId"
                     render={({ field }) => <CategorySelect value={field.value ?? null} onChange={field.onChange} />}
                 />
             </details>
-            <details className={styles.picker}>
-                <summary>{t("tags")}<span>{selected || t("editor.choose")}</span><ChevronIcon /></summary>
+            <details className={styles.picker} open={isNew}>
+                <summary>
+                    {t("tags")}
+                    <span className={styles.value}>
+                        {selected?.length ? selected.map(tag => <TagComponent key={tag.id} tag={tag} />) : t("editor.choose")}
+                    </span>
+                    <ChevronIcon className={styles.chevron} aria-hidden />
+                </summary>
                 <Controller
                     control={control}
                     name="tagIds"

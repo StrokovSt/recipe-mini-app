@@ -29,6 +29,7 @@ import StepsField from "./StepsField/StepsField";
 import styles from "./RecipeForm.module.scss";
 
 interface Props {
+    isNew: boolean;
     phone: boolean;
     section: FormSectionId;
     view: EditorView;
@@ -56,7 +57,7 @@ function originalLink(url?: string) {
 }
 
 export function RecipeEditor(props: Props) {
-    const { phone, section, view, open, onBack, sourceUrl, sourceImage } = props;
+    const { isNew, phone, section, view, open, onBack, sourceUrl, sourceImage } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
     const { setValue, getValues, control } = useFormContext<RecipeFormValues>();
     const [media, setMedia] = useState<"cover" | "video" | null>(null);
@@ -138,7 +139,7 @@ export function RecipeEditor(props: Props) {
                             ? <small>{t("editor.photoLimit")}</small>
                             : <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
                         {/* Сохраняем поля, состояние списков и текущие загрузки при смене раздела. */}
-                        <div hidden={section !== "main"} className={styles.fields}><MainFields /></div>
+                        <div hidden={section !== "main"} className={styles.fields}><MainFields isNew={isNew} /></div>
                         <div hidden={section !== "ingredients"} className={styles.fields}><IngredientsField /></div>
                         <div hidden={section !== "steps"} className={styles.fields}><StepsField /></div>
                         {/* На телефоне назад ведут вкладки, а предпросмотр всегда внизу экрана */}

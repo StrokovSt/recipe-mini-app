@@ -1,37 +1,38 @@
 import clsx from 'clsx';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import styles from './CategoryComponent.module.scss';
 
-interface CategoryComponentProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface CategoryComponentProps {
     label: string;
     icon?: ReactNode;
     isActive?: boolean;
-    // Ключ цветов плитки категории (category-colors.scss): без него плитка нейтральная
+    // Ключ цветов категории (category-colors.scss): без него пилюля нейтральная
     colorKey?: string;
-    // chip: компактная пилюля, как тег, только чуть крупнее и с иконкой (шторка фильтров)
-    variant?: 'tile' | 'chip';
+    // Без него это не кнопка, а просто подпись
+    onClick?: () => void;
 }
 
 const CategoryComponent = (props: CategoryComponentProps) => {
-    const { label, icon, isActive = false, colorKey, variant = 'tile', className, ...rest } = props;
+    const { label, icon, isActive = false, colorKey, onClick } = props;
 
-    return (
-        <button
-            type="button"
-            className={clsx(
-                styles.category,
-                variant === 'chip' && styles.chip,
-                colorKey && styles[colorKey],
-                isActive && styles['category--isActive'],
-                className,
-            )}
-            aria-pressed={isActive}
-            title={label}
-            {...rest}
-        >
+    const className = clsx(
+        styles.category,
+        colorKey && styles[colorKey],
+        isActive && styles['category--isActive'],
+    );
+    const content = (
+        <>
             {icon}
             <span className={styles.label}>{label}</span>
+        </>
+    );
+
+    if (!onClick) return <span className={className}>{content}</span>;
+
+    return (
+        <button type="button" className={className} aria-pressed={isActive} title={label} onClick={onClick}>
+            {content}
         </button>
     );
 };
