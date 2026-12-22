@@ -6,7 +6,11 @@ const SMALL_METRIC: UnitCode[] = ["g", "ml"];
 // Килограммы, литры, унции, фунты: до десятых, от десяти — до целых
 const LARGE_METRIC: UnitCode[] = ["kg", "l", "oz", "lb"];
 
+// Ложки, стаканы и чашки: мерные ёмкости бывают на четверть
+const SPOONS_AND_CUPS: UnitCode[] = ["tsp", "tbsp", "glass", "cup_us"];
+
 const HALF = 0.5;
+const QUARTER = 0.25;
 const ROUND_TO_FIVE_FROM = 100;
 const ROUND_TO_INTEGER_FROM = 10;
 
@@ -18,7 +22,9 @@ const roundAmount = (value: number, unit: UnitCode | null) => {
     if (unit && SMALL_METRIC.includes(unit)) return roundTo(value, value > ROUND_TO_FIVE_FROM ? 5 : 1);
     if (unit && LARGE_METRIC.includes(unit)) return roundTo(value, value >= ROUND_TO_INTEGER_FROM ? 1 : 0.1);
 
-    // Штуки, ложки, стаканы, щепотки и количество без единицы — до половинки
+    if (unit && SPOONS_AND_CUPS.includes(unit)) return roundTo(value, QUARTER);
+
+    // Штуки, щепотки и количество без единицы — до половинки
     return roundTo(value, HALF);
 };
 

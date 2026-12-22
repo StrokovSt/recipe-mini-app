@@ -33,6 +33,12 @@ describe("scaleAmount", () => {
         expect(scaleAmount(ingredient(3, null), 0.5).amount).toBe(1.5);
     });
 
+    it("ложки и стаканы — до четверти", () => {
+        expect(scaleAmount(ingredient(0.5, "glass"), 1.5).amount).toBe(0.75);
+        expect(scaleAmount(ingredient(1, "tsp"), 0.25).amount).toBe(0.25);
+        expect(scaleAmount(ingredient(2, "tbsp"), 0.6).amount).toBe(1.25);
+    });
+
     it("не даёт ингредиенту пропасть при уменьшении", () => {
         expect(scaleAmount(ingredient(3, "g"), 0.1).amount).toBe(1);
         expect(scaleAmount(ingredient(1, "pcs"), 0.25).amount).toBe(0.5);
