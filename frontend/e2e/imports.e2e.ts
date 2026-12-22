@@ -191,3 +191,23 @@ test("«Вставить» берёт текст из буфера, о пуст�
     await expect(field).toHaveValue(PARSED.sourceUrl);
     await expect(paste).toBeHidden();
 });
+
+test("Ошибка распознавания видна один раз: карточка в списке под полем не мелькает", async ({ page }) => {
+    const state: ServerState = { status: "done", claimed: true, drafts: [], claims: 0 };
+    await mockServer(page, state);
+    // Список после ошибки приходит с задержкой, как на медленной сети
+    await page.route("**/api/imports", async route => {
+        if (state.status === "failed") await new Promise(resolve => setTimeout(resolve, 1500));
+        await route.fallback();
+    });
+    await page.goto("/add");
+    await page.getByLabel("Вставьте ссылку или текст рецепта").fill(PARSED.sourceUrl);
+    await page.getByRole("button", { name: "Распознать рецепт" }).click();
+    await expect(page.getByText("Распознаём рецепт…")).toBeVisible();
+    state.status = "failed";
+
+    await expect(page.getByRole("alert")).toContainText("Не удалось открыть страницу");
+    // Проверяем сразу, без ожидания: через полторы секунды лишняя карточка исчезла бы сама
+    expect(await page.getByText("Не удалось открыть страницу").count()).toBe(1);
+    expect(await page.getByText("Распознаём рецепт…").count()).toBe(0);
+});

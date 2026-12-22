@@ -2,7 +2,7 @@ import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-q
 import i18next from "i18next";
 import { useEffect, useRef } from "react";
 
-import { type CreateImportDto, ErrorCode, type ParsedRecipe, type RecipeImport } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, type ParsedRecipe, type RecipeImport, type RecipeImportSummary } from "@recipe/common";
 
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
@@ -95,8 +95,11 @@ async function importRecipe(source: ImportSource, queryClient: QueryClient, onCr
         const finished = await waitForImport(created.id);
 
         if (finished.status === "failed") {
-            // Ошибку человек увидит здесь же, в списке на /add она уже не нужна
+            // Ошибку человек увидит здесь же, в списке на /add она уже не нужна.
+            // Убираем её сами: пока список обновится с сервера, под полем мелькала бы вторая карточка с той же ошибкой
             await importApi.claim(finished.id).catch(() => {});
+            await queryClient.cancelQueries({ queryKey: IMPORT_KEYS.lists() });
+            queryClient.setQueryData<RecipeImportSummary[]>(IMPORT_KEYS.lists(), (items) => items?.filter(({ id }) => id !== finished.id));
             throw new ApiError(422, { code: finished.errorCode ?? ErrorCode.PARSE_FAILED, message: i18next.t("recipeForm:import.failed") });
         }
 
