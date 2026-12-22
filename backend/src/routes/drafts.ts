@@ -3,6 +3,7 @@ import { NextFunction, Request, Response, Router } from "express";
 
 import type { DraftSummary } from "@recipe/common";
 
+import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
@@ -84,18 +85,22 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
         const { id, title, origin, source } = parsed.data;
         const data = parsed.data.data as Prisma.InputJsonValue;
 
-        // Черновик уже создан, но ответ до приложения не дошёл: записываем в него свежие данные
-        const existing = id ? await prisma.draft.findUnique({ where: { id }, select: { userId: true } }) : null;
-        if (id && existing?.userId === userId) {
-            res.json(await prisma.draft.update({ where: { id }, data: { title, data } }));
-            return;
-        }
+        // Черновик уже создан, но ответ до приложения не дошёл: записываем в него свежие данные.
+        // Повтор мог прийти одновременно с первым запросом
+        const save = async () => {
+            const existing = id ? await prisma.draft.findUnique({ where: { id }, select: { userId: true } }) : null;
+            if (id && existing?.userId === userId) {
+                return { status: 200, draft: await prisma.draft.update({ where: { id }, data: { title, data } }) };
+            }
 
-        const draft = await prisma.draft.create({
-            data: { ...(!existing && { id }), userId, title, origin, source, data },
-        });
+            return {
+                status: 201,
+                draft: await prisma.draft.create({ data: { ...(!existing && { id }), userId, title, origin, source, data } }),
+            };
+        };
+        const { status, draft } = await retryOnConflict(save);
 
-        res.status(201).json(draft);
+        res.status(status).json(draft);
     }
     catch (error) {
         next(error);

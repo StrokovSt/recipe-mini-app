@@ -3,6 +3,7 @@ import { NextFunction, Request, Response, Router } from "express";
 
 import { IngredientGroup, RecipeStep, searchRecipes, TEXT_LIMITS } from "@recipe/common";
 
+import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
@@ -178,7 +179,6 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
             userId,
             title,
             description: description || null,
-            categoryId: await resolveCategoryId(categoryId, userId),
             ingredients,
             steps,
             prepTime: prepTime ?? null,
@@ -193,38 +193,40 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
             source: source || "other",
         };
         const recipeMedia = media.map((m, i) => ({ url: m.url, type: m.type, order: i }));
-        const recipeTags = await resolveTags(tags, userId);
 
         // Рецепт и удаление черновика вместе: либо сохранилось всё, либо можно спокойно повторить.
         // Повтор не создаёт копию, а записывает в тот же рецепт то, что сейчас в форме
-        const save = () => prisma.$transaction(async (tx) => {
-            const saved = draftId ? await tx.recipe.findUnique({ where: { id: draftId }, select: { userId: true, ...RECIPE_FILES_SELECT } }) : null;
-            const draft = draftId ? await tx.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } }) : null;
+        const save = async () => {
+            const links = { categoryId: await resolveCategoryId(categoryId, userId) };
+            const recipeTags = await resolveTags(tags, userId);
 
-            const recipe = saved?.userId === userId
-                ? await tx.recipe.update({
-                    where: { id: draftId },
-                    data: {
-                        ...data,
-                        media: { deleteMany: {}, create: recipeMedia },
-                        tags: { deleteMany: {}, create: recipeTags },
-                    },
-                    include: RECIPE_INCLUDE,
-                })
-                : await tx.recipe.create({
-                    data: { ...data, ...(!saved && { id: draftId }), media: { create: recipeMedia }, tags: { create: recipeTags } },
-                    include: RECIPE_INCLUDE,
-                });
-            if (draft) await tx.draft.deleteMany({ where: { id: draftId, userId } });
+            return prisma.$transaction(async (tx) => {
+                const saved = draftId ? await tx.recipe.findUnique({ where: { id: draftId }, select: { userId: true, ...RECIPE_FILES_SELECT } }) : null;
+                const draft = draftId ? await tx.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } }) : null;
 
-            return { recipe, files: collectFileUrls([draft?.data, saved?.userId === userId && [saved.media, saved.steps]]) };
-        });
+                const recipe = saved?.userId === userId
+                    ? await tx.recipe.update({
+                        where: { id: draftId },
+                        data: {
+                            ...data,
+                            ...links,
+                            media: { deleteMany: {}, create: recipeMedia },
+                            tags: { deleteMany: {}, create: recipeTags },
+                        },
+                        include: RECIPE_INCLUDE,
+                    })
+                    : await tx.recipe.create({
+                        data: { ...data, ...links, ...(!saved && { id: draftId }), media: { create: recipeMedia }, tags: { create: recipeTags } },
+                        include: RECIPE_INCLUDE,
+                    });
+                if (draft) await tx.draft.deleteMany({ where: { id: draftId, userId } });
 
-        const { recipe, files } = await save().catch((error) => {
-            // Два одинаковых запроса пришли одновременно: рецепт создал первый, второй запишет в него же
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return save();
-            throw error;
-        });
+                return { recipe, files: collectFileUrls([draft?.data, saved?.userId === userId && [saved.media, saved.steps]]) };
+            });
+        };
+
+        // Соседний запрос успел раньше. Такой же рецепт: второй запишет в него же. Удалил категорию или тег: сохраняем без них
+        const { recipe, files } = await retryOnConflict(save);
 
         // Фото, которые убрали из формы перед сохранением, больше не нужны
         cleanUpFiles(files);
@@ -258,40 +260,43 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
             return;
         }
 
-        const resolvedTags = tags !== undefined ? await resolveTags(tags, userId) : undefined;
+        const save = async () => {
+            const resolvedTags = tags !== undefined ? await resolveTags(tags, userId) : undefined;
 
-        const updated = await prisma.recipe.update({
-            where: { id },
-            data: {
-                ...(title && { title }),
-                hideSourceVideo: parsed.data.hideSourceVideo,
-                ...(description !== undefined && { description: description || null }),
-                ...(categoryId !== undefined && { categoryId: await resolveCategoryId(categoryId, userId) }),
-                ...(ingredients && { ingredients }),
-                ...(steps && { steps }),
-                ...(prepTime !== undefined && { prepTime }),
-                ...(cookTime !== undefined && { cookTime }),
-                ...(servings !== undefined && { servings }),
-                ...(calories !== undefined && { calories }),
-                ...(protein !== undefined && { protein }),
-                ...(fat !== undefined && { fat }),
-                ...(carbs !== undefined && { carbs }),
-                // Медиа и теги заменяются целиком
-                ...(media && {
-                    media: {
-                        deleteMany: {},
-                        create: media.map((m, i) => ({ url: m.url, type: m.type, order: i })),
-                    },
-                }),
-                ...(resolvedTags && {
-                    tags: {
-                        deleteMany: {},
-                        create: resolvedTags,
-                    },
-                }),
-            },
-            include: RECIPE_INCLUDE,
-        });
+            return prisma.recipe.update({
+                where: { id },
+                data: {
+                    ...(title && { title }),
+                    hideSourceVideo: parsed.data.hideSourceVideo,
+                    ...(description !== undefined && { description: description || null }),
+                    ...(categoryId !== undefined && { categoryId: await resolveCategoryId(categoryId, userId) }),
+                    ...(ingredients && { ingredients }),
+                    ...(steps && { steps }),
+                    ...(prepTime !== undefined && { prepTime }),
+                    ...(cookTime !== undefined && { cookTime }),
+                    ...(servings !== undefined && { servings }),
+                    ...(calories !== undefined && { calories }),
+                    ...(protein !== undefined && { protein }),
+                    ...(fat !== undefined && { fat }),
+                    ...(carbs !== undefined && { carbs }),
+                    // Медиа и теги заменяются целиком
+                    ...(media && {
+                        media: {
+                            deleteMany: {},
+                            create: media.map((m, i) => ({ url: m.url, type: m.type, order: i })),
+                        },
+                    }),
+                    ...(resolvedTags && {
+                        tags: {
+                            deleteMany: {},
+                            create: resolvedTags,
+                        },
+                    }),
+                },
+                include: RECIPE_INCLUDE,
+            });
+        };
+        const updated = await retryOnConflict(save);
         const recipe = parseRecipe(updated);
 
         // Фото, которые убрали из рецепта или заменили другими
