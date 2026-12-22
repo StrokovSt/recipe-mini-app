@@ -6,7 +6,7 @@ import type { Recipe } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
 import { getCategoryIcon, getCategoryIconName } from "@/entities/category";
-import { getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
+import { getCardCover, getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
@@ -142,6 +142,7 @@ function RecipeBody({ recipe, isDesktop, isWide, tablet }: RecipeBodyProps) {
                 <div className={styles.aside}>
                     <RecipeHero
                         title={recipe.title}
+                        placeholder={cover && getCardCover(cover.url)}
                         imageUrl={cover?.url}
                         videoUrl={youtubeId ? undefined : video?.url}
                         youtubeId={youtubeId}

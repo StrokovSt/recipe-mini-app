@@ -1,12 +1,13 @@
 import clsx from 'clsx';
-import { memo } from 'react';
+import { memo, type MouseEvent, type ReactNode, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useViewTransitionState } from 'react-router-dom';
 
 import type { Recipe } from '@recipe/common';
 
+import { buildRoute } from '@/app/router/routes';
 import { getCategoryIcon, getCategoryIconName } from '@/entities/category';
-import { getYoutubeId, resolveVideo, useFormatDuration } from '@/entities/recipe';
+import { getYoutubeId, OpenRecipeContext, rememberCardCover, resolveVideo, useFormatDuration } from '@/entities/recipe';
 import ClockIcon from '@/shared/assets/icons/icon-clock.svg?react';
 import { getImageSrcSet, getImageUrl } from '@/shared/lib/image';
 
@@ -43,11 +44,22 @@ interface RecipeItemProps {
     brush?: number;
     selection?: { id?: string; search: string };
     selected?: boolean;
+    // Обложка вырастает из карточки в страницу рецепта, а после «Назад» возвращается в неё
+    isGrowing?: boolean;
 }
 
+// Место обложки на карточке. Отдельный компонент: начало и конец перехода перерисовывают только его, а не всю карточку.
+// У карточки без фото id не передаём: значок категории в обложку не превращается
+const Cover = ({ id, children }: { id?: string; children: ReactNode }) => {
+    const isOpening = useViewTransitionState(buildRoute.recipe(id ?? '')) && !!id;
+
+    return <div className={styles.media} data-recipe-cover={isOpening || undefined}>{children}</div>;
+};
+
 const RecipeItem = (props: RecipeItemProps) => {
-    const { recipe, isEager = false, isPriority = false, layout = 'regular', brush = 1 } = props;
+    const { recipe, isEager = false, isPriority = false, layout = 'regular', brush = 1, isGrowing = false } = props;
     const { t } = useTranslation('common');
+    const openRecipe = useContext(OpenRecipeContext);
     const formatDuration = useFormatDuration();
     const { id, title, description, steps, prepTime, cookTime, servings, source, media, category } = recipe;
 
@@ -61,17 +73,31 @@ const RecipeItem = (props: RecipeItemProps) => {
     // Цвет заглушки без обложки совпадает с плиткой категории.
     const theme = getCategoryIconName(category.iconName).toLowerCase();
 
+    const to = { pathname: buildRoute.recipe(id), search: props.selection?.search };
+    const replace = !!props.selection?.id;
+    const state = { fromList: true };
+
+    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+        if (cover) rememberCardCover(cover.url, event.currentTarget.querySelector('img'));
+
+        // Новая вкладка и другие особые нажатия остаются браузеру
+        if (!isGrowing || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openRecipe(to, { replace, state });
+    };
+
     return (
         <Link
-            to={{ pathname: `/recipe/${id}`, search: props.selection?.search }}
-            replace={!!props.selection?.id}
+            to={to}
+            replace={replace}
             aria-current={props.selected ? 'true' : undefined}
-            state={{ fromList: true }}
+            state={state}
+            onClick={handleClick}
             className={clsx(styles.card, styles[layout], styles[theme])}
             data-brush={brush}
         >
             <div className={styles.paper}>
-                <div className={styles.media}>
+                <Cover id={cover && id}>
                     {cover ? (
                         <img
                             key={`${cover.url}-${isShorts}`}
@@ -97,7 +123,7 @@ const RecipeItem = (props: RecipeItemProps) => {
                     {source === 'telegram' && (
                         <span className={styles.badge}>TG</span>
                     )}
-                </div>
+                </Cover>
 
                 <div className={styles.body}>
                     <h3 className={styles.title}>{title}</h3>

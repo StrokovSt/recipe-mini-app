@@ -2,11 +2,13 @@ import { AnimatePresence } from "motion/react";
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 
+import { OpenRecipeContext } from "@/entities/recipe";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { VideoLayoutContext } from "@/shared/lib/layout/VideoLayoutContext";
 
 import { routeConfig } from "./config";
 import { AppRoute } from "./routes";
+import { useRecipeTransition } from "./useRecipeTransition";
 
 const TabletCollection = lazy(() => import("./TabletCollection"));
 
@@ -21,23 +23,32 @@ export function AppRouter() {
     const recipe = useMatch(AppRoute.Recipe);
     // У списка и открытого рецепта один экземпляр страницы. Меняется только содержимое справа.
     const collection = tablet && (location.pathname === AppRoute.Home || recipe);
+    const pageKey = collection ? "tablet-collection" : location.pathname;
+
+    // Для перехода с обложкой браузеру нужны снимки обеих страниц, и сменяются они сразу:
+    // новый AnimatePresence не ждёт, пока прежняя страница погаснет
+    const { isActive, openRecipe } = useRecipeTransition();
+    const [shown, setShown] = useState({ pageKey, generation: 0 });
+    if (shown.pageKey !== pageKey) setShown({ pageKey, generation: shown.generation + (isActive ? 1 : 0) });
 
     // fallback не нужен: шапка общая и стоит на месте, а котик показывается в самих страницах
     return (
         <VideoLayoutContext.Provider value={setPlaying}>
-            <Suspense fallback={null}>
-                <AnimatePresence mode="wait" initial={false}>
-                    <Routes location={location} key={collection ? "tablet-collection" : location.pathname}>
-                        {routeConfig.map(({ path, page: { Component } }) => (
-                            <Route key={path} path={path} element={
-                                tablet && (path === AppRoute.Home || path === AppRoute.Recipe)
-                                    ? <TabletCollection />
-                                    : <Component />
-                            } />
-                        ))}
-                    </Routes>
-                </AnimatePresence>
-            </Suspense>
+            <OpenRecipeContext value={openRecipe}>
+                <Suspense fallback={null}>
+                    <AnimatePresence key={shown.generation} mode="wait" initial={false}>
+                        <Routes location={location} key={pageKey}>
+                            {routeConfig.map(({ path, page: { Component } }) => (
+                                <Route key={path} path={path} element={
+                                    tablet && (path === AppRoute.Home || path === AppRoute.Recipe)
+                                        ? <TabletCollection />
+                                        : <Component />
+                                } />
+                            ))}
+                        </Routes>
+                    </AnimatePresence>
+                </Suspense>
+            </OpenRecipeContext>
         </VideoLayoutContext.Provider>
     );
 }

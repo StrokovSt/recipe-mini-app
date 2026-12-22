@@ -19,7 +19,7 @@ export function SourceBadge(props: SourceBadgeProps) {
 
     if (!url) {
         return (
-            <span className={clsx(styles.badge, className)}>
+            <span className={clsx(styles.badge, className)} data-recipe-source>
                 <Icon />
                 {label}
             </span>
@@ -32,6 +32,7 @@ export function SourceBadge(props: SourceBadgeProps) {
             target="_blank"
             rel="noreferrer"
             className={clsx(styles.badge, styles.link, className)}
+            data-recipe-source
             aria-label={`${t("source")}: ${label}`}
         >
             <Icon />

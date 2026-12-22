@@ -86,6 +86,15 @@ export const routeConfig: RouteConfig[] = [
     },
 ];
 
+// Дольше этого нажатие без ответа заметно, мс
+const PAGE_WAIT = 300;
+
+// Код страницы рецепта: true — загружен и страница откроется сразу, false — за PAGE_WAIT не успел или не загрузился
+export const waitForRecipePage = () => Promise.race([
+    PAGES.RecipePage.preload().then(() => true, () => false),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), PAGE_WAIT)),
+]);
+
 export const preloadCurrentPage = () => {
     return routeConfig.find(({ path }) => matchPath(path, location.pathname))?.page.preload();
 };

@@ -1,18 +1,13 @@
-import { type ComponentType, type ReactNode, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { type ComponentType, type ReactNode, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
 import { useRecipe } from "@/entities/recipe";
 import { Onboarding } from "@/features/onboarding";
+import { useLandscape } from "@/shared/lib/layout";
 import { getSavedScroll, saveScroll } from "@/shared/lib/scroll";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 
 import styles from "./TabletPanes.module.scss";
-
-const landscape = matchMedia("(orientation: landscape)");
-const subscribe = (notify: () => void) => {
-    landscape.addEventListener("change", notify);
-    return () => landscape.removeEventListener("change", notify);
-};
 
 interface Props {
     title: string;
@@ -23,7 +18,7 @@ interface Props {
 }
 
 export function TabletPanes({ title, reader: Reader, id, firstId, children }: Props) {
-    const split = useSyncExternalStore(subscribe, () => landscape.matches);
+    const split = useLandscape();
     const { search, key } = useLocation();
     const list = useRef<HTMLDivElement>(null);
     const detail = useRef<HTMLDivElement>(null);

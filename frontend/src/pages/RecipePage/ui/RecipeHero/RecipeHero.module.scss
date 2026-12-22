@@ -5,7 +5,7 @@
     position: relative;
     height: var(--size-recipe-cover);
     margin: calc(-1 * (var(--size-page-header) + var(--space-5))) calc(-1 * var(--space-page)) 0;
-    background: var(--color-surface-dim);
+    background: var(--color-surface-dim) center / cover;
 
     @media (media.$tablet <= width < media.$desktop) {
         height: auto;
@@ -24,7 +24,7 @@
     }
 }
 
-.media {
+.hero .media {
     display: block;
     width: 100%;
     height: 100%;

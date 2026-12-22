@@ -1,8 +1,10 @@
 export { recipeApi } from "./api";
 export { RECIPE_KEYS, recipesQuery, updateRecipeReferences, useCreateRecipe, useDeleteRecipe, useRecipe, useRecipes, useShareRecipe, useUpdateRecipe, useUploadMedia } from "./hooks";
+export { getCardCover, rememberCardCover } from "./lib/cardCover";
 export { filtersToSearch } from "./lib/filtersToSearch";
 export { getHost, getRecipeSource, type RecipeSourceInfo } from "./lib/getRecipeSource";
 export { getYoutubeId } from "./lib/getYoutubeId";
+export { OpenRecipeContext } from "./lib/OpenRecipeContext";
 export { scaleAmount } from "./lib/scaleAmount";
 export { useFormatDuration } from "./lib/useFormatDuration";
 export { useFormatQuantity } from "./lib/useFormatQuantity";

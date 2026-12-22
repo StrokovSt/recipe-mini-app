@@ -170,6 +170,76 @@
     &::view-transition-old(screen-shared) { display: none; }
 }
 
+// Рецепт открывают с карточки: обложка вырастает из неё в страницу, а после «Назад» возвращается (useRecipeTransition).
+// Остальное на странице растворяется, как при смене экрана выше
+:root[data-recipe-transition] {
+    [data-recipe-cover] { view-transition-name: recipe-cover; }
+
+    // Плашки источника на карточке нет, вместе с обложкой она не летит: появляется, когда та уже на месте, и гаснет первой
+    [data-recipe-source] { view-transition-name: recipe-source; }
+
+    // Шапка и плашка навигации лежат поверх страницы, обложка пролетает под ними
+    #root > header { view-transition-name: page-header; }
+    #root > footer { view-transition-name: page-footer; }
+
+    // Нажатия во время перехода доходят до новой страницы
+    &::view-transition { pointer-events: none; }
+
+    &::view-transition-old(root) {
+        animation: screen-fade-out var(--transition-base) both;
+        mix-blend-mode: plus-lighter;
+    }
+
+    &::view-transition-new(root) {
+        animation: screen-fade-in var(--transition-base) both;
+        mix-blend-mode: plus-lighter;
+    }
+
+    &::view-transition-group(*) {
+        animation-duration: var(--duration-slow);
+        animation-timing-function: var(--ease-ui);
+    }
+
+    &::view-transition-image-pair(recipe-cover) {
+        overflow: clip;
+        border-radius: var(--radius-md);
+
+        // На телефоне обложка в рецепте от края до края, без скругления
+        @media (width < media.$tablet) {
+            animation: recipe-cover-corners var(--transition-slow) both;
+        }
+    }
+
+    &[data-recipe-transition="close"]::view-transition-image-pair(recipe-cover) { animation-direction: reverse; }
+
+    // У карточки и страницы разные пропорции, поэтому снимки кадрируются, а не вытягиваются
+    &::view-transition-old(recipe-cover), &::view-transition-new(recipe-cover) {
+        width: 100%;
+        height: 100%;
+        mix-blend-mode: normal;
+        object-fit: cover;
+    }
+
+    // Новый снимок проявляется поверх прежнего, а тот гаснет уже под ним: фото одно и то же и посередине не бледнеет
+    &::view-transition-old(recipe-cover) { animation: screen-fade-out var(--transition-fast) var(--duration-base) both; }
+    &::view-transition-new(recipe-cover) { animation: screen-fade-in var(--transition-base) both; }
+
+    // Размытие под плашкой не гаснет вместе с ней и пятном оставалось бы на странице
+    &::view-transition-group(recipe-source) { backdrop-filter: none; }
+    &::view-transition-old(recipe-source) { animation: screen-fade-out var(--transition-fast) both; }
+    &::view-transition-new(recipe-source) { animation: screen-fade-in var(--transition-fast) var(--duration-base) both; }
+
+    // Возврат уже показал сам браузер
+    &[data-recipe-transition="none"] {
+        &::view-transition-group(*), &::view-transition-image-pair(*), &::view-transition-new(*) { animation: none; }
+        &::view-transition-old(*) { display: none; }
+    }
+}
+
+@keyframes recipe-cover-corners {
+    to { border-radius: 0; }
+}
+
 @keyframes screen-fade-out {
     to { opacity: 0; }
 }

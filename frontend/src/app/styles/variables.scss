@@ -256,8 +256,10 @@
     // ─── Transitions ──────────────────────────────────────────
     --ease-ui: cubic-bezier(0.22, 0.61, 0.36, 1);
     --transition-fast: 160ms var(--ease-ui);
-    --transition-base: 240ms var(--ease-ui);
-    --transition-slow: 400ms var(--ease-ui);
+    --duration-base: 240ms;
+    --transition-base: var(--duration-base) var(--ease-ui);
+    --duration-slow: 400ms;
+    --transition-slow: var(--duration-slow) var(--ease-ui);
     --transition-theme: 320ms var(--ease-ui);
     --transition-overlay: 320ms var(--ease-ui);
     --interaction-ring: 0 0 0 1px var(--color-active), 0 0 0 5px color-mix(in srgb, var(--color-active) 14%, transparent);
@@ -327,7 +329,9 @@
 // То же самое на мгновение смены темы (setTheme)
 :root:is([data-animations="off"], [data-theme-switching]) {
     --transition-fast: 0s;
+    --duration-base: 0s;
     --transition-base: 0s;
+    --duration-slow: 0s;
     --transition-slow: 0s;
     --transition-theme: 0s;
     --transition-overlay: 0s;

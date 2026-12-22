@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import type { Recipe } from '@recipe/common';
 
 import { TRANSITION_BASE, TRANSITION_PAGE } from '@/shared/config/animation';
+import { getAnimations } from '@/shared/lib/animations';
 import { getBrushShape } from '@/shared/lib/brush';
+import { useLandscape } from '@/shared/lib/layout';
 import { Message } from '@/shared/ui/Message';
 
 import { getBentoPlacements } from '../lib/getBentoPlacements';
@@ -63,6 +65,9 @@ interface RecipeListProps {
 const RecipeList = (props: RecipeListProps) => {
     const { recipes, isFiltered = false, emptyAction, isBento = false } = props;
     const { t } = useTranslation('home');
+    const isLandscape = useLandscape();
+    // На лежащем планшете рецепт открывается рядом со списком, обложке вырастать некуда
+    const isGrowing = getAnimations() && !(props.selection && isLandscape);
     const emptyKey = isFiltered ? 'emptyFiltered' : 'empty';
     // Новый набор рецептов — новый список: прежний гаснет целиком, новый проявляется лесенкой
     const listKey = recipes.map(({ id }) => id).join();
@@ -137,6 +142,7 @@ const RecipeList = (props: RecipeListProps) => {
                                         isEager={index < EAGER_COVERS}
                                         isPriority={index === 0}
                                         layout={layout}
+                                        isGrowing={isGrowing}
                                         brush={getBrushShape(index)}
                                     />
                                 </m.div>

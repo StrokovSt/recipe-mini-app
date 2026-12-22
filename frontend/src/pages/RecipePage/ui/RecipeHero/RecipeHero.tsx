@@ -10,6 +10,8 @@ import styles from "./RecipeHero.module.scss";
 
 interface RecipeHeroProps {
     title: string;
+    // Обложка с карточки, из которой открыли рецепт: она уже загружена и видна, пока качается большая
+    placeholder?: string;
     imageUrl?: string;
     videoUrl?: string;
     // Ролик YouTube, вместо видеофайла
@@ -23,7 +25,7 @@ interface RecipeHeroProps {
 // Есть видео или ролик YouTube — превью с кнопкой ▶ (фото служит заставкой), иначе фото, которое по тапу
 // открывается на весь экран. Внизу слева плашка источника со ссылкой на оригинал
 export function RecipeHero(props: RecipeHeroProps) {
-    const { title, imageUrl, videoUrl, youtubeId, source, onImageClick } = props;
+    const { title, placeholder, imageUrl, videoUrl, youtubeId, source, onImageClick } = props;
     const { t } = useTranslation("recipe");
 
     if (!imageUrl && !videoUrl && !youtubeId) return null;
@@ -31,7 +33,11 @@ export function RecipeHero(props: RecipeHeroProps) {
     const cover = imageUrl && getImageUrl(imageUrl, FULL_IMAGE_WIDTH);
 
     return (
-        <div className={styles.hero}>
+        <div
+            className={styles.hero}
+            data-recipe-cover
+            style={placeholder ? { backgroundImage: `url("${placeholder}")` } : undefined}
+        >
             {videoUrl || youtubeId ? (
                 <RecipeVideo url={videoUrl} youtubeId={youtubeId} shorts={props.shorts} poster={cover} className={styles.media} />
             ) : (
