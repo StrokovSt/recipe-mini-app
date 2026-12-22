@@ -95,7 +95,8 @@ export type CreateRecipeDto = Omit<Recipe, RecipeOmitFields> & {
     categoryId?: string | null;
     tags: string[];
     media: MediaInput[];
-    // Черновик, из которого сохраняется рецепт: бэкенд удалит его после создания
+    // Черновик, из которого сохраняется рецепт: бэкенд удалит его и отдаст рецепту тот же id.
+    // Повтор запроса с ним не создаёт копию, а обновляет сохранённый рецепт
     draftId?: string;
 };
 

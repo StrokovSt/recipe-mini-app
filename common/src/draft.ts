@@ -23,6 +23,8 @@ export interface Draft<T = unknown> extends DraftSummary {
 
 // POST /api/drafts
 export interface CreateDraftDto<T = unknown> {
+    // Придуман приложением, чтобы повтор запроса не создал второй черновик. Без него id выберет сервер
+    id?: string;
     title: string;
     origin: DraftOrigin;
     source?: RecipeSource;

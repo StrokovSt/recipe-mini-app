@@ -13,6 +13,8 @@ const dataSchema = z.unknown().refine(
 const titleSchema = z.string().trim().max(RECIPE_LIMITS.title);
 
 export const createDraftSchema = z.object({
+    // id придумывает приложение: повтор после обрыва связи обновит тот же черновик, а не создаст второй
+    id: z.string().cuid().optional(),
     title: titleSchema.default(""),
     origin: z.enum(["ai", "manual"]),
     source: z.enum(["pinterest", "telegram", "other"]).default("other"),

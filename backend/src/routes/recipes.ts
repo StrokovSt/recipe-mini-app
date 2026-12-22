@@ -141,8 +141,25 @@ router.get("/:id", validateId, async (req: Request, res: Response, next: NextFun
     }
 });
 
+// Рецепт получает id своего черновика. Если такой уже есть, это повтор: рецепт сохранился, а ответ до приложения не дошёл.
+// Лимит для него не проверяем: он уже посчитан
+async function checkNewRecipeLimit(req: Request, res: Response, next: NextFunction) {
+    try {
+        const draftId = cuidSchema.safeParse(req.body?.draftId);
+        const saved = draftId.success
+            ? await prisma.recipe.findFirst({ where: { id: draftId.data, userId: req.userId }, select: { id: true } })
+            : null;
+
+        if (saved) next();
+        else await checkRecipeLimit(req, res, next);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+
 // POST /api/recipes
-router.post("/", checkRecipeLimit, async (req: Request, res: Response, next: NextFunction) => {
+router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = createRecipeSchema.safeParse(req.body);
         if (!parsed.success) {
@@ -156,44 +173,60 @@ router.post("/", checkRecipeLimit, async (req: Request, res: Response, next: Nex
         const userId = req.userId as string;
         const { title, description, categoryId, ingredients, steps, prepTime, cookTime, servings, calories, protein, fat, carbs, sourceUrl, source, media, tags, draftId } = parsed.data;
 
-        const recipe = await prisma.recipe.create({
-            data: {
-                userId,
-                title,
-                description: description || null,
-                categoryId: await resolveCategoryId(categoryId, userId),
-                ingredients,
-                steps,
-                prepTime: prepTime ?? null,
-                cookTime: cookTime ?? null,
-                servings: servings ?? null,
-                calories: calories ?? null,
-                protein: protein ?? null,
-                fat: fat ?? null,
-                carbs: carbs ?? null,
-                sourceUrl: sourceUrl || "",
-                hideSourceVideo: parsed.data.hideSourceVideo ?? false,
-                source: source || "other",
-                media: {
-                    create: media.map((m, i) => ({
-                        url: m.url,
-                        type: m.type,
-                        order: i,
-                    })),
-                },
-                tags: {
-                    create: await resolveTags(tags, userId),
-                },
-            },
-            include: RECIPE_INCLUDE,
+        const data = {
+            userId,
+            title,
+            description: description || null,
+            categoryId: await resolveCategoryId(categoryId, userId),
+            ingredients,
+            steps,
+            prepTime: prepTime ?? null,
+            cookTime: cookTime ?? null,
+            servings: servings ?? null,
+            calories: calories ?? null,
+            protein: protein ?? null,
+            fat: fat ?? null,
+            carbs: carbs ?? null,
+            sourceUrl: sourceUrl || "",
+            hideSourceVideo: parsed.data.hideSourceVideo ?? false,
+            source: source || "other",
+        };
+        const recipeMedia = media.map((m, i) => ({ url: m.url, type: m.type, order: i }));
+        const recipeTags = await resolveTags(tags, userId);
+
+        // Рецепт и удаление черновика вместе: либо сохранилось всё, либо можно спокойно повторить.
+        // Повтор не создаёт копию, а записывает в тот же рецепт то, что сейчас в форме
+        const save = () => prisma.$transaction(async (tx) => {
+            const saved = draftId ? await tx.recipe.findUnique({ where: { id: draftId }, select: { userId: true, ...RECIPE_FILES_SELECT } }) : null;
+            const draft = draftId ? await tx.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } }) : null;
+
+            const recipe = saved?.userId === userId
+                ? await tx.recipe.update({
+                    where: { id: draftId },
+                    data: {
+                        ...data,
+                        media: { deleteMany: {}, create: recipeMedia },
+                        tags: { deleteMany: {}, create: recipeTags },
+                    },
+                    include: RECIPE_INCLUDE,
+                })
+                : await tx.recipe.create({
+                    data: { ...data, ...(!saved && { id: draftId }), media: { create: recipeMedia }, tags: { create: recipeTags } },
+                    include: RECIPE_INCLUDE,
+                });
+            if (draft) await tx.draft.deleteMany({ where: { id: draftId, userId } });
+
+            return { recipe, files: collectFileUrls([draft?.data, saved?.userId === userId && [saved.media, saved.steps]]) };
         });
 
-        if (draftId) {
-            const draft = await prisma.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } });
-            await prisma.draft.deleteMany({ where: { id: draftId, userId } });
-            // Фото, которые убрали из формы перед сохранением, больше не нужны
-            if (draft) cleanUpFiles(collectFileUrls(draft.data));
-        }
+        const { recipe, files } = await save().catch((error) => {
+            // Два одинаковых запроса пришли одновременно: рецепт создал первый, второй запишет в него же
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return save();
+            throw error;
+        });
+
+        // Фото, которые убрали из формы перед сохранением, больше не нужны
+        cleanUpFiles(files);
 
         res.status(201).json(parseRecipe(recipe));
     } catch (error) {

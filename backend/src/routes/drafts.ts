@@ -77,10 +77,18 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
         }
 
         const userId = req.userId as string;
-        const { title, origin, source, data } = parsed.data;
+        const { id, title, origin, source } = parsed.data;
+        const data = parsed.data.data as Prisma.InputJsonValue;
+
+        // Черновик уже создан, но ответ до приложения не дошёл: записываем в него свежие данные
+        const existing = id ? await prisma.draft.findUnique({ where: { id }, select: { userId: true } }) : null;
+        if (id && existing?.userId === userId) {
+            res.json(await prisma.draft.update({ where: { id }, data: { title, data } }));
+            return;
+        }
 
         const draft = await prisma.draft.create({
-            data: { userId, title, origin, source, data: data as Prisma.InputJsonValue },
+            data: { ...(!existing && { id }), userId, title, origin, source, data },
         });
 
         res.status(201).json(draft);
