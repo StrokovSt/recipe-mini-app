@@ -9,7 +9,7 @@ import { initOnboarding } from './features/onboarding'
 import { initAnimations } from './shared/lib/animations'
 import { loadFonts } from './shared/lib/fonts'
 import { initI18n, warmUpNumberFormat } from './shared/lib/i18n'
-import { initInstallPrompt } from './shared/lib/pwa'
+import { initAppUpdate, initInstallPrompt } from './shared/lib/pwa'
 import { initScrollbarWidth } from './shared/lib/scroll'
 import { hideSplashWhen } from './shared/lib/splash'
 import { loadTelegram } from './shared/lib/telegram'
@@ -27,6 +27,7 @@ import './app/styles/index.scss'
 initAnimations()
 initScrollbarWidth()
 initInstallPrompt()
+initAppUpdate()
 
 firstPageShown.then(preloadOnFirstAction)
 firstPageShown.then(warmUpNumberFormat)
