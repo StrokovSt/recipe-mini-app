@@ -49,8 +49,8 @@
     }
 }
 
-// Зона захвата во всю ширину шторки, видимая полоска — ::before.
-// Зона выше отступа под полоску и заходит на шапку, поэтому лежит поверх неё
+// Зона захвата во всю ширину шторки, видимая полоска — ::before. Зона выше отступа под полоску и заходит на шапку,
+// поэтому лежит поверх неё. За саму шапку тянут тоже
 .handle {
     position: absolute;
     top: 0;
@@ -96,6 +96,11 @@
     margin: calc(-1 * var(--size-sheet-top)) calc(-1 * var(--space-5)) 0;
     padding: var(--space-5);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+
+    &:active { cursor: grabbing; }
 }
 
 .title {
@@ -139,6 +144,9 @@
     margin: 0 calc(-1 * var(--space-5));
     padding: 0 var(--space-5);
     overflow-y: auto;
+
+    // Содержимое докрутили до начала: дальше тянется сама шторка, а не страница под ней
+    overscroll-behavior: contain;
 
     @include stable-scroll.padding-right(var(--space-5));
 
@@ -190,6 +198,12 @@
 
     .handle {
         display: none;
+    }
+
+    .header {
+        cursor: auto;
+        user-select: auto;
+        touch-action: auto;
     }
 
     .close {
