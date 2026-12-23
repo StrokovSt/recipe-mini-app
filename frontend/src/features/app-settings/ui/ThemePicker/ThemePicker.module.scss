@@ -47,10 +47,11 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
 
-    // В файле логотипа пустые поля справа и сверху. Сдвигаем его на их половину, чтобы посередине стоял сам рисунок
+    // Посередине карточки стоят слово и цветок под ним, печать сбоку в расчёт не идёт: с ней цветок уезжал влево.
+    // В файле логотипа их середина левее и ниже середины картинки, отсюда сдвиг
     background:
         url("@/shared/assets/images/logo.webp")
-            calc(50% + var(--size-logo) * 0.051) calc(50% - var(--size-logo) * 0.033) / var(--size-logo) auto no-repeat,
+            calc(50% + var(--size-logo) * 0.118) calc(50% - var(--size-logo) * 0.033) / var(--size-logo) auto no-repeat,
         url("@/shared/assets/images/background_list_wide.webp") center / cover;
 
     &[data-theme="dark"] {
