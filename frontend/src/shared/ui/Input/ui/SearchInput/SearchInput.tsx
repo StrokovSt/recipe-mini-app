@@ -25,13 +25,23 @@ export const SearchInput = (props: SearchInputProps) => {
     const { value, onChange, placeholder = t("search"), delay = 400, className, disabled, ...rest } = props;
     const [query, setQuery] = useState(value);
     const [prevValue, setPrevValue] = useState(value);
-    const { run: debouncedChange, cancel } = useDebouncedCallback(onChange, delay);
+    // Что поле само отдало наружу. Оно возвращается в value не сразу: за это время могли набрать ещё букву
+    const [sent, setSent] = useState(value);
 
     // Значение поменяли снаружи (например, сброс фильтров): подхватываем его прямо при отрисовке
     if (value !== prevValue) {
         setPrevValue(value);
-        setQuery(value);
+        if (value !== sent) {
+            setSent(value);
+            setQuery(value);
+        }
     }
+
+    const send = (next: string) => {
+        setSent(next);
+        onChange(next);
+    };
+    const { run: debouncedChange, cancel } = useDebouncedCallback(send, delay);
 
     const handleChange = (next: string) => {
         setQuery(next);
@@ -41,7 +51,7 @@ export const SearchInput = (props: SearchInputProps) => {
     const handleClear = () => {
         cancel();
         setQuery("");
-        onChange("");
+        send("");
     };
 
     return (

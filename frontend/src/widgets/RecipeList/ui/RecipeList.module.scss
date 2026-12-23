@@ -33,6 +33,8 @@
 
 // Плашка остаётся внутри AnimatePresence до конца затухания, даже когда фильтры уже сброшены.
 .list {
+    // Карточка, которой больше нет в списке, гаснет на прежнем месте поверх сетки (cardsMotion)
+    position: relative;
     display: grid;
     grid-template-columns: repeat(
         auto-fill,

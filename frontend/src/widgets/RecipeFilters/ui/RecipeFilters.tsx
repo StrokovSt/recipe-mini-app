@@ -8,6 +8,7 @@ import type { Category, Tag } from '@recipe/common';
 import { getCategoryIcon, getCategoryIconName } from '@/entities/category';
 import type { CollectionFilters } from '@/entities/recipe/types';
 import { addToSearchHistory, SearchHistory } from '@/features/search-history';
+import { useDebouncedCallback } from '@/shared/lib/hooks';
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
 import { CategoryComponent } from '@/shared/ui/CategoryComponent';
@@ -25,8 +26,10 @@ import styles from './RecipeFilters.module.scss';
 
 // Сколько рядов категорий и тегов видно в свёрнутом фильтре
 const COLLAPSED_ROWS = 2;
-// Задержка поиска на главной, мс. Подольше, чтобы запрос ушёл и попал в историю, когда человек допечатал
-const SEARCH_DELAY = 800;
+// Список отбирается прямо на устройстве, поэтому отвечает почти сразу: задержка только сливает быстрый набор (мс)
+const SEARCH_DELAY = 150;
+// В историю запрос попадает позже, когда человек допечатал: иначе она копила бы обрывки (мс)
+const HISTORY_DELAY = 800;
 
 interface RecipeFiltersProps {
     categories: Category[];
@@ -75,14 +78,31 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
         setQuery(filters.search ?? '');
     }
 
-    // Поиск на странице применяется после задержки и сразу запоминается в истории
-    const handleSearchChange = (search: string) => {
+    const applySearch = (search: string) => {
         setQuery(search);
-        addToSearchHistory(search);
         setFilters((prev) => ({
             ...prev,
             search: search || undefined,
         }));
+    };
+
+    const { run: rememberLater, cancel: cancelRemember } = useDebouncedCallback(addToSearchHistory, HISTORY_DELAY);
+
+    const rememberNow = (search: string) => {
+        cancelRemember();
+        addToSearchHistory(search);
+    };
+
+    // Поиск по ходу набора: список отвечает сразу, а в историю запрос попадает, когда человек остановился
+    const handleSearchChange = (search: string) => {
+        applySearch(search);
+        rememberLater(search);
+    };
+
+    // Запрос выбран окончательно: Enter вне коллекции или нажатие в истории
+    const handleSearchSubmit = (search: string) => {
+        rememberNow(search);
+        applySearch(search);
     };
 
     // Список следит только за самим полем ввода: нажатие на крестик очистки уводит фокус с поля и закрывает список
@@ -91,19 +111,22 @@ const RecipeFilters = (props: RecipeFiltersProps) => {
     };
 
     const handleSearchBlur = (event: FocusEvent<HTMLLabelElement>) => {
-        if (event.target instanceof HTMLInputElement) setIsSearchFocused(false);
+        if (!(event.target instanceof HTMLInputElement)) return;
+        setIsSearchFocused(false);
+        // Ушли с поля, например открыли рецепт: запрос закончен, ждать нечего
+        if (event.target.value === filters.search) rememberNow(event.target.value);
     };
 
     // Enter прячет клавиатуру, вместе с ней закрывается список
     const handleSearchKeyDown = (event: KeyboardEvent<HTMLLabelElement>) => {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
-            if (props.submitOnly && event.target.value.trim()) handleSearchChange(event.target.value.trim());
+            if (props.submitOnly && event.target.value.trim()) handleSearchSubmit(event.target.value.trim());
             event.target.blur();
         }
     };
 
     const handleHistoryPick = (search: string) => {
-        handleSearchChange(search);
+        handleSearchSubmit(search);
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     };
 
