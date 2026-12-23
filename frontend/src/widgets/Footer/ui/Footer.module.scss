@@ -87,7 +87,6 @@
     // Выбранный пункт: иконка залита винным, без подложки
     &Active {
         color: var(--color-active);
-        pointer-events: none;
 
         svg :is(path, rect) {
             fill: currentcolor;

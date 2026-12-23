@@ -46,7 +46,7 @@ export function TabletPanes({ title, reader: Reader, id, firstId, children }: Pr
     return (
         <PageWrapper title={id ? opened?.title : title} className={styles.page}>
             <div className={styles.panes}>
-                <div className={styles.library} ref={list} hidden={reading}
+                <div className={styles.library} ref={list} hidden={reading} data-page-scroll
                     onScroll={event => saveScroll(listKey, event.currentTarget.scrollTop)}>
                     {children}
                 </div>

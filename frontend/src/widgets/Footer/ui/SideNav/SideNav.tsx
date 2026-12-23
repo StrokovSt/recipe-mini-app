@@ -17,6 +17,8 @@ import logoDark from "@/shared/assets/images/logo-dark.webp";
 import { usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { AppMenu } from "@/widgets/AppMenu";
 
+import { useScrollTopOnActive } from "../../lib/useScrollTopOnActive";
+
 import styles from "./SideNav.module.scss";
 
 export function SideNav() {
@@ -26,6 +28,7 @@ export function SideNav() {
     const bar = usePageHeaderBar();
     const { pathname } = useLocation();
     const [params] = useSearchParams();
+    const scrollTopOnActive = useScrollTopOnActive();
     const categorySelected = expanded && pathname === AppRoute.Home && params.has("category");
     const recipe = useMatch(AppRoute.Recipe);
     const draft = useMatch(AppRoute.Draft);
@@ -71,6 +74,7 @@ export function SideNav() {
                             key={to}
                             to={to}
                             data-onboarding={target}
+                            onClick={scrollTopOnActive(to)}
                             aria-label={expanded ? undefined : label}
                             title={expanded ? undefined : label}
                             className={({ isActive }) => clsx(

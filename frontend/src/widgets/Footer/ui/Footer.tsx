@@ -15,6 +15,7 @@ import { useLayoutMode } from "@/shared/lib/layout";
 import { useSetPageFooterSlot } from "@/shared/ui/PageFooter";
 import { Toast } from "@/shared/ui/Toast";
 
+import { useScrollTopOnActive } from "../lib/useScrollTopOnActive";
 import { type Burst, createPetals } from "./PetalBurst/createPetals";
 import { PetalBurst } from "./PetalBurst/PetalBurst";
 import { SideNav } from "./SideNav/SideNav";
@@ -54,6 +55,7 @@ export function Footer() {
     const { pathname } = useLocation();
     const setSlot = useSetPageFooterSlot();
     const mode = useLayoutMode();
+    const scrollTopOnActive = useScrollTopOnActive({ keepSearch: true });
 
     const hasAction = ACTION_ON.some((path) => matchPath(path, pathname));
 
@@ -127,6 +129,7 @@ export function Footer() {
                                         key={item.to}
                                         to={item.to}
                                         data-onboarding={item.onboarding}
+                                        onClick={scrollTopOnActive(item.to)}
                                         className={({ isActive }) =>
                                             clsx(styles.navBtn, isActive && styles.navBtnActive)
                                         }
