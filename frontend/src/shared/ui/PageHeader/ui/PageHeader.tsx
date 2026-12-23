@@ -3,6 +3,8 @@ import { useIsPresent } from "motion/react";
 import { type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 
+import { useIsPageShown } from "@/shared/ui/PageWrapper";
+
 import { usePageHeaderBar } from "../lib/pageHeaderContext";
 
 import styles from "./PageHeader.module.scss";
@@ -26,12 +28,14 @@ export function PageHeader(props: PageHeaderProps) {
     const bar = usePageHeaderBar();
     // Страница уходит вместе с фото: шапка становится обычной сразу, а не темнеет над пустым местом
     const isPresent = useIsPresent();
+    // А новая страница сначала проявляется вместе с фото, и только потом шапка становится прозрачной
+    const isShown = useIsPageShown();
 
     if (!bar) return null;
 
     return createPortal(
         <>
-            <div className={clsx(styles.header, className)} data-over-media={(overMedia && isPresent) || undefined}>{children}</div>
+            <div className={clsx(styles.header, className)} data-over-media={(overMedia && isShown && isPresent) || undefined}>{children}</div>
             {searchRef && <div className={styles.search} ref={searchRef} />}
             {actions && <div className={styles.actions}>{actions}</div>}
         </>,

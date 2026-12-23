@@ -58,15 +58,17 @@ header.bar {
         // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
         &:empty::before { display: none; }
 
-        &:has([data-over-media]) {
+        // Пока обложка летит сюда с карточки (useRecipeTransition), шапка обычная: фото под ней ещё нет
+        :root:not([data-recipe-transition="open"]) &:has([data-over-media]) {
             color: var(--color-media-text);
+            transition: color var(--transition-base);
 
             &::before { opacity: 0; }
             &::after { opacity: 1; }
         }
 
         // Кнопка как плашка источника на обложке: видна и на светлом фото
-        .header[data-over-media] button:not([aria-pressed="true"]) {
+        :root:not([data-recipe-transition="open"]) & .header[data-over-media] button:not([aria-pressed="true"]) {
             --icon-button-hover-bg: transparent;
 
             color: inherit;
@@ -75,6 +77,7 @@ header.bar {
                 border-color: transparent;
                 background: var(--color-media-badge-bg);
                 backdrop-filter: blur(4px);
+                transition: background-color var(--transition-base), border-color var(--transition-base);
             }
 
             @include states.hover {

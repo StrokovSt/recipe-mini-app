@@ -183,8 +183,7 @@
     #root > header { view-transition-name: page-header; }
     #root > footer { view-transition-name: page-footer; }
 
-    // Тень под прозрачной шапкой лежит на обложке: появляется, когда та уже на месте, и пропадает, как только та улетела
-    #root > header::after { transition-delay: var(--duration-base); }
+    // Тень под прозрачной шапкой лежит на обложке: пропадает, как только та улетела
     &[data-recipe-transition="close"] #root > header::after { transition: none; }
     &::view-transition-old(page-header) { animation: screen-fade-out var(--transition-fast) both; }
 

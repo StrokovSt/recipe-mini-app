@@ -1,6 +1,6 @@
 import clsx from "clsx";
-import { m } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { m, PresenceContext } from "motion/react";
+import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import { TRANSITION_PAGE } from "@/shared/config/animation";
@@ -9,6 +9,7 @@ import { getSavedScroll, saveScroll } from "@/shared/lib/scroll";
 import { finishHandedOffLoading, useIsLoaderShown } from "@/shared/ui/GlobalLoader";
 
 import { markFirstPageShown } from "../model/firstPageShown";
+import { PageShownContext } from "../model/pageShown";
 
 import styles from "./PageWrapper.module.scss";
 
@@ -42,6 +43,9 @@ export function PageWrapper(props: PageWrapperProps) {
     const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
+    // initial: false — страница показана сразу, без анимации, и о её конце motion не сообщит
+    const presence = useContext(PresenceContext);
+    const [isShown, setIsShown] = useState(presence?.initial === false && !isLoaderShown);
 
     // Один раз при появлении страницы: вернулись «Назад» — встаём туда, где ушли.
     // Функция в useState, чтобы ref не перезапускался при каждой отрисовке
@@ -84,7 +88,7 @@ export function PageWrapper(props: PageWrapperProps) {
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
             onClick={(event) => rememberLink(key, event)}
         >
-            {header}
+            <PageShownContext value={isShown}>{header}</PageShownContext>
             <m.div
                 ref={contentRef}
                 className={clsx(styles.content, width && styles[width])}
@@ -92,6 +96,9 @@ export function PageWrapper(props: PageWrapperProps) {
                 animate={isLoaderShown ? HIDDEN : VISIBLE}
                 exit={LEAVING}
                 transition={TRANSITION_PAGE}
+                onAnimationComplete={(target) => {
+                    if (target === VISIBLE) setIsShown(true);
+                }}
             >
                 {children}
             </m.div>
