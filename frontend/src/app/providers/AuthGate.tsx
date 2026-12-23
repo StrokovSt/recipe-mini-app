@@ -2,6 +2,7 @@ import { lazy, type ReactNode, Suspense, useEffect } from "react";
 
 import { loginPage } from "@/app/router/config";
 import { useMe } from "@/entities/user";
+import { useSignedOut } from "@/features/auth";
 import { ApiError } from "@/shared/api";
 import { setBrightBackdrop } from "@/shared/lib/backdrop";
 import { getTelegram } from "@/shared/lib/telegram";
@@ -20,13 +21,14 @@ interface Props {
 // Сайт без входа видит только страницу входа. В мини-аппе запросы подписаны initData
 export function AuthGate({ children }: Props) {
     const { data, error, isLoading, refetch } = useMe();
+    const isSignedOut = useSignedOut();
 
     // 401 важнее уже загруженного профиля: сессия могла истечь, пока приложение открыто
     const isUnauthorized = error instanceof ApiError && error.status === 401;
 
-    const isLogin = isUnauthorized && !getTelegram()?.initData;
+    const isLogin = isSignedOut || (isUnauthorized && !getTelegram()?.initData);
     useEffect(() => {
-        if (!isLoading) setBrightBackdrop(isLogin);
+        if (isLogin || !isLoading) setBrightBackdrop(isLogin);
     }, [isLoading, isLogin]);
 
     // Мини-апп входит подписью Telegram, страница входа ему не нужна. Сервер её не принял — объясняем, что делать

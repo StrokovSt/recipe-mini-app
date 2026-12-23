@@ -6,7 +6,7 @@ import { useSearchParams } from "react-router-dom";
 import type { AuthProvider, User } from "@recipe/common";
 
 import { useUnlinkProvider } from "@/entities/user";
-import { deleteAccount, linkProvider, signOut } from "@/features/auth";
+import { deleteAccount, linkProvider, useSignOut } from "@/features/auth";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
 import SignOutIcon from "@/shared/assets/icons/icon-sign-out.svg?react";
@@ -39,13 +39,13 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
 
     const link = useMutation({ mutationFn: linkProvider });
     const unlink = useUnlinkProvider();
-    const leave = useMutation({ mutationFn: signOut });
+    const signOut = useSignOut();
     const remove = useMutation({ mutationFn: deleteAccount });
 
-    const isBusy = link.isPending || unlink.isPending || leave.isPending || remove.isPending;
+    const isBusy = link.isPending || unlink.isPending || remove.isPending;
     // Окно подтверждения уже закрыто: дальше котик, пока страница не перезагрузится
-    useLoader(leave.isPending || remove.isPending, PAGE_LOADER);
-    const isFailed = link.isError || unlink.isError || leave.isError || remove.isError;
+    useLoader(remove.isPending, PAGE_LOADER);
+    const isFailed = link.isError || unlink.isError || remove.isError;
     const isLast = user.providers.length < 2;
 
     // Что можно сделать со способом входа: кнопка или короткая подсказка
@@ -110,7 +110,7 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
             <SectionCard title={t("manage")} className={styles.management}>
                 <div className={styles.actions}>
                     {!isTelegram && (
-                        <button type="button" disabled={isBusy} onClick={() => leave.mutate()}>
+                        <button type="button" disabled={isBusy} onClick={() => void signOut()}>
                             <SignOutIcon aria-hidden />
                             {t("signOut")}
                         </button>

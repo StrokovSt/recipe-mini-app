@@ -77,6 +77,9 @@ export function hideSplashWhen(ready: Promise<unknown>) {
     const splash = getSplash();
     if (splash && getComputedStyle(splash).display === "none") {
         removeSplash(splash);
+        // Индикатор запуска на компьютере виден, пока #root пуст. После первой страницы он не нужен:
+        // #root на миг пустеет и при выходе из аккаунта, и слово «Kokoro» мелькало бы между экранами
+        void ready.then(() => document.getElementById("desktop-start")?.setAttribute("hidden", ""));
         return;
     }
 

@@ -6,7 +6,7 @@ import { lazyWithPreload } from "@/shared/lib/lazy";
 import { ImportRedirect } from "./ImportRedirect";
 import { AppRoute, type RouteConfig } from "./routes";
 
-// Вход не входит в фоновую загрузку страниц авторизованного пользователя.
+// Экран входа: не адрес, его вместо страниц показывает AuthGate
 export const loginPage = lazyWithPreload(() => import("@/pages/LoginPage").then(m => ({ default: m.LoginPage })));
 
 const PAGES = {
@@ -26,11 +26,11 @@ const PAGES = {
 
 let isPreloaded = false;
 
-// Подгружаем код всех страниц в фоне один раз, чтобы переходы были без ожидания
+// Подгружаем код всех страниц в фоне один раз, чтобы переходы были без ожидания. И экран входа: он виден сразу после выхода
 export const preloadPages = () => {
     if (isPreloaded) return;
     isPreloaded = true;
-    Object.values(PAGES).forEach(({ preload }) => preload());
+    [...Object.values(PAGES), loginPage].forEach(({ preload }) => preload());
 };
 
 export const routeConfig: RouteConfig[] = [

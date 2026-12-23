@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
@@ -65,6 +65,66 @@ for (const width of [768, 1020, 1199]) {
         expect(Math.abs(x + cardWidth / 2 - width / 2)).toBeLessThan(1);
     });
 }
+
+// Ответ сервера на выход приходит по команде теста
+async function holdSignOut(page: Page, status = 200) {
+    let answer!: () => void;
+    const answered = new Promise<void>(resolve => { answer = resolve; });
+    await page.route("**/api/auth/sign-out", async route => {
+        await answered;
+        if (status === 200) await page.route("**/api/me", me => me.fulfill({ status: 401, json: {} }));
+        await route.fulfill({ status, json: {} });
+    });
+    return answer;
+}
+
+for (const [name, width] of [["телефон", 390], ["планшет", 820], ["компьютер", 1440]] as const) {
+    test(`Экран входа виден сразу, пока сервер ещё закрывает сессию, ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        const answer = await holdSignOut(page);
+        let loads = 0;
+        page.on("load", () => loads++);
+        await page.goto("/sections");
+        await page.locator('[data-onboarding="menu"]:visible').click();
+        await page.getByRole(name === "компьютер" ? "menuitem" : "button", { name: "Выйти" }).click();
+
+        const google = page.getByRole("button", { name: /Google/ });
+        await expect(google).toBeVisible();
+        await expect(page.locator("[data-cat]")).toHaveCount(0);
+        await expect(page.locator('[data-onboarding="menu"]')).toHaveCount(0);
+        await expect(page.locator("#desktop-start")).toBeHidden();
+
+        // Запоздавший выход закрыл бы и новую сессию, поэтому вход ждёт его
+        const signIns: string[] = [];
+        await page.route("**/api/auth/sign-in/social", route => {
+            signIns.push(route.request().url());
+            return route.fulfill({ json: { url: "/privacy" } });
+        });
+        await google.click();
+        await page.waitForTimeout(300);
+        expect(signIns).toHaveLength(0);
+        answer();
+        await expect.poll(() => signIns.length).toBe(1);
+        expect(loads).toBe(1);
+    });
+}
+
+test("Если выйти не удалось, приложение возвращается и предлагает повторить", async ({ page }) => {
+    const answer = await holdSignOut(page, 500);
+    await page.goto("/profile");
+    await page.getByRole("button", { name: "Выйти" }).click();
+    await expect(page.getByRole("button", { name: /Google/ })).toBeVisible();
+    answer();
+    await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
+    await expect(page).toHaveURL("/profile");
+
+    await page.unroute("**/api/auth/sign-out");
+    await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
+    await page.route("**/api/auth/sign-out", route => route.fulfill({ json: { success: true } }));
+    await page.getByRole("button", { name: "Повторить" }).click();
+    await expect(page.getByRole("button", { name: /Google/ })).toBeVisible();
+    await expect(page).toHaveURL("/");
+});
 
 for (const [name, width] of [["телефон", 390], ["планшет", 820], ["компьютер", 1440]] as const) {
     test(`Выйти можно и из меню, ${name}`, async ({ page }) => {

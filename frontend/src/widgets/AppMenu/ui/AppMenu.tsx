@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { useMe } from "@/entities/user";
-import { signOut } from "@/features/auth";
+import { useSignOut } from "@/features/auth";
 import { startOnboarding } from "@/features/onboarding";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron-right.svg?react";
 import HelpIcon from "@/shared/assets/icons/icon-help.svg?react";
@@ -17,7 +17,6 @@ import { promptInstall, useInstallMode } from "@/shared/lib/pwa";
 import { getTelegram } from "@/shared/lib/telegram";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { Dropdown } from "@/shared/ui/Dropdown";
-import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { Modal } from "@/shared/ui/Modal";
 
 import styles from "./AppMenu.module.scss";
@@ -75,9 +74,10 @@ export function AppMenu(props: AppMenuProps) {
 
     // В мини-аппе Телеграма сессии нет, выходить неоткуда
     const canSignOut = !getTelegram()?.initData;
+    const signOut = useSignOut();
     const handleSignOut = () => {
         onClose?.();
-        void runWithLoader(signOut);
+        void signOut();
     };
 
     return (
