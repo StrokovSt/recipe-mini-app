@@ -1,8 +1,9 @@
-import { lazy, type ReactNode, Suspense } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 
 import { loginPage } from "@/app/router/config";
 import { useMe } from "@/entities/user";
 import { ApiError } from "@/shared/api";
+import { setBrightBackdrop } from "@/shared/lib/backdrop";
 import { getTelegram } from "@/shared/lib/telegram";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
@@ -23,6 +24,11 @@ export function AuthGate({ children }: Props) {
     // 401 важнее уже загруженного профиля: сессия могла истечь, пока приложение открыто
     const isUnauthorized = error instanceof ApiError && error.status === 401;
 
+    const isLogin = isUnauthorized && !getTelegram()?.initData;
+    useEffect(() => {
+        if (!isLoading) setBrightBackdrop(isLogin);
+    }, [isLoading, isLogin]);
+
     // Мини-апп входит подписью Telegram, страница входа ему не нужна. Сервер её не принял — объясняем, что делать
     if (getTelegram()?.initData) {
         if (!isUnauthorized) return children;
@@ -34,7 +40,7 @@ export function AuthGate({ children }: Props) {
         );
     }
 
-    if (isUnauthorized) {
+    if (isLogin) {
         return (
             <Suspense fallback={null}>
                 <LoginPage />

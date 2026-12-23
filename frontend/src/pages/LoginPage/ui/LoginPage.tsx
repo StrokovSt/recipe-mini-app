@@ -9,8 +9,6 @@ import logo from "@/shared/assets/images/logo.webp";
 import logoDark from "@/shared/assets/images/logo-dark.webp";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 
-import { LoginLandscape } from "./LoginLandscape";
-
 import styles from "./LoginPage.module.scss";
 
 const LoginPage = () => {
@@ -63,7 +61,6 @@ const LoginPage = () => {
                         <a className={styles.privacy} href="/privacy.html">{t("privacy")}</a>
                     </section>
                 </div>
-                <LoginLandscape />
             </div>
         </PageWrapper>
     );

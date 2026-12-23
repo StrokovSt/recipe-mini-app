@@ -53,7 +53,12 @@
     overflow: hidden auto;
     border-right: 1px solid var(--color-header-border);
     isolation: isolate;
-    background: var(--color-side-nav-bg);
+
+    // Внизу панель просвечивает: горы с фона страницы тянутся и под ней
+    background: linear-gradient(
+        var(--color-side-nav-bg) calc(100% - 34dvh),
+        color-mix(in srgb, var(--color-side-nav-bg) 55%, transparent)
+    );
     box-shadow: 3px 0 14px rgb(45 27 10 / 4%);
     transition: padding-top var(--transition-theme);
 
@@ -77,26 +82,14 @@
     &[data-expanded="true"] {
         padding-top: var(--space-5);
 
-        &::before,
-        &::after {
+        &::before {
             content: "";
             position: absolute;
             z-index: -1;
             inset: 0;
             pointer-events: none;
-        }
-
-        &::before {
             background: url("@/shared/assets/images/textures/paper-soft.webp") repeat;
             opacity: 0.055;
-        }
-
-        &::after {
-            top: auto;
-            height: 125px;
-            background: url("@/shared/assets/images/panorama.svg") left bottom / 880px auto no-repeat;
-            mask-image: linear-gradient(transparent, black);
-            opacity: 0.27;
         }
 
         > nav:first-of-type .active {

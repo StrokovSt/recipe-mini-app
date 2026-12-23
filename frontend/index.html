@@ -17,10 +17,12 @@
       let savedTheme = null;
       let savedAnimations = null;
       let savedLanguage = null;
+      let savedBackdrop = null;
       try {
         savedTheme = localStorage.getItem("theme");
         savedAnimations = localStorage.getItem("animations");
         savedLanguage = localStorage.getItem("language");
+        savedBackdrop = localStorage.getItem("backdrop");
       } catch {
         // Данные сайтов запрещены в браузере: используем настройки устройства
       }
@@ -29,51 +31,25 @@
         document.documentElement.setAttribute("data-theme", "dark");
         document.querySelector('meta[name="theme-color"]').content = "#1D1814";
       }
+      if (savedBackdrop === "bright") document.documentElement.setAttribute("data-bright-backdrop", "");
       const isMotionOff = savedAnimations ? savedAnimations === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (isMotionOff) document.documentElement.setAttribute("data-animations", "off");
     </script>
     <style>
       /* Один фон для заставки и приложения с первого кадра. */
       :root {
-        --color-app-image-bg: #eeebe4;
-        --app-image: url("/src/shared/assets/images/background_list.webp");
+        --color-app-image-bg: #f6ead0;
+        --app-image: url("/src/shared/assets/images/landscape-light.svg");
       }
 
       :root[data-theme="dark"] {
-        --color-app-image-bg: #191715;
-        --app-image: url("/src/shared/assets/images/background_list_dark.webp");
+        --color-app-image-bg: #1D1814;
+        --app-image: url("/src/shared/assets/images/landscape-dark.svg");
       }
 
       @media (width < 768px) {
-        /* У краёв акварель переходит в цвет системных панелей установленного приложения. */
-        :root {
-          --color-app-image-bg: var(--color-app-bg, #F0E7CC);
-          --landscape-mask: linear-gradient(
-            transparent env(safe-area-inset-top, 0px),
-            black calc(112px + env(safe-area-inset-top, 0px)),
-            black calc(100% - 72px - env(safe-area-inset-bottom, 0px)),
-            transparent calc(100% - env(safe-area-inset-bottom, 0px))
-          );
-        }
-
-        :root[data-theme="dark"] {
-          --color-app-image-bg: var(--color-app-bg, #1D1814);
-        }
-
-        #splash::before,
-        #root::before {
-          mask-image: var(--landscape-mask);
-        }
-      }
-
-      @media (orientation: landscape) {
-        :root {
-          --app-image: url("/src/shared/assets/images/background_list_wide.webp");
-        }
-
-        :root[data-theme="dark"] {
-          --app-image: url("/src/shared/assets/images/background_list_wide_dark.webp");
-        }
+        /* Фон одного цвета с системными панелями установленного приложения. */
+        :root:not([data-theme="dark"]) { --color-app-image-bg: #F0E7CC; }
       }
 
       body {
@@ -81,47 +57,128 @@
         background: var(--color-app-image-bg);
       }
 
-      #splash::before,
-      #root::before {
-        content: "";
+      /* Пейзаж: зарево и волны в верхних углах, горы с солнцем у нижнего края. */
+      .backdrop {
+        --wash: #e59a80;
+        --gold: #ac7d36;
+        --sun: #df8166;
+        --ridge-0: #c4c2a6;
+        --ridge-1: #acb39d;
+        --ridge-2: #929f8a;
+        --ridge-3: #788b7b;
+        /* Телефон и планшет: углы не доходят до логотипа по центру экрана входа. */
+        --edge: max(0px, 50vw - 147px);
+        --corner: min(140px, var(--edge) * .66);
+        --horizon: 26dvh;
         position: fixed;
         inset: 0;
-        background: var(--app-image) center / 100% 100% no-repeat;
-        opacity: 0.45;
+        z-index: -1;
+        overflow: hidden;
+        color: var(--gold);
         pointer-events: none;
-        /* Не загружаем шрифт приложения ради пустого псевдоэлемента. */
+        /* Не загружаем шрифт приложения ради пустых псевдоэлементов. */
         font-family: sans-serif;
       }
 
-      @media (min-width: 1200px) {
-        /* Солнце у правого края остаётся в кадре. Зерно бумаги не растёт вместе с панорамой. */
-        #splash::before,
-        #root::before {
-          background: url("/src/shared/assets/images/panorama.svg") right center / cover no-repeat;
-          /* Приглушаем горы под карточками, оставляя узор по краям и отдельный слой бумаги. */
-          /* Слева место боковой панели. Пока страница грузится, панели ещё нет, поэтому фон там тоже виден.
-             Полосы заходят друг на друга на 2px, чтобы на стыке не было щели. */
-          mask-size: calc(var(--size-side-nav, 256px) + 2px) 100%, calc(100% - var(--size-side-nav, 256px)) 100%;
-          mask-position: left, right;
-          mask-repeat: no-repeat;
-          mask-image: linear-gradient(#000, #000), radial-gradient(
-            ellipse 50% 49% at 50% 54%,
-            rgb(0 0 0 / 16%) 35%,
-            rgb(0 0 0 / 28%) 60%,
-            #000 98%
-          );
-        }
+      [data-theme="dark"] .backdrop {
+        --wash: #ad654e;
+        --gold: #d0a260;
+        --sun: #c26850;
+        --ridge-0: #706f60;
+        --ridge-1: #555b51;
+        --ridge-2: #414a42;
+        --ridge-3: #303832;
+      }
 
-        #splash::after,
-        #root::after {
-          content: "";
-          position: fixed;
-          inset: 0;
-          z-index: -1;
-          background: url("/src/shared/assets/images/textures/paper-soft.webp") repeat;
-          opacity: 0.065;
-          pointer-events: none;
+      @media (min-width: 768px) {
+        .backdrop { --edge: max(0px, 50vw - 178px); }
+      }
+
+      @media (min-width: 1200px) {
+        .backdrop {
+          --edge: 39vw;
+          --corner: 19dvh;
+          --horizon: 31dvh;
         }
+      }
+
+      .backdrop > *, .backdrop svg, .backdrop::before, .backdrop::after,
+      .backdrop-horizon::before, .backdrop-horizon::after {
+        position: absolute;
+      }
+
+      /* Зерно бумаги */
+      .backdrop::after {
+        content: "";
+        inset: 0;
+        background: url("/src/shared/assets/images/textures/paper-soft.webp");
+        opacity: .045;
+      }
+
+      .backdrop-wash {
+        top: 0;
+        left: 0;
+        width: var(--edge);
+        height: var(--corner);
+      }
+
+      .backdrop::before, .backdrop-horizon::after {
+        content: "";
+        background: currentColor;
+        opacity: .43;
+        mask: url("/src/shared/assets/images/textures/waves-mask.svg") repeat;
+      }
+
+      .backdrop::before {
+        top: 0;
+        right: 0;
+        width: calc(var(--edge) * .76);
+        height: var(--corner);
+        clip-path: polygon(0 0, 42% 18%, 75% 43%, 100% 100%, 100% 0);
+      }
+
+      .backdrop-horizon {
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: var(--horizon);
+        /* Приглушены, чтобы текст поверх гор читался */
+        opacity: .6;
+        transition: opacity .4s;
+      }
+
+      /* Экран входа: поверх гор текста нет, они в полную силу (shared/lib/backdrop) */
+      [data-bright-backdrop] .backdrop-horizon { opacity: 1; }
+      [data-animations="off"] .backdrop-horizon { transition: none; }
+
+      .backdrop-horizon::after {
+        bottom: 0;
+        left: 0;
+        width: 28%;
+        height: 55%;
+        clip-path: polygon(0 0, 40% 29%, 100% 100%, 0 100%);
+      }
+
+      /* Солнце за горами */
+      .backdrop-horizon::before {
+        content: "";
+        top: 31%;
+        left: 79%;
+        width: min(var(--horizon) * .43, 21vw);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--sun);
+        opacity: .55;
+        transform: translate(-50%, -50%);
+      }
+
+      @media (orientation: landscape) {
+        .backdrop-horizon::before { left: 84%; }
+      }
+
+      .backdrop-horizon svg {
+        width: 100%;
+        height: 100%;
       }
 
       #splash {
@@ -144,26 +201,16 @@
         --mist: #c1b790;
       }
 
-      /* Два плана из одного пейзажа. Верх смещается отдельно, туман стелется вдоль гор. */
-      #splash.in::before {
-        animation: splash-land 2.4s ease-out both;
-      }
-
-      #splash:not(.in) > * {
+      #splash:not(.in) > :not(.backdrop) {
         display: none;
       }
 
-      .splash-sky, .splash-mist, .splash-gold {
+      .splash-mist, .splash-gold {
         position: absolute;
         inset: 0;
       }
 
-      .splash-sky {
-        background: var(--color-app-image-bg) var(--app-image) center / 100% 100% no-repeat;
-        mask-image: linear-gradient(black 28%, transparent 46%);
-        animation: splash-clouds 7s ease-in-out infinite alternate;
-      }
-
+      /* Туман стелется вдоль гор. Сам пейзаж стоит на месте, чтобы не прыгать, когда заставка уходит. */
       .splash-mist {
         inset: 65% -35% 5%;
         background:
@@ -295,13 +342,12 @@
       }
 
       [data-animations="off"] #splash.in *,
-      [data-animations="off"] #splash.in::before,
       [data-animations="off"] #splash.in .splash-imprint::before,
       [data-animations="off"] #splash.in .splash-imprint::after {
         animation: none;
       }
 
-      [data-animations="off"] #splash :is(.splash-sky, .splash-mist, .splash-gold, .splash-foil) {
+      [data-animations="off"] #splash :is(.splash-mist, .splash-gold, .splash-foil) {
         display: none;
       }
 
@@ -342,17 +388,6 @@
       @keyframes desktop-progress {
         from { background-position: 0% center; }
         to { background-position: 100% center; }
-      }
-
-      @keyframes splash-land {
-        from { opacity: .45; transform: scale(1); }
-        to { opacity: .9; transform: scale(1.042); }
-      }
-
-      @keyframes splash-clouds {
-        from { opacity: 0; transform: scale(1.09) translateX(-3%); }
-        14%, to { opacity: 1; }
-        to { transform: scale(1.09) translateX(3%); }
       }
 
       @keyframes splash-mist {
@@ -422,12 +457,34 @@
     </style>
   </head>
   <body>
+    <!-- Пейзаж под всеми экранами, один и тот же с первого кадра загрузки: в HTML, чтобы не ждать ни картинку, ни JS.
+         Цвета и размеры в стилях .backdrop выше -->
+    <div class="backdrop" aria-hidden="true">
+      <svg class="backdrop-wash" viewBox="0 0 400 140" preserveAspectRatio="none">
+        <path fill="var(--wash)" opacity=".38" d="M0 0H400Q260 31 245 42T170 63L129 79Q55 88 0 132Z"/>
+        <path d="M0 104Q86 100 369 -3M0 110Q93 93 343 -2" stroke="currentColor" opacity=".55" fill="none"/>
+      </svg>
+      <div class="backdrop-horizon">
+        <svg viewBox="0 0 560 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="ridge-0" x2="0" y2="1"><stop stop-color="var(--ridge-0)" stop-opacity=".82"/><stop stop-color="var(--ridge-0)" offset="1" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="ridge-1" x2="0" y2="1"><stop stop-color="var(--ridge-1)" stop-opacity=".82"/><stop stop-color="var(--ridge-1)" offset="1" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="ridge-2" x2="0" y2="1"><stop stop-color="var(--ridge-2)" stop-opacity=".82"/><stop stop-color="var(--ridge-2)" offset="1" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="ridge-3" x2="0" y2="1"><stop stop-color="var(--ridge-3)" stop-opacity=".82"/><stop stop-color="var(--ridge-3)" offset="1" stop-opacity=".1"/></linearGradient>
+          </defs>
+          <path fill="url(#ridge-0)" d="M0 100V46l1 .5 1-.4 1 .5 1-.3 1-.2 1-.5 1-.3 1 .4 1-.7 1-.1 1 .6 1-.5 1 0 1 .4 1-.9 1-.3 1-.2 1-.6 1-.3 1-.9 1 .3 1-.5 1 .2 1-.7 1 .3 1-.3 1 0 1-.7 1-.3 1 .3 1-.8 1-.2 1 .3 1-.3 1 .1 1 .7 1-.4 1 0 1 .5 1-.5 1 .3 1-.1 1 .9 1 .1 1 .4 1-.2 1 .7 1 .3 1 1 1-.1 1 .3 1 .4 1-.2 1-.1 1-.2 1 .1 1 .1 1 .2 1 .1 1 .2 1 .7 1-.5 1 .1 1 0 1 .3 1 .1 1-.2 1-.2 1 .1 1 .4 1 1.1 1 .4 1 .6 1 .1 1 .7 1 .2 1-.5 1 .8 1 .2 1-.2 1 .6 1 .1 1 .1 1 0 1-.1 1 .4 1-.7 1 0 1-.7 1 .2 1-.7 1 0 1-.5 1 .4 1-.2 1-.6 1 .2 1-.4 1-.6 1-.3 1-.5 1-.7 1-.1 1-.2 1-.6 1 .6 1 0 1 0 1-.4 1-.3 1 .1 1 0 1-.1 1-.3 1-.7 1 .1 1 0 1 .7 1-.3 1 .3 1 .5 1-.9 1-.3 1 .1 1-1.2 1-.6 1 0 1-.6 1-.1 1-.6 1 .5 1-.4 1-.2 1-1.2 1-.6 1-.8 1-.1 1-1.2 1-.4 1-.5 1-.2 1-.2 1-.8 1 .2 1-.3 1-.9 1-.1 1-.7 1-.6 1-.8 1-.5 1 .2 1-.6 1 .2 1-.3 1 .6 1-.4 1 0 1-.9 1 0 1-.1 1-.3 1 .3 1 .1 1 .6 1 .1 1 .4 1 .6 1-.1 1 0 1-.2 1 .2 1-.1 1-.6 1 .3 1-.2 1 .5 1-.4 1 .5 1-.1 1 .4 1-.5 1 0 1 .2 1-.3 1 .1 1-.1 1 .5 1 .4 1 .1 1 .7 1 .3 1 .3 1-.2 1-.1 1 .6 1-.4 1 .4 1-.1 1 1.1 1-.4 1 .2 1-.6 1 .3 1-.5 1-.7 1-.7 1-.7 1-.2 1-1 1-.5 1 .1 1-.7 1-.3 1-.2 1-.3 1-.4 1-1.1 1-.1 1-.9 1-.5 1-1.3 1-.3 1-.4 1 .5 1-.5 1 .1 1-.5 1 0 1-.4 1-1.2 1 .1 1-.4 1-.9 1 .5 1-.1 1-.4 1 .4 1-.1 1-.1 1-.8 1-.4 1-.2 1-.2 1-.2 1-.5 1-.7 1-.2 1-.2 1 .6 1-.8 1-.2 1-.2 1-.8 1-.6 1-.5 1-.8 1-.5 1 0 1-.8 1-.3 1 .3 1-.4 1-.1 1-.7 1 .1 1-.7 1-.2 1-.8 1 .2 1-.3 1-.1 1 0 1 .1 1 .5 1-.6 1-.2 1 .2 1-1 1-.3 1 .7 1 .2 1 .6 1 .4 1 1.3 1 .6 1 .2 1 .1 1-.1 1 .3 1 .3 1 .2 1 .1 1-.4 1 .7 1 .3 1 .3 1 .5 1 .3 1 .3 1 .1 1 .1 1 0 1 .5 1 .5 1-.1 1 1.2 1 .5 1 .9 1 0 1 .6 1 .4 1 1.1 1 .1 1 .4 1 0 1 .9 1 .5 1 0 1 1.2 1 .4 1 .1 1 .7 1 .2 1-.4 1 .5 1 0 1-.4 1 .2 1-.1 1 .6 1-.3 1 .5 1-.1 1 .8 1-.5 1 .2 1-.3 1 .2 1-.1 1-.6 1 .8 1 .3 1-.1 1 1 1 .4 1-.2 1 .8 1 .2 1-.2 1 .1 1 0 1 .8 1-.2 1 .9 1 .3 1 1.1 1 .1 1 .5 1 .1 1 .4 1 .1 1-.7 1 .7 1 .1 1-.2 1 .8 1 .4 1-.2 1 .9 1 .1 1-.4 1 0 1-.4 1 .2 1-.6 1 .3 1 0 1 1 1 0 1 .6 1 0 1 .6 1 .1 1-.6 1 .5 1 .1 1-.1 1 .7 1 .5 1 .2 1 1.2 1 .7 1-.1 1 .8 1 .1 1 .3 1-.5 1 .2 1 .1 1 .9 1 0 1 .5 1-.4 1 .7 1-.1 1-.5 1-.1 1-.3 1-.3 1-.4 1-.1 1 0 1 .2 1 .2 1-.3 1 .8 1 0 1-.2 1-.6 1-.4 1 0 1 .2 1 .2 1 .2 1-.3 1 .6 1 .2 1 .7 1-.2 1 .1 1 .6 1-.6 1 0 1 .6 1-.4 1 .3 1 .5 1 .5 1 .6 1-.5 1 .4 1-.6 1-.1 1-1.1 1-.1 1-.7 1 0 1-.6 1-.1 1 .5 1-.5 1-.1 1-.2 1-.5 1-.6 1-.3 1-.8 1-.5 1 .3 1-.7 1 .1 1 .1 1 .5 1 .2 1-.4 1-.4 1-.5 1-.1 1 .3 1-.2 1 .1 1-.3 1 .7 1 .1 1-.5 1 .6 1-.1 1-.8 1 .3 1-.5 1-.8 1-.1 1-.5 1 .2 1-.9 1 0 1-.3 1 .3 1-.6 1-.4 1-1.3 1-.2 1-.8 1-.4 1-.5 1-.2 1 .3 1-.5 1-.1 1 .2 1-.7 1-.3 1-.4 1-.2 1-.1 1-.6 1 .5 1-.1 1 .4 1-.5 1 .3 1-.3 1 .3 1-.8 1-.2 1 0 1-.4 1-.2 1-.3 1 .6 1 .3 1 0 1 .4 1 0 1 0 1-.6 1-.5 1 .3 1-.6 1 .2 1-.2 1 .8 1-.1 1 .4 1-.2 1 .4 1-.2 1-.5 1 0 1-.1 1 .2 1 0 1 .3 1 .7 1 .3 1 .5 1 .3 1 .6 1 .3 1-.4 1 .6 1-.2 1 .5 1-.4 1 .6 1 .2 1 .9 1-.1 1 .4V100Z"/>
+          <path fill="url(#ridge-1)" d="M0 100V40.5l1 .4 1-.4 1 .2 1-.1 1 .5 1-.4 1 .2 1 .6 1 .1 1 .3 1 .4 1 .2 1 .1 1 .1 1-.4 1-.3 1 .3 1-.7 1 .2 1 .1 1 1 1 .4 1 .4 1-.2 1 .4 1 .1 1 .7 1-.3 1 .3 1 .4 1 .3 1 .5 1 .4 1 .9 1 .5 1 .4 1 .4 1 .1 1 .5 1-.6 1-.1 1 .1 1 .3 1 .4 1 0 1-.1 1 0 1 .1 1 .6 1-.5 1-.1 1-.7 1 .1 1-.2 1-.7 1 .6 1 .2 1-.3 1 .6 1 0 1-.1 1-.4 1-.4 1 .3 1-.4 1 .3 1-.1 1 .7 1 0 1 .7 1 .4 1 .5 1 .2 1-.6 1 .5 1-.1 1-.5 1 .5 1 .2 1-.2 1 1.1 1 .5 1-.1 1 .7 1-.1 1 .2 1-.8 1-.1 1-.1 1 .6 1 0 1 .3 1-.4 1 .7 1 .1 1 0 1-.1 1-.1 1 .2 1-.5 1 .1 1 .5 1 0 1 .5 1 .4 1 .9 1 .7 1-.1 1 .5 1-.1 1 .5 1-.3 1 .6 1 .1 1 .4 1 .2 1 .6 1 1.2 1 0 1 .3 1-.2 1-.9 1-.7 1-.4 1-1 1-.6 1 0 1-1 1-.3 1-.3 1 0 1-.4 1-1 1-1 1-1 1-.7 1-.1 1-.5 1-.3 1-.8 1 .3 1-.2 1-.9 1 .1 1-.4 1-1.1 1 .1 1-.5 1-.8 1 .2 1-.3 1 .2 1-.7 1-.1 1-.2 1 .2 1-.4 1-.6 1-1.3 1-.2 1-.5 1 .1 1-.5 1-.1 1 .5 1-.7 1-.3 1 .2 1-1.2 1-.6 1-.3 1-.7 1-.3 1-.6 1 .5 1-.2 1 0 1-.8 1-.2 1-.4 1 .3 1-.7 1-.2 1-.6 1 .2 1 0 1-.5 1 .7 1 .2 1-.5 1 .6 1-.2 1-.7 1 0 1-.5 1 0 1-.8 1 0 1 0 1 .6 1 .3 1 .1 1-.6 1 .1 1-.4 1 .1 1-.7 1-.2 1 .6 1-.5 1 .1 1 .7 1-.5 1 0 1 .5 1-.7 1-.1 1-.2 1 .3 1 .1 1-.1 1 0 1 .1 1 .6 1 .8 1 .4 1 .2 1-.5 1 .5 1-.1 1-.4 1 .4 1 .3 1 .1 1 .7 1 .5 1-.2 1 .9 1 .1 1-.4 1 .1 1-.2 1 .4 1-.3 1 .7 1 0 1 .7 1 0 1 .5 1 .6 1 0 1 .1 1-.3 1 .3 1 .1 1-.2 1 .7 1 .4 1 .4 1 .5 1 .4 1 .9 1-.4 1 .4 1 .1 1 .9 1 .3 1 .5 1-.1 1 .9 1 .5 1 1.1 1 .2 1 .5 1 .9 1-.2 1 .1 1 .6 1-.3 1 .2 1 .6 1-.6 1 0 1 .3 1 0 1 .1 1-.7 1 0 1-.8 1-.1 1-.6 1 .2 1-.3 1-.3 1 .2 1 0 1 .4 1-.5 1-.2 1 .4 1-.8 1-.2 1 .3 1-.2 1 .4 1 .1 1 .9 1 .4 1 0 1-.2 1-.2 1 0 1 .2 1 0 1-.1 1-.6 1 .5 1 .1 1 .1 1 0 1-.2 1-.1 1-.7 1-.5 1-.5 1-.3 1-.3 1-.7 1 .5 1-.2 1 0 1-.7 1-.3 1-.3 1 .2 1-.5 1-.4 1-.9 1 .3 1-.2 1-.3 1 .3 1 .1 1 .1 1 .1 1-.1 1-.3 1 .1 1-.1 1-.7 1 .5 1-.1 1 .3 1-.5 1 .1 1 0 1 .5 1-.4 1-.3 1-1.1 1 .3 1-.2 1-.5 1 .3 1 .1 1 .1 1 .2 1 .1 1-.2 1 .2 1-.1 1-.7 1 .4 1-.2 1 .1 1-.4 1 .3 1 .4 1 .9 1 .2 1 .3 1-.6 1 .5 1-.1 1-.2 1 .2 1 .2 1 .6 1 .2 1 .5 1 .6 1 .3 1 .3 1-.3 1 .6 1-.1 1-.3 1-.3 1-.1 1 .4 1 .5 1 .5 1 .1 1-.5 1 .2 1-.2 1 0 1-.6 1-.1 1 .5 1-.4 1 .2 1 .8 1-.1 1 .4 1 .2 1 .5 1 .2 1-.4 1 .4 1-.2 1 .6 1-.1 1 .9 1 .3 1 .6 1 .2 1 .4 1 .9 1-.4 1 .1 1 .5 1-.3 1 .2 1 .7 1-.2 1 .3 1 .8 1-.2 1 .3 1-.6 1 .2 1-.6 1-.5 1-1 1-.3 1-.3 1 .6 1-.5 1 .1 1-.1 1-.1 1-.2 1-.8 1 0 1-.4 1-.6 1 .2 1 0 1 .3 1-.3 1 .1 1 .5 1-.3 1 .2 1-.6 1 .2 1-.6 1 .2 1-.1 1 .4 1 .1 1-.5 1 .5 1-.1 1-.5 1-.1 1-.4 1-.8 1 0 1 0 1-.5 1 .7 1 .2 1 .1 1-.3 1-.2 1 .2 1 0 1 0 1-.3 1-.7 1 .1 1 0 1 .8 1-.2 1 .4 1 1 1-.3 1 .1 1 .7 1-.7 1 0 1 .6 1-.2 1 .5 1 .2 1 1.1 1 .5 1 .3 1-.3 1 0 1-.1 1 .6 1-.4 1 .1 1-.3 1 .5 1 .2 1-.4 1 .4 1-.3 1-.9 1 .1 1-.6 1-1 1-.4 1-.7 1-.1 1-.9 1-.1 1-.1 1 .6 1-.2 1-.1 1-1.1 1 0 1-.6 1-.1 1-.6 1-.1 1 .6 1-.4 1 .1 1 .7 1-.6 1-.1 1 .1 1-.6 1-.3 1-.6 1 .4 1-.3 1-.1 1-.6 1-.1 1-.2 1 .4 1-.6 1-.4V100Z"/>
+          <path fill="url(#ridge-2)" d="M0 100V59.6l1-.4 1-.4 1-.5 1-.2 1 .5 1-.3 1 .2 1-.1 1 .5 1 .1 1-.5 1 .4 1-.2 1-.6 1 .1 1-.2 1 .1 1-.4 1 .2 1 .7 1 .4 1 .6 1 0 1 .1 1-.2 1 .1 1 .5 1 0 1 .3 1-.1 1 .8 1 .4 1-.2 1 .9 1 .2 1-.5 1 .4 1-.3 1-.2 1-.4 1-.3 1 .5 1-.2 1 .5 1-.2 1 .4 1-.5 1 .1 1-.2 1-.1 1-.2 1-.8 1 .5 1 .1 1-.3 1 .8 1 .3 1-.3 1 .8 1 0 1-.4 1 .2 1-.2 1 .5 1-.5 1 .5 1 .3 1 1.2 1 .2 1 .5 1-.4 1 .5 1-.2 1-.4 1 0 1 0 1 .1 1 .1 1 .2 1 .3 1 0 1 0 1-.7 1 .2 1-.4 1-.7 1-.7 1-.6 1 0 1 0 1 .3 1-.1 1-.5 1-.1 1-.3 1 .2 1-.8 1-.3 1 .4 1-.7 1 .1 1 .7 1-.4 1 .3 1 .5 1-.1 1 .2 1-.5 1 .4 1-.3 1 0 1-.8 1 .2 1-.1 1 .8 1-.4 1 .1 1 .1 1-.3 1-.3 1-.8 1-.1 1-.3 1-.6 1 .1 1-.1 1 .1 1-.5 1-.2 1 .2 1-.5 1 0 1-.8 1 .2 1-.6 1 .2 1 0 1 .5 1 .2 1-.4 1 .6 1-.1 1-.2 1 0 1-.2 1-.2 1 .2 1 .2 1-.3 1 1 1 .2 1 0 1-.1 1-.3 1 .1 1-.4 1 0 1-.6 1-.5 1-.3 1 .1 1 .8 1-.3 1 .2 1 .4 1-.4 1-.2 1 .1 1-.7 1-.3 1 .5 1-.6 1 .3 1 .4 1 .7 1 .5 1-.1 1 0 1-.2 1 .2 1 .3 1 .2 1 .3 1-.4 1 1 1 .4 1 0 1 .7 1 .3 1-.2 1 .4 1 0 1-.6 1 .6 1 .1 1-.1 1 0 1 0 1 .6 1 0 1 .1 1-.6 1-.7 1-.7 1-.5 1 .3 1-.8 1 0 1 .2 1-.1 1 0 1 .1 1-.3 1-.4 1 .1 1-.9 1-.3 1 .2 1-.1 1 .4 1-.2 1 .7 1-.1 1 .4 1-.2 1 .3 1-.3 1-.7 1-.1 1-.2 1 .1 1-.2 1 .1 1 .4 1-.3 1 0 1-.2 1-.2 1-.3 1-.9 1 0 1-.6 1-.1 1-.9 1 0 1-.3 1 .6 1-.6 1-.2 1-.6 1-.1 1-.5 1-1 1 .3 1-.1 1-.5 1 .7 1 .2 1-.4 1 .5 1-.2 1-.2 1-.7 1-.4 1 .1 1-.1 1 .3 1-.1 1-.2 1-.1 1 .1 1 .5 1-.7 1-.3 1-.4 1-.4 1-.5 1-.4 1-.2 1-.2 1 .3 1-.2 1-.1 1 .5 1-.7 1-.1 1-.4 1 .4 1-.2 1 .2 1-.6 1 .6 1 .2 1 .6 1-.1 1 .3 1 .7 1-.5 1 0 1 .6 1-.4 1 .2 1 .9 1-.2 1 .5 1 .7 1 .4 1 .4 1-.4 1 .4 1-.5 1 .3 1-.4 1 .5 1-.1 1 0 1 .1 1 .1 1 .6 1-.6 1-.2 1 .4 1-.9 1-.2 1 .3 1-.4 1 .3 1 .2 1 .8 1 .4 1-.2 1 .1 1-.3 1 .3 1 0 1 .4 1 0 1-.2 1 .6 1 .4 1 .8 1 .1 1 .3 1 .7 1-.4 1 0 1 .4 1-.2 1 .2 1 0 1 .9 1 .5 1 0 1 .1 1-.2 1 .2 1-.1 1 .1 1-.4 1-.8 1 0 1-.2 1 .2 1-.3 1 0 1 .5 1-.6 1-.2 1 .1 1-.6 1-.2 1-.3 1 .5 1 .3 1-.1 1 .3 1 0 1 .5 1 .1 1 .3 1-.2 1-.6 1 0 1-.2 1 .5 1-.3 1 .3 1 .8 1-.4 1 .1 1 .4 1-.7 1-.2 1-.4 1 0 1-.1 1-.6 1 .3 1-.3 1 .4 1-.2 1 .5 1-.2 1-.2 1-.3 1-.2 1 .6 1-.4 1 .2 1 .9 1-.1 1 .5 1 1 1-.3 1 .2 1 .6 1-.2 1 .3 1-.1 1 1 1 .3 1 .6 1-.1 1 .8 1 .2 1 1 1-.3 1 .2 1 .4 1-.2 1 .1 1 0 1 .3 1 .2 1 .3 1 .2 1 .1 1 .5 1-.7 1-.2 1-.3 1-.2 1-.2 1-.5 1-.2 1-.3 1 .2 1 .6 1 0 1 0 1-.7 1 .3 1-.3 1-.8 1 .5 1 0 1-.4 1 .9 1 .3 1-.1 1 .4 1-.2 1 .3 1-.9 1-.1 1-.4 1 .6 1-.3 1 .2 1-.5 1 .5 1-.1 1-.3 1-.3 1-.4 1-.1 1-.9 1-.4 1-.1 1-.4 1-.2 1-.3 1 .3 1 0 1-.7 1-.1 1-.7 1-.1 1-.9 1-.1 1-.5 1 0 1-.4 1 .2 1 .7 1-.3 1 .1 1 0 1-.3 1-.4 1-.1 1-.6 1-.3 1 .4 1-.7 1 0 1 .2 1 .1 1 .1 1-.7 1-.4 1-.9 1-.4 1-.3 1-.3 1-.3 1-.9 1 .4 1-.3 1-.7 1 .3 1-.2 1-.6 1 .2 1-.1 1-.7 1 .7 1 .1 1 .1 1 0 1 .2 1 .5 1 .3 1 .4 1-.2 1-.4 1-.1 1 0 1 .9 1-.2 1 .5 1 .8 1 0 1 .3 1 .5 1-.5 1-.2 1 .3 1-.9 1-.1 1 .2 1 .3 1 .3 1-.2 1 .2 1-.3 1 .1 1 0 1-.2 1-.3V100Z"/>
+          <path fill="url(#ridge-3)" d="M0 100V53.3l1-.5 1 .4 1-.3 1 .4 1 .3 1 .6 1 .4 1-.2 1 .8 1 .2 1-.5 1 .7 1 .1 1-.4 1 .9 1 .5 1 .3 1 .6 1 .5 1 1 1-.1 1 .7 1-.1 1 .8 1-.2 1 .5 1 .1 1 .8 1 .5 1-.2 1 1 1 .4 1-.2 1 .5 1 .1 1-.6 1 .6 1 0 1-.4 1 .6 1-.1 1 .5 1-.5 1 .2 1-.1 1 .6 1-.4 1 0 1-.7 1 .4 1 0 1-.2 1 .6 1 .3 1 .4 1 .4 1 .3 1 0 1 .3 1 .2 1-.4 1 .8 1 .2 1 .3 1-.1 1 .3 1 .6 1 .6 1 .3 1-.1 1-.8 1 .1 1-.3 1 .1 1-.3 1 .1 1 .7 1-.4 1 .2 1 .5 1-.5 1 0 1-.1 1 .1 1 .1 1-.4 1 .6 1 0 1 .7 1-.1 1 .8 1 .1 1 .4 1-.2 1 .1 1 .8 1-.3 1 .4 1 .7 1 .3 1 .5 1 .9 1 .1 1 .3 1 .7 1-.5 1 .1 1 0 1 .5 1 .3 1 0 1 0 1 .2 1 .4 1 .8 1-.1 1 .1 1-.5 1 .3 1-.2 1-1 1 .4 1-.1 1-.5 1 .7 1 .2 1-.3 1 .1 1-.3 1 .2 1-.9 1 0 1-.3 1 .8 1 0 1 .5 1-.2 1 .8 1 0 1 0 1-.1 1-.1 1 .3 1-.6 1 0 1 .4 1-.2 1 .3 1 .1 1 .5 1 .2 1-.5 1 .2 1-.7 1-.1 1-.9 1 0 1-.4 1 .3 1-.4 1 .1 1 .3 1-.3 1-.2 1-.5 1-.2 1-.4 1-.6 1-.1 1-.1 1 .2 1-.3 1 .1 1 .5 1-.2 1 .2 1-.5 1 .4 1-.6 1 .1 1-.4 1 .5 1 0 1-.4 1 .4 1 0 1 0 1-.4 1-.3 1-.3 1-.6 1-.3 1-.5 1 .3 1 0 1-.5 1 .3 1-.4 1 0 1-1 1 .2 1-.6 1 .3 1-.6 1 .3 1 .5 1 .2 1 .5 1 0 1 .7 1 .3 1-.3 1 .4 1 0 1 0 1 0 1 0 1 .9 1-.2 1 .7 1 .3 1 1.1 1 0 1 .3 1-.7 1 .3 1-.3 1 .1 1-.2 1 .2 1 .8 1-.3 1 .2 1 .7 1-.7 1-.2 1 .2 1-.6 1-.1 1-.3 1 .6 1 .2 1 0 1 0 1 0 1 .3 1 .6 1 0 1 0 1-.7 1 .5 1 0 1-.1 1 .7 1 .4 1 .3 1 .7 1 .4 1-.2 1 .7 1 .1 1-.4 1 .1 1-.1 1 .6 1-.3 1 .6 1 0 1 .7 1-.4 1 .1 1 .1 1-.2 1-.2 1-.7 1 .4 1 0 1-.5 1 .8 1 .2 1-.6 1 0 1-.5 1-.1 1-1.1 1-.5 1-.2 1 .2 1 .1 1 0 1-.3 1 .1 1 0 1 .6 1-.6 1-.1 1 0 1-.3 1-.2 1-.1 1 0 1 0 1 .3 1-.3 1-.2 1 .3 1-.9 1-.3 1-.7 1 .1 1-.5 1-.2 1-.9 1 .1 1-.3 1 .2 1-.7 1-.3 1 .2 1-1 1-.4 1 .1 1-.7 1-.1 1 .6 1-.5 1 .2 1 .6 1 0 1 .2 1-.4 1 .4 1-.4 1 .2 1-.5 1 .5 1 .1 1 .3 1 0 1 .3 1 .8 1-.6 1-.1 1 .3 1-.9 1-.3 1 .4 1-.7 1 0 1 .3 1 .1 1 .2 1-.5 1 .2 1-.7 1-.1 1-.9 1 0 1-.4 1-.2 1-.3 1-.1 1 .6 1-.6 1-.2 1 .3 1-.9 1-.4 1 .2 1-.9 1-.1 1 .3 1 .1 1 .4 1-.3 1 .6 1-.3 1 .1 1-.9 1 0 1-.6 1-.1 1-.6 1 0 1 .6 1-.6 1 0 1 .2 1-.7 1-.5 1-.1 1-1.2 1-.7 1 0 1-.8 1 0 1-.5 1 .6 1-.3 1-.1 1-.6 1 .2 1-.3 1 .5 1-.5 1 .2 1 .7 1 .2 1 .5 1 .5 1 .5 1 .4 1 .4 1-.1 1-.1 1 .6 1-.6 1 .2 1 .4 1 .8 1 .6 1 .2 1 0 1 .1 1 .1 1 .6 1-.4 1-.1 1-.4 1 .3 1 .1 1-.4 1 .8 1 .2 1-.3 1 .5 1-.1 1-.2 1-.5 1-.3 1 .4 1-.3 1 .5 1 .1 1 .9 1 .1 1 .7 1 .2 1 .6 1 0 1-.5 1 .5 1 .1 1 .1 1 .6 1 .5 1 .3 1 .9 1 .5 1-.2 1 .7 1 0 1-.1 1-.5 1-.2 1 .3 1 .5 1 .4 1 .2 1-.3 1 .3 1-.1 1 .3 1-.7 1-.2 1 .5 1-.7 1 .1 1 .8 1-.3 1 .1 1 .5 1-.1 1 .1 1-.5 1 .5 1-.4 1 0 1-.7 1 .3 1 0 1 1 1-.2 1 .5 1 .3 1 .1 1-.1 1-.6 1 .2 1-.2 1-.5 1 .3 1 0 1 .1 1-.2 1-.2 1 .4 1-.8 1-.1 1-.7 1 .1 1-.7 1 0 1-.6 1 .4 1-.1 1-.4 1 .1 1-.1 1-.1 1-.6 1-.4 1-.2 1-.4 1-.1 1-.2 1 .6 1 .3 1-.3 1 .5 1-.3 1 .2 1-.8 1 .1 1-.6 1 .1 1-.5 1 .1 1 .5 1-.1 1 .1 1-.2 1 0 1-.4 1-.7 1-.4 1-.6 1-.3 1-.8 1-.4 1 .3 1-.5 1 .1 1-.6 1 .3 1-.7 1-.3 1-1 1 0 1-.5V100Z"/>
+          <path d="M0 62C157 68 246 110 560 68" stroke="currentColor" vector-effect="non-scaling-stroke" fill="none" opacity=".55"/>
+        </svg>
+      </div>
+    </div>
     <div id="root"></div>
     <div id="desktop-start" role="progressbar" aria-label="Kokoro" hidden>Kokoro</div>
-    <!-- До готовности страницы виден её фон. Картинка в template не загружается при быстром запуске. -->
+    <!-- До готовности страницы виден тот же пейзаж: скрипт ниже кладёт в заставку его копию. Картинка в template не загружается при быстром запуске. -->
     <div id="splash" aria-hidden="true">
       <template>
-        <div class="splash-sky"></div>
         <div class="splash-mist"></div>
         <div class="splash-gold"></div>
         <div class="splash-stamp">
@@ -456,6 +513,9 @@
       </template>
     </div>
     <script>
+      // Заставка непрозрачная и закрывает страницу, а пейзаж на ней тот же и на том же месте
+      document.getElementById("splash").prepend(document.querySelector(".backdrop").cloneNode(true));
+
       // Единый порог для индикатора и печати, даже пока загружается сам JS приложения.
       setTimeout(() => {
         if (document.querySelector("#root:empty")) document.getElementById("desktop-start").hidden = false;

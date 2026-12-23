@@ -45,12 +45,12 @@
     border-radius: var(--radius-md);
     background:
         url("@/shared/assets/images/logo.webp") center 32% / min(62%, 380px) auto no-repeat,
-        url("@/shared/assets/images/background_list_wide.webp") center / cover;
+        url("@/shared/assets/images/landscape-light.svg") center / cover;
 
     &[data-theme="dark"] {
         background-image:
             url("@/shared/assets/images/logo-dark.webp"),
-            url("@/shared/assets/images/background_list_wide_dark.webp");
+            url("@/shared/assets/images/landscape-dark.svg");
     }
 }
 

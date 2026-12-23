@@ -301,11 +301,6 @@ button, input, textarea, select {
         max-width: none;
         padding-left: var(--size-side-nav);
     }
-
-    // Общий с заставкой фон задан в index.html, здесь он под содержимым страницы.
-    &::before {
-        z-index: -1;
-    }
 }
 
 :where(button, a, input, select, textarea, [role="button"]) {
