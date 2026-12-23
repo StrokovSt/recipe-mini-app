@@ -10,6 +10,7 @@
 
 // Карточка темы: превью и подпись, выбранная обведена акцентом
 .option {
+    container-type: inline-size;
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -40,11 +41,16 @@
 }
 
 .preview {
+    --size-logo: min(62cqi, 380px);
+
     flex: 1 0 120px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+
+    // В файле логотипа пустые поля справа и сверху. Сдвигаем его на их половину, чтобы посередине стоял сам рисунок
     background:
-        url("@/shared/assets/images/logo.webp") center / min(62%, 380px) auto no-repeat,
+        url("@/shared/assets/images/logo.webp")
+            calc(50% + var(--size-logo) * 0.051) calc(50% - var(--size-logo) * 0.033) / var(--size-logo) auto no-repeat,
         url("@/shared/assets/images/background_list_wide.webp") center / cover;
 
     &[data-theme="dark"] {
