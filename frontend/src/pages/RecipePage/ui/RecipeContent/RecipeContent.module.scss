@@ -76,6 +76,12 @@
     gap: var(--space-1);
 }
 
+// Название вкладки видно на переключателе, заголовок остаётся для экранного диктора
+.tabTitle {
+    position: absolute;
+    clip-path: inset(50%);
+}
+
 .groupTitle {
     margin: 0;
     color: var(--color-active);

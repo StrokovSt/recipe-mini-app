@@ -162,6 +162,7 @@ export function RecipeContent(props: RecipeContentProps) {
             )}
 
             <div ref={panelRef} className={styles.panel}>
+                {showTabs && <h2 className={styles.tabTitle}>{t(`tabs.${tab}`)}</h2>}
                 {!showTabs && !isColumn && showIngredients && <h2>{t("tabs.ingredients")}</h2>}
                 {showIngredients && (
                     <div className={styles.servings}>
