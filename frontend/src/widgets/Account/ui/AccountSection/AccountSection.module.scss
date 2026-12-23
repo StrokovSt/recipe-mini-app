@@ -82,9 +82,11 @@ section.management {
     gap: 14px;
     border-radius: 16px;
 
-    header {
-        --font-header-md: 18px / 24px var(--font-family-header);
-        margin: 0;
+    header { margin: 0; }
+
+    // На компьютере размер задаёт страница, один на все карточки
+    @media (width < media.$desktop) {
+        header { --font-header-md: 18px / 24px var(--font-family-header); }
     }
 }
 
@@ -159,53 +161,37 @@ section.management {
 }
 
 @include media.desktop {
-    section.providers header,
-    section.management header {
-        --font-header-md: 20px / 26px var(--font-family-header);
-    }
-
     section.providers {
         @include card.panel;
+
+        gap: var(--space-1);
+        padding: var(--space-5) var(--space-5) var(--space-2);
     }
 
+    .row { padding-block: 10px; }
+
+    // Кнопки встают рядом с заголовком, а в узкой колонке под ним
     section.management {
         flex-flow: row wrap;
         align-items: center;
-        justify-content: space-between;
-        grid-column: 2 / -1;
+        padding: var(--space-4) var(--space-5);
     }
 
     .actions {
         flex-grow: 1;
-        justify-content: flex-end;
+        gap: var(--space-2);
 
-        button { flex-grow: 0; }
+        button {
+            padding-inline: var(--space-3);
+            font-size: 14px;
+            white-space: nowrap;
+        }
     }
 }
 
 @include media.wide {
-    section.providers header,
-    section.management header {
-        --font-header-md: 23px / 30px var(--font-family-header);
-        --font-ui-xs: 15px / 22px var(--font-family-ui);
-    }
-
-    section.providers {
-        padding: 38px 34px;
-    }
-
-    .row { padding-block: var(--space-6); }
-
-    .name, .status, .hint {
-        font-size: 16px;
-        line-height: 24px;
-    }
-
-    section.management { padding: 32px 34px; }
-
-    .actions button {
-        min-height: 52px;
-        padding: var(--space-3) var(--space-6);
-        font-size: 16px;
-    }
+    .row { padding-block: var(--space-3); }
+    section.providers { padding-inline: var(--space-6); }
+    section.management { padding-inline: var(--space-6); }
+    .actions button { font-size: 16px; }
 }

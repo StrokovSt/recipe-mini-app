@@ -10,31 +10,6 @@ test.beforeEach(async ({ page }) => {
     });
 });
 
-test("Сетка профиля меняется на 1920 px, заголовок остаётся на линии разделов", async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    const title = page.locator("main h1");
-    await page.goto("/sections");
-    await expect(title).toBeVisible();
-    const left = await title.evaluate(el => el.getBoundingClientRect().left);
-    await page.goto("/profile");
-    const info = page.getByRole("heading", { name: "Личные данные" });
-    const providers = page.getByRole("heading", { name: "Способы входа" });
-    await expect(info).toBeVisible();
-    await expect(providers).toBeVisible();
-    await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
-    expect(await title.evaluate(el => el.getBoundingClientRect().left)).toBe(left);
-    const first = await info.boundingBox();
-    const second = await providers.boundingBox();
-    expect(first!.y).toBe(second!.y);
-    expect(first!.height).toBe(second!.height);
-    expect(first!.x + first!.width).toBeLessThan(second!.x);
-
-    await page.setViewportSize({ width: 1919, height: 1080 });
-    await expect(info).toHaveCount(0);
-    const details = await page.locator("main dl").boundingBox();
-    expect(details!.y + details!.height).toBeLessThan((await providers.boundingBox())!.y);
-});
-
 for (const width of [320, 390, 768, 1440, 2326]) {
     test(`Действия профиля доступны при ширине ${width}, удаление можно отменить`, async ({ page }) => {
         await page.setViewportSize({ width, height: 844 });

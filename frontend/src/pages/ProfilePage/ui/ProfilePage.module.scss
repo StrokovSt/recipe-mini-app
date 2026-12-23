@@ -1,6 +1,5 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
-@use "@/shared/styles/paper";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -72,10 +71,6 @@
     text-align: center;
 }
 
-.layout {
-    display: contents;
-}
-
 @media (width < media.$tablet) {
     main.page {
         gap: var(--space-2);
@@ -83,55 +78,4 @@
     }
 
     .info .row { padding-block: var(--space-3); }
-}
-
-@include media.desktop {
-    .layout {
-        display: grid;
-        grid-template-columns: minmax(280px, 36%) minmax(0, 1fr);
-        gap: var(--space-5);
-    }
-
-    .info {
-        @include paper.texture;
-
-        padding-inline: var(--space-6);
-        border-radius: 16px;
-
-        .row { padding-block: 19px; }
-    }
-}
-
-@include media.wide {
-    .layout {
-        grid-template-columns: 31% repeat(2, minmax(0, 1fr));
-        gap: var(--space-6);
-    }
-
-    .info {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-        min-height: 365px;
-        padding: 38px 34px;
-
-        h2 { font: 700 23px / 30px var(--font-family-header); }
-
-        .row {
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: center;
-            gap: 6px;
-            min-height: 98px;
-            padding-block: 18px;
-        }
-
-        dt { font: var(--font-ui-md); }
-
-        dd {
-            max-width: 100%;
-            font: 500 20px / 24px var(--font-family-ui);
-            text-align: left;
-        }
-    }
 }

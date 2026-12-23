@@ -45,6 +45,10 @@ export function AppMenu(props: AppMenuProps) {
         { to: AppRoute.About, icon: <InfoIcon />, title: t("about.title"), hint: t("about.hint") },
     ];
 
+    // На компьютере профиль и настройки — одна страница, поэтому и пункт один
+    const [profileItem, , ...otherItems] = menuItems;
+    const desktopItems = [{ ...profileItem, title: t("account") }, ...otherItems];
+
     const { data: me } = useMe();
 
     // В Телеграме имя и фото из Телеграма, на сайте — из аккаунта (Google). Нет имени — гость «Шеф»
@@ -85,7 +89,7 @@ export function AppMenu(props: AppMenuProps) {
                         </button>
                     }
                     items={[
-                        ...menuItems.map(({ title, icon, to }) => ({ label: title, icon, onClick: () => navigate(to) })),
+                        ...desktopItems.map(({ title, icon, to }) => ({ label: title, icon, onClick: () => navigate(to) })),
                         { label: t("help.title"), icon: <HelpIcon />, onClick: handleHelp },
                         ...(installMode ? [{ label: t("install.title"), icon: <InstallIcon />, onClick: handleInstall }] : []),
                     ]}

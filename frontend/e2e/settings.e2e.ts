@@ -33,7 +33,8 @@ for (const width of [390, 1440]) {
 
         const { late, rows } = await frame;
         expect(late).toEqual([]);
-        expect(rows[0]).toBe(rows[1]);
+        // На компьютере вместо строки языка открытый список, и выбранный в нём подсвечен
+        if (width === 390) expect(rows[0]).toBe(rows[1]);
         await expect(page.locator("html")).not.toHaveAttribute("data-theme-switching");
 
         // Выбранная тема неактивна: повторное нажатие не запускает переход и ничего не сохраняет

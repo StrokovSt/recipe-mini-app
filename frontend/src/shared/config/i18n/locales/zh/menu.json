@@ -6,6 +6,7 @@
         "title": "我的资料",
         "hint": "姓名和 Telegram 信息"
     },
+    "account": "资料与设置",
     "settings": {
         "title": "设置",
         "hint": "主题、语言和动画"

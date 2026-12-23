@@ -8,18 +8,17 @@ import { useLayoutMode } from "@/shared/lib/layout";
 import { getTelegram } from "@/shared/lib/telegram";
 import { IconButton } from "@/shared/ui/Buttons";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PageTitle } from "@/shared/ui/PageTitle";
 import { AccountSection, UserCard } from "@/widgets/Account";
 import { AppMenuButton } from "@/widgets/AppMenu";
 import { BookPage } from "@/widgets/BookPage";
 
 import styles from "./ProfilePage.module.scss";
 
+// Телефон и планшет. На компьютере по этому адресу открывается AccountPage
 const ProfilePage = () => {
     const goBack = useGoBack(AppRoute.Home);
     const { t, i18n } = useTranslation(["profile", "common"]);
     const mode = useLayoutMode();
-    const isDesktop = mode === "desktop" || mode === "wide";
     const { data: me } = useMe();
     const user = getTelegram()?.initDataUnsafe?.user;
     const language = LANGUAGES.find(({ code }) => code === i18n.language) ?? LANGUAGES[0];
@@ -27,7 +26,6 @@ const ProfilePage = () => {
     return (
         <BookPage
             title={t("title")}
-            width="overview"
             className={styles.page}
             header={
                 <PageHeader className={styles.header}>
@@ -51,28 +49,24 @@ const ProfilePage = () => {
                 </PageHeader>
             }
         >
-            {isDesktop && <PageTitle title={t("title")} />}
-            <div className={styles.layout}>
-                <UserCard />
+            <UserCard />
 
-                <div className={styles.info}>
-                    {mode === "wide" && <h2>{t("info.title")}</h2>}
-                    <dl>
-                        {user && (
-                            <div className={styles.row}>
-                                <dt>{t("info.telegramId")}</dt>
-                                <dd>{formatTelegramId(user.id)}</dd>
-                            </div>
-                        )}
+            <div className={styles.info}>
+                <dl>
+                    {user && (
                         <div className={styles.row}>
-                            <dt>{t("info.language")}</dt>
-                            <dd>{language.nativeName}</dd>
+                            <dt>{t("info.telegramId")}</dt>
+                            <dd>{formatTelegramId(user.id)}</dd>
                         </div>
-                    </dl>
-                </div>
-
-                {me && <AccountSection user={me} isTelegram={Boolean(user)} />}
+                    )}
+                    <div className={styles.row}>
+                        <dt>{t("info.language")}</dt>
+                        <dd>{language.nativeName}</dd>
+                    </div>
+                </dl>
             </div>
+
+            {me && <AccountSection user={me} isTelegram={Boolean(user)} />}
 
             {user && <p className={styles.synced}>{t("synced")}</p>}
         </BookPage>

@@ -84,10 +84,10 @@
 
         display: flex;
         flex-direction: column;
+        flex-grow: 1;
         justify-content: center;
-        grid-row: span 3;
-        gap: var(--space-6);
-        padding: 32px;
+        gap: var(--space-4);
+        padding: var(--space-5);
         overflow: hidden;
         border: 1px solid var(--color-border);
         border-radius: 16px;
@@ -108,15 +108,17 @@
         // Здесь это не карточки, а части одной страницы: фактура бумаги им не нужна
         .user::before, .stat::before { content: none; }
 
+        // Кольцо вокруг аватара выступает за край блока
+        .user { overflow: visible; }
+
         .avatar {
-            width: 100px;
-            height: 100px;
-            margin-bottom: var(--space-4);
+            width: 76px;
+            height: 76px;
             box-shadow: 0 0 0 5px var(--color-surface), 0 0 0 6px var(--color-border);
-            font-size: 40px;
+            font-size: 32px;
         }
 
-        .name { font: 700 28px / 36px var(--font-family-header); }
+        .name { font: 700 26px / 34px var(--font-family-header); }
 
         .stats {
             gap: 0;
@@ -131,22 +133,16 @@
 
 @include media.wide {
     .identity {
-        grid-row: span 2;
-        gap: 40px;
-        padding: 48px;
+        gap: var(--space-6);
 
         .avatar {
-            width: 144px;
-            height: 144px;
-            font-size: 54px;
+            width: 112px;
+            height: 112px;
+            margin-bottom: var(--space-3);
+            font-size: 44px;
         }
 
-        .name, .value { font-size: 34px; }
-        .stats { padding-top: 32px; }
-
-        .stat {
-            gap: var(--space-2);
-            font: var(--font-ui-md);
-        }
+        .name, .value { font-size: 30px; }
+        .stat { font: var(--font-ui-sm); }
     }
 }

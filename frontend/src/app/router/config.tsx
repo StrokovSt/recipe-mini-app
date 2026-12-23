@@ -1,5 +1,6 @@
 import { matchPath } from "react-router-dom";
 
+import { getLayoutMode, type LayoutMode } from "@/shared/lib/layout";
 import { lazyWithPreload } from "@/shared/lib/lazy";
 
 import { ImportRedirect } from "./ImportRedirect";
@@ -18,6 +19,7 @@ const PAGES = {
     EditRecipePage: lazyWithPreload(() => import("@/pages/EditRecipePage").then(m => ({ default: m.EditRecipePage }))),
     ProfilePage: lazyWithPreload(() => import("@/pages/ProfilePage").then(m => ({ default: m.ProfilePage }))),
     SettingsPage: lazyWithPreload(() => import("@/pages/SettingsPage").then(m => ({ default: m.SettingsPage }))),
+    AccountPage: lazyWithPreload(() => import("@/pages/AccountPage").then(m => ({ default: m.AccountPage }))),
     AboutPage: lazyWithPreload(() => import("@/pages/AboutPage").then(m => ({ default: m.AboutPage }))),
     NotFoundPage: lazyWithPreload(() => import("@/pages/NotFoundPage").then(m => ({ default: m.NotFoundPage }))),
 };
@@ -71,10 +73,12 @@ export const routeConfig: RouteConfig[] = [
     {
         path: AppRoute.Profile,
         page: PAGES.ProfilePage,
+        desktopPage: PAGES.AccountPage,
     },
     {
         path: AppRoute.Settings,
         page: PAGES.SettingsPage,
+        desktopPage: PAGES.AccountPage,
     },
     {
         path: AppRoute.About,
@@ -95,6 +99,11 @@ export const waitForRecipePage = () => Promise.race([
     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), PAGE_WAIT)),
 ]);
 
+// Страница адреса для раскладки: на компьютере у некоторых адресов она своя
+export const getRoutePage = ({ page, desktopPage }: RouteConfig, mode: LayoutMode) =>
+    (mode === "desktop" || mode === "wide") && desktopPage ? desktopPage : page;
+
 export const preloadCurrentPage = () => {
-    return routeConfig.find(({ path }) => matchPath(path, location.pathname))?.page.preload();
+    const route = routeConfig.find(({ path }) => matchPath(path, location.pathname));
+    return route && getRoutePage(route, getLayoutMode()).preload();
 };

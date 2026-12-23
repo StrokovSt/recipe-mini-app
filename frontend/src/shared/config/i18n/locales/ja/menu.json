@@ -6,6 +6,7 @@
         "title": "マイプロフィール",
         "hint": "名前とTelegramの情報"
     },
+    "account": "プロフィールと設定",
     "settings": {
         "title": "設定",
         "hint": "テーマ、言語、アニメーション"

@@ -6,6 +6,7 @@
         "title": "Profil saya",
         "hint": "Nama dan data Telegram"
     },
+    "account": "Profil dan pengaturan",
     "settings": {
         "title": "Pengaturan",
         "hint": "Tema, bahasa, dan animasi"

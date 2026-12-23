@@ -11,7 +11,7 @@ const MODES: { mode: LayoutMode; query: string }[] = [
     { mode: "tablet", query: "(width >= 768px)" },
 ];
 
-const getLayoutMode = (): LayoutMode => MODES.find(({ query }) => matchMedia(query).matches)?.mode ?? "phone";
+export const getLayoutMode = (): LayoutMode => MODES.find(({ query }) => matchMedia(query).matches)?.mode ?? "phone";
 
 // Окно растянули или сузили через границу: компоненты перерисовываются с новой раскладкой
 const subscribe = (onChange: () => void) => {

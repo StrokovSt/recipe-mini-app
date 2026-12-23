@@ -1,3 +1,3 @@
 export { useLandscape } from "./useLandscape";
 export type { LayoutMode } from "./useLayoutMode";
-export { useLayoutMode } from "./useLayoutMode";
+export { getLayoutMode, useLayoutMode } from "./useLayoutMode";

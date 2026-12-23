@@ -1,13 +1,18 @@
 import { useTranslation } from "react-i18next";
 
 import { useCategories } from "@/entities/category";
-import { useMe } from "@/entities/user";
+import { formatTelegramId, useMe } from "@/entities/user";
 import { getTelegram } from "@/shared/lib/telegram";
 
 import styles from "./UserCard.module.scss";
 
+interface UserCardProps {
+    // Данные Телеграма прямо в карточке: на компьютере отдельного списка с ними нет
+    detailed?: boolean;
+}
+
 // Аватар, имя и сколько всего собрано
-export const UserCard = () => {
+export const UserCard = ({ detailed }: UserCardProps) => {
     const { t } = useTranslation(["profile", "menu"]);
     const { data: categories = [] } = useCategories();
     const { data: me } = useMe();
@@ -29,6 +34,13 @@ export const UserCard = () => {
                 )}
                 <h2 className={styles.name}>{name}</h2>
                 {user?.username && <p className={styles.username}>@{user.username}</p>}
+                {detailed && user && (
+                    <p className={styles.username}>
+                        {t("info.telegramId")}: {formatTelegramId(user.id)}
+                        <br />
+                        {t("synced")}
+                    </p>
+                )}
             </section>
 
             <div className={styles.stats}>

@@ -30,9 +30,16 @@ export const buildRoute = {
     homeByTag: (id: string) => `/?tag=${id}`,
 };
 
+// Страница из lazyWithPreload: компонент и загрузка его кода заранее
+interface LazyPage {
+    Component: ComponentType;
+    preload: () => Promise<unknown>;
+}
+
 export interface RouteConfig {
     path: AppRoute;
-    // Страница из lazyWithPreload: компонент и загрузка его кода заранее
-    page: { Component: ComponentType; preload: () => Promise<unknown> };
+    page: LazyPage;
+    // Другая страница на компьютере. Адреса с одной и той же desktopPage там открывают один экран
+    desktopPage?: LazyPage;
     protected?: boolean;
 }

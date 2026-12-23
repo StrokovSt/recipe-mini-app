@@ -1,0 +1,70 @@
+@use "@/shared/styles/card";
+@use "@/shared/styles/media";
+
+// Три колонки одной высоты: тянутся до низа окна, но не выше 900px, иначе карточки раздуваются.
+// Окно ниже содержимого — страница прокручивается
+.layout {
+    // Заголовки всех карточек одного размера, на очень широком экране текст крупнее
+    --font-header-md: 18px / 24px var(--font-family-header);
+    display: grid;
+    flex-grow: 1;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    min-height: min-content;
+    max-height: 900px;
+
+    @include media.wide {
+        --font-header-md: 22px / 28px var(--font-family-header);
+        --font-ui-sm: 16px / 24px var(--font-family-ui);
+        --font-ui-xs: 14px / 20px var(--font-family-ui);
+
+        gap: var(--space-6);
+    }
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    min-width: 0;
+}
+
+section.appearance,
+section.language {
+    @include card.panel;
+
+    justify-content: flex-start;
+    padding: var(--space-5);
+
+    @include media.wide { padding: var(--space-6); }
+}
+
+.appearance { flex-grow: 1; }
+
+// Узор проступает у правого края, где у строк языков пусто
+.language::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: url("./shippo.svg") right top repeat;
+    opacity: 0.24;
+    mask-image: linear-gradient(to left, black, transparent 60%);
+    pointer-events: none;
+}
+
+// Тумблер здесь сам себе карточка
+label.motion {
+    @include card.card;
+
+    padding: var(--space-4) var(--space-5);
+    border-radius: 16px;
+
+    > :first-child {
+        font: var(--font-header-md);
+        font-weight: var(--font-weight-bold);
+    }
+
+    @include media.wide { padding-inline: var(--space-6); }
+}

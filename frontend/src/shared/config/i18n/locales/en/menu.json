@@ -6,6 +6,7 @@
         "title": "My profile",
         "hint": "Name and Telegram details"
     },
+    "account": "Profile and settings",
     "settings": {
         "title": "Settings",
         "hint": "Theme, language and animations"
