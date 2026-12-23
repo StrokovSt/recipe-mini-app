@@ -52,6 +52,13 @@ section.language {
     opacity: 0.24;
     mask-image: linear-gradient(to left, black, transparent 60%);
     pointer-events: none;
+
+    @include media.desktop {
+        opacity: 0.12;
+        mask-image:
+            radial-gradient(ellipse 42% 65% at 100% 0%, black, transparent 100%),
+            radial-gradient(ellipse 48% 72% at 100% 100%, black, transparent 100%);
+    }
 }
 
 // Тумблер здесь сам себе карточка
