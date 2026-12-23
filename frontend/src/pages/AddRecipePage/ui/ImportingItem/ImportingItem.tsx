@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { RecipeImportSummary } from "@recipe/common";
@@ -7,10 +8,13 @@ import { getHost } from "@/entities/recipe";
 import FormIcon from "@/shared/assets/icons/icon-form.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
+import { EASING_BASE } from "@/shared/config/animation";
+import { getAnimations } from "@/shared/lib/animations";
 import { getErrorMessage } from "@/shared/lib/errors";
 
 import styles from "./ImportingItem.module.scss";
 
+const RESIZE_MS = 300;
 const ICONS = { url: LinkIcon, image: ImageIcon, text: FormIcon };
 
 interface ImportingItemProps {
@@ -33,8 +37,24 @@ export const ImportingItem = (props: ImportingItemProps) => {
     const fallback = item.kind === "text" ? t("import.textSource") : t("import.photoSource");
     const from = item.sourceUrl ? getHost(item.sourceUrl) ?? item.sourceUrl : fallback;
 
+    // «Распознаём» сменилось ошибкой с кнопками: строка вырастает до них плавно, а не подталкивает черновики рывком
+    const itemRef = useRef<HTMLElement>(null);
+    const shownRef = useRef({ isFailed, height: 0 });
+    useLayoutEffect(() => {
+        const node = itemRef.current;
+        if (!node) return;
+        const previous = shownRef.current;
+        const height = node.offsetHeight;
+        shownRef.current = { isFailed, height };
+        if (previous.isFailed === isFailed || !getAnimations()) return;
+
+        const options = { duration: RESIZE_MS, easing: EASING_BASE };
+        node.animate({ height: [`${previous.height}px`, `${height}px`], overflow: ["hidden", "hidden"] }, options);
+        node.querySelectorAll(":scope > :not(svg)").forEach(text => text.animate({ opacity: [0, 1] }, options));
+    });
+
     return (
-        <article className={clsx(styles.item, isFailed && styles.failed)} aria-busy={!isFailed}>
+        <article ref={itemRef} className={clsx(styles.item, isFailed && styles.failed)} aria-busy={!isFailed}>
             <Icon className={styles.icon} aria-hidden />
             <p className={styles.title}>{isFailed ? getErrorMessage(item.errorCode ?? undefined) : t("import.loading")}</p>
             <p className={styles.subtitle}>{from}</p>

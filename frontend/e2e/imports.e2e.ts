@@ -211,3 +211,30 @@ test("Ошибка распознавания видна один раз: кар
     expect(await page.getByText("Не удалось открыть страницу").count()).toBe(1);
     expect(await page.getByText("Распознаём рецепт…").count()).toBe(0);
 });
+
+test("Импорт закончился ошибкой: строка вырастает до кнопок плавно", async ({ page }) => {
+    const state: ServerState = { status: "pending", claimed: false, drafts: [], claims: 0 };
+    await mockServer(page, state);
+    await page.route("**/api/me", route => json(route, { ...ME, animations: true }));
+    await page.goto("/add");
+    const item = page.locator("article[aria-busy]");
+    await expect(item).toHaveAttribute("aria-busy", "true");
+
+    // Высота строки в каждом кадре, пока «Распознаём» сменяется ошибкой
+    const film = page.evaluate(async () => {
+        const heights: number[] = [];
+        const node = document.querySelector<HTMLElement>("article[aria-busy]")!;
+        for (let end = Infinity; performance.now() < end;) {
+            heights.push(node.getBoundingClientRect().height);
+            if (end === Infinity && node.getAttribute("aria-busy") === "false") end = performance.now() + 500;
+            await new Promise(requestAnimationFrame);
+        }
+        return heights;
+    });
+    state.status = "failed";
+    const heights = await film;
+    const growth = heights.at(-1)! - heights[0];
+    expect(growth).toBeGreaterThan(10);
+    const biggestStep = Math.max(...heights.slice(1).map((height, index) => height - heights[index]));
+    expect(biggestStep).toBeLessThan(growth / 2);
+});
