@@ -12,11 +12,12 @@ import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import EditIcon from "@/shared/assets/icons/icon-edit.svg?react";
 import ShareIcon from "@/shared/assets/icons/icon-share.svg?react";
+import SpinnerIcon from "@/shared/assets/spinner.svg?react";
 import { getErrorMessage } from "@/shared/lib/errors";
 import { shareLink } from "@/shared/lib/share";
 import { IconButton, OutlineButton } from "@/shared/ui/Buttons";
 import { Dropdown, type DropdownItem } from "@/shared/ui/Dropdown";
-import { runWithLoader, useLoader } from "@/shared/ui/GlobalLoader";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { showToast } from "@/shared/ui/Toast";
 
@@ -38,8 +39,6 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
     const navigate = useNavigate();
     const { mutateAsync: deleteRecipe } = useDeleteRecipe();
     const { mutateAsync: createShareLink, isPending: isSharing } = useShareRecipe();
-    // Пока создаётся страница, чтобы поделиться, — котик
-    useLoader(isSharing);
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isLinkCopied, setIsLinkCopied] = useState(false);
 
@@ -58,7 +57,9 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
 
     // Делимся публичной Telegraph-страницей: сам рецепт в приложении видит только автор.
     // Страницы ещё нет — сервер создаёт её при первом нажатии
+    // Ждём на самой кнопке, рецепт остаётся на экране
     const handleShare = async () => {
+        if (isSharing) return;
         let url = recipe.telegraphUrl;
 
         if (!url) {
@@ -113,7 +114,11 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
         return (
             <>
                 <Dropdown
-                    trigger={<IconButton icon="more" round type="button" className={className} aria-label={t("actions")} />}
+                    trigger={
+                        <IconButton icon="more" round type="button" className={className} aria-label={t("actions")} aria-busy={isSharing}>
+                            {isSharing ? <SpinnerIcon aria-hidden /> : undefined}
+                        </IconButton>
+                    }
                     items={items}
                 />
                 {confirmModal}
@@ -123,8 +128,14 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
 
     return (
         <div className={styles.actions}>
-            <OutlineButton type="button" label={t("share")} className={styles.button} onClick={handleShare}>
-                {isLinkCopied ? <CheckIcon /> : <ShareIcon />}
+            <OutlineButton
+                type="button"
+                label={t("share")}
+                className={styles.button}
+                aria-busy={isSharing}
+                onClick={() => void handleShare()}
+            >
+                {isSharing ? <SpinnerIcon aria-hidden /> : isLinkCopied ? <CheckIcon /> : <ShareIcon />}
                 {t(isLinkCopied ? "shareCopied" : "share")}
             </OutlineButton>
             <OutlineButton type="button" label={t("common:edit")} className={styles.button} onClick={handleEdit}>
