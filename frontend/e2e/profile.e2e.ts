@@ -54,6 +54,18 @@ test("Выход на сайте завершает тестовую сесси�
     await expect(page).toHaveURL("/");
 });
 
+for (const width of [768, 1020, 1199]) {
+    test(`На планшете шириной ${width} карточки профиля стоят колонкой по центру`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 940 });
+        await page.goto("/profile");
+        const card = page.locator("section").filter({ hasText: "Управление аккаунтом" });
+        await expect(card).toBeVisible();
+        const { x, width: cardWidth } = (await card.boundingBox())!;
+        expect(cardWidth).toBeLessThanOrEqual(640);
+        expect(Math.abs(x + cardWidth / 2 - width / 2)).toBeLessThan(1);
+    });
+}
+
 for (const [name, width] of [["телефон", 390], ["планшет", 820], ["компьютер", 1440]] as const) {
     test(`Выйти можно и из меню, ${name}`, async ({ page }) => {
         await page.setViewportSize({ width, height: 844 });
