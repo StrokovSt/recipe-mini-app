@@ -1,0 +1,89 @@
+@use "@/shared/styles/states";
+@use "languageRow";
+
+.list {
+    display: flex;
+    flex-direction: column;
+}
+
+// Языки в шторке: строки во всю ширину с разделителями, как ссылки в меню
+.option {
+    @include languageRow.row;
+
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-3) var(--space-5);
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+    background: none;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    .code {
+        color: var(--color-icon);
+    }
+
+    @include states.hover {
+        background: var(--color-hover-bg);
+    }
+
+    &:focus-visible {
+        outline: none;
+        background: var(--color-hover-bg);
+    }
+
+    &Active {
+        background: var(--color-active-bg);
+
+        .code,
+        .mark {
+            color: var(--color-active);
+        }
+
+        .name {
+            font-weight: var(--font-weight-bold);
+        }
+
+        @include states.hover {
+            background: var(--color-active-bg);
+        }
+    }
+}
+
+// Список открыт прямо в карточке: строка в одну линию, вместо разделителей скругление у выбранной
+.compact {
+    container-type: inline-size;
+    flex: 1;
+    margin-inline: calc(-1 * var(--space-3));
+
+    // Лишнюю высоту карточки строки делят поровну, но не раздуваются
+    .option {
+        flex: 1 0 38px;
+        grid-template-columns: 28px auto minmax(0, 1fr) var(--size-row-icon);
+        max-height: 60px;
+        margin: 0;
+        padding: 0 var(--space-3);
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        grid-template-areas: "code name english mark";
+
+        &:focus-visible { border-color: var(--color-active); }
+    }
+
+    .optionActive {
+        border-color: var(--color-active);
+        cursor: default;
+    }
+
+    .english {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Узкая карточка: оба названия рядом не помещаются
+    @container (width < 270px) {
+        .english { visibility: hidden; }
+    }
+}

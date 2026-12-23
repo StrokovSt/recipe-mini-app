@@ -17,8 +17,11 @@ export function getSavedLanguage(): Language | null {
     return isLanguage(saved) ? saved : null;
 }
 
+let requested: Language;
+
 // Сохраняет выбор, догружает словари языка, если их ещё нет, и переключает интерфейс без перезагрузки
 export async function setLanguage(language: Language) {
+    requested = language;
     storage.set(LANGUAGE_STORAGE_KEY, language);
 
     if (!i18next.hasResourceBundle(language, "common")) {
@@ -28,6 +31,9 @@ export async function setLanguage(language: Language) {
             i18next.addResourceBundle(language, namespace, resources);
         });
     }
+
+    // Пока словари грузились, выбрали другой язык: этот уже не нужен
+    if (requested !== language) return;
 
     await i18next.changeLanguage(language);
     document.documentElement.setAttribute("lang", language);

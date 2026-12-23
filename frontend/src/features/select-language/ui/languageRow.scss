@@ -1,0 +1,42 @@
+// Общая раскладка строки языка: код слева на две строки, название и английское название, значок справа
+@mixin row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: var(--size-menu-icon) 1fr auto;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition-base);
+    grid-template-areas:
+        "code name mark"
+        "code english mark";
+    column-gap: var(--space-3);
+    transition-property: color, background, border-color;
+
+    .code {
+        grid-area: code;
+        font: var(--font-ui-xs);
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+    }
+
+    .name {
+        grid-area: name;
+        font: var(--font-ui-sm);
+        font-weight: var(--font-weight-medium);
+    }
+
+    .english {
+        grid-area: english;
+        color: var(--color-text-muted);
+        font: var(--font-ui-xs);
+    }
+
+    .mark {
+        grid-area: mark;
+        width: var(--size-row-icon);
+        height: var(--size-row-icon);
+        color: var(--color-icon);
+        transition: color var(--transition-base);
+    }
+}
