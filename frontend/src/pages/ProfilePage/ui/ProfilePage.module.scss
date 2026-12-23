@@ -33,67 +33,6 @@
     gap: var(--space-3);
 }
 
-// Карточка с аватаром, как в макете: по центру, с декоративным кольцом в углу
-.user {
-    @include card.card;
-
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-6) var(--space-4) var(--space-5);
-    overflow: hidden;
-
-    .avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: var(--size-profile-avatar);
-        height: var(--size-profile-avatar);
-        margin-bottom: var(--space-2);
-        border-radius: var(--radius-full);
-        background: var(--color-active);
-        box-shadow: 0 var(--space-1) var(--space-3) var(--color-accent-shadow);
-        color: var(--color-active-text);
-        font: var(--font-header-xl);
-        object-fit: cover;
-    }
-
-    .name {
-        font: var(--font-header-lg);
-        font-weight: var(--font-weight-bold);
-    }
-
-    .username {
-        color: var(--color-text-muted);
-        font: var(--font-ui-xs);
-    }
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-
-    .stat {
-        @include card.card;
-
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: var(--space-3);
-        color: var(--color-text-muted);
-        font: var(--font-ui-xs);
-    }
-
-    .value {
-        color: var(--color-active);
-        font: var(--font-header-lg);
-        font-weight: var(--font-weight-bold);
-    }
-}
-
 // Строки «название — значение» через тонкую линию
 .info {
     @include card.card;
@@ -133,8 +72,7 @@
     text-align: center;
 }
 
-.layout,
-.identity {
+.layout {
     display: contents;
 }
 
@@ -144,13 +82,6 @@
         padding-top: calc(var(--size-page-header) + var(--space-3));
     }
 
-    .user {
-        padding-block: var(--space-3);
-
-        .avatar { margin-bottom: var(--space-1); }
-    }
-
-    .stats .stat { padding-block: var(--space-2); }
     .info .row { padding-block: var(--space-3); }
 }
 
@@ -159,55 +90,6 @@
         display: grid;
         grid-template-columns: minmax(280px, 36%) minmax(0, 1fr);
         gap: var(--space-5);
-    }
-
-    .identity {
-        @include paper.texture;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        grid-row: span 3;
-        gap: var(--space-6);
-        padding: 32px;
-        overflow: hidden;
-        border: 1px solid var(--color-border);
-        border-radius: 16px;
-        background:
-            linear-gradient(transparent 45%, var(--color-surface)),
-            var(--app-image) center 65% / cover;
-        text-align: center;
-        overflow-wrap: anywhere;
-
-        .user, .stat {
-            padding: 0;
-            border: none;
-            border-radius: 0;
-            background: none;
-            box-shadow: none;
-        }
-
-        // Здесь это не карточки, а части одной страницы: фактура бумаги им не нужна
-        .user::before, .stat::before { content: none; }
-
-        .avatar {
-            width: 100px;
-            height: 100px;
-            margin-bottom: var(--space-4);
-            box-shadow: 0 0 0 5px var(--color-surface), 0 0 0 6px var(--color-border);
-            font-size: 40px;
-        }
-
-        .name { font: 700 28px / 36px var(--font-family-header); }
-
-        .stats {
-            gap: 0;
-            padding-top: 18px;
-            border-top: 1px solid var(--color-border-strong);
-        }
-
-        .stat + .stat { border-left: 1px solid var(--color-border-strong); }
-        .value { font: 600 27px / 36px var(--font-family-header); }
     }
 
     .info {
@@ -224,26 +106,6 @@
     .layout {
         grid-template-columns: 31% repeat(2, minmax(0, 1fr));
         gap: var(--space-6);
-    }
-
-    .identity {
-        grid-row: span 2;
-        gap: 40px;
-        padding: 48px;
-
-        .avatar {
-            width: 144px;
-            height: 144px;
-            font-size: 54px;
-        }
-
-        .name, .value { font-size: 34px; }
-        .stats { padding-top: 32px; }
-
-        .stat {
-            gap: var(--space-2);
-            font: var(--font-ui-md);
-        }
     }
 
     .info {
