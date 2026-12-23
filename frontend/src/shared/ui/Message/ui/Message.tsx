@@ -23,11 +23,15 @@ export function Message({ title, text, illustration, action }: MessageProps) {
                 {text && <p className={styles.text}>{text}</p>}
                 {action ? <div className={styles.action}>{action}</div> : (
                     <span className={styles.end} aria-hidden>
-                        <svg viewBox="-16 -16 32 32" fill="currentColor">
-                            {[0, 72, 144, 216, 288].map(angle => (
-                                <path key={angle} transform={`rotate(${angle})`} d="M0 0Q-10 -11 -3 -15L0 -12L3 -15Q10 -11 0 0" />
-                            ))}
-                            <circle r="2" fill="#ffc473" />
+                        <svg viewBox="-20 -20 40 40" fill="currentColor">
+                            <path fillRule="evenodd" d={[
+                                "M0 -20a20 20 0 1 0 0 40a20 20 0 1 0 0 -40",
+                                "M0 -2Q-10 -12 -3 -16L0 -13L3 -16Q10 -12 0 -2",
+                                "M2 -1Q9 -14 14 -8L12 -5L16 -3Q15 5 2 -1",
+                                "M1 2Q15 4 12 11L8 11L7 15Q-1 16 1 2",
+                                "M-1 2Q-15 4 -12 11L-8 11L-7 15Q1 16 -1 2",
+                                "M-2 -1Q-9 -14 -14 -8L-12 -5L-16 -3Q-15 5 -2 -1",
+                            ].join(" ")} />
                         </svg>
                     </span>
                 )}

@@ -1,48 +1,32 @@
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
-@use "@/shared/styles/title-brush";
 
 .page {
-    // Ни шапки, ни футера, ни картинки фона приложения: своя картина на весь экран.
-    // Картину выбирает форма экрана, а не ширина: телефон 9:16, планшет 3:4, компьютер и планшет лёжа 16:9.
-    // Пиала в левом нижнем углу каждой картины, поэтому cover прижат к нему
     padding: 0;
-    background: var(--color-login-bg) var(--login-bg-phone) left bottom / cover no-repeat;
+    background: #f6ead0;
     scrollbar-gutter: auto;
 
-    @media (aspect-ratio >= 3 / 5) {
-        background-image: var(--login-bg-tablet);
+    [data-theme="dark"] & {
+        background: #25201c;
     }
 
-    @media (aspect-ratio >= 6 / 5) {
-        background-image: var(--login-bg-desktop);
-    }
-
-    // Боковой навигации на странице входа нет: занимаем и её место
     @include media.tablet {
         margin-left: calc(-1 * var(--size-side-nav));
     }
 
-    // Телефон и планшет: о приложении и вход одной колонкой.
-    // Компьютер: две колонки, текст слева, карточка справа, обе по центру экрана
     .layout {
         display: flex;
         flex-direction: column;
         flex-grow: 1;
+        flex-shrink: 0;
         align-items: center;
         justify-content: flex-start;
         gap: var(--space-4);
         width: 100%;
         max-width: var(--size-login-column);
-        min-height: 100dvh;
+        padding: var(--space-6) var(--space-page) 0;
         margin-inline: auto;
-        padding: var(--space-6) var(--space-page);
 
-        // Телефон и планшет: запас снизу поднимает центрированный блок выше середины, пиала остаётся видна
-        padding-bottom: var(--space-login-bottom);
-
-        // Телефон и планшет: логотип у верхнего края, остальное по центру места под ним (auto-отступы у логотипа и карточки).
-        // Компьютер: всё вместе по центру экрана
         @include media.tablet {
             gap: var(--space-5);
             padding-top: calc(2 * var(--space-6));
@@ -50,12 +34,15 @@
 
         @include media.desktop {
             display: grid;
-            padding-block: calc(2 * var(--space-6));
+            flex-grow: 0;
+            padding-block: 0;
             align-items: center;
-            grid-template-columns: minmax(0, 1fr) var(--size-login-card);
+            grid-template-columns: minmax(0, 1fr) calc(var(--size-login-card) * var(--scale));
             gap: var(--space-login-gap);
             max-width: var(--size-login-layout);
-            padding-inline: var(--space-6);
+            padding-inline: calc(24px * var(--scale));
+
+            > section { zoom: var(--scale); }
         }
     }
 
@@ -105,7 +92,27 @@
     }
 
     .title {
-        @include title-brush.page;
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: -0.2em;
+            left: 50%;
+            width: 2.8em;
+            height: 0.14em;
+            background: var(--color-active);
+            opacity: 0.8;
+            pointer-events: none;
+            translate: -50% 0;
+            mask: url("@/shared/assets/images/brush/rule-3.webp") center / 100% 100% no-repeat;
+
+            @include media.desktop {
+                left: 0;
+                translate: none;
+            }
+        }
+
 
         margin: 0;
         font: var(--font-header-2xl);
@@ -132,11 +139,8 @@
 
         @include media.desktop {
             max-width: var(--size-login-description);
-            font: var(--font-lg);
-        }
-
-        @include media.wide {
-            font: var(--font-xl);
+            margin-top: 5px;
+            font: 18px / 1.5 var(--font-family-main);
         }
     }
 
@@ -148,7 +152,6 @@
         gap: var(--space-3);
         width: 100%;
         max-width: var(--size-login-card);
-        margin-bottom: auto;
         padding: var(--space-6);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
@@ -191,7 +194,7 @@
 
         // Широкий экран: карточка шире, кнопка и текст крупнее
         @include media.wide {
-            padding-block: var(--space-3);
+            padding-block: 9px;
             font: var(--font-ui-lg);
             font-weight: var(--font-weight-bold);
         }
@@ -261,7 +264,7 @@
         cursor: default;
 
         @include media.wide {
-            padding-block: var(--space-3);
+            padding-block: 9px;
             font: var(--font-ui-md);
         }
     }
@@ -309,5 +312,183 @@
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
+    }
+}
+
+.scene {
+    --wash: #e59a80;
+    --gold: #ac7d36;
+    --sun: #df8166;
+    --ridge-0: #c4c2a6;
+    --ridge-1: #acb39d;
+    --ridge-2: #929f8a;
+    --ridge-3: #788b7b;
+    --edge: max(0px, 50vw - var(--size-login-logo) * 1.92 - 24px);
+    --corner: min(140px, var(--edge) * 0.66);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-height: 100dvh;
+
+    [data-theme="dark"] & {
+        --wash: #ad654e;
+        --gold: #d0a260;
+        --sun: #c26850;
+        --ridge-0: #706f60;
+        --ridge-1: #555b51;
+        --ridge-2: #414a42;
+        --ridge-3: #303832;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url("@/shared/assets/images/textures/paper-soft.webp");
+        opacity: 0.045;
+        pointer-events: none;
+    }
+
+    @include media.tablet {
+        --size-login-logo: var(--size-login-logo-tablet);
+    }
+
+    @include media.desktop {
+        --edge: 39vw;
+        --corner: 19dvh;
+
+        // Unitless scale relative to a 1490 × 820 viewport, limited by the shorter axis.
+        --scale: clamp(0.94, min(tan(atan2(100vw, 1490px)), tan(atan2(100dvh, 820px))), 2.55);
+        --size-login-layout: calc(1240px * var(--scale));
+        --size-login-card: 400px;
+        --space-login-gap: calc(92px * var(--scale));
+        --size-login-description: 510px;
+        --font-size-login-title-desktop: 58px;
+
+        &::before {
+            content: "";
+            flex: 1 0 24px;
+        }
+    }
+}
+
+.landscape {
+    z-index: -2;
+    display: flex;
+    flex: 1 0 var(--space-login-bottom);
+    align-items: flex-end;
+    max-height: 26dvh;
+    margin-top: 10px;
+    color: var(--gold);
+    pointer-events: none;
+
+    @include media.desktop {
+        flex: 1 0 24px;
+        max-height: none;
+        margin-top: 0;
+    }
+
+    &::before {
+        content: "";
+        display: block;
+        background: currentcolor;
+        opacity: 0.43;
+        mask: url("./waves.svg") repeat;
+    }
+
+    &::before {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: calc(var(--edge) * 0.76);
+        height: var(--corner);
+        clip-path: polygon(0 0, 42% 18%, 75% 43%, 100% 100%, 100% 0);
+    }
+}
+
+.wash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--edge);
+    height: var(--corner);
+}
+
+.horizon {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-height: 31dvh;
+    container-type: size;
+
+    &::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 28%;
+        height: 55%;
+        background: currentcolor;
+        opacity: 0.45;
+        clip-path: polygon(0 0, 40% 29%, 100% 100%, 0 100%);
+        mask: url("./waves.svg") repeat;
+    }
+}
+
+.ridges {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sun {
+    position: absolute;
+    top: 31%;
+    left: 79%;
+    width: min(43cqh, 21vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sun);
+    opacity: 0.55;
+    translate: -50% -50%;
+
+    @media (orientation: landscape) { left: 84%; }
+}
+
+@media (width <= 370px) {
+    .page .layout {
+        --size-login-logo: 46px;
+        --font-size-login-title: 24px;
+
+        gap: 9px;
+        padding-top: 12px;
+
+        .description { font: 14px / 1.35 var(--font-family-main); }
+
+        .card {
+            gap: 7px;
+            padding: 12px;
+        }
+        .cardTitle { font-size: 24px; }
+
+        button {
+            gap: 6px;
+            padding-inline: 6px;
+            font-size: 13px;
+        }
+    }
+}
+
+@media (media.$tablet <= width < media.$desktop) and (height <= 850px) {
+    .page .layout {
+        gap: 12px;
+        padding-top: 20px;
+
+        .logo, .logoDark { height: 56px; }
     }
 }

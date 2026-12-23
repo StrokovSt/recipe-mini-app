@@ -89,17 +89,9 @@
         );
     --color-video-bg: rgb(0 0 0); /* фон развёрнутого видео, страница под ним не просвечивает */
     --color-scrollbar-thumb: color-mix(in srgb, var(--color-brand-ink-muted) 40%, transparent);
-    --login-bg-phone: url("@/shared/assets/images/login/phone-light.webp"); /* фон экрана входа 9:16: горы и пиала */
-    --login-bg-tablet: url("@/shared/assets/images/login/tablet-light.webp"); /* 3:4 */
-    --login-bg-desktop: url("@/shared/assets/images/login/desktop-light.webp"); /* 16:9 */
-    --color-login-bg: #F3E1C6; /* цвет бумаги, пока картинка грузится */
 }
 
 [data-theme="dark"] {
-    --login-bg-phone: url("@/shared/assets/images/login/phone-dark.webp");
-    --login-bg-tablet: url("@/shared/assets/images/login/tablet-dark.webp");
-    --login-bg-desktop: url("@/shared/assets/images/login/desktop-dark.webp");
-    --color-login-bg: #1C1610;
     --color-brand-sand: #1D1814;
     --color-brand-sand-light: #29211A;
     --color-brand-sand-dark: #46382A;

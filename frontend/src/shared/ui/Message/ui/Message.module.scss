@@ -2,12 +2,25 @@
 @use "@/shared/styles/states";
 
 .message {
-    --notice-title: #50232b;
-    --notice-body: #663533;
-    --notice-action: #a62b4f;
+    --notice-title: #422b1b;
+    --notice-body: #59402c;
+    --notice-action: #b54838;
     --notice-label: var(--color-active-text);
     --notice-wash: #fff3da;
-    --notice-edge: #fff0cfef;
+    --cat-wind: none;
+    --size-cat: clamp(70px, 40dvh - 158px, 136px);
+
+    @media (width >= media.$tablet) {
+        --size-cat: 148px;
+    }
+
+    @media (width >= media.$desktop) {
+        --size-cat: 168px;
+    }
+
+    @media (height <= 500px) {
+        --size-cat: clamp(54px, 50dvh - 106px, 70px);
+    }
 
     display: flex;
     flex: 1 0 auto;
@@ -21,12 +34,11 @@
     container-type: inline-size;
 
     [data-theme="dark"] & {
-        --notice-title: #ffedca;
-        --notice-body: #f6dec5;
-        --notice-action: #ffc091;
+        --notice-title: #f6e5c9;
+        --notice-body: #e1c9ac;
+        --notice-action: #c76b52;
         --notice-label: #491b28;
         --notice-wash: #321f25;
-        --notice-edge: #331d23f5;
     }
 }
 
@@ -39,20 +51,21 @@
     width: min(100%, 500px);
     padding: 12px min(4cqi, 21px) 24px;
 
-    &::before {
+    [data-cat]::before {
         content: "";
         position: absolute;
-        inset: 0 clamp(-60px, 250px - 50cqi, 0px);
+        inset: -13%;
         z-index: -1;
-        background: radial-gradient(ellipse closest-side, var(--notice-wash) 26%, var(--notice-edge) 52%, transparent);
-        pointer-events: none;
+        background: var(--notice-body);
+        mask: url("./enso.svg") center / contain no-repeat;
+        opacity: 0.09;
     }
 }
 
 .title {
     margin: 10px 0 0;
     color: var(--notice-title);
-    font: 740 clamp(24px, 4.5cqi, 31px) / 1.17 var(--font-family-header);
+    font: 700 clamp(21px, 4.5cqi, 27px) / 1.17 var(--font-family-header);
     letter-spacing: -0.035em;
     text-wrap: balance;
 }
@@ -61,7 +74,7 @@
     max-width: 340px;
     margin: 10px 0 0;
     color: var(--notice-body);
-    font: 450 15px / 1.5 var(--font-family-ui);
+    font: 450 15px / 1.5 var(--font-family-main);
     text-wrap: balance;
 
     @container (width < 535px) {
@@ -84,17 +97,18 @@
 }
 
 .end {
-    gap: 10px;
+    gap: 8px;
+    margin-top: 14px;
     color: var(--notice-action);
 
     svg {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
     }
 
     &::before, &::after {
         content: "";
-        width: 62px;
+        width: 48px;
         height: 1px;
         background: linear-gradient(to right, transparent, currentcolor);
         opacity: 0.6;
@@ -114,7 +128,7 @@
 
     .text {
         margin-top: 6px;
-        font: 450 13px / 18px var(--font-family-ui);
+        font: 450 13px / 18px var(--font-family-main);
     }
 
     .action, .end {
@@ -185,8 +199,6 @@
             width: min(100%, 690px);
             padding: 0 8px;
 
-            &::before { inset: 0; }
-
             [data-cat] {
                 grid-row: 1 / 3;
                 margin-block: 3px;
@@ -202,7 +214,7 @@
         .text {
             align-self: start;
             margin-top: 4px;
-            font: 450 13px / 17px var(--font-family-ui);
+            font: 450 13px / 17px var(--font-family-main);
         }
 
         .action, .end {
