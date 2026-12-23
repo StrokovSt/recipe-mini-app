@@ -216,6 +216,8 @@
 
     // Точки-переключатели в полноэкранном просмотре фото
     --size-lightbox-dot: 8px;
+    --size-lightbox-loading: 48px; /* кружок загрузки на фото */
+    --size-lightbox-photo: 1200px; /* шире большой копии (FULL_IMAGE_WIDTH) фото не растягиваем */
 
     // Чекбокс: колонка под галочку и сама галочка
     --size-checkbox-column: 30px;

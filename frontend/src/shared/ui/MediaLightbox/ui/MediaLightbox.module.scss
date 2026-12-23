@@ -15,21 +15,25 @@
     }
 }
 
-// Сверху и снизу место под крестик и точки, чтобы они не ложились на картинку
 .panel {
     position: fixed;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--size-page-header) var(--space-3);
+}
 
-    transition: var(--transition-overlay);
-    transition-property: opacity, transform;
+// Крестик, стрелки и точки проявляются и гаснут, а фото вырастает из миниатюры и возвращается в неё (flyPhoto)
+.gallery {
+    height: 100%;
 
-    &[data-closed] {
-        opacity: 0;
-        transform: scale(0.95);
+    > :not(.track) {
+        transition: opacity var(--transition-overlay);
+
+        @starting-style { opacity: 0; }
+    }
+
+    &[data-closing] {
+        pointer-events: none;
+
+        > :not(.track) { opacity: 0; }
     }
 
     // Там же и того же размера, что «Назад» в шапке страницы (вложено, чтобы перебить размер круглой IconButton)
@@ -42,11 +46,107 @@
     }
 }
 
-.media {
+// Лента фото: вбок её листает сам браузер, вверх и вниз фото тянут, чтобы закрыть (usePullToClose)
+.track {
+    display: flex;
+    height: 100%;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    touch-action: pan-x pinch-zoom;
+
+    // Увеличили двумя пальцами: двигать увеличенное можно во все стороны
+    &.zoomed { touch-action: auto; }
+}
+
+// Сверху и снизу место под крестик и точки, чтобы они не ложились на картинку
+.slide {
+    display: grid;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    padding: var(--size-page-header) var(--space-3);
+    place-items: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+// Размер известен до загрузки: по пропорциям миниатюры
+.photo {
+    --photo-width: calc(100vw - 2 * var(--space-3));
+    --photo-height: calc(100dvh - 2 * var(--size-page-header));
+
+    position: relative;
+    width: min(var(--photo-width), var(--photo-height) * var(--ratio), var(--size-lightbox-photo));
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: center / cover;
+    aspect-ratio: var(--ratio);
+    will-change: transform;
+
+    // Миниатюры нет, фото ещё качается: виден только кружок
+    &.unknown {
+        width: var(--size-lightbox-loading);
+        overflow: visible;
+        aspect-ratio: 1;
+    }
+}
+
+.image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    user-select: none;
+    object-fit: cover;
+    -webkit-touch-callout: default;
+
+    &[data-loaded] {
+        opacity: 1;
+        transition: opacity var(--transition-fast);
+    }
+}
+
+// Быстрая загрузка проходит без кружка, иначе он мелькал бы
+.loading {
+    position: absolute;
+    top: calc(50% - var(--size-lightbox-loading) / 2);
+    left: calc(50% - var(--size-lightbox-loading) / 2);
+    display: grid;
+    width: var(--size-lightbox-loading);
+    height: var(--size-lightbox-loading);
+    padding: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-media-badge-bg);
+    color: var(--color-media-text);
+    animation: lightbox-loading 200ms 300ms both;
+}
+
+.failed {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: 80vw;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-media-badge-bg);
+    color: var(--color-media-text);
+    font: var(--font-ui-sm);
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+@keyframes lightbox-loading {
+    from { opacity: 0; }
+}
+
+.video {
     max-width: 100%;
     max-height: 100%;
     border-radius: var(--radius-md);
-    object-fit: contain;
 }
 
 // По центру по высоте через top, а не transform: transform занят эффектом нажатия

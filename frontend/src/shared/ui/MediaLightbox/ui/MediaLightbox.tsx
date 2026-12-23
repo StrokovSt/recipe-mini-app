@@ -1,109 +1,42 @@
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
-import clsx from "clsx";
-import { type KeyboardEvent, type MouseEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { type RefObject, useRef } from "react";
 
 import { useCloseOnBack } from "@/shared/lib/hooks";
-import { FULL_IMAGE_WIDTH, getImageUrl } from "@/shared/lib/image";
-import { IconButton } from "@/shared/ui/Buttons";
+
+import { Gallery, type MediaItem } from "./Gallery";
 
 import styles from "./MediaLightbox.module.scss";
-
-interface MediaItem {
-    url: string;
-    type: "image" | "video";
-}
 
 interface MediaLightboxProps {
     isOpen: boolean;
     media: MediaItem[];
     index: number;
+    // Блок с миниатюрами: его картинки идут в том же порядке, что media. Фото вырастает из своей и возвращается в неё
+    thumbs?: RefObject<HTMLElement | null>;
     onClose: () => void;
     onChange: (index: number) => void;
 }
 
-// Фото или видео на весь экран. Закрывается крестиком, по Esc, по клику мимо картинки
-// и системной кнопкой «Назад» на телефоне
+// Фото или видео на весь экран. Листается пальцем вбок, стрелками и точками. Закрывается смахиванием вверх или вниз,
+// крестиком, по Esc, по клику мимо картинки и системной кнопкой «Назад» на телефоне
 const MediaLightbox = (props: MediaLightboxProps) => {
-    const { isOpen, media, index, onClose, onChange } = props;
-    const { t } = useTranslation();
+    const { isOpen, media, index, thumbs, onClose, onChange } = props;
     const close = useCloseOnBack(isOpen, onClose);
-
-    const current = media[index];
-    const hasPrev = index > 0;
-    const hasNext = index < media.length - 1;
-
-    // Листаем стрелками: фокус всегда внутри окна (Headless UI), поэтому ловим на самой панели
-    const panelKeyDownHandler = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === "ArrowLeft" && hasPrev) onChange(index - 1);
-        if (e.key === "ArrowRight" && hasNext) onChange(index + 1);
-    };
-
-    // Закрываем только по пустому месту: клики по картинке, видео и кнопкам сюда не считаются
-    const panelClickHandler = (e: MouseEvent<HTMLDivElement>) => {
-        if (e.target === e.currentTarget) close();
-    };
+    const backdropRef = useRef<HTMLDivElement>(null);
 
     return (
         <Dialog open={isOpen} onClose={close} className={styles.root}>
-            <DialogBackdrop transition className={styles.backdrop} />
-
-            <DialogPanel
-                transition
-                className={styles.panel}
-                onClick={panelClickHandler}
-                onKeyDown={panelKeyDownHandler}
-            >
-                {current?.type === "video" ? (
-                    <video key={current.url} src={current.url} className={styles.media} controls autoPlay playsInline />
-                ) : (
-                    current && <img src={getImageUrl(current.url, FULL_IMAGE_WIDTH)} className={styles.media} alt="" />
-                )}
-
-                <IconButton
-                    icon="close"
-                    round
-                    type="button"
-                    className={styles.close}
-                    aria-label={t("close")}
-                    onClick={close}
+            <DialogBackdrop ref={backdropRef} transition className={styles.backdrop} />
+            <DialogPanel className={styles.panel}>
+                <Gallery
+                    isOpen={isOpen}
+                    media={media}
+                    index={index}
+                    thumbs={thumbs}
+                    backdropRef={backdropRef}
+                    onClose={close}
+                    onChange={onChange}
                 />
-
-                {hasPrev && (
-                    <IconButton
-                        icon="back"
-                        round
-                        type="button"
-                        className={clsx(styles.nav, styles.prev)}
-                        aria-label={t("prev")}
-                        onClick={() => onChange(index - 1)}
-                    />
-                )}
-
-                {hasNext && (
-                    <IconButton
-                        icon="forward"
-                        round
-                        type="button"
-                        className={clsx(styles.nav, styles.next)}
-                        aria-label={t("next")}
-                        onClick={() => onChange(index + 1)}
-                    />
-                )}
-
-                {media.length > 1 && (
-                    <div className={styles.dots}>
-                        {media.map((item, i) => (
-                            <button
-                                key={item.url}
-                                type="button"
-                                className={clsx(styles.dot, i === index && styles.dotActive)}
-                                aria-label={String(i + 1)}
-                                onClick={() => onChange(i)}
-                            />
-                        ))}
-                    </div>
-                )}
             </DialogPanel>
         </Dialog>
     );

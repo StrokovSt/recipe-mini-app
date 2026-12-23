@@ -20,7 +20,8 @@ interface RecipeHeroProps {
     youtubeId?: string;
     shorts?: boolean;
     source: RecipeSourceInfo | null;
-    onImageClick: () => void;
+    // Сама кнопка с фото: из неё фото вырастает на весь экран
+    onImageClick: (button: HTMLElement) => void;
 }
 
 // Обложка во всю ширину экрана от самого верха, полупрозрачная шапка лежит поверх неё.
@@ -44,7 +45,7 @@ export function RecipeHero(props: RecipeHeroProps) {
             {videoUrl || youtubeId ? (
                 <RecipeVideo url={videoUrl} youtubeId={youtubeId} shorts={props.shorts} poster={cover} className={styles.media} />
             ) : (
-                <button type="button" className={styles.media} aria-label={t("openPhoto")} onClick={onImageClick}>
+                <button type="button" className={styles.media} aria-label={t("openPhoto")} onClick={(event) => onImageClick(event.currentTarget)}>
                     <img src={cover} alt={title} className={styles.image} />
                 </button>
             )}

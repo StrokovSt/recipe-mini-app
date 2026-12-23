@@ -32,7 +32,8 @@ interface RecipeContentProps {
     steps: RecipeStep[];
     // Порции, на которые написан рецепт
     servings: number;
-    onPhotoClick: (images: string[], index: number) => void;
+    // thumbs — блок с миниатюрами этих фото
+    onPhotoClick: (images: string[], index: number, thumbs: HTMLElement | null) => void;
 }
 
 type Tab = "ingredients" | "steps";
@@ -135,7 +136,7 @@ export function RecipeContent(props: RecipeContentProps) {
                                             type="button"
                                             className={styles.photo}
                                             aria-label={t("openPhoto")}
-                                            onClick={() => onPhotoClick(step.images, photoIndex)}
+                                            onClick={(event) => onPhotoClick(step.images, photoIndex, event.currentTarget.parentElement)}
                                         >
                                             <img src={getImageUrl(url, STEP_PHOTO_WIDTH)} alt="" loading="lazy" />
                                         </button>

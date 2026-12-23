@@ -1,4 +1,4 @@
-import { type Ref, useState } from "react";
+import { type Ref, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -116,6 +116,7 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
     const [lightboxIndex, setLightboxIndex] = useState(0);
+    const lightboxThumbsRef = useRef<HTMLElement | null>(null);
 
     const images = recipe.media.filter((m) => m.type === "image");
     const video = recipe.media.find((m) => m.type === "video");
@@ -136,7 +137,8 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
 
     // Обложка или фото одного шага на весь экран
-    const openLightbox = (photos: string[], index: number) => {
+    const openLightbox = (photos: string[], index: number, thumbs: HTMLElement | null) => {
+        lightboxThumbsRef.current = thumbs;
         setLightboxPhotos(photos);
         setLightboxIndex(index);
         setIsLightboxOpen(true);
@@ -156,7 +158,7 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                         youtubeId={youtubeId}
                         shorts={youtubeUrl?.includes("/shorts/")}
                         source={source}
-                        onImageClick={() => openLightbox(images.map((image) => image.url), 0)}
+                        onImageClick={(button) => openLightbox(images.map((image) => image.url), 0, button)}
                     />
                 </div>
                 <div className={styles.main}>
@@ -197,6 +199,7 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                 isOpen={isLightboxOpen}
                 media={lightboxPhotos.map((url) => ({ url, type: "image" }))}
                 index={lightboxIndex}
+                thumbs={lightboxThumbsRef}
                 onClose={() => setIsLightboxOpen(false)}
                 onChange={setLightboxIndex}
             />
