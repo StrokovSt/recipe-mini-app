@@ -111,7 +111,8 @@
       .backdrop::after {
         content: "";
         inset: 0;
-        background: url("/src/shared/assets/images/textures/paper-soft.webp");
+        /* Серый — средний тон текстуры: пока она грузится, фон уже нужного тона и не моргает */
+        background: #808080 url("/src/shared/assets/images/textures/paper-soft.webp");
         opacity: .045;
       }
 
