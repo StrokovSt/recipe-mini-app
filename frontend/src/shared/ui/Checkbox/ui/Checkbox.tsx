@@ -13,7 +13,7 @@ interface CheckboxProps {
 }
 
 // Пункт списка дел: квадрат, в котором при отметке рисуется галочка.
-// Наведение зачёркивает текст, отмеченный пункт зачёркнут и приглушён. Нажимается вся строка
+// Отмеченный пункт зачёркнут и приглушён. Нажимается вся строка
 export const Checkbox = (props: CheckboxProps) => {
     const { label, aside, checked, onChange, className } = props;
 

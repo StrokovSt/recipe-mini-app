@@ -102,7 +102,7 @@
     }
 }
 
-// Линия зачёркивания прозрачная, пока шаг не отмечен и не под курсором: так она проявляется плавно
+// Линия зачёркивания прозрачная, пока шаг не отмечен: так она проявляется плавно
 .name {
     flex: 1;
     color: var(--color-text);
@@ -151,13 +151,8 @@
         white-space: pre-line;
     }
 
-    // Наведение зачёркивает шаг, как и ингредиент
     @include states.hover {
         background: var(--color-hover-bg);
-
-        .name {
-            text-decoration-color: currentcolor;
-        }
     }
 }
 

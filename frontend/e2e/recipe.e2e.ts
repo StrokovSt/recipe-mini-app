@@ -189,3 +189,22 @@ test("Без фото сведения занимают всю ширину, д�
         expect(actions!.x + actions!.width).toBeGreaterThan(width - 60);
     }
 });
+
+test("Наведение не зачёркивает ингредиенты и шаги, отметка зачёркивает", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("animations", "off"));
+    await page.goto("/recipe/r0");
+    const line = (text: string | RegExp) => page.getByText(text).evaluate(el => getComputedStyle(el).textDecorationColor);
+    const CLEAR = "rgba(0, 0, 0, 0)";
+
+    await page.getByText("Свёкла", { exact: true }).hover();
+    expect(await line("Свёкла")).toBe(CLEAR);
+    await page.getByText("Свёкла", { exact: true }).click();
+    await expect.poll(() => line("Свёкла")).not.toBe(CLEAR);
+
+    await page.getByRole("radio", { name: "Приготовление" }).click();
+    await page.getByText(/Залейте говядину/).hover();
+    expect(await line(/Залейте говядину/)).toBe(CLEAR);
+    await page.getByText(/Залейте говядину/).click();
+    await expect.poll(() => line(/Залейте говядину/)).not.toBe(CLEAR);
+});

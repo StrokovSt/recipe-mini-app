@@ -1,5 +1,3 @@
-@use "@/shared/styles/states";
-
 $size: var(--size-checkbox);
 
 .checkbox {
@@ -9,12 +7,6 @@ $size: var(--size-checkbox);
     font: var(--font-md);
     cursor: pointer;
     transition: opacity var(--transition-base);
-
-    @include states.hover {
-        .label {
-            text-decoration-color: currentcolor;
-        }
-    }
 
     &.checked {
         opacity: var(--opacity-crossed);
@@ -61,7 +53,7 @@ $size: var(--size-checkbox);
     }
 }
 
-// Линия зачёркивания есть всегда, но прозрачная: так она плавно проявляется при наведении
+// Линия зачёркивания есть всегда, но прозрачная: так она плавно проявляется, когда пункт отметили
 .label {
     color: var(--color-text);
     text-decoration: line-through transparent;
