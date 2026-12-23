@@ -60,3 +60,19 @@ for (const width of [1440, 1920]) {
         await expect(step(page, 9)).toBeInViewport({ ratio: 1 });
     });
 }
+
+test("Вкладки переключаются стрелками, Tab приводит к выбранной", async ({ page }) => {
+    await openSteps(page);
+    await tab(page, "Приготовление").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tab(page, "Ингредиенты")).toBeChecked();
+    await expect(tab(page, "Ингредиенты")).toBeFocused();
+    // По кругу
+    await page.keyboard.press("ArrowLeft");
+    await expect(tab(page, "Приготовление")).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await expect(tab(page, "Ингредиенты")).toBeChecked();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(tab(page, "Ингредиенты")).toBeFocused();
+});

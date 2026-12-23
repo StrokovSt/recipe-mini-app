@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
 import styles from "./SegmentedControl.module.scss";
 
@@ -18,6 +18,9 @@ interface SegmentedControlProps<T extends string> {
     className?: string;
 }
 
+// Стрелки ведут по кругу. Другие клавиши остаются странице
+const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+
 // Переключатель из нескольких вариантов (тема, категории/теги):
 // выбранный подсвечен плашкой, которая переезжает между вариантами
 export const SegmentedControl = <T extends string>(props: SegmentedControlProps<T>) => {
@@ -28,10 +31,22 @@ export const SegmentedControl = <T extends string>(props: SegmentedControlProps<
     const index = options.findIndex((option) => option.id === value);
     const pillStyle = { "--count": options.length, "--index": index } as CSSProperties;
 
+    // Как у обычных радиокнопок: Tab приводит к выбранному варианту, а стрелки выбирают соседний
+    const keyDownHandler = (event: KeyboardEvent<HTMLButtonElement>) => {
+        const step = KEY_STEPS[event.key];
+        if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+
+        const buttons = Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLElement>("[role=radio]"));
+        const next = (buttons.indexOf(event.currentTarget) + step + buttons.length) % buttons.length;
+        buttons[next].focus();
+        onChange(options[next].id);
+    };
+
     return (
         <div className={clsx(styles.wrap, variant === "book" && styles.book, className)} role="radiogroup" aria-label={props.label}>
             {index >= 0 && variant === "tray" && <span className={styles.pill} style={pillStyle} />}
-            {options.map((option) => {
+            {options.map((option, optionIndex) => {
                 const isActive = option.id === value;
 
                 return (
@@ -40,8 +55,10 @@ export const SegmentedControl = <T extends string>(props: SegmentedControlProps<
                         type="button"
                         role="radio"
                         aria-checked={isActive}
+                        tabIndex={optionIndex === Math.max(index, 0) ? 0 : -1}
                         className={clsx(styles.option, isActive && styles.optionActive)}
                         onClick={() => onChange(option.id)}
+                        onKeyDown={keyDownHandler}
                     >
                         {option.icon}
                         {option.label}
