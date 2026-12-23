@@ -1,21 +1,16 @@
-import type { Theme } from "@/shared/lib/theme";
-import type { SegmentedOption } from "@/shared/ui/SegmentedControl";
+import { useTranslation } from "react-i18next";
+
+import { useThemeSetting } from "../../model/useThemeSetting";
 
 import styles from "./ThemePicker.module.scss";
 
-interface ThemePickerProps {
-    options: SegmentedOption<Theme>[];
-    value: Theme;
-    onChange: (theme: Theme) => void;
-    label: string;
-}
-
 // На компьютере показываем фон и логотип каждой темы.
-export const ThemePicker = (props: ThemePickerProps) => {
-    const { options, value, onChange, label } = props;
+export const ThemePicker = () => {
+    const { t } = useTranslation("settings");
+    const { options, value, onChange } = useThemeSetting();
 
     return (
-        <div className={styles.picker} role="radiogroup" aria-label={label}>
+        <div className={styles.picker} role="radiogroup" aria-label={t("appearance.title")}>
             {options.map((option) => (
                 <button
                     key={option.id}
