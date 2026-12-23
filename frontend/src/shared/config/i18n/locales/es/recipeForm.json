@@ -123,6 +123,8 @@
         "dismiss": "Cerrar"
     },
     "drafts": {
+        "loadingTitle": "Cargando borradores",
+        "loadingText": "Abriendo las recetas sin terminar…",
         "byDate": "Última modificación",
         "resume": "Continuar",
         "progress": "Secciones completadas: {{filled}} de {{total}}",

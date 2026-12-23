@@ -121,6 +121,8 @@
         "dismiss": "Tutup"
     },
     "drafts": {
+        "loadingTitle": "Memuat draf",
+        "loadingText": "Membuka resep yang belum selesai…",
         "byDate": "Terakhir diubah",
         "resume": "Lanjutkan",
         "progress": "{{filled}} dari {{total}} bagian terisi",

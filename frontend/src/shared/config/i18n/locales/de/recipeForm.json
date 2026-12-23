@@ -122,6 +122,8 @@
         "dismiss": "Schließen"
     },
     "drafts": {
+        "loadingTitle": "Entwürfe werden geladen",
+        "loadingText": "Angefangene Rezepte werden geöffnet…",
         "byDate": "Zuletzt geändert",
         "resume": "Fortsetzen",
         "progress": "Ausgefüllte Abschnitte: {{filled}} von {{total}}",

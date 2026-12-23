@@ -123,6 +123,8 @@
         "dismiss": "Chiudi"
     },
     "drafts": {
+        "loadingTitle": "Caricamento bozze",
+        "loadingText": "Apertura delle ricette non finite…",
         "byDate": "Ultima modifica",
         "resume": "Continua",
         "progress": "Sezioni compilate: {{filled}} su {{total}}",

@@ -122,6 +122,8 @@
         "dismiss": "Dismiss"
     },
     "drafts": {
+        "loadingTitle": "Loading drafts",
+        "loadingText": "Opening your unfinished recipes…",
         "byDate": "Last updated",
         "resume": "Continue",
         "progress": "{{filled}} of {{total}} sections filled in",

@@ -122,6 +122,8 @@
         "dismiss": "Kapat"
     },
     "drafts": {
+        "loadingTitle": "Taslaklar yükleniyor",
+        "loadingText": "Yarım kalan tarifler açılıyor…",
         "byDate": "Son güncelleme",
         "resume": "Devam et",
         "progress": "{{total}} bölümden {{filled}} tanesi dolduruldu",

@@ -121,6 +121,8 @@
         "dismiss": "닫기"
     },
     "drafts": {
+        "loadingTitle": "임시 저장 불러오는 중",
+        "loadingText": "작성 중이던 레시피를 열고 있어요…",
         "byDate": "최근 수정순",
         "resume": "계속 작성",
         "progress": "{{total}}개 항목 중 {{filled}}개 작성",

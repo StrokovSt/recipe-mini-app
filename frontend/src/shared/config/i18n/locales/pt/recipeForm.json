@@ -123,6 +123,8 @@
         "dismiss": "Fechar"
     },
     "drafts": {
+        "loadingTitle": "Carregando rascunhos",
+        "loadingText": "Abrindo as receitas inacabadas…",
         "byDate": "Última alteração",
         "resume": "Continuar",
         "progress": "Seções preenchidas: {{filled}} de {{total}}",

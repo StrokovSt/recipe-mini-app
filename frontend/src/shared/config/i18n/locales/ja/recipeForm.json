@@ -121,6 +121,8 @@
         "dismiss": "閉じる"
     },
     "drafts": {
+        "loadingTitle": "下書きを読み込み中",
+        "loadingText": "書きかけのレシピを開いています…",
         "byDate": "更新日順",
         "resume": "続きを書く",
         "progress": "全{{total}}項目中{{filled}}項目を入力済み",

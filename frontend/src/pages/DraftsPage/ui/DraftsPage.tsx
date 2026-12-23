@@ -27,7 +27,11 @@ const DraftsPage = () => {
     const drafts = data ?? [];
 
     // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
-    useLoader(isLoading, PAGE_LOADER);
+    useLoader(isLoading, {
+        ...PAGE_LOADER,
+        label: t("drafts.loadingTitle"),
+        description: t("drafts.loadingText"),
+    });
     if (isLoading) return null;
 
     const byName = isDesktop && params.get("sort") === "name";

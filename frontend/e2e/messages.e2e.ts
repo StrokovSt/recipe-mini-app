@@ -29,6 +29,8 @@ for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000], [667, 375]
         });
         const loader = page.locator('[data-cat="read"], [data-cat="inspect"]');
         await expect(loader).toBeVisible();
+        await expect(page.getByText("Загружаем черновики")).toBeVisible();
+        await expect(page.getByText("Открываем ваши незаконченные рецепты…")).toBeVisible();
         // Кот одного размера и не сдвигается вбок, когда загрузка сменяется сообщением
         const place = (cat: Locator) => cat.evaluate(el => [el.clientWidth, Math.round(el.getBoundingClientRect().x)]);
         const size = await place(loader);
