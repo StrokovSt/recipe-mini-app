@@ -6,8 +6,9 @@ import { useTranslation } from "react-i18next";
 import type { IngredientGroup, RecipeStep } from "@recipe/common";
 
 import { scaleAmount, useFormatQuantity } from "@/entities/recipe";
-import { animateContentChange } from "@/shared/lib/animations";
+import { animateContentChange, getAnimations } from "@/shared/lib/animations";
 import { getImageUrl } from "@/shared/lib/image";
+import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { Checkbox } from "@/shared/ui/Checkbox";
 import { SectionCardHeader } from "@/shared/ui/SectionCard";
@@ -15,6 +16,7 @@ import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedCon
 import { Stepper } from "@/shared/ui/Stepper";
 
 import { getCookingProgress, saveCookingProgress } from "../../model/cookingProgress";
+import { useTabPlaces } from "../../model/useTabPlaces";
 
 import styles from "./RecipeContent.module.scss";
 
@@ -51,11 +53,13 @@ const getKey = (text: string, ...place: number[]) => `${place.join("-")} ${text}
 export function RecipeContent(props: RecipeContentProps) {
     const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, container } = props;
     const isColumn = container !== undefined;
+    const isPhone = useLayoutMode() === "phone";
     const { t } = useTranslation("recipe");
     const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
     const contentRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    const leaveTab = useTabPlaces({ tab, contentRef, panelRef, isColumn });
     const [saved] = useState(() => getCookingProgress(recipeId));
     const [checkedIngredients, setCheckedIngredients] = useState(() => new Set(saved?.ingredients));
     const [doneSteps, setDoneSteps] = useState(() => new Set(saved?.steps));
@@ -82,17 +86,22 @@ export function RecipeContent(props: RecipeContentProps) {
         { id: "steps", label: t("tabs.steps") },
     ];
 
-    // Вкладки разной высоты: карточка плавно меняет высоту, а не прыгает
+    // Вкладки разной высоты: карточка плавно меняет высоту, а не прыгает.
+    // Вкладка открывается там, где её оставили, впервые — с начала
     const switchTab = (next: Tab) => {
+        if (next === tab) return;
         if (!contentRef.current || !panelRef.current) return setTab(next);
-        const content = contentRef.current;
-        const panel = panelRef.current;
-        const scroller = content.parentElement;
-        animateContentChange(content, panel, () => {
+        const { scroller, start, place } = leaveTab(next);
+
+        // На телефоне вкладки остаются наверху, поэтому к своему месту страница едет, а не прыгает
+        if (isPhone && scroller && place !== undefined) {
+            animateContentChange(contentRef.current, panelRef.current, () => setTab(next), { keepHeight: true });
+            scroller.scrollTo({ top: place, behavior: getAnimations() ? "smooth" : "auto" });
+            return;
+        }
+        animateContentChange(contentRef.current, panelRef.current, () => {
             setTab(next);
-            // Компьютер: новая вкладка открывается с начала, а не с места, до которого долистали прошлую
-            if (isColumn) panel.scrollTop = 0;
-            else if (scroller) scroller.scrollTop = Math.min(scroller.scrollTop, content.offsetTop);
+            if (scroller) scroller.scrollTop = place ?? Math.min(scroller.scrollTop, start);
         });
     };
 
