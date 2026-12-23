@@ -91,6 +91,27 @@ test("Язык выбирается прямо в списке, побеждае
     expect(saved).toEqual([{ language: "de" }, { language: "fr" }]);
 });
 
+for (const width of [1200, 1440, 1920]) {
+    test(`Карточка управления аккаунтом не прыгает при смене языка: ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 1080 });
+        await page.goto("/settings");
+        await page.waitForSelector("#splash", { state: "hidden" });
+        const card = page.locator("main section:has(ul) + section");
+        const start = await card.boundingBox();
+        for (const [name, title] of [["Français", "Gestion du compte"], ["Português", "Gerir conta"], ["한국어", "계정 관리"]]) {
+            await page.getByRole("radio", { name }).click();
+            await expect(card.getByRole("heading")).toHaveText(title);
+            expect(await card.boundingBox(), name).toEqual(start);
+            // Заголовок над кнопками, текст не вылезает за их края
+            const heading = (await card.getByRole("heading").boundingBox())!;
+            for (const button of await card.getByRole("button").all()) {
+                expect((await button.boundingBox())!.y).toBeGreaterThan(heading.y + heading.height);
+                expect(await button.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+            }
+        }
+    });
+}
+
 test("В Телеграме на широком экране ID стоит в карточке профиля", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.route("**/api/me", route => route.fulfill({
