@@ -67,16 +67,23 @@ const LABELS = {
 
 type Labels = (typeof LABELS)[LabelLanguage];
 
+// Адрес сайта для ссылок на странице. На компьютере разработчика это localhost: Telegraph не принимает его
+// в подписи автора и не создаёт страницу, да и у получателя такая ссылка не откроется
+const getSite = () => {
+    const site = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+    return site && !/^https?:\/\/localhost(:|$)/.test(site) ? site : null;
+};
+
 // Подпись под заголовком страницы: «Kokoro» со ссылкой на сайт — каждая страница, которой поделились, ведёт к приложению
-const getAuthor = (): TelegraphAuthor => ({
-    author_name: "Kokoro",
-    ...(process.env.FRONTEND_URL && { author_url: process.env.FRONTEND_URL }),
-});
+const getAuthor = (): TelegraphAuthor => {
+    const site = getSite();
+    return { author_name: "Kokoro", ...(site && { author_url: site }) };
+};
 
 // «Сохранить себе»: страница импорта приложения с уже подставленной ссылкой. Без адреса сайта ссылки нет
 const getSaveUrl = (url: string) => {
-    const site = process.env.FRONTEND_URL;
-    return site ? `${site.replace(/\/+$/, "")}/add/import?url=${encodeURIComponent(url)}` : null;
+    const site = getSite();
+    return site ? `${site}/add/import?url=${encodeURIComponent(url)}` : null;
 };
 
 const isMedia = (item: MediaInput, type: "image" | "video") => item.type === type || item.type.startsWith(`${type}/`);
