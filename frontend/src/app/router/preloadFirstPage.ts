@@ -1,20 +1,30 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { preload } from "react-dom";
+import { matchPath } from "react-router-dom";
 
 import { categoriesQuery } from "@/entities/category";
-import { recipesQuery } from "@/entities/recipe";
+import { recipeQuery, recipesQuery } from "@/entities/recipe";
 import { tagsQuery } from "@/entities/tag";
 import { meQuery } from "@/entities/user";
 import { ApiError } from "@/shared/api";
 import paper from "@/shared/assets/images/textures/paper-soft.webp";
+import { getLayoutMode } from "@/shared/lib/layout";
 import { getTelegram } from "@/shared/lib/telegram";
 
 import { loginPage, preloadCurrentPage } from "./config";
 import { AppRoute } from "./routes";
 
-// Запускаем запросы главной вместе с её кодом. При монтировании хуки подхватят те же запросы.
-function preloadCollection(client: QueryClient) {
-    if (location.pathname !== AppRoute.Home) return;
+// Запускаем запросы главной и рецепта вместе с кодом страницы. При монтировании хуки подхватят те же запросы.
+function preloadData(client: QueryClient) {
+    const { pathname } = location;
+    const opened = matchPath(AppRoute.Recipe, pathname);
+    const id = (opened ?? matchPath(AppRoute.EditRecipe, pathname))?.params.id;
+    // На планшете рецепт открывается рядом со списком и берётся из него, отдельный запрос не нужен
+    if (id && !(opened && getLayoutMode() === "tablet")) {
+        void client.prefetchQuery(recipeQuery(id));
+        return;
+    }
+    if (!id && pathname !== AppRoute.Home) return;
     // Фактура нужна всем карточкам. Начинаем загрузку до отрисовки сетки и только для непустого списка.
     void client.fetchQuery(recipesQuery).then(recipes => {
         if (recipes.length) preload(paper, { as: "image", fetchPriority: "high" });
@@ -28,7 +38,7 @@ export async function preloadFirstPage(client: QueryClient) {
 
     // В мини-аппе запросы уже подписаны, ждать профиль не нужно.
     if (getTelegram()?.initData) {
-        preloadCollection(client);
+        preloadData(client);
     } else {
         await profile;
         const error = client.getQueryState(meQuery.queryKey)?.error;
@@ -37,7 +47,7 @@ export async function preloadFirstPage(client: QueryClient) {
             await loginPage.preload();
             return;
         }
-        if (!error) preloadCollection(client);
+        if (!error) preloadData(client);
     }
     await preloadCurrentPage();
 }

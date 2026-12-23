@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { recipesQuery } from "@/entities/recipe";
+import { recipeQuery, recipesQuery } from "@/entities/recipe";
 
 import { loginPage, preloadCurrentPage } from "./config";
 import { preloadFirstPage } from "./preloadFirstPage";
@@ -14,6 +14,8 @@ vi.mock("@/entities/user", () => import("@/entities/user/hooks"));
 vi.mock("./config", () => ({ loginPage: { preload: vi.fn() }, preloadCurrentPage: vi.fn() }));
 const telegram = vi.hoisted(() => vi.fn());
 vi.mock("@/shared/lib/telegram", () => ({ getTelegram: telegram }));
+const layout = vi.hoisted(() => vi.fn(() => "phone"));
+vi.mock("@/shared/lib/layout", () => ({ getLayoutMode: layout }));
 
 function setup(status: number, pathname = "/") {
     vi.stubGlobal("location", { pathname });
@@ -66,6 +68,21 @@ describe("Предзагрузка первой страницы", () => {
         await client.fetchQuery(recipesQuery);
         expect(requests).toEqual(["/api/me", "/api/recipes", "/api/categories", "/api/tags"]);
         expect(preloadCurrentPage).toHaveBeenCalledOnce();
+    });
+
+    it.each(["/recipe/r1", "/edit/r1"])("на %s сразу запрашивает рецепт, страница берёт тот же запрос", async (pathname) => {
+        const { client, requests } = setup(200, pathname);
+        await preloadFirstPage(client);
+        await client.fetchQuery(recipeQuery("r1"));
+        expect(requests).toEqual(["/api/me", "/api/recipes/r1"]);
+        expect(preloadCurrentPage).toHaveBeenCalledOnce();
+    });
+
+    it("на планшете рядом с рецептом нужен список, рецепт берётся из него", async () => {
+        layout.mockReturnValueOnce("tablet");
+        const { client, requests } = setup(200, "/recipe/r1");
+        await preloadFirstPage(client);
+        expect(requests).toEqual(["/api/me", "/api/recipes", "/api/categories", "/api/tags"]);
     });
 
     it("не загружает коллекцию на других маршрутах", async () => {

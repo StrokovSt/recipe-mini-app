@@ -76,12 +76,16 @@ const findInLists = (queryClient: QueryClient, id: string) => {
     }
 };
 
+export const recipeQuery = (id: string) => ({
+    queryKey: RECIPE_KEYS.detail(id),
+    queryFn: () => recipeApi.getById(id),
+});
+
 export function useRecipe(id: string) {
     const queryClient = useQueryClient();
 
     return useQuery({
-        queryKey: RECIPE_KEYS.detail(id),
-        queryFn: () => recipeApi.getById(id),
+        ...recipeQuery(id),
         enabled: !!id,
         // Рецепт из списка открывается сразу, без запроса и без сети. Его свежесть считается от загрузки списка
         initialData: () => findInLists(queryClient, id)?.recipe,
