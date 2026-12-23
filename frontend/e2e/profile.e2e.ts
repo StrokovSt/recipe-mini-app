@@ -54,6 +54,19 @@ test("Выход на сайте завершает тестовую сесси�
     await expect(page).toHaveURL("/");
 });
 
+for (const [name, width] of [["телефон", 390], ["планшет", 820], ["компьютер", 1440]] as const) {
+    test(`Выйти можно и из меню, ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.route("**/api/auth/sign-out", route => route.fulfill({ json: { success: true } }));
+        await page.goto("/sections");
+        await page.locator('[data-onboarding="menu"]:visible').click();
+        const request = page.waitForRequest("**/api/auth/sign-out");
+        await page.getByRole(name === "компьютер" ? "menuitem" : "button", { name: "Выйти" }).click();
+        expect((await request).method()).toBe("POST");
+        await expect(page).toHaveURL("/");
+    });
+}
+
 test("В мини-приложении Telegram нет выхода из сессии сайта", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.route("**/api/me", route => route.fulfill({
@@ -66,4 +79,8 @@ test("В мини-приложении Telegram нет выхода из сес�
     expect(await page.locator("main").evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
     await expect(page.getByRole("button", { name: "Выйти" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Удалить аккаунт" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Меню" }).click();
+    await expect(page.getByRole("button", { name: "Как пользоваться" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Выйти" })).toHaveCount(0);
 });

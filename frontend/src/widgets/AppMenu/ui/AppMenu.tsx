@@ -4,17 +4,20 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { AppRoute } from "@/app/router";
 import { useMe } from "@/entities/user";
+import { signOut } from "@/features/auth";
 import { startOnboarding } from "@/features/onboarding";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron-right.svg?react";
 import HelpIcon from "@/shared/assets/icons/icon-help.svg?react";
 import InfoIcon from "@/shared/assets/icons/icon-info.svg?react";
 import InstallIcon from "@/shared/assets/icons/icon-install.svg?react";
 import SettingsIcon from "@/shared/assets/icons/icon-settings.svg?react";
+import SignOutIcon from "@/shared/assets/icons/icon-sign-out.svg?react";
 import UserIcon from "@/shared/assets/icons/icon-user.svg?react";
 import { promptInstall, useInstallMode } from "@/shared/lib/pwa";
 import { getTelegram } from "@/shared/lib/telegram";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { Dropdown } from "@/shared/ui/Dropdown";
+import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { Modal } from "@/shared/ui/Modal";
 
 import styles from "./AppMenu.module.scss";
@@ -34,7 +37,7 @@ export function AppMenu(props: AppMenuProps) {
     const { isOpen = false, onClose } = props;
     // Фото не загрузилось (ссылка Google устарела, нет сети) — вместо битой картинки буква имени
     const [failedPhoto, setFailedPhoto] = useState<string>();
-    const { t } = useTranslation("menu");
+    const { t } = useTranslation(["menu", "profile"]);
     const installMode = useInstallMode();
     const [isIosHintOpen, setIsIosHintOpen] = useState(false);
     const navigate = useNavigate();
@@ -70,6 +73,13 @@ export function AppMenu(props: AppMenuProps) {
         startOnboarding();
     };
 
+    // В мини-аппе Телеграма сессии нет, выходить неоткуда
+    const canSignOut = !getTelegram()?.initData;
+    const handleSignOut = () => {
+        onClose?.();
+        void runWithLoader(signOut);
+    };
+
     return (
         <>
             {props.desktop ? (
@@ -92,6 +102,7 @@ export function AppMenu(props: AppMenuProps) {
                         ...desktopItems.map(({ title, icon, to }) => ({ label: title, icon, onClick: () => navigate(to) })),
                         { label: t("help.title"), icon: <HelpIcon />, onClick: handleHelp },
                         ...(installMode ? [{ label: t("install.title"), icon: <InstallIcon />, onClick: handleInstall }] : []),
+                        ...(canSignOut ? [{ label: t("profile:signOut"), icon: <SignOutIcon />, onClick: handleSignOut }] : []),
                     ]}
                 />
             ) : (
@@ -142,6 +153,15 @@ export function AppMenu(props: AppMenuProps) {
                                     <span className={styles.linkHint}>{t("install.hint")}</span>
                                 </span>
                                 <ChevronIcon className={styles.chevron} />
+                            </button>
+                        )}
+
+                        {canSignOut && (
+                            <button type="button" className={styles.link} onClick={handleSignOut}>
+                                <span className={styles.icon}><SignOutIcon /></span>
+                                <span className={styles.text}>
+                                    <span className={styles.linkTitle}>{t("profile:signOut")}</span>
+                                </span>
                             </button>
                         )}
                     </nav>
