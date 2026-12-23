@@ -11,6 +11,7 @@ import { getImageUrl } from "@/shared/lib/image";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { Checkbox } from "@/shared/ui/Checkbox";
+import { RollingValue } from "@/shared/ui/RollingValue";
 import { SectionCardHeader } from "@/shared/ui/SectionCard";
 import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
 import { Stepper } from "@/shared/ui/Stepper";
@@ -177,13 +178,14 @@ export function RecipeContent(props: RecipeContentProps) {
                                 {group.items.map((ingredient, index) => {
                                     const key = getKey(ingredient.name, groupIndex, index);
                                     const isChecked = checkedIngredients.has(key);
+                                    const quantity = formatQuantity(scaleAmount(ingredient, ratio));
 
                                     return (
                                         <li key={key}>
                                             <Checkbox
                                                 className={styles.ingredient}
                                                 label={ingredient.name}
-                                                aside={formatQuantity(scaleAmount(ingredient, ratio))}
+                                                aside={quantity && <RollingValue text={quantity} by={servings} />}
                                                 checked={isChecked}
                                                 onChange={() => setCheckedIngredients((prev) => toggle(prev, key))}
                                             />

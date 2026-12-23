@@ -1,5 +1,6 @@
 export { useCloseOnBack } from './useCloseOnBack.ts'
 export { useDebouncedCallback } from './useDebouncedCallback.ts'
 export { useGoBack } from './useGoBack.ts'
+export { useHoldRepeat } from './useHoldRepeat.ts'
 export { useIsHiddenBehind } from './useIsHiddenBehind.ts'
 export { useWakeLock } from './useWakeLock.ts'
