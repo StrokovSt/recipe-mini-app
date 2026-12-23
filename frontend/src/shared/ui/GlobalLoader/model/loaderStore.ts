@@ -80,7 +80,7 @@ function update() {
 
 export function startLoading({ label, description, delay = DEFAULT_DELAY, loader }: LoaderOptions = {}): number {
     const id = nextId++;
-    const task: Task = { label, description, loader, isDue: delay === 0, isHandedOff: false };
+    const task: Task = { label, description, loader, isDue: false, isHandedOff: false };
 
     const markDue = () => {
         if (!tasks.has(id)) return;
@@ -88,17 +88,16 @@ export function startLoading({ label, description, delay = DEFAULT_DELAY, loader
         update();
     };
 
-    // Пока на экране заставка с котиком, второй котик под ней не нужен: он только продлил бы
-    // заставку на своё минимальное время. Если загрузка переживёт заставку, котик появится после неё
-    if (!task.isDue) {
-        task.timer = setTimeout(() => {
-            if (isSplashShown()) splashHidden.then(markDue);
-            else markDue();
-        }, delay);
-    }
+    // Пока на экране заставка, котик под ней не нужен, даже без задержки: он только продлил бы
+    // заставку на своё минимальное время и качал бы ролик. Если загрузка переживёт заставку, котик появится после неё
+    const show = () => {
+        if (isSplashShown()) splashHidden.then(markDue);
+        else markDue();
+    };
 
     tasks.set(id, task);
-    update();
+    if (delay === 0) show();
+    else task.timer = setTimeout(show, delay);
     return id;
 }
 

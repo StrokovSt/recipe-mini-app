@@ -20,7 +20,13 @@ for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000], [667, 375]
             await pending;
             await route.fulfill(recovered ? { json: [] } : { status: 500, body: "" });
         });
-        await page.goto("/add/drafts");
+        // Переходим внутри приложения: при открытии по ссылке загрузку закрывает заставка, котика под ней нет
+        await page.goto("/settings");
+        await expect(page.locator("#splash")).toHaveCount(0);
+        await page.evaluate(() => {
+            history.pushState(null, "", "/add/drafts");
+            dispatchEvent(new PopStateEvent("popstate"));
+        });
         const loader = page.locator('[data-cat="read"], [data-cat="inspect"]');
         await expect(loader).toBeVisible();
         // Кот одного размера и не сдвигается вбок, когда загрузка сменяется сообщением
