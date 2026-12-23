@@ -31,6 +31,8 @@ const APP_NAME = "Kokoro";
 // transform строкой, а не y: так motion отдаёт анимацию браузеру (WAAPI) и она идёт мимо основного потока
 const HIDDEN = { opacity: 0, transform: "translateY(8px)" };
 const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { transform: "none" } };
+// Прежняя страница уходит быстро и на месте, новая появляется спокойно: иначе между ними экран успевал побыть пустым
+const LEAVING = { opacity: 0, transition: { duration: 0.09, ease: "easeIn" as const } };
 
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
 // Пока котик на экране или гаснет, контент ждёт скрытым и всплывает после него
@@ -88,7 +90,7 @@ export function PageWrapper(props: PageWrapperProps) {
                 className={clsx(styles.content, width && styles[width])}
                 initial={HIDDEN}
                 animate={isLoaderShown ? HIDDEN : VISIBLE}
-                exit={HIDDEN}
+                exit={LEAVING}
                 transition={TRANSITION_PAGE}
             >
                 {children}

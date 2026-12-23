@@ -172,3 +172,29 @@ test("Новые ингредиенты и шаги раздвигают спи�
     await expect(steps).toHaveCount(count + 1);
     expect(await takePlayed()).toEqual(["LI раскрылся"]);
 });
+
+test("Прежняя страница уходит быстро, новая появляется спокойно: экран не успевает опустеть", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.waitForSelector("#splash", { state: "hidden" });
+    await expect(page.locator("main > div").last()).toHaveCSS("opacity", "1");
+    await page.evaluate(() => {
+        const { animate } = Element.prototype;
+        const fades: { to: number; duration: number }[] = [];
+        Object.assign(window, { fades });
+        Element.prototype.animate = function (...args) {
+            const frames = args[0] as PropertyIndexedKeyframes;
+            if (this.parentElement?.tagName === "MAIN" && Array.isArray(frames.opacity)) {
+                fades.push({ to: Number(frames.opacity.at(-1)), duration: Number((args[1] as KeyframeAnimationOptions).duration) });
+            }
+            return animate.apply(this, args);
+        };
+    });
+    await page.locator('footer [data-onboarding="sections"]').click();
+    await expect(page).toHaveURL(/\/sections/);
+    const takeFades = () => page.evaluate(() => Reflect.get(window, "fades") as { to: number; duration: number }[]);
+    await expect.poll(async () => (await takeFades()).map(({ to }) => to)).toEqual([0, 1]);
+    const fades = await takeFades();
+    expect(fades[0].duration).toBeLessThanOrEqual(100);
+    expect(fades[1].duration).toBeGreaterThan(200);
+});
