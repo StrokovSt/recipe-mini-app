@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
@@ -10,8 +10,8 @@ test.beforeEach(async ({ page }) => {
     await mockApi(page);
 });
 
-for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000]]) {
-    test(`Черновики при ${width}px — загрузка, ошибка и подтверждённый пустой список`, async ({ page }) => {
+for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000], [667, 375], [1600, 450]]) {
+    test(`Черновики при ${width}×${height} — загрузка, ошибка и подтверждённый пустой список`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         let release!: () => void;
         const pending = new Promise<void>(resolve => { release = resolve; });
@@ -23,21 +23,46 @@ for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000]]) {
         await page.goto("/add/drafts");
         const loader = page.locator('[data-cat="read"], [data-cat="inspect"]');
         await expect(loader).toBeVisible();
-        const size = await loader.evaluate(el => el.clientWidth);
+        // Кот одного размера и не сдвигается вбок, когда загрузка сменяется сообщением
+        const place = (cat: Locator) => cat.evaluate(el => [el.clientWidth, Math.round(el.getBoundingClientRect().x)]);
+        const size = await place(loader);
         release();
         const error = page.locator('[data-cat="error"]');
         await expect(error).toBeVisible();
         await expect(page.getByText(/Сервис временно недоступен/)).toBeVisible();
         await expect(page.getByText("Черновиков нет")).toHaveCount(0);
         await expect(page.locator("main").getByText("0", { exact: true })).toHaveCount(0);
-        expect(await error.evaluate(el => el.clientWidth)).toBe(size);
+        expect(await place(error)).toEqual(size);
         recovered = true;
         await page.getByRole("button", { name: "Повторить" }).click();
         const empty = page.locator('[data-cat="drafts"]');
         await expect(empty).toBeVisible();
-        expect(await empty.evaluate(el => el.clientWidth)).toBe(size);
+        expect(await place(empty)).toEqual(size);
         await expect(error).toHaveCount(0);
         await expect(page.getByText("Черновиков нет")).toBeVisible();
+    });
+}
+
+for (const [width, height] of [[667, 375], [1600, 450]]) {
+    test(`Низкое окно ${width}×${height}: кот слева, заголовок, текст и кнопки одним столбиком`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.route("**/api/recipes*", route => route.fulfill({ json: [] }));
+        await page.goto("/");
+        const message = page.getByRole("status").filter({ hasText: "Рецептов пока нет" });
+        await expect(message).toBeVisible();
+        const box = async (item: Locator) => (await item.boundingBox())!;
+        const cat = await box(message.locator("[data-cat]"));
+        const title = await box(message.getByRole("heading"));
+        const text = await box(message.getByText(/Вставьте ссылку/));
+        const [link, manual] = await Promise.all(["Добавить по ссылке", "Написать вручную"]
+            .map(name => box(message.getByRole("button", { name }))));
+
+        expect(title.x).toBeGreaterThan(cat.x + cat.width);
+        expect(title.x - cat.x - cat.width).toBeLessThan(40);
+        expect([text.x, link.x]).toEqual([title.x, title.x]);
+        expect(text.y).toBeGreaterThan(title.y);
+        expect(link.y).toBeGreaterThan(text.y);
+        expect(manual.y).toBe(link.y);
     });
 }
 
