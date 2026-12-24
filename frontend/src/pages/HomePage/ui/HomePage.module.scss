@@ -48,6 +48,9 @@
     }
 }
 
+// Поле под одну ссылку: той же длины, что создание категории (SectionsLayout), а не во всю страницу
+.import, .importPlaceholder { max-width: 480px; }
+
 .importRow {
     @include book-entry.entry;
 

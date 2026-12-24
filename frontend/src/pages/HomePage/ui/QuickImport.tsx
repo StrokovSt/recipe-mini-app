@@ -15,7 +15,7 @@ export function QuickImport() {
     const { startImport, resetErrors, inputError, errorMessage, isParsing } = useImportDraft();
 
     return (
-        <div>
+        <div className={styles.import}>
             <form className={styles.importRow} noValidate onSubmit={event => {
                 event.preventDefault();
                 startImport({ url: url.trim() });
