@@ -92,6 +92,21 @@ test("импорт переживает перезагрузку и сам ст�
     expect(state.claims).toBe(1);
 });
 
+for (const [width, height] of [[390, 844], [820, 1180], [1536, 730], [2560, 1300]]) {
+    test(`пока рецепт распознаётся, страница не меняет высоту и не прокручивается: ${width}×${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await mockServer(page, { status: "pending", claimed: false, drafts: [], claims: 0 });
+        await page.goto("/add");
+        await page.getByLabel("Вставьте ссылку или текст рецепта").fill(PARSED.sourceUrl);
+        const card = page.locator("main form");
+        const before = (await card.boundingBox())!.height;
+        await page.getByRole("button", { name: "Распознать рецепт" }).click();
+        await expect(card.getByText("Распознаём рецепт…")).toBeVisible();
+        expect((await card.boundingBox())!.height).toBe(before);
+        expect(await page.locator("main").evaluate(main => main.scrollHeight - main.clientHeight)).toBe(0);
+    });
+}
+
 test("ошибка распознавания видна после перезагрузки, её можно закрыть", async ({ page }) => {
     const state: ServerState = { status: "failed", claimed: false, drafts: [], claims: 0 };
     await mockServer(page, state);

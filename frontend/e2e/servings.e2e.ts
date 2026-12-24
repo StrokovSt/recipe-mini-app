@@ -15,7 +15,8 @@ const minus = (page: Page) => page.locator("main").getByRole("button", { name: "
 
 // Держим кнопку пальцем
 const hold = async (page: Page, button: ReturnType<typeof plus>, ms: number) => {
-    await button.scrollIntoViewIfNeeded();
+    // По центру: у нижнего края кнопку накрывает меню
+    await button.evaluate(el => el.scrollIntoView({ block: "center" }));
     const box = await button.boundingBox();
     if (!box) throw new Error("нет кнопки");
     const session = await page.context().newCDPSession(page);

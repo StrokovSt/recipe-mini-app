@@ -422,13 +422,13 @@ test("Фото-оригинал открывается и после перез�
     await expect.poll(() => updates.at(-1)).toMatchObject({ title: "Яблочный пирог", data: { sourceImage: photo } });
 });
 
-test("На компьютере редактор повторяет страницу рецепта: фото на том же месте, прокрутка внутри карточки", async ({ page }) => {
+test("На компьютере редактор повторяет страницу рецепта: фото в той же колонке, прокрутка внутри карточки", async ({ page }) => {
     const main = page.locator("main");
     const tabs = main.getByRole("radiogroup");
     const heading = (name: string) => main.getByRole("heading", { name, exact: true });
     const getPhoto = async () => {
         await page.waitForSelector("#splash", { state: "hidden" });
-        await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
+        await expect(page.locator("main > div").last()).toHaveCSS("transform", "none");
         return (await btn(page, "Открыть фото").first().boundingBox())!;
     };
     const expectStill = async () => {
@@ -441,8 +441,9 @@ test("На компьютере редактор повторяет страни
         const place = await getPhoto();
         await page.goto("/edit/r0");
         const photo = await getPhoto();
-        // Разница только в рамке карточки
-        for (const side of ["x", "y", "width"] as const) expect(Math.abs(photo[side] - place[side])).toBeLessThanOrEqual(2);
+        // Разница только в рамке карточки. По высоте фото выше: название редактора стоит в шапке
+        expect(photo.y).toBeLessThan(place.y);
+        for (const side of ["x", "width"] as const) expect(Math.abs(photo[side] - place[side])).toBeLessThanOrEqual(2);
         await expectStill();
     }
 
@@ -488,6 +489,26 @@ test("На компьютере редактор повторяет страни
     await expect(btn(page, "Изменить Говядина на кости")).toBeInViewport();
 
     await btn(page, "Предпросмотр").click();
-    await expect(heading("Предпросмотр")).toBeVisible();
+    await expect(page.locator("header").getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
     await expectStill();
+});
+
+test("Ошибки полей стоят плашкой внутри поля и не сдвигают форму", async ({ page }) => {
+    await page.goto("/edit/r1");
+    const title = page.locator('input[name="title"]');
+    const minutes = page.getByLabel("Подготовка");
+    await title.fill("");
+    await minutes.fill("99999");
+    const heights = () => page.locator("form label").evaluateAll(labels => labels.map(label => label.getBoundingClientRect().height));
+    const before = await heights();
+    await btn(page, "Сохранить изменения").click();
+    for (const [text, field] of [["Название обязательно", title], [/Не больше/, minutes]] as const) {
+        const error = page.getByRole("alert").filter({ hasText: text });
+        await expect(error).toBeVisible();
+        const [inner, outer] = [(await error.boundingBox())!, (await field.boundingBox())!];
+        expect(inner.y).toBeGreaterThanOrEqual(outer.y);
+        expect(inner.y + inner.height).toBeLessThan(outer.y + outer.height);
+        expect(inner.x + inner.width).toBeCloseTo(outer.x + outer.width, 0);
+    }
+    expect(await heights()).toEqual(before);
 });

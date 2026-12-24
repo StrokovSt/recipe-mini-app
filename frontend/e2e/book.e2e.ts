@@ -62,7 +62,7 @@ async function optionBounds(page: Page) {
     );
 }
 
-test("Черновики сортируются по дате и названию, поиск открывает коллекцию", async ({ page }) => {
+test("Черновики сортируются по дате и названию", async ({ page }) => {
     const drafts = ["Суп", "Борщ", "Пирог"].map((title, i) => ({
         id: String(i), title, updatedAt: `2026-12-1${8-i}T10:00:00Z`, origin: "manual", source: "other",
     }));
@@ -72,47 +72,46 @@ test("Черновики сортируются по дате и названи�
     await expect(links).toHaveText([/Суп/, /Борщ/, /Пирог/]);
     await page.getByRole("radio", { name: /А–Я/ }).click();
     await expect(links).toHaveText([/Борщ/, /Пирог/, /Суп/]);
-    const search = page.locator("header input");
-    await search.fill("Рамен");
-    await search.press("Enter");
-    await expect.poll(() => new URL(page.url()).searchParams.get("search")).toBe("Рамен");
-    await page.goBack();
-    await expect(page.getByRole("radio", { name: /А–Я/ })).toBeChecked();
     await page.getByRole("radio", { name: "По дате изменения" }).click();
     await expect(links.first()).toContainText("Суп");
 });
 
-test("У страниц единая шапка и выровненные заголовки", async ({ page }) => {
-    await page.setViewportSize({ width: 1200, height: 900 });
-    let first;
-    for (const url of ["/sections", "/add/drafts", "/add", "/add/import", "/add/form", "/edit/r0",
-        "/recipe/r0", "/settings", "/profile", "/about"]) {
-        await page.goto(url);
-        await expect(page.locator("header input")).toBeVisible();
-        await expect(page.locator("header nav")).toHaveCount(0);
-        const title = page.locator("main h1");
-        await expect(title).toHaveCount(1);
-        await page.waitForSelector("#splash", { state: "hidden" });
-        await expect(page.locator("main > div:has(h1)")).toHaveCSS("transform", "none");
-        await page.evaluate(() => document.fonts.ready);
-        // Начало строки: перед названием вложенной страницы стоит «Назад»
-        const position = await title.evaluate(el => {
-            const { x } = el.parentElement!.getBoundingClientRect();
-            return [x, el.getBoundingClientRect().y, getComputedStyle(el).fontSize];
-        });
-        first ??= position;
-        expect(position, url).toEqual(first);
-        if (url === "/add/form" || url === "/edit/r0") {
-            // Сохранение в строке названия, вровень с правым краем формы
-            const save = page.locator('main button[type="submit"]:visible');
-            await expect(save).toBeVisible();
-            const panel = await page.locator("main aside + div").boundingBox();
-            const button = (await save.boundingBox())!;
-            expect(button.y + button.height).toBeLessThanOrEqual(panel!.y);
-            expect(button.x + button.width).toBeCloseTo(panel!.x + panel!.width, 0);
+for (const [name, urls, place] of [
+    ["с поиском: название на странице", ["/sections", "/recipe/r0"], "main"],
+    ["без поиска: название в шапке", ["/add/drafts", "/add", "/add/import", "/add/form", "/edit/r0", "/settings", "/profile", "/about"], "header"],
+] as const) {
+    test(`У страниц единая шапка и выровненные заголовки, ${name}`, async ({ page }) => {
+        await page.setViewportSize({ width: 1200, height: 900 });
+        let first;
+        for (const url of urls) {
+            await page.goto(url);
+            const title = page.locator(`${place} h1`);
+            await expect(title).toHaveCount(1);
+            await expect(page.locator("h1")).toHaveCount(1);
+            await expect(page.locator("header input")).toHaveCount(place === "main" ? 1 : 0);
+            await expect(page.locator("header nav")).toHaveCount(0);
+            await page.waitForSelector("#splash", { state: "hidden" });
+            await expect(page.locator("main > div").last()).toHaveCSS("transform", "none");
+            await page.evaluate(() => document.fonts.ready);
+            // Начало строки: перед названием вложенной страницы стоит «Назад»
+            const position = await title.evaluate(el => {
+                const { x } = el.parentElement!.getBoundingClientRect();
+                return [x, el.getBoundingClientRect().y, getComputedStyle(el).fontSize];
+            });
+            first ??= position;
+            expect(position, url).toEqual(first);
+            // Название в шапке стоит над левым краем контента, всё в одну строку
+            const content = (await page.locator("main > div").last().boundingBox())!;
+            expect(position[0]).toBeCloseTo(content.x, 0);
+            if (url === "/add/form" || url === "/edit/r0") {
+                const header = (await page.locator("#root > header").boundingBox())!;
+                const button = (await page.locator('header button[type="submit"]').boundingBox())!;
+                expect(button.y).toBeGreaterThanOrEqual(0);
+                expect(button.y + button.height).toBeLessThanOrEqual(header.height);
+            }
         }
-    }
-});
+    });
+}
 
 test("Переключатель не смещается при выборе фильтра и смене числа тегов на число категорий", async ({ page }) => {
     const tags = Array.from({ length: 17 }, (_, i) => ({
@@ -193,6 +192,26 @@ for (const [width, height] of [[390, 844], [820, 1180]]) {
     });
 }
 
+for (const [width, height] of [[360, 640], [390, 844]]) {
+    test(`Шторка фильтров помещается без прокрутки, варианты сортировки в одну строку, ${width}×${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        await page.getByRole("button", { name: "Открыть фильтры" }).click();
+        const sheet = page.getByRole("dialog");
+        const options = sheet.getByRole("radio");
+        const heights = () => options.evaluateAll(items => items.map(item => item.clientHeight));
+        await expect(options).toHaveCount(3);
+        const before = await heights();
+        await options.filter({ hasText: "По времени" }).click();
+        await expect(options.filter({ hasText: "По времени" })).toBeChecked();
+        expect(await heights()).toEqual(before);
+        const overflow = await sheet.evaluate(node => [...node.querySelectorAll("*")]
+            .filter(item => getComputedStyle(item).overflowY === "auto")
+            .map(item => item.scrollHeight - item.clientHeight));
+        expect(overflow).toEqual([0]);
+    });
+}
+
 test("Разделы фильтруются по заполненности, поиск открывает коллекцию по Enter", async ({ page }) => {
     await page.goto("/sections");
     const empty = page.getByText("Десерты", { exact: true });
@@ -255,9 +274,13 @@ test("Быстрый импорт проверяет ссылку и откры�
     await page.route("**/api/drafts/d1", route => route.fulfill({ json: draft }));
     await page.goto("/");
     const input = page.locator('main input[type="url"]');
+    expect((await page.locator("main form").boundingBox())!.width).toBe(480);
     await input.fill("суп");
     await input.press("Enter");
-    await expect(page.getByText(/Нужна ссылка/)).toBeVisible();
+    // Плашка ошибки внутри поля, а не под ним
+    const error = (await page.getByText(/Нужна ссылка/).boundingBox())!;
+    const field = (await page.locator("main form").boundingBox())!;
+    expect(error.y + error.height).toBeLessThan(field.y + field.height);
     await input.fill(sourceUrl);
     expect(requests).toEqual([]);
     await input.press("Enter");
