@@ -27,12 +27,15 @@ for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000], [667, 375]
             history.pushState(null, "", "/add/drafts");
             dispatchEvent(new PopStateEvent("popstate"));
         });
-        const loader = page.locator('[data-cat="read"], [data-cat="inspect"]');
+        const loader = page.locator('[data-cat="read"]');
         await expect(loader).toBeVisible();
         await expect(page.getByText("Загружаем черновики")).toBeVisible();
         await expect(page.getByText("Открываем ваши незаконченные рецепты…")).toBeVisible();
-        // Кот одного размера и не сдвигается вбок, когда загрузка сменяется сообщением
-        const place = (cat: Locator) => cat.evaluate(el => [el.clientWidth, Math.round(el.getBoundingClientRect().x)]);
+        // Кот одного размера и стоит на том же месте, когда загрузка сменяется сообщением, сколько бы текста в нём ни было
+        const place = (cat: Locator) => cat.evaluate(el => {
+            const { x, y } = el.getBoundingClientRect();
+            return [el.clientWidth, Math.round(x), Math.round(y)];
+        });
         const size = await place(loader);
         release();
         const error = page.locator('[data-cat="error"]');

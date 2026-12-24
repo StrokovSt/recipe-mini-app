@@ -41,7 +41,7 @@ test("Категории и теги на компьютере сменяют д
         const { animate } = Element.prototype;
         Object.assign(window, { faded: [] });
         Element.prototype.animate = function (...args) {
-            if (this.querySelector(":scope > section > h2")) (Reflect.get(window, "faded") as string[]).push(this.textContent ?? "");
+            if (this.querySelector(":scope > div > section > h2")) (Reflect.get(window, "faded") as string[]).push(this.textContent ?? "");
             return animate.apply(this, args);
         };
     });

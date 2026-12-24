@@ -167,11 +167,11 @@ test("Готовая страница не ждёт медленную карт�
     await expect(page.getByText("Шакшука")).toBeVisible();
 });
 
-test("Рецепт по ссылке: котик под заставкой не появляется и не качает ролик", async ({ page }) => {
+test("Рецепт по ссылке: котик под заставкой не появляется и не качается", async ({ page }) => {
     await prepare(page);
-    const videos: string[] = [];
+    const cats: string[] = [];
     page.on("request", (request) => {
-        if (request.resourceType() === "media") videos.push(request.url());
+        if (request.resourceType() === "image" && request.url().includes("/images/cat/")) cats.push(request.url());
     });
     // Рецепт приходит позже кода страницы, но раньше, чем уходит заставка
     await page.route("**/api/recipes/r0", async (route) => {
@@ -182,5 +182,5 @@ test("Рецепт по ссылке: котик под заставкой не 
     await page.goto("/recipe/r0");
     await page.locator("#splash").waitFor({ state: "detached" });
     await expect(page.getByRole("heading", { name: "Борщ с говядиной и пампушками" })).toBeVisible();
-    expect(videos).toHaveLength(0);
+    expect(cats).toHaveLength(0);
 });

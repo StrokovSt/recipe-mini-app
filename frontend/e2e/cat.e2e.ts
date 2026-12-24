@@ -1,0 +1,133 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { mockApi } from "./api";
+
+// Живой котик: один холст на всё приложение. Остальные тесты идут без анимаций, там вместо него картинка
+const canvas = (page: Page) => page.locator("canvas");
+
+const open = async (page: Page, path: string, { animations = true } = {}) => {
+    await page.addInitScript(on => {
+        localStorage.setItem("onboardingDone", "true");
+        localStorage.setItem("animations", on ? "on" : "off");
+    }, animations);
+    await mockApi(page, { animations });
+    await page.goto(path);
+    await expect(page.locator("#splash")).toHaveCount(0);
+};
+
+// Переход внутри приложения: при открытии по ссылке загрузку закрывает заставка
+const go = (page: Page, path: string) => page.evaluate(to => {
+    history.pushState(null, "", to);
+    dispatchEvent(new PopStateEvent("popstate"));
+}, path);
+
+// Черновики отвечают, когда скажут, и тем, чем скажут
+const holdDrafts = async (page: Page) => {
+    let release = () => {};
+    let answer: object = { json: [] };
+    await page.route("**/api/drafts", async route => {
+        await new Promise<void>(resolve => { release = resolve; });
+        await route.fulfill(answer);
+    });
+    return (next: object) => {
+        answer = next;
+        release();
+    };
+};
+
+const catBox = (page: Page) => canvas(page).evaluate(el => {
+    const { x, y, width } = el.getBoundingClientRect();
+    return [x, y, width].map(value => Math.round(value * 10) / 10);
+});
+
+test("Загрузка, ошибка, «Повторить» и сообщение: один котик на одном и том же месте", async ({ page }) => {
+    await open(page, "/settings");
+    const answer = await holdDrafts(page);
+    await go(page, "/add/drafts");
+    await expect(page.locator('[data-cat="read"]')).toBeVisible();
+    await expect(canvas(page)).toBeVisible();
+    // Живой котик заменил картинку, а не встал рядом
+    await expect(page.locator("[data-cat] img")).toHaveCount(0);
+    const place = await catBox(page);
+
+    answer({ status: 404, json: {} });
+    await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
+    await expect(page.locator('[data-cat="read"]')).toHaveCount(0);
+    expect(await catBox(page)).toEqual(place);
+
+    await page.getByRole("button", { name: "Повторить" }).click();
+    await expect(page.locator('[data-cat="read"]')).toBeVisible();
+    expect(await catBox(page)).toEqual(place);
+
+    answer({ json: [] });
+    await expect(page.getByText("Черновиков нет")).toBeVisible();
+    await expect(canvas(page)).toHaveCount(1);
+    expect(await catBox(page)).toEqual(place);
+
+    // Дальше котик никому не нужен: он уходит, а страница его не ждёт
+    await page.getByRole("link", { name: "Коллекция" }).click();
+    await expect(page.locator("[data-card]").first()).toBeVisible();
+    await expect(canvas(page)).toHaveCount(0);
+});
+
+test("Быстрая загрузка проходит без котика", async ({ page }) => {
+    await open(page, "/settings");
+    await page.evaluate(() => {
+        Object.assign(window, { cats: 0 });
+        new MutationObserver(() => {
+            if (document.querySelector("[data-cat], canvas")) Object.assign(window, { cats: 1 });
+        }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.route("**/api/drafts", async route => {
+        await new Promise(resolve => setTimeout(resolve, 150));
+        await route.fallback();
+    });
+    await go(page, "/add/drafts");
+    await expect(page.locator("main")).toContainText("Том ям");
+    expect(await page.evaluate(() => Reflect.get(window, "cats"))).toBe(0);
+});
+
+test("Котик прокручивается вместе с блоком внутри страницы", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 });
+    await open(page, "/add");
+    await page.route("**/api/imports*", route => route.request().method() === "POST" ? undefined : route.fallback());
+    await page.getByRole("textbox").first().fill("https://example.com/recipe");
+    await page.getByRole("button", { name: "Распознать" }).click();
+    await expect(canvas(page)).toBeVisible();
+
+    const gap = () => page.evaluate(() => {
+        const place = document.querySelector("[data-cat]")!.getBoundingClientRect();
+        return Math.round(document.querySelector("canvas")!.getBoundingClientRect().y - place.y);
+    });
+    const before = await gap();
+    await page.locator("main").evaluate(main => main.scrollBy(0, 120));
+    await expect(page.locator("[data-cat] canvas")).toHaveCount(1);
+    expect(Math.abs(await gap() - before)).toBeLessThanOrEqual(1);
+});
+
+test("Без анимаций — неподвижный котик с той же эмоцией", async ({ page }) => {
+    await open(page, "/nowhere", { animations: false });
+    const picture = page.locator('[data-cat="lost"] img');
+    await expect(picture).toBeVisible();
+    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(canvas(page)).toHaveCount(0);
+});
+
+test("Браузер без WebGL показывает неподвижного котика", async ({ page }) => {
+    await page.addInitScript(() => {
+        HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await open(page, "/nowhere");
+    await expect(page.locator('[data-cat="lost"] img')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.locator('[data-cat="lost"] img')).toBeVisible();
+    await expect(canvas(page)).toHaveCount(0);
+});
+
+test("Видеокарта забрала холст: на месте котика картинка", async ({ page }) => {
+    await open(page, "/nowhere");
+    await expect(canvas(page)).toBeVisible();
+    await canvas(page).evaluate((el: HTMLCanvasElement) => el.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+    await expect(page.locator('[data-cat="lost"] img')).toBeVisible();
+    await expect(canvas(page)).toHaveCount(0);
+});
