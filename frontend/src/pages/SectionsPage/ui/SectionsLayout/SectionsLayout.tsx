@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { AddTile } from "@/shared/ui/Buttons";
+import { AfterCat } from "@/shared/ui/Cat";
 import { Message, MessageButton } from "@/shared/ui/Message";
 
 import styles from "./SectionsLayout.module.scss";
@@ -36,7 +37,7 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
     const unused = entries.filter(({ item }) => !item.recipeCount);
 
     return (
-        <>
+        <AfterCat className={styles.layout}>
             <section className={styles.creation}>
                 <h2 className={styles.label}>{t("create.heading")}</h2>
                 {desktop ? create(() => {
@@ -77,6 +78,6 @@ export function SectionsLayout<T extends { recipeCount?: number }>({
                     </div>
                 </section>
             )}
-        </>
+        </AfterCat>
     );
 }

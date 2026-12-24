@@ -11,6 +11,8 @@ interface CardsMotionProps {
     order: string;
     className: string;
     style?: MotionStyle;
+    // Список сменяет сообщение и ждёт, пока котик из него уйдёт
+    isHidden: boolean;
     children: ReactNode;
 }
 
@@ -36,7 +38,7 @@ export class CardsMotion extends Component<CardsMotionProps, object, CardPlaces 
                 className={this.props.className}
                 style={this.props.style}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                animate={{ opacity: this.props.isHidden ? 0 : 1 }}
                 exit={{ opacity: 0 }}
                 transition={TRANSITION_BASE}
             >

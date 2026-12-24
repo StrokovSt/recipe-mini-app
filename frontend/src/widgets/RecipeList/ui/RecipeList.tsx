@@ -9,6 +9,7 @@ import { TRANSITION_PAGE } from '@/shared/config/animation';
 import { getAnimations } from '@/shared/lib/animations';
 import { getBrushShape } from '@/shared/lib/brush';
 import { useLandscape } from '@/shared/lib/layout';
+import { useAfterCat } from '@/shared/ui/Cat';
 import { Message } from '@/shared/ui/Message';
 
 import { getBentoPlacements } from '../lib/getBentoPlacements';
@@ -57,6 +58,7 @@ const RecipeList = (props: RecipeListProps) => {
     const [fitColumns, setFitColumns] = useState(0);
     const [minColumns, setMinColumns] = useState(0);
     const count = recipes.length;
+    const isListHidden = useAfterCat(count === 0);
     const bentoColumns = isBento && fitColumns > 0 ? getBentoColumns(count, fitColumns, minColumns) : 0;
     const placements = bentoColumns > 0 ? getBentoPlacements(count, bentoColumns) : [];
 
@@ -100,6 +102,7 @@ const RecipeList = (props: RecipeListProps) => {
                 ) : (
                     <CardsMotion
                         key="list"
+                        isHidden={isListHidden}
                         order={recipes.map(({ id }) => id).join()}
                         className={clsx(styles.list, isBento && styles.bento)}
                         style={isBento ? { '--bento-columns': bentoColumns || undefined } as MotionStyle : undefined}
