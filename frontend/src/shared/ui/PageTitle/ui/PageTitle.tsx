@@ -1,11 +1,7 @@
-import clsx from "clsx";
-import { type ReactNode, useContext } from "react";
-import { createPortal } from "react-dom";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { IconButton } from "@/shared/ui/Buttons";
-
-import { TitlePlaceContext } from "../model/titlePlace";
 
 import styles from "./PageTitle.module.scss";
 
@@ -22,10 +18,9 @@ interface PageTitleProps {
 export const PageTitle = (props: PageTitleProps) => {
     const { title, hint, onBack, children } = props;
     const { t } = useTranslation();
-    const place = useContext(TitlePlaceContext);
 
-    const row = (
-        <div className={clsx(styles.row, place && styles.inBar)}>
+    return (
+        <div className={styles.row}>
             <div>
                 {onBack && (
                     <IconButton
@@ -43,7 +38,4 @@ export const PageTitle = (props: PageTitleProps) => {
             {children}
         </div>
     );
-
-    if (place === undefined) return row;
-    return place && createPortal(row, place);
 };

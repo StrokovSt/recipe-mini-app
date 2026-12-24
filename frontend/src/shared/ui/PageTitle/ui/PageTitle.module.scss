@@ -44,18 +44,3 @@
         white-space: nowrap;
     }
 }
-
-// В шапке строка одна: длинное название обрезается, кнопки остаются целыми
-.row.inBar {
-    flex-wrap: nowrap;
-
-    > div:first-child { flex-wrap: nowrap; }
-
-    > :not(:first-child) { flex: none; }
-
-    .title {
-        overflow-x: clip;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-}

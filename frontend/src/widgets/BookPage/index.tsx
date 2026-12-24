@@ -9,7 +9,6 @@ import { useTags } from "@/entities/tag";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Message, MessageButton } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { TitlePlaceContext } from "@/shared/ui/PageTitle";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { RecipeFilters } from "@/widgets/RecipeFilters";
 
@@ -65,7 +64,7 @@ export function BookNotFound({ kind }: { kind: "page" | "recipe" }) {
 }
 
 interface BookPageProps extends Omit<ComponentProps<typeof PageWrapper>, "book"> {
-    // Компьютер: страница, где рецепты не ищут. Вместо поиска в шапке её название с кнопками, и контент начинается выше
+    // Компьютер: страница, где рецепты не ищут. Поиска в шапке нет, остальное на своих местах
     noSearch?: boolean;
 }
 
@@ -73,14 +72,8 @@ export function BookPage({ header, noSearch, ...props }: BookPageProps) {
     const mode = useLayoutMode();
     const desktop = mode === "desktop" || mode === "wide";
 
-    const [titlePlace, setTitlePlace] = useState<HTMLDivElement | null>(null);
-
-    const desktopHeader = noSearch ? <PageHeader titleRef={setTitlePlace} /> : <CollectionHeader />;
+    const desktopHeader = noSearch ? <PageHeader /> : <CollectionHeader />;
 
     // Обёртка одна для всех раскладок: иначе при смене ширины окна страница создавалась бы заново и теряла введённое
-    return (
-        <TitlePlaceContext value={desktop && noSearch ? titlePlace : undefined}>
-            <PageWrapper {...props} book={desktop} header={desktop ? desktopHeader : header} />
-        </TitlePlaceContext>
-    );
+    return <PageWrapper {...props} book={desktop} header={desktop ? desktopHeader : header} />;
 }

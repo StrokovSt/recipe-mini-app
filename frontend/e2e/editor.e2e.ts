@@ -422,7 +422,7 @@ test("Фото-оригинал открывается и после перез�
     await expect.poll(() => updates.at(-1)).toMatchObject({ title: "Яблочный пирог", data: { sourceImage: photo } });
 });
 
-test("На компьютере редактор повторяет страницу рецепта: фото в той же колонке, прокрутка внутри карточки", async ({ page }) => {
+test("На компьютере редактор повторяет страницу рецепта: фото на том же месте, прокрутка внутри карточки", async ({ page }) => {
     const main = page.locator("main");
     const tabs = main.getByRole("radiogroup");
     const heading = (name: string) => main.getByRole("heading", { name, exact: true });
@@ -441,9 +441,8 @@ test("На компьютере редактор повторяет страни
         const place = await getPhoto();
         await page.goto("/edit/r0");
         const photo = await getPhoto();
-        // Разница только в рамке карточки. По высоте фото выше: название редактора стоит в шапке
-        expect(photo.y).toBeLessThan(place.y);
-        for (const side of ["x", "width"] as const) expect(Math.abs(photo[side] - place[side])).toBeLessThanOrEqual(2);
+        // Разница только в рамке карточки
+        for (const side of ["x", "y", "width"] as const) expect(Math.abs(photo[side] - place[side])).toBeLessThanOrEqual(2);
         await expectStill();
     }
 
@@ -489,7 +488,7 @@ test("На компьютере редактор повторяет страни
     await expect(btn(page, "Изменить Говядина на кости")).toBeInViewport();
 
     await btn(page, "Предпросмотр").click();
-    await expect(page.locator("header").getByRole("heading", { name: "Предпросмотр" })).toBeVisible();
+    await expect(heading("Предпросмотр")).toBeVisible();
     await expectStill();
 });
 

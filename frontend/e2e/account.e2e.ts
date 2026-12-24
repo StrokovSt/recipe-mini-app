@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
@@ -11,18 +11,16 @@ test.beforeEach(async ({ page }) => {
 for (const [width, height] of [[1440, 900], [1920, 1080], [2560, 1300]]) {
     test(`Профиль и настройки помещаются на экран без прокрутки: ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height });
-        const title = page.locator("header h1");
-        const getLeft = (locator: Locator) => locator.evaluate(el => el.getBoundingClientRect().left);
-        // Название стоит в шапке по той же линии, что и на странице с поиском
-        const withSearch = page.locator("main h1");
+        const title = page.locator("main h1");
+        const left = () => title.evaluate(el => el.getBoundingClientRect().left);
         await page.goto("/sections");
-        await expect(withSearch).toBeVisible();
-        const start = await getLeft(withSearch);
+        await expect(title).toBeVisible();
+        const start = await left();
         for (const url of ["/profile", "/settings"]) {
             await page.goto(url);
             await expect(page).toHaveTitle("Профиль и настройки · Kokoro");
             await expect(title).toHaveText("Профиль и настройки");
-            expect(await getLeft(title)).toBe(start);
+            expect(await left()).toBe(start);
             await expect(page.getByRole("button", { name: "Удалить аккаунт" })).toBeVisible();
             await page.waitForSelector("#splash", { state: "hidden" });
             expect(await page.locator("main").evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
@@ -49,7 +47,7 @@ test("В меню компьютера один пункт на профиль �
     await expect(page.getByRole("menuitem", { name: "Настройки", exact: true })).toHaveCount(0);
     await page.getByRole("menuitem", { name: "Профиль и настройки" }).click();
     await expect(page).toHaveURL("/profile");
-    await expect(page.locator("header h1")).toHaveText("Профиль и настройки");
+    await expect(page.locator("main h1")).toHaveText("Профиль и настройки");
 });
 
 test("Окно сузили до планшета: у каждого адреса своя страница", async ({ page }) => {
@@ -81,12 +79,12 @@ test("Язык выбирается прямо в списке, побеждае
     await page.getByRole("radio", { name: "Русский" }).click();
     await page.getByRole("radio", { name: "Deutsch" }).click();
     await page.getByRole("radio", { name: "Français" }).click();
-    await expect(page.locator("header h1")).toHaveText("Profil et réglages");
+    await expect(page.locator("main h1")).toHaveText("Profil et réglages");
     const german = page.waitForResponse("**/locales/de/menu.json*");
     release();
     await german;
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("header h1")).toHaveText("Profil et réglages");
+    await expect(page.locator("main h1")).toHaveText("Profil et réglages");
     await expect(page.getByRole("radio", { name: "Français" })).toBeChecked();
 
     // Уже выбранный русский в начале ничего не сохранил

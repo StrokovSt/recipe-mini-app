@@ -76,19 +76,21 @@ test("Черновики сортируются по дате и названи�
     await expect(links.first()).toContainText("Суп");
 });
 
-for (const [name, urls, place] of [
-    ["с поиском: название на странице", ["/sections", "/recipe/r0"], "main"],
-    ["без поиска: название в шапке", ["/add/drafts", "/add", "/add/import", "/add/form", "/edit/r0", "/settings", "/profile", "/about"], "header"],
+const WITH_SEARCH = ["/sections", "/recipe/r0"];
+
+for (const [name, urls] of [
+    ["первая половина", [...WITH_SEARCH, "/add/drafts", "/add", "/add/import"]],
+    ["вторая половина", ["/sections", "/add/form", "/edit/r0", "/settings", "/profile", "/about"]],
 ] as const) {
-    test(`У страниц единая шапка и выровненные заголовки, ${name}`, async ({ page }) => {
+    test(`У страниц единая шапка и выровненные заголовки, поиск только там, где ищут: ${name}`, async ({ page }) => {
         await page.setViewportSize({ width: 1200, height: 900 });
         let first;
         for (const url of urls) {
             await page.goto(url);
-            const title = page.locator(`${place} h1`);
+            const title = page.locator("main h1");
             await expect(title).toHaveCount(1);
             await expect(page.locator("h1")).toHaveCount(1);
-            await expect(page.locator("header input")).toHaveCount(place === "main" ? 1 : 0);
+            await expect(page.locator("header input")).toHaveCount(WITH_SEARCH.includes(url) ? 1 : 0);
             await expect(page.locator("header nav")).toHaveCount(0);
             await page.waitForSelector("#splash", { state: "hidden" });
             await expect(page.locator("main > div").last()).toHaveCSS("transform", "none");
@@ -100,15 +102,6 @@ for (const [name, urls, place] of [
             });
             first ??= position;
             expect(position, url).toEqual(first);
-            // Название в шапке стоит над левым краем контента, всё в одну строку
-            const content = (await page.locator("main > div").last().boundingBox())!;
-            expect(position[0]).toBeCloseTo(content.x, 0);
-            if (url === "/add/form" || url === "/edit/r0") {
-                const header = (await page.locator("#root > header").boundingBox())!;
-                const button = (await page.locator('header button[type="submit"]').boundingBox())!;
-                expect(button.y).toBeGreaterThanOrEqual(0);
-                expect(button.y + button.height).toBeLessThanOrEqual(header.height);
-            }
         }
     });
 }
