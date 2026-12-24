@@ -207,7 +207,7 @@
     // Прежняя и новая шапка сменяются с одной скоростью: вместе они всё время такие же плотные, как одна.
     // Иначе посередине шапка просвечивала бы, хотя становиться прозрачной ей рано
     &::view-transition-old(page-header), &::view-transition-new(page-header) {
-        animation: screen-fade-out var(--transition-fast) both;
+        animation: screen-fade-out var(--transition-base) both;
         mix-blend-mode: plus-lighter;
     }
     &::view-transition-new(page-header) { animation-name: screen-fade-in; }

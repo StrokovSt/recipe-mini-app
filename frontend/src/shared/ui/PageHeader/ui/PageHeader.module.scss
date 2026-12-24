@@ -63,7 +63,7 @@ header.bar {
             color: var(--color-media-text);
 
             // Текст меняет цвет быстрее фона, на середине перехода: иначе он надолго сливается с шапкой
-            transition: color calc(var(--duration-header) * 0.3) linear calc(var(--delay-header) + var(--duration-header) * 0.35);
+            transition: color calc(var(--duration-header) * 0.5) linear calc(var(--delay-header) + var(--duration-header) * 0.25);
 
             &::before, &::after { transition: opacity var(--transition-header); }
             &::before { opacity: 0; }

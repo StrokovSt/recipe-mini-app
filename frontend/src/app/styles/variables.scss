@@ -275,9 +275,9 @@
     --filter-glass: saturate(145%) blur(21px); /* размытие под полупрозрачной шапкой телефона */
 
     /* Шапка над обложкой рецепта становится прозрачной: начинает чуть позже, чем обложка вылетает с карточки, заканчивает вместе с ней */
-    --delay-header: 140ms;
+    --delay-header: 90ms;
     --duration-header: calc(var(--duration-slow) - var(--delay-header));
-    --transition-header: var(--duration-header) ease-in-out var(--delay-header);
+    --transition-header: var(--duration-header) cubic-bezier(0.37, 0, 0.63, 1) var(--delay-header);
     --interaction-ring: 0 0 0 1px var(--color-active), 0 0 0 5px color-mix(in srgb, var(--color-active) 14%, transparent);
 
     // ─── Z-index ──────────────────────────────────────────────
