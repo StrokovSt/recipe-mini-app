@@ -75,12 +75,12 @@ export function BookPage({ header, noSearch, ...props }: BookPageProps) {
 
     const [titlePlace, setTitlePlace] = useState<HTMLDivElement | null>(null);
 
-    if (!desktop) return <PageWrapper {...props} header={header} />;
-    if (!noSearch) return <PageWrapper {...props} book header={<CollectionHeader />} />;
+    const desktopHeader = noSearch ? <PageHeader titleRef={setTitlePlace} /> : <CollectionHeader />;
 
+    // Обёртка одна для всех раскладок: иначе при смене ширины окна страница создавалась бы заново и теряла введённое
     return (
-        <TitlePlaceContext value={titlePlace}>
-            <PageWrapper {...props} book header={<PageHeader titleRef={setTitlePlace} />} />
+        <TitlePlaceContext value={desktop && noSearch ? titlePlace : undefined}>
+            <PageWrapper {...props} book={desktop} header={desktop ? desktopHeader : header} />
         </TitlePlaceContext>
     );
 }
