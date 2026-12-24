@@ -1,11 +1,13 @@
 import atlas from "@/shared/assets/images/cat/atlas.webp";
 import { splashHidden } from "@/shared/lib/splash";
 
-import type { Cat, Stage } from "../engine";
+import type { Cat, Dust, Stage } from "../engine";
 
 export interface LiveCat {
     cat: Cat;
     stage: Stage;
+    // null — открытка просто гаснет
+    dust: Dust | null;
 }
 
 const MAX_ATTEMPTS = 3;
@@ -24,7 +26,7 @@ const rest = () => new Promise<void>((resolve) => {
 async function load(): Promise<LiveCat | null> {
     // Заставку и первую страницу не задерживаем
     await splashHidden;
-    const { createCat, createReading, createStage } = await import("../engine");
+    const { createCat, createDust, createReading, createStage } = await import("../engine");
     const stage = await createStage(atlas, 360);
     if (!stage) {
         attempts = MAX_ATTEMPTS;
@@ -43,7 +45,9 @@ async function load(): Promise<LiveCat | null> {
     cat.show("read");
     cat.draw();
     cat.show("away");
-    return { cat, stage };
+
+    await rest();
+    return { cat, stage, dust: createDust() };
 }
 
 // null — живого котика не будет: нет WebGL2 или модель не скачалась (тогда попробуем в следующий раз)

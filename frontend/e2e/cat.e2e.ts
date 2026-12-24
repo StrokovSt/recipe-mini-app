@@ -99,7 +99,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
         release();
         expect(await wave).toBe(true);
         // Котик уже рассыпается, но частицы ещё летят
-        await expect(canvas(page)).toBeVisible();
+        await expect(canvas(page).last()).toBeVisible();
         await expect(content).toHaveCSS("opacity", "1");
         const places = () => content.evaluate(el => [...el.querySelectorAll("*")].map(item => {
             const { x, y, width: itemWidth } = item.getBoundingClientRect();
@@ -141,7 +141,11 @@ test("Открытка не гаснет и не дёргается, когда 
     expect(shift).toBeLessThan(1);
     await expect(card).toHaveCount(1);
 
+    // От хлопка вместо бумаги летят её частицы: второй холст живёт, пока их не унесёт
     await page.getByRole("link", { name: "Коллекция" }).click();
+    await expect(canvas(page)).toHaveCount(2);
+    await expect(card).toHaveCSS("opacity", "0");
+    await expect(canvas(page)).toHaveCount(0);
     await expect(card).toHaveCount(0);
 });
 

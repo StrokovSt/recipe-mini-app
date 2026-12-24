@@ -18,6 +18,8 @@ export interface Cat {
     readonly closing: boolean;
     // Книжка ещё не проступила из тумана
     readonly faint: boolean;
+    // Ход ветра от хлопка, от 0 до 1. 0 — ветра нет
+    readonly wind: number;
     // Ушёл совсем
     readonly gone: boolean;
     // Плавно перейти в другое состояние из любого момента
@@ -30,7 +32,19 @@ export interface Cat {
     rehearsal: (() => void)[];
 }
 
+type Box = [x: number, y: number, width: number, height: number];
+
+// Рассыпает рисунок на те же частицы, что и котика. Все места в единицах его поля: оно 960 на 960
+export interface Dust {
+    canvas: HTMLCanvasElement;
+    // Где рисунок и холст, откуда волна, сколько точек холста в единице. false — видеокарта забрала холст
+    load: (picture: HTMLCanvasElement, place: { area: Box; view: Box; clap: [x: number, y: number]; scale: number }) => boolean;
+    blow: (wind: number) => void;
+    clear: () => void;
+}
+
 // null, если браузер не умеет WebGL2
 export function createStage(atlasUrl: string, fieldWidth: number): Promise<Stage | null>;
 export function createReading(rest: () => Promise<void>): Promise<Reading>;
 export function createCat(stage: Stage, reading: Reading, first?: CatScene | "away"): Cat;
+export function createDust(): Dust | null;

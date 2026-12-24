@@ -52,11 +52,12 @@
     pointer-events: none;
 }
 
-// Бумага открытки занимает всё сообщение. Сверху закат над волнами, котик сидит у нижнего края картинки
+// Бумага открытки занимает всё сообщение. Сверху закат над волнами, котик сидит у нижнего края картинки.
+// Когда котик уходит, lib/drawCard.ts перерисовывает её на холст: новые слои нужно добавить и туда
 [data-card-paper] {
     --sky: linear-gradient(#f0c6a4, #f7e0ba);
     --sun: #e79a7b;
-    --sea: linear-gradient(#f0cf9f, #ecc48f);
+    --sea: linear-gradient(#edc793, #ecc48f);
     --picture: calc(var(--size-message-top) + var(--size-cat) * 1.1 - 8px);
     --wave: calc(var(--size-cat) * 0.3);
 
@@ -75,22 +76,26 @@
     [data-theme="dark"] & {
         --sky: linear-gradient(#38212e, #5a3239);
         --sun: #743a49;
-        --sea: linear-gradient(#4b2f38, #3c2630);
+        --sea: linear-gradient(#40282f, #3c2630);
     }
 
     &::before, &::after {
         content: "";
         position: absolute;
         inset: 7px 7px auto;
-        height: var(--picture);
-        border-radius: 17px 17px 5px 5px;
     }
 
-    &::before { background: radial-gradient(circle calc(var(--size-cat) * 0.66) at 50% calc(100% - var(--wave)), var(--sun) 99%, transparent), var(--sky); }
+    &::before {
+        height: var(--picture);
+        border-radius: 17px 17px 5px 5px;
+        background: radial-gradient(circle calc(var(--size-cat) * 0.66) at 50% calc(100% - var(--wave)), var(--sun) 99%, transparent), var(--sky);
+    }
 
     &::after {
+        top: calc(7px + var(--picture) - var(--wave));
+        height: var(--wave);
+        border-radius: 0 0 5px 5px;
         background: url("@/shared/assets/images/textures/waves.svg") center bottom, var(--sea);
-        clip-path: inset(calc(100% - var(--wave)) 0 0);
     }
 
     // Низкое окно: картинка слева, текст справа (Message.module.scss)
@@ -100,8 +105,17 @@
         &::before, &::after {
             inset: 7px auto 7px 7px;
             width: calc(var(--size-message-top) * 2 + var(--size-cat) - 7px);
+        }
+
+        &::before {
             height: auto;
             border-radius: 17px 5px 5px 17px;
+        }
+
+        &::after {
+            top: calc(100% - var(--wave));
+            height: calc(var(--wave) - 7px);
+            border-radius: 0 0 5px 17px;
         }
     }
 }
@@ -119,5 +133,8 @@
         top: 0;
         left: 0;
         max-width: none;
+
+        // Без видеокарты Chrome срезает низ холста, если его верх закрыла шапка. С рамкой, даже невидимой, рисует целиком
+        outline: 1px solid transparent;
     }
 }

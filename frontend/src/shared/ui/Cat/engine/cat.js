@@ -353,6 +353,8 @@ export function createCat(stage, reading, first = "read") {
         get state() { return aim; },
         /** Уходит, но книжку ещё не захлопнул. После хлопка можно показывать то, что под ним: частицы летят поверх */
         get closing() { return state === "away" && t < clip.length && poseAt(t).wind < 0.004; },
+        /** Ход ветра от хлопка, от 0 до 1. 0: ветра нет */
+        get wind() { const p = poseAt(t); return p.wind > 0.004 ? p.wind : p.haze; },
         /** Книжка ещё не проступила из тумана: можно просто убрать холст */
         get faint() { const p = poseAt(t); return p.seen < 0.3 && p.wind < 0.004; },
         /** Котик ушёл совсем, рисовать больше нечего */

@@ -5,6 +5,7 @@ import { getAnimations } from "@/shared/lib/animations";
 
 import { STILLS } from "../config/stills";
 import type { CatScene } from "../engine";
+import { clearCard, prepareCard } from "../lib/blowCard";
 import { measurePlace } from "../lib/measurePlace";
 import { forgetCat, type LiveCat, loadCat } from "./loadCat";
 
@@ -32,7 +33,7 @@ const WAIT_S = 0.05;
 const NEAR = 1.2;
 const GLIDE_S = 0.35;
 const FADE_S = 0.15;
-// Открытка гаснет, пока котик рассыпается: к появлению страницы (CRUMBLE_MS в useAfterCat) её уже нет
+// Открытку от хлопка уносит ветер вместе с котиком. Просто гаснет она, если котик ещё не проступил или частиц нет
 const CARD_FADE_S = 0.24;
 // Второе сообщение на том же экране обходится картинкой. Не сразу: оно может уже гаснуть под загрузкой
 const SECOND_STILL_MS = 500;
@@ -62,6 +63,8 @@ let card = { x: 0, y: 0, width: 0, height: 0 };
 // Насколько открытка была больше и где стояла, когда сообщение сменилось: на новый размер переходит вместе с glide
 let cardGlide = card;
 let cardOpacity = 0;
+// Бумаги уже нет, по ветру летят её частицы
+let isCardBlown = false;
 let isFading = false;
 let aloneSeconds = 0;
 let poseSeconds = 0;
@@ -97,16 +100,22 @@ const getGlide = () => {
     return { x: glide.x * rest, y: glide.y * rest };
 };
 
-function placeCanvas({ canvas, room }: LiveCat["stage"]) {
-    const field = spot.size * FIELD;
-    const edge = (field - spot.size) / 2;
+// Поле котика на экране
+const getField = () => {
+    const size = spot.size * FIELD;
+    const edge = (size - spot.size) / 2;
     const left = getGlide();
-    const parent = canvas.parentElement?.getBoundingClientRect();
-    const x = spot.x - edge + left.x - (parent?.x ?? 0);
-    const y = spot.y - edge - field * room.top + left.y - (parent?.y ?? 0);
+    return { x: spot.x - edge + left.x, y: spot.y - edge + left.y, size };
+};
 
-    canvas.style.width = `${field * (1 + room.right)}px`;
-    canvas.style.height = `${field * (1 + room.top)}px`;
+function placeCanvas({ canvas, room }: LiveCat["stage"]) {
+    const field = getField();
+    const parent = canvas.parentElement?.getBoundingClientRect();
+    const x = field.x - (parent?.x ?? 0);
+    const y = field.y - field.size * room.top - (parent?.y ?? 0);
+
+    canvas.style.width = `${field.size * (1 + room.right)}px`;
+    canvas.style.height = `${field.size * (1 + room.top)}px`;
     canvas.style.transform = `translate(${x}px, ${y}px)`;
     canvas.style.opacity = String(opacity);
     placePaper();
@@ -139,6 +148,29 @@ function placePaper() {
     paper.style.setProperty("--size-cat", `${spot.size}px`);
 }
 
+// Открытку уносит та же волна от хлопка, что и котика. Пока он закрывает книжку, готовим её рисунок, на хлопке подменяем
+// им бумагу. Частицы летят над страницей, как и сам котик
+function blowCard({ cat, stage, dust }: LiveCat) {
+    if (!dust || !home?.hasCard) return;
+
+    const { closing, wind } = cat;
+    const isClap = wind > 0 && !isCardBlown && cardOpacity > 0 && cat.state === "away";
+    if (!isFading && (closing || isClap)) {
+        const isReady = prepareCard(dust, paper, getCard(), getField(), getLayer(home));
+        if (isClap && isReady) {
+            isCardBlown = true;
+            dust.canvas.style.opacity = String(cardOpacity);
+            cardOpacity = 0;
+            stage.canvas.before(dust.canvas);
+        }
+    }
+    if (!isCardBlown) return;
+    dust.blow(wind);
+    if (wind > 0 && wind < 1) return;
+    clearCard(dust);
+    isCardBlown = false;
+}
+
 // Чёткость по экрану. Мельче 360 тонкие линии рябят, крупнее 640 разницы уже не видно
 function fitCanvas({ canvas, room, resize }: LiveCat["stage"]) {
     const sharp = spot.size * FIELD * devicePixelRatio;
@@ -168,10 +200,12 @@ function handleScroll({ target }: Event) {
     placeCanvas(live.stage);
 }
 
-function hide({ cat, stage }: LiveCat) {
+function hide({ cat, stage, dust }: LiveCat) {
     cat.show("away");
     stage.canvas.remove();
     paper.remove();
+    if (dust) clearCard(dust);
+    isCardBlown = false;
     home = null;
     opacity = 0;
     cardOpacity = 0;
@@ -263,6 +297,7 @@ function step(current: LiveCat, seconds: number) {
     cat.update(isHurried ? seconds * 1.7 : seconds);
     fitCanvas(stage);
     cat.draw();
+    blowCard(current);
     placeCanvas(stage);
 }
 
@@ -324,6 +359,8 @@ function dropLive() {
     live.stage.canvas.removeEventListener("webglcontextlost", dropLive);
     live.stage.canvas.remove();
     paper.remove();
+    if (live.dust) clearCard(live.dust);
+    isCardBlown = false;
     document.removeEventListener("scroll", handleScroll, true);
     cancelAnimationFrame(frameId);
     frameId = 0;
@@ -402,9 +439,8 @@ export const isCatLeaving = () => isLeaving;
 export function getClapPoint() {
     if (!live || !home || live.cat.state !== "away" || live.cat.closing || live.cat.gone || isFading) return null;
 
-    const field = spot.size * FIELD;
-    const edge = (field - spot.size) / 2;
-    return { x: spot.x - edge + field * CLAP.x, y: spot.y - edge + field * CLAP.y };
+    const { x, y, size } = getField();
+    return { x: x + size * CLAP.x, y: y + size * CLAP.y };
 }
 
 export function subscribeCat(listener: () => void) {

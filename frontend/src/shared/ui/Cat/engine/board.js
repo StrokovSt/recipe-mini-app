@@ -1,4 +1,5 @@
 // Рисует кота с книгой в заданной позе. Позу на любой момент даёт motion.js, форму листа paper.js.
+import { NOISE } from "./dust.js";
 import { N as LINKS, profile, sheetState } from "./paper.js";
 
 const SIZE = 960;
@@ -65,9 +66,7 @@ const WIDE = SIZE * (1 + ROOM.right), TALL = SIZE * (1 + ROOM.top), PLACE = `vec
 // и каждая клетка уносит с собой свой цвет. Хлопок отбрасывает частицы от книжки, потом их подхватывает ветер. s: ход от 0 до 1
 const GRAIN = 6, COLS = Math.ceil(SIZE / GRAIN), ROWS = Math.ceil((SIZE * 1.02) / GRAIN), ASHORE = 0.26; // размер клетки, их число и доля времени, за которую волна проходит всего котика
 const GUST = `#version 300 es
-    precision highp float; precision highp int; uniform sampler2D shot; uniform float s; uniform vec2 clap;
-    float dice(ivec2 q, int k){ uint h = uint(q.x) * 374761393u + uint(q.y) * 668265263u + uint(k) * 2246822519u; h = (h ^ (h >> 13)) * 1274126177u; return float((h ^ (h >> 16)) & 65535u) / 65535.; }
-    float cloud(vec2 p){ ivec2 i = ivec2(floor(p)) + 64; vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(dice(i, 0), dice(i + ivec2(1, 0), 0), f.x), mix(dice(i + ivec2(0, 1), 0), dice(i + ivec2(1, 1), 0), f.x), f.y); }
+    precision highp float; precision highp int; uniform sampler2D shot; uniform float s; uniform vec2 clap;${NOISE}
     float reach(vec2 p){ return pow(length(p - clap) / 490., 1.35); }
     float leaves(vec2 p){ float torn = cloud(p / 120.) * 0.55 + cloud(p / 44.) * 0.3 + cloud(p / 15.) * 0.15; return ${ASHORE} * clamp(reach(p) * 0.8 + (torn - 0.45) * 0.42 * smoothstep(0., 0.2, reach(p)), 0., 1.); }
     vec2 spot(vec2 p){ return vec2(p.x / ${WIDE.toFixed(1)}, 1. - (p.y + ${(SIZE * ROOM.top).toFixed(1)}) / ${TALL.toFixed(1)}); }`;
