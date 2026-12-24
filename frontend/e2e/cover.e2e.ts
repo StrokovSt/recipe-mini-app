@@ -109,6 +109,33 @@ test("Телефон: шапка становится прозрачной чу�
     await expect.poll(() => page.evaluate(() => Reflect.get(window, "times"))).toEqual({ cover: [[0, 400]], snapshots: [[0, 240], [0, 240]], header: [[90, 400]] });
 });
 
+test("Телефон: с нажатия и до вылета обложки шапка не меняется, карточки сквозь неё не видны", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/");
+    await page.waitForSelector("#splash", { state: "hidden" });
+    // Под шапкой край фото: без размытия он виден
+    await page.locator("main").evaluate(main => { main.scrollTop = 150; });
+    // Самый резкий перепад между соседними точками шапки, правее логотипа
+    const readEdge = async () => {
+        const picture = (await page.screenshot({ clip: { x: 170, y: 4, width: 90, height: 60 } })).toString("base64");
+        return page.evaluate(async data => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${data}`;
+            await image.decode();
+            const context = Object.assign(document.createElement("canvas"), { width: 90, height: 60 }).getContext("2d")!;
+            context.drawImage(image, 0, 0);
+            const { data: pixels } = context.getImageData(0, 0, 90, 60);
+            let step = 0;
+            for (let i = 4; i < pixels.length; i += 4) if ((i / 4) % 90) step = Math.max(step, Math.abs(pixels[i] - pixels[i - 4]));
+            return step;
+        }, picture);
+    };
+    // С размытием перепад около 5, без него — 16
+    await expect.poll(readEdge).toBeLessThan(9);
+    await page.evaluate(() => { document.documentElement.dataset.recipeTransition = "open"; });
+    expect(await readEdge()).toBeLessThan(9);
+});
+
 test("Первый рецепт после запуска открывается с перелётом обложки, хотя нажатие было первым действием", async ({ page }) => {
     await watchFlights(page);
     await mockApi(page, { animations: true });

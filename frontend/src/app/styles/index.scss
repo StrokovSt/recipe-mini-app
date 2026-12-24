@@ -212,9 +212,12 @@
     }
     &::view-transition-new(page-header) { animation-name: screen-fade-in; }
 
-    // Телефон: на снимке шапки нет размытия, поэтому на время перехода оно лежит под снимком.
-    // Над обложкой пропадает вместе со стеклом шапки (PageHeader)
     @media (width < media.$tablet) {
+        // Имя для перехода отрезает размытие внутри шапки от страницы под ней: с нажатия и до вылета обложки
+        // карточки были бы видны сквозь шапку. Поэтому на это время размывает сама шапка, если она не над обложкой
+        &:not(:has([data-over-media])) #root > header { backdrop-filter: var(--filter-glass); }
+
+        // На снимке шапки размытия нет, оно лежит под снимком. Над обложкой пропадает вместе со стеклом шапки (PageHeader)
         &::view-transition-group(page-header) {
             animation: none;
             backdrop-filter: var(--filter-glass);
