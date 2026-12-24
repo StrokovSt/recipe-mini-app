@@ -93,10 +93,10 @@ function placeCanvas({ canvas, room }: LiveCat["stage"]) {
     canvas.style.opacity = String(opacity);
 }
 
-// Чёткость по экрану. Мельче 360 тонкие линии рябят, крупнее 440 разницы уже не видно
+// Чёткость по экрану. Мельче 360 тонкие линии рябят, крупнее 640 разницы уже не видно
 function fitCanvas({ canvas, room, resize }: LiveCat["stage"]) {
     const sharp = spot.size * FIELD * devicePixelRatio;
-    const field = Math.round(Math.min(440, Math.max(360, sharp)) / 5) * 5;
+    const field = Math.round(Math.min(640, Math.max(360, sharp)) / 5) * 5;
     if (canvas.width !== Math.round(field * (1 + room.right))) resize(field);
 }
 

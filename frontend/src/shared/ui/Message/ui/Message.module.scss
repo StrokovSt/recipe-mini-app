@@ -107,6 +107,47 @@
     &::after { scale: -1 1; }
 }
 
+// Компьютер: сообщение одно на широкой странице, поэтому оно крупнее и растёт вместе с высотой окна. В узкой карточке — обычное
+@media (width >= media.$desktop) and (height > 500px) {
+    @container (width < 700px) {
+        .panel { --size-cat: 168px; }
+    }
+
+    @container (width >= 700px) {
+        .panel { width: min(100%, 680px); }
+
+        .title {
+            margin-top: clamp(10px, 1.5dvh, 16px);
+            font-size: clamp(27px, 5.2dvh - 12px, 46px);
+        }
+
+        .text {
+            max-width: 27em;
+            margin-top: clamp(10px, 1.3dvh, 14px);
+            font-size: clamp(15px, 2dvh, 21px);
+        }
+
+        .action { margin-top: clamp(26px, 3.4dvh, 38px); }
+
+        .end {
+            scale: 1.25;
+            margin-top: clamp(14px, 2dvh, 22px);
+        }
+
+        .button {
+            min-height: clamp(46px, 5.8dvh, 60px);
+            padding-inline: clamp(24px, 3.2dvh, 32px);
+            border-radius: 29px 10px;
+            font-size: clamp(15px, 1.9dvh, 19px);
+
+            svg {
+                width: 1.2em;
+                height: 1.2em;
+            }
+        }
+    }
+}
+
 // Короткий экран с несколькими рядами фильтров. Сохраняем высоту кнопки.
 @media (width < media.$tablet) and (height < 780px) {
     .panel { padding-block: 0 8px; }
