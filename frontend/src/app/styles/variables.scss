@@ -100,7 +100,7 @@
     --size-cat: clamp(88px, 50dvh - 198px, 170px);
     --size-message-cat: clamp(70px, 40dvh - 158px, 136px);
     --size-message-top: 14px; /* поле открытки над котиком, в низком окне — вокруг него */
-    --size-message-lift: calc(var(--size-message-cat) * 0.72); /* на сколько котик выше середины: под ним ещё текст и кнопки */
+    --size-message-lift: calc(var(--size-message-cat) * 0.24 + 40px); /* на сколько котик выше середины, чтобы по центру встала вся открытка загрузки или ошибки */
     --size-onboarding-card: 340px;
     --size-onboarding-hole-padding: 6px;
     --size-onboarding-hole-ring: 2px;
@@ -314,7 +314,7 @@
         --size-cat: 210px;
         --size-message-cat: clamp(168px, 22dvh + 8px, 264px);
         --size-message-top: clamp(14px, 6dvh - 28px, 36px);
-        --size-message-lift: clamp(24px, 27dvh - 148px, 104px);
+        --size-message-lift: max(28px, min(50dvh - 306px, 27dvh - 138px, 2dvh + 62px)); /* в невысоком окне чуть ниже центра: на главной над открыткой заголовок и импорт */
         --book-margin: clamp(42px, 3.6vw, 64px);
         --space-media-top: var(--space-5);
         --space-media-side: var(--space-6);
