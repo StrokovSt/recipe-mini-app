@@ -96,8 +96,9 @@
     --size-brush-bleed: 8px; /* мазок под фото карточки выходит за обёртку фото, чуть дальше края карточки */
     --size-sheet-close: clamp(28px, 8vw, 40px);
 
-    // Один размер иллюстрации для загрузки и сообщений в каждой раскладке.
-    --size-cat: clamp(88px, 50dvh - 198px, 170px); /* с кругом за котом было clamp(70px, 40dvh - 158px, 136px) */
+    // Котик в приветствии и один размер котика для загрузки и сообщений в каждой раскладке: там за ним круг тушью
+    --size-cat: clamp(88px, 50dvh - 198px, 170px);
+    --size-message-cat: clamp(70px, 40dvh - 158px, 136px);
     --size-onboarding-card: 340px;
     --size-onboarding-hole-padding: 6px;
     --size-onboarding-hole-ring: 2px;
@@ -285,7 +286,8 @@
 // На планшете над заголовками внутренних страниц остаётся общая навигация.
 @include media.tablet {
     :root {
-        --size-cat: 184px; /* с кругом 148px */
+        --size-cat: 184px;
+        --size-message-cat: 148px;
         --size-tablet-nav: calc(76px + var(--safe-top));
         --size-page-header: calc(var(--size-tablet-nav) + var(--size-menu-button) + 2 * var(--space-3) + 1px);
         --size-page-footer: env(safe-area-inset-bottom);
@@ -307,7 +309,8 @@
 
 @include media.desktop {
     :root {
-        --size-cat: 210px; /* с кругом 168px */
+        --size-cat: 210px;
+        --size-message-cat: 168px;
         --book-margin: clamp(42px, 3.6vw, 64px);
         --space-media-top: var(--space-5);
         --space-media-side: var(--space-6);
@@ -325,7 +328,10 @@
 }
 
 @media (height <= 500px) {
-    :root { --size-cat: clamp(68px, 62dvh - 132px, 88px); } /* с кругом clamp(54px, 50dvh - 106px, 70px) */
+    :root {
+        --size-cat: clamp(68px, 62dvh - 132px, 88px);
+        --size-message-cat: clamp(54px, 50dvh - 106px, 70px);
+    }
 }
 
 // Анимации выключены в настройках (shared/lib/animations): переходы и CSS-анимации без длительности.

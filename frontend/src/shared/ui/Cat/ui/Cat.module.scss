@@ -1,0 +1,65 @@
+.place {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    flex: none;
+    width: min(100%, var(--size-cat));
+    aspect-ratio: 1;
+    margin: calc(var(--size-cat) * 0.12) auto;
+    pointer-events: none;
+
+    > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+
+        // Срезает прозрачные поля рисунка. Живой котик на холсте того же размера: FIELD в model/catStore.ts
+        scale: 1.07;
+    }
+
+    // Живой котик, пока страницу прокручивают
+    > canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: none;
+    }
+}
+
+.wind {
+    position: absolute;
+    display: var(--cat-wind, block);
+    width: min(100cqi, 308%, 200% + 144px);
+    background: url("./wind.svg") center / auto 100% no-repeat;
+    inset: max(-36px, -27%) auto max(-36px, -27%) 50%;
+    translate: -50% 0;
+    mask-image: linear-gradient(90deg, transparent, black 11% 89%, transparent);
+}
+
+// Точка, где котик стоит на загрузке и в сообщениях страниц: между шапкой и меню чуть выше середины, под ним ещё текст и кнопки
+.point {
+    position: absolute;
+    top: calc(50% + (var(--size-page-header) - var(--size-page-footer)) / 2 - var(--size-message-cat) * 0.72);
+
+    // Низкое окно: текст сбоку от котика
+    @media (height <= 500px) {
+        top: calc(50% + (var(--size-page-header) - var(--size-page-footer)) / 2);
+    }
+}
+
+// Над страницей, но под шапкой, меню и окнами
+.layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: clip;
+    pointer-events: none;
+
+    > canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        max-width: none;
+    }
+}
