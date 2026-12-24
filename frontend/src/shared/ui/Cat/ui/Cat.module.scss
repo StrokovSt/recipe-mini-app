@@ -37,10 +37,11 @@
     mask-image: linear-gradient(90deg, transparent, black 11% 89%, transparent);
 }
 
-// Точка, где котик стоит на загрузке и в сообщениях страниц: между шапкой и меню чуть выше середины
+// Точка, где котик стоит на загрузке и в сообщениях страниц: между шапкой и меню чуть выше середины.
+// Вкладки формы рецепта в шапке не считаем: они появляются посреди загрузки, и котик съезжал бы
 .point {
     position: absolute;
-    top: calc(50% + (var(--size-page-header) - var(--size-page-footer)) / 2 - var(--size-message-lift));
+    top: calc(50% + (var(--size-header) - var(--size-page-footer)) / 2 - var(--size-message-lift));
 }
 
 // Под страницами, но над пейзажем: здесь бумага открытки

@@ -90,7 +90,8 @@
 
     // Высота общей шапки: кнопка меню + отступы сверху и снизу + нижняя граница
     --safe-top: env(safe-area-inset-top, 0px);
-    --size-page-header: calc(var(--size-menu-button) + 23px + var(--safe-top));
+    --size-header: calc(var(--size-menu-button) + 23px + var(--safe-top));
+    --size-page-header: var(--size-header); /* вместе с вкладками формы рецепта: SectionTabs.module.scss */
     --size-brush-rule: 7px; /* сухой росчерк под временем и порциями карточки */
     --size-focus-ring: 2px; /* обводка элемента гуашью при фокусе с клавиатуры */
     --size-brush-bleed: 8px; /* мазок под фото карточки выходит за обёртку фото, чуть дальше края карточки */
@@ -291,7 +292,7 @@
         --size-cat: 184px;
         --size-message-cat: 148px;
         --size-tablet-nav: calc(76px + var(--safe-top));
-        --size-page-header: calc(var(--size-tablet-nav) + var(--size-menu-button) + 2 * var(--space-3) + 1px);
+        --size-header: calc(var(--size-tablet-nav) + var(--size-menu-button) + 2 * var(--space-3) + 1px);
         --size-page-footer: env(safe-area-inset-bottom);
     }
 }
