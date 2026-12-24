@@ -14,17 +14,19 @@
 
 .option {
     display: flex;
-    flex: 1;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-2);
+    min-width: 0;
+    padding: var(--space-3) var(--space-1);
     border: none;
     border-radius: var(--radius-sm);
     outline: none;
     background: none;
     color: var(--color-text-muted);
     font: var(--font-ui-sm);
+    white-space: nowrap;
     cursor: pointer;
     transition: var(--transition-base);
     transition-property: color, background, box-shadow;
