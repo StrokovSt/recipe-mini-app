@@ -43,6 +43,7 @@
     // Круглая фирменная печать, чуть повёрнута, как поставленная от руки
     .stamp {
         width: var(--size-about-stamp);
+        height: auto;
         margin-bottom: var(--space-2);
         transform: rotate(-3deg);
     }

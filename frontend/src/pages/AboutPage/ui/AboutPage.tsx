@@ -22,6 +22,10 @@ import styles from "./AboutPage.module.scss";
 
 const FEATURES = ["import", "sources", "nutrition", "search"] as const;
 
+// Размер и decoding: печать встаёт на место вместе с текстом, а не сдвигает его, когда догрузится
+const SEAL = { src: seal, width: 384, height: 388, decoding: "sync" } as const;
+new Image().src = seal;
+
 // Иконки возможностей на компьютере
 const FEATURE_ICONS: Record<(typeof FEATURES)[number], ComponentType<SVGProps<SVGSVGElement>>> = {
     import: ImageIcon,
@@ -70,7 +74,7 @@ const AboutPage = () => {
             {isDesktop ? (
                 <div className={styles.layout}>
                     <section className={styles.intro}>
-                        <img className={styles.stamp} src={seal} alt="" />
+                        <img {...SEAL} className={styles.stamp} alt="" />
                         <div className={styles.introText}>
                             <h2 className={styles.appName}>{t("common:appName")}</h2>
                             <p className={styles.description}>{t("description")}</p>
@@ -97,7 +101,7 @@ const AboutPage = () => {
                     </section>
 
                     <p className={styles.quote}>
-                        <img className={styles.quoteSeal} src={seal} alt="" />
+                        <img {...SEAL} className={styles.quoteSeal} alt="" />
                         {t("madeWith")}
                     </p>
                 </div>
@@ -105,7 +109,7 @@ const AboutPage = () => {
                 <>
                     <section className={styles.hero}>
                         {/* Название уже на печати, отдельной подписью не дублируем */}
-                        <img className={styles.stamp} src={seal} alt={t("common:appName")} />
+                        <img {...SEAL} className={styles.stamp} alt={t("common:appName")} />
                         <p className={styles.description}>{t("description")}</p>
                         <span className={styles.version}>{t("version", { version })}</span>
                     </section>
