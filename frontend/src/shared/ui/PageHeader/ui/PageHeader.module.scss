@@ -61,8 +61,11 @@ header.bar {
         // Пока обложка летит сюда с карточки (useRecipeTransition), шапка обычная: фото под ней ещё нет
         :root:not([data-recipe-transition="open"]) &:has([data-over-media]) {
             color: var(--color-media-text);
-            transition: color var(--transition-base);
 
+            // Текст меняет цвет быстрее фона, на середине перехода: иначе он надолго сливается с шапкой
+            transition: color calc(var(--duration-header) * 0.3) linear calc(var(--duration-header) * 0.35);
+
+            &::before, &::after { transition: opacity var(--transition-header); }
             &::before { opacity: 0; }
             &::after { opacity: 1; }
         }
@@ -72,16 +75,20 @@ header.bar {
             --icon-button-hover-bg: transparent;
 
             color: inherit;
+            transition-property: background-color, border-color, transform;
 
             &::before {
                 border-color: transparent;
                 background: var(--color-media-badge-bg);
                 backdrop-filter: blur(4px);
-                transition: background-color var(--transition-base), border-color var(--transition-base);
+                transition: background-color var(--transition-header), border-color var(--transition-header);
             }
 
             @include states.hover {
-                &::before { background: var(--color-media-badge-hover-bg); }
+                &::before {
+                    background: var(--color-media-badge-hover-bg);
+                    transition-duration: var(--duration-base);
+                }
             }
         }
 

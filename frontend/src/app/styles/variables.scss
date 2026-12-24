@@ -269,6 +269,8 @@
     --transition-slow: var(--duration-slow) var(--ease-ui);
     --transition-theme: 320ms var(--ease-ui);
     --transition-overlay: 320ms var(--ease-ui);
+    --duration-header: 700ms; /* шапка над обложкой рецепта становится прозрачной */
+    --transition-header: var(--duration-header) ease-in-out;
     --interaction-ring: 0 0 0 1px var(--color-active), 0 0 0 5px color-mix(in srgb, var(--color-active) 14%, transparent);
 
     // ─── Z-index ──────────────────────────────────────────────
@@ -351,4 +353,5 @@
     --transition-slow: 0s;
     --transition-theme: 0s;
     --transition-overlay: 0s;
+    --duration-header: 0s;
 }
