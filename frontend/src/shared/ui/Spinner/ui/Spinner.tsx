@@ -18,6 +18,8 @@ interface SpinnerProps {
     delay?: number;
     // На месте содержимого (по центру родителя с заданной высотой), а не по центру экрана поверх всего
     inline?: boolean;
+    // Внутри карточки, как распознавание рецепта: котик без своей открытки
+    isInCard?: boolean;
 }
 
 const HIDDEN = { opacity: 0, transform: "translateY(5px)" };
@@ -27,7 +29,7 @@ const VARIANTS: Variants = {
     leaving: () => ({ opacity: 0, transition: { duration: isCatLeaving() ? 0.4 : 0.09, ease: "easeIn" } }),
 };
 
-export function Spinner({ label, description, delay = LOADER_DELAY, inline = false }: SpinnerProps) {
+export function Spinner({ label, description, delay = LOADER_DELAY, inline = false, isInCard }: SpinnerProps) {
     const { t } = useTranslation();
     // Котик уже на экране, например с ошибкой, и нажали «Повторить»: он берётся за книжку сразу
     const [isVisible, setIsVisible] = useState(() => delay === 0 || isCatShown());
@@ -49,7 +51,7 @@ export function Spinner({ label, description, delay = LOADER_DELAY, inline = fal
             exit="leaving"
             transition={TRANSITION_BASE}
         >
-            <Message illustration="read" title={label ?? t("loading")} text={description} isOverlay={!inline} />
+            <Message illustration="read" title={label ?? t("loading")} text={description} isOverlay={!inline} isInCard={isInCard} />
         </m.div>
     );
 

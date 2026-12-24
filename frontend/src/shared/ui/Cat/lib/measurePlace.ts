@@ -2,6 +2,7 @@ export interface Spot {
     x: number;
     y: number;
     size: number;
+    height: number;
 }
 
 // Где стоит место для котика, когда всё доехало: сдвиги появляющейся страницы вычитаем, иначе котик ехал бы вместе с ней.
@@ -23,5 +24,5 @@ export function measurePlace(place: HTMLElement): Spot & { isSettled: boolean } 
         isSettled = false;
     }
 
-    return { x, y, size: rect.width, isSettled };
+    return { x, y, size: rect.width, height: rect.height, isSettled };
 }

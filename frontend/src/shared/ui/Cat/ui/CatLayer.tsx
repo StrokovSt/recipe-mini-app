@@ -8,11 +8,15 @@ import styles from "./Cat.module.scss";
 // Окну поверх всего приложения нужен свой: главный остался бы под ним
 export function CatLayer() {
     const layerRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => layerRef.current ? addCatLayer(layerRef.current) : undefined, []);
+    const paperRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => layerRef.current ? addCatLayer(layerRef.current, paperRef.current) : undefined, []);
 
     return (
-        <div ref={layerRef} className={styles.layer} aria-hidden>
-            <span className={styles.point} />
-        </div>
+        <>
+            <div ref={paperRef} className={styles.paper} aria-hidden />
+            <div ref={layerRef} className={styles.layer} aria-hidden>
+                <span className={styles.point} />
+            </div>
+        </>
     );
 }

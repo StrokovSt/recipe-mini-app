@@ -14,17 +14,19 @@ interface MessageProps {
     action?: ReactNode;
     // Загрузка поверх страницы: котик нужен ей, а не сообщению под ней
     isOverlay?: boolean;
+    // Уже лежит в карточке: своя открытка внутри неё не нужна
+    isInCard?: boolean;
 }
 
-export function Message({ title, text, illustration, action, isOverlay }: MessageProps) {
+export function Message({ title, text, illustration, action, isOverlay, isInCard }: MessageProps) {
     const messageRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     useCatPoint(messageRef, panelRef);
 
     return (
         <div ref={messageRef} className={styles.message} role="status">
-            <div ref={panelRef} className={styles.panel}>
-                <Cat scene={illustration} isMain={isOverlay} hasArch />
+            <div ref={panelRef} className={clsx(styles.panel, !isInCard && styles.card)}>
+                <Cat scene={illustration} isMain={isOverlay} hasCard={!isInCard} />
                 <h2 className={styles.title}>{title}</h2>
                 {text && <p className={styles.text}>{text}</p>}
                 {action ? <div className={styles.action}>{action}</div> : (

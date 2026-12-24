@@ -99,6 +99,7 @@
     // Котик в приветствии и один размер котика для загрузки и сообщений в каждой раскладке: там за ним круг тушью
     --size-cat: clamp(88px, 50dvh - 198px, 170px);
     --size-message-cat: clamp(70px, 40dvh - 158px, 136px);
+    --size-message-top: 14px; /* поле открытки над котиком, в низком окне — вокруг него */
     --size-message-lift: calc(var(--size-message-cat) * 0.72); /* на сколько котик выше середины: под ним ещё текст и кнопки */
     --size-onboarding-card: 340px;
     --size-onboarding-hole-padding: 6px;
@@ -312,6 +313,7 @@
     :root {
         --size-cat: 210px;
         --size-message-cat: clamp(168px, 22dvh + 8px, 264px);
+        --size-message-top: clamp(14px, 6dvh - 28px, 36px);
         --size-message-lift: clamp(24px, 27dvh - 148px, 104px);
         --book-margin: clamp(42px, 3.6vw, 64px);
         --space-media-top: var(--space-5);
@@ -333,6 +335,7 @@
     :root {
         --size-cat: clamp(68px, 62dvh - 132px, 88px);
         --size-message-cat: clamp(54px, 50dvh - 106px, 70px);
+        --size-message-top: 20px;
         --size-message-lift: 0px; /* текст сбоку от котика */
     }
 }
