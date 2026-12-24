@@ -36,6 +36,7 @@ const DraftsPage = () => {
 
     return (
         <BookPage
+            noSearch
             title={t("drafts.title")}
             className={styles.page}
             header={

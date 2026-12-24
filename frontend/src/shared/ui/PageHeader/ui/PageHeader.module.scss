@@ -159,6 +159,15 @@ header.bar {
 
             .header { display: none; }
         }
+
+        // Название стоит над левым краем контента. Навигация свёрнута — сразу за логотипом
+        &:has(.title) {
+            grid-template-areas: "brand title profile";
+            grid-template-columns: max(220px, var(--size-side-nav) + var(--size-scrollbar-gutter) + var(--book-margin) - 12px - var(--space-6)) minmax(0, 1fr) auto;
+            gap: var(--space-6);
+
+            .header { display: none; }
+        }
     }
 }
 
@@ -241,6 +250,17 @@ header.bar {
     justify-self: center;
     width: min(100%, var(--size-header-search));
     min-width: 0;
+}
+
+.title {
+    grid-area: title;
+    min-width: 0;
+}
+
+.appearing { animation: appear var(--transition-slow); }
+
+@keyframes appear {
+    from { opacity: 0; }
 }
 
 .actions {

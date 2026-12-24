@@ -9,6 +9,7 @@ import { useTags } from "@/entities/tag";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { Message, MessageButton } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { TitlePlaceContext } from "@/shared/ui/PageTitle";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { RecipeFilters } from "@/widgets/RecipeFilters";
 
@@ -63,9 +64,23 @@ export function BookNotFound({ kind }: { kind: "page" | "recipe" }) {
     );
 }
 
-export function BookPage({ header, ...props }: Omit<ComponentProps<typeof PageWrapper>, "book">) {
+interface BookPageProps extends Omit<ComponentProps<typeof PageWrapper>, "book"> {
+    // Компьютер: страница, где рецепты не ищут. Вместо поиска в шапке её название с кнопками, и контент начинается выше
+    noSearch?: boolean;
+}
+
+export function BookPage({ header, noSearch, ...props }: BookPageProps) {
     const mode = useLayoutMode();
     const desktop = mode === "desktop" || mode === "wide";
 
-    return <PageWrapper {...props} book={desktop} header={desktop ? <CollectionHeader /> : header} />;
+    const [titlePlace, setTitlePlace] = useState<HTMLDivElement | null>(null);
+
+    if (!desktop) return <PageWrapper {...props} header={header} />;
+    if (!noSearch) return <PageWrapper {...props} book header={<CollectionHeader />} />;
+
+    return (
+        <TitlePlaceContext value={titlePlace}>
+            <PageWrapper {...props} book header={<PageHeader titleRef={setTitlePlace} />} />
+        </TitlePlaceContext>
+    );
 }

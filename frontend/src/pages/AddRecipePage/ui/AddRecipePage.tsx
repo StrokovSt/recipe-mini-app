@@ -77,6 +77,7 @@ const AddRecipePage = () => {
 
     return (
         <BookPage
+            noSearch
             title={t("choose.title")}
             className={styles.page}
             header={

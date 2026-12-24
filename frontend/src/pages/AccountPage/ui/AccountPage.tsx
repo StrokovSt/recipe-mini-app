@@ -20,7 +20,7 @@ const AccountPage = () => {
     const title = t("menu:account");
 
     return (
-        <BookPage title={title} width="overview">
+        <BookPage noSearch title={title} width="overview">
             <PageTitle title={title} />
 
             <div className={styles.layout}>

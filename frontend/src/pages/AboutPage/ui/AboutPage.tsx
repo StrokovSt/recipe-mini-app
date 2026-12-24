@@ -43,6 +43,7 @@ const AboutPage = () => {
 
     return (
         <BookPage
+            noSearch
             title={t("title")}
             width="overview"
             className={styles.page}

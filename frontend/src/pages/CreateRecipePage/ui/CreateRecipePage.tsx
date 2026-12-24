@@ -29,7 +29,7 @@ const CreateRecipePage = () => {
             return <Navigate to={AppRoute.AddRecipe} replace />;
         }
         return (
-            <BookPage title={t("form.newTitle")}>
+            <BookPage noSearch title={t("form.newTitle")}>
                 <LoadErrorMessage error={error} onRetry={() => refetch()} />
             </BookPage>
         );
@@ -38,7 +38,7 @@ const CreateRecipePage = () => {
     const isAi = draft ? draft.origin === "ai" : !!parsed;
 
     return (
-        <BookPage title={t("form.newTitle")} width="overview" fill>
+        <BookPage noSearch title={t("form.newTitle")} width="overview" fill>
             <RecipeForm
                 key={id ?? "new"}
                 sourceImage={sourceImage}

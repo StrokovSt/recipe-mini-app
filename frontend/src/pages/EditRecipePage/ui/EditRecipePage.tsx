@@ -24,7 +24,7 @@ const EditRecipePage = () => {
     // 404 — рецепта нет. Другая ошибка или нет сети — рецепт есть, но не загрузился
     if (!recipe) {
         return (
-            <BookPage title={t("form.editTitle")}>
+            <BookPage noSearch title={t("form.editTitle")}>
                 {error instanceof ApiError && error.status === 404 ? (
                     <BookNotFound kind="recipe" />
                 ) : (
@@ -59,7 +59,7 @@ const EditRecipePage = () => {
     };
 
     return (
-        <BookPage title={t("form.editTitle")} width="overview" fill>
+        <BookPage noSearch title={t("form.editTitle")} width="overview" fill>
             <RecipeForm
                 key={recipe.id}
                 source={{ source: recipe.source, sourceUrl: recipe.sourceUrl }}
