@@ -272,6 +272,7 @@
     --transition-slow: var(--duration-slow) var(--ease-ui);
     --transition-theme: 320ms var(--ease-ui);
     --transition-overlay: 320ms var(--ease-ui);
+    --filter-glass: saturate(145%) blur(21px); /* размытие под полупрозрачной шапкой телефона */
 
     /* Шапка над обложкой рецепта становится прозрачной: начинает чуть позже, чем обложка вылетает с карточки, заканчивает вместе с ней */
     --delay-header: 140ms;

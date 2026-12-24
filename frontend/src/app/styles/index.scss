@@ -185,7 +185,6 @@
 
     // Тень под прозрачной шапкой лежит на обложке: пропадает, как только та улетела
     &[data-recipe-transition="close"] #root > header::after { transition: none; }
-    &::view-transition-old(page-header) { animation: screen-fade-out var(--transition-fast) both; }
 
     // Нажатия во время перехода доходят до новой страницы
     &::view-transition { pointer-events: none; }
@@ -203,6 +202,26 @@
     &::view-transition-group(*) {
         animation-duration: var(--duration-slow);
         animation-timing-function: var(--ease-ui);
+    }
+
+    // Прежняя и новая шапка сменяются с одной скоростью: вместе они всё время такие же плотные, как одна.
+    // Иначе посередине шапка просвечивала бы, хотя становиться прозрачной ей рано
+    &::view-transition-old(page-header), &::view-transition-new(page-header) {
+        animation: screen-fade-out var(--transition-fast) both;
+        mix-blend-mode: plus-lighter;
+    }
+    &::view-transition-new(page-header) { animation-name: screen-fade-in; }
+
+    // Телефон: на снимке шапки нет размытия, поэтому на время перехода оно лежит под снимком.
+    // Над обложкой пропадает вместе со стеклом шапки (PageHeader)
+    @media (width < media.$tablet) {
+        &::view-transition-group(page-header) {
+            animation: none;
+            backdrop-filter: var(--filter-glass);
+        }
+
+        &:has([data-over-media])::view-transition-group(page-header) { animation: header-glass-out var(--transition-header) both; }
+        &[data-recipe-transition="close"]::view-transition-group(page-header) { animation: header-glass-out var(--transition-base) both reverse; }
     }
 
     &::view-transition-image-pair(recipe-cover) {
@@ -239,6 +258,10 @@
         &::view-transition-group(*), &::view-transition-image-pair(*), &::view-transition-new(*) { animation: none; }
         &::view-transition-old(*) { display: none; }
     }
+}
+
+@keyframes header-glass-out {
+    to { backdrop-filter: saturate(100%) blur(0); }
 }
 
 @keyframes recipe-cover-corners {

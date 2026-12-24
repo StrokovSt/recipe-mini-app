@@ -18,7 +18,7 @@
         rgb(var(--glass-base) / var(--glass-opacity));
     background-repeat: no-repeat;
     background-size: 100% calc(140px + var(--safe-top));
-    backdrop-filter: saturate(145%) blur(21px);
+    backdrop-filter: var(--filter-glass);
 
     @media (prefers-reduced-transparency: reduce) {
         :root & {

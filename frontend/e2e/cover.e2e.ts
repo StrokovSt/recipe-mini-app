@@ -95,6 +95,8 @@ test("Телефон: шапка становится прозрачной чу�
                     .map(({ effect }) => [effect!.getComputedTiming().delay, effect!.getComputedTiming().endTime]);
                 Object.assign(window, { times: {
                     cover: times(({ pseudoElement }) => pseudoElement === "::view-transition-group(recipe-cover)"),
+                    // Прежняя и новая шапка сменяются с одной скоростью, иначе посередине она просвечивает
+                    snapshots: times(({ pseudoElement }) => /-(old|new)\(page-header\)/.test(pseudoElement ?? "")),
                     header: times(({ pseudoElement, target }) => pseudoElement === "::before" && !!target?.matches("#root > header")),
                 } });
             });
@@ -104,7 +106,7 @@ test("Телефон: шапка становится прозрачной чу�
     await mockApi(page, { animations: true });
     await openHome(page);
     await card(page).click();
-    await expect.poll(() => page.evaluate(() => Reflect.get(window, "times"))).toEqual({ cover: [[0, 400]], header: [[140, 400]] });
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, "times"))).toEqual({ cover: [[0, 400]], snapshots: [[0, 160], [0, 160]], header: [[140, 400]] });
 });
 
 test("Двойное нажатие открывает рецепт один раз", async ({ page }) => {
