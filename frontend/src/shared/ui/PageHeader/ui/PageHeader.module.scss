@@ -58,12 +58,12 @@ header.bar {
         // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
         &:empty::before { display: none; }
 
-        // Пока обложка летит сюда с карточки (useRecipeTransition), шапка обычная: фото под ней ещё нет
-        :root:not([data-recipe-transition="open"]) &:has([data-over-media]) {
+        // Обложка летит сюда с карточки (index.scss) столько же: прилетела — шапка уже прозрачная
+        &:has([data-over-media]) {
             color: var(--color-media-text);
 
             // Текст меняет цвет быстрее фона, на середине перехода: иначе он надолго сливается с шапкой
-            transition: color calc(var(--duration-header) * 0.3) linear calc(var(--duration-header) * 0.35);
+            transition: color calc(var(--duration-slow) * 0.3) linear calc(var(--duration-slow) * 0.35);
 
             &::before, &::after { transition: opacity var(--transition-header); }
             &::before { opacity: 0; }
@@ -71,7 +71,7 @@ header.bar {
         }
 
         // Кнопка как плашка источника на обложке: видна и на светлом фото
-        :root:not([data-recipe-transition="open"]) & .header[data-over-media] button:not([aria-pressed="true"]) {
+        .header[data-over-media] button:not([aria-pressed="true"]) {
             --icon-button-hover-bg: transparent;
 
             color: inherit;

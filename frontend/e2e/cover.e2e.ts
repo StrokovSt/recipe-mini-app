@@ -84,6 +84,29 @@ for (const { name, width, height } of [
     });
 }
 
+test("Телефон: шапка становится прозрачной, пока обложка летит, и заканчивает вместе с ней", async ({ page }) => {
+    await page.addInitScript(() => {
+        const start = document.startViewTransition.bind(document);
+        document.startViewTransition = ((update: () => void) => {
+            const transition = start(update);
+            void transition.ready.then(() => {
+                const ends = (isWanted: (effect: KeyframeEffect) => boolean) => document.getAnimations()
+                    .filter(({ effect }) => isWanted(effect as KeyframeEffect))
+                    .map(({ effect }) => effect!.getComputedTiming().endTime);
+                Object.assign(window, { ends: {
+                    cover: ends(({ pseudoElement }) => pseudoElement === "::view-transition-group(recipe-cover)"),
+                    header: ends(({ pseudoElement, target }) => pseudoElement === "::before" && !!target?.matches("#root > header")),
+                } });
+            });
+            return transition;
+        }) as typeof document.startViewTransition;
+    });
+    await mockApi(page, { animations: true });
+    await openHome(page);
+    await card(page).click();
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, "ends"))).toEqual({ cover: [400], header: [400] });
+});
+
 test("Двойное нажатие открывает рецепт один раз", async ({ page }) => {
     await mockApi(page, { animations: true });
     await openHome(page);
