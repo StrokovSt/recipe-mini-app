@@ -87,7 +87,7 @@ export function PageWrapper(props: PageWrapperProps) {
             ref={restoreScroll}
             aria-label={title}
             tabIndex={-1}
-            className={clsx(styles.wrapper, props.book && styles.book, props.fill && styles.fill, className)}
+            className={clsx(styles.wrapper, isHidden && styles.covered, props.book && styles.book, props.fill && styles.fill, className)}
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
             onClick={(event) => rememberLink(key, event)}
         >

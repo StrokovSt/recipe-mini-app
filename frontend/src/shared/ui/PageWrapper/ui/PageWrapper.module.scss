@@ -17,6 +17,14 @@
         padding-bottom: calc(var(--size-page-footer) + var(--space-page-gap));
     }
 
+    // Содержимое скрыто под котиком, но высоту сохраняет: полосу прокрутки прячем вместе с ним.
+    // В окне она занимает место, поэтому там только прозрачная: иначе содержимое, пока гаснет, сдвинулось бы
+    &.covered {
+        scrollbar-color: transparent transparent;
+
+        @media (pointer: coarse) { overflow: hidden; }
+    }
+
     // Фокус сюда ставит сама страница после перехода, рамка вокруг всего экрана ни к чему
     outline: none;
     font-family: var(--font-family-main);

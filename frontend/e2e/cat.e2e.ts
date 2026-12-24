@@ -241,11 +241,14 @@ for (const { name, viewport } of [
         await expect(page.locator('[data-cat="read"]')).toBeVisible();
         await expect.poll(opacityOf(title)).toBe(0);
         await expect.poll(opacityOf(save)).toBe(0);
+        // Форма под котиком длиннее экрана, но полосы прокрутки не видно
+        await expect(page.locator("main")).toHaveCSS("overflow-y", "hidden");
 
         // Не сохранилось: форма возвращается вместе с шапкой и кнопкой
         fail();
         await page.getByRole("dialog", { name: "Рецепт не сохранён" }).getByRole("button", { name: "Закрыть" }).click();
         await expect.poll(opacityOf(title)).toBe(1);
         await expect.poll(opacityOf(save)).toBe(1);
+        await expect(page.locator("main")).toHaveCSS("overflow-y", "auto");
     });
 }
