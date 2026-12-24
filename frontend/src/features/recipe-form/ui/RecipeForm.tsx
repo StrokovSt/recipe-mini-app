@@ -111,7 +111,7 @@ const RecipeForm = (props: RecipeFormProps) => {
         showUndo(t("editor.resetDone"), () => methods.reset(values, { keepDefaultValues: true }));
     };
     // Пока грузится фото, отменять рано: оно придёт уже после отмены
-    const onReset = isDirty && view === "edit" && !uploads && !isPending ? reset : undefined;
+    const canReset = isDirty && !uploads && !isPending;
 
     // Пока рецепт сохраняется — котик
     useLoader(isPending);
@@ -255,7 +255,8 @@ const RecipeForm = (props: RecipeFormProps) => {
             pending={isPending || uploads > 0}
             submitLabel={submitLabel}
             floating={phone}
-            onReset={phone ? undefined : onReset}
+            canReset={canReset}
+            onReset={!phone && view === "edit" ? reset : undefined}
             onPreview={mode !== "tablet" && view === "edit" ? () => open({ section, view: "preview" }) : undefined}
             onEdit={isDesktop && canGoBack ? () => open({ section, view: "edit" }) : undefined}
         />
@@ -275,8 +276,15 @@ const RecipeForm = (props: RecipeFormProps) => {
                             </p>
                         )}
                     </div>
-                    {phone && onReset && (
-                        <IconButton round className={styles.reset} type="button" aria-label={t("editor.reset")} onClick={onReset}>
+                    {phone && view === "edit" && (
+                        <IconButton
+                            round
+                            className={styles.reset}
+                            type="button"
+                            aria-label={t("editor.reset")}
+                            disabled={!canReset}
+                            onClick={reset}
+                        >
                             <ResetIcon />
                         </IconButton>
                     )}

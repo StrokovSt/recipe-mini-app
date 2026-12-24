@@ -280,7 +280,7 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
         const title = page.locator('input[name="title"]');
         const reset = btn(page, "Отменить изменения");
         await expect(title).toHaveValue("Шакшука");
-        await expect(reset).toHaveCount(0);
+        await expect(reset).toBeDisabled();
 
         await title.fill("Шакшука с перцем");
         await openSection(page, "Ингредиенты");
@@ -291,11 +291,11 @@ for (const [name, width] of [["телефон", 390], ["компьютер", 144
         await reset.click();
         await expect(btn(page, "Изменить Перец")).toHaveCount(0);
         await expect(btn(page, "Изменить Свёкла")).toBeVisible();
-        await expect(reset).toHaveCount(0);
+        await expect(reset).toBeDisabled();
 
         await btn(page, "Вернуть").click();
         await expect(btn(page, "Изменить Перец")).toBeVisible();
-        await expect(reset).toBeVisible();
+        await expect(reset).toBeEnabled();
         await reset.click();
 
         // Правок больше нет: выходим без вопроса

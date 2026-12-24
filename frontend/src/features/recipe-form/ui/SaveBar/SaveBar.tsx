@@ -19,13 +19,14 @@ interface SaveBarProps {
     onPreview?: () => void;
     // Компьютер: из предпросмотра обратно к форме, на месте кнопки «Предпросмотр»
     onEdit?: () => void;
-    // Нет правок — нет и кнопки отмены
+    // Кнопка отмены стоит на месте всегда, а без правок она неактивна
+    canReset?: boolean;
     onReset?: () => void;
 }
 
 // Сохранение рецепта. Всегда на виду, до кнопки не нужно прокручивать форму.
 // Кнопка активна и без названия: нажатие покажет, какое поле не заполнено
-export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview, onEdit, onReset }: SaveBarProps) => {
+export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPreview, onEdit, canReset, onReset }: SaveBarProps) => {
     const { t } = useTranslation("recipeForm");
 
     return (
@@ -36,7 +37,7 @@ export const SaveBar = ({ formId, status, pending, submitLabel, floating, onPrev
                 </span>
             )}
             {onReset && (
-                <button type="button" className={styles.reset} aria-label={t("editor.reset")} onClick={onReset}>
+                <button type="button" className={styles.reset} aria-label={t("editor.reset")} disabled={!canReset} onClick={onReset}>
                     <ResetIcon />
                     <span>{t("editor.reset")}</span>
                 </button>

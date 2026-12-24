@@ -38,12 +38,14 @@
         margin-left: auto;
     }
 
-    // «Отменить изменения» левее «Назад», в той же ячейке шапки
+    // «Отменить изменения» левее «Назад», в той же ячейке шапки. Нечего отменять — еле видна, но место занимает
     .reset {
         flex-shrink: 0;
         justify-self: start;
         width: var(--size-menu-button);
         height: var(--size-menu-button);
+
+        transition-property: border-color, background-color, color, opacity, transform, filter, box-shadow;
 
         svg { transform: scaleX(-1); }
     }

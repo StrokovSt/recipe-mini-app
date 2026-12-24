@@ -52,7 +52,8 @@
     color: var(--color-text-soft);
     font: 600 14px / 19px var(--font-family-ui);
     cursor: pointer;
-    transition: color var(--transition-base);
+    transition: var(--transition-base);
+    transition-property: color, opacity;
 
     // Стрелка против часовой: «вернуть», а не «обновить»
     svg {
@@ -62,7 +63,9 @@
         transform: scaleX(-1);
     }
 
-    @include states.hover { color: var(--color-active); }
+    &:disabled { @include states.disabled; }
+
+    @include states.hover(":not(:disabled)") { color: var(--color-active); }
 
     &:focus-visible {
         outline: 2px solid var(--color-active);
