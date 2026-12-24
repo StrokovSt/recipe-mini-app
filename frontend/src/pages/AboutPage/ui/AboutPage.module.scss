@@ -1,4 +1,6 @@
 @use "@/shared/styles/card";
+@use "@/shared/styles/media";
+@use "@/shared/styles/page-column";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -36,7 +38,6 @@
         flex-direction: column;
         align-items: center;
         gap: var(--space-2);
-        padding: var(--space-6) var(--space-4) var(--space-5);
         text-align: center;
     }
 
@@ -201,4 +202,8 @@
         font-style: italic;
         text-align: center;
     }
+}
+
+@media (media.$tablet <= width < media.$desktop) {
+    main.page { @include page-column.narrow; }
 }

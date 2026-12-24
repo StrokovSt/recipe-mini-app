@@ -3,14 +3,19 @@
 .wrapper {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-page-gap);
 
     // Сверху и снизу место под общие шапку и футер, которые лежат поверх main, и отступ, чтобы контент не лип к краю.
     // Снизу ещё запас на сдвиг контента при въезде (y 8px в PageWrapper.tsx): контент растянут на всю высоту,
     // и без запаса на время анимации у main появлялась бы прокрутка
-    padding: calc(var(--size-page-header) + var(--space-5)) var(--space-page)
+    padding: calc(var(--size-page-header) + var(--space-page-gap)) var(--space-page)
         calc(var(--size-page-footer) + var(--space-6));
     overflow: hidden auto;
+
+    // Телефон: до меню внизу столько же, сколько до шапки и до краёв
+    @media (width < media.$tablet) {
+        padding-bottom: calc(var(--size-page-footer) + var(--space-page-gap));
+    }
 
     // Фокус сюда ставит сама страница после перехода, рамка вокруг всего экрана ни к чему
     outline: none;

@@ -7,13 +7,6 @@
 }
 
 @media (width < media.$tablet) {
-    main.page {
-        --space-page: min(4.2vw, var(--space-4));
-
-        gap: 14px;
-        padding-top: calc(var(--size-page-header) + var(--space-4));
-    }
-
     .heading {
         --header-actions-width: auto;
     }

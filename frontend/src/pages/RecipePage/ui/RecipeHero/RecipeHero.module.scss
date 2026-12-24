@@ -4,7 +4,7 @@
 .hero {
     position: relative;
     height: var(--size-recipe-cover);
-    margin: calc(-1 * (var(--size-page-header) + var(--space-5))) calc(-1 * var(--space-page)) 0;
+    margin: calc(-1 * (var(--size-page-header) + var(--space-page-gap))) calc(-1 * var(--space-page)) 0;
     background: var(--color-surface-dim) center / cover;
 
     @media (media.$tablet <= width < media.$desktop) {

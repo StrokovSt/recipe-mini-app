@@ -11,11 +11,6 @@
 
 @media (width < media.$tablet) {
     main.page {
-        gap: var(--space-4);
-
-        // Поиск с отступом от шапки, как контент на других страницах, а не вплотную к ней
-        padding-top: calc(var(--size-page-header) + var(--space-4));
-
         @media (height < 780px) {
             padding-bottom: calc(var(--size-page-footer) + var(--space-2));
         }
@@ -28,10 +23,6 @@
         @media (height < 350px) {
             gap: var(--space-1);
             padding-top: calc(var(--size-page-header) + var(--space-1));
-        }
-
-        @media (width > media.$narrow) {
-            --space-page: var(--space-4);
         }
     }
 }

@@ -33,9 +33,6 @@
 
 .page {
     min-height: 100%;
-
-    // Снизу место под футер, который лежит поверх страницы, и запас больше обычного
-    padding-bottom: calc(var(--size-page-footer) + var(--space-6));
     font-family: var(--font-family-main);
 
     // Ссылка в описании или длинное слово переносятся, а не уезжают за край карточки

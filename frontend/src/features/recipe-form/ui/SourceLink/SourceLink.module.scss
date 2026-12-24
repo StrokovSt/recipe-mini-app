@@ -10,6 +10,8 @@
     gap: var(--space-2);
     min-height: 44px;
     padding: var(--space-3);
+
+    @media (width < media.$tablet) { padding-inline: var(--space-4); }
     color: var(--color-active);
     font: 600 14px/19px var(--font-family-ui);
     text-align: left;

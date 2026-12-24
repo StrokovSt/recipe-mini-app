@@ -38,7 +38,6 @@ const DraftsPage = () => {
         <BookPage
             noSearch
             title={t("drafts.title")}
-            className={styles.page}
             header={
                 mode === "phone" && drafts.length > 0 ? (
                     <DraftPageHeader title={t("drafts.title")} hint={t("drafts.hint")} onBack={goBack} />

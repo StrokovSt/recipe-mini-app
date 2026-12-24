@@ -1,3 +1,5 @@
+@use "@/shared/styles/media";
+@use "@/shared/styles/page-column";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -24,4 +26,8 @@
         font: var(--font-sm);
         font-style: italic;
     }
+}
+
+@media (media.$tablet <= width < media.$desktop) {
+    main.page { @include page-column.narrow; }
 }

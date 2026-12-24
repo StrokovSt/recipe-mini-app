@@ -22,6 +22,7 @@ const SettingsPage = () => {
     return (
         <BookPage
             title={t("title")}
+            className={styles.page}
             header={
                 <PageHeader className={styles.header}>
                     <div>

@@ -52,6 +52,9 @@
     // Боковой отступ страниц от края экрана; на узких телефонах меньше (ниже)
     --space-page: var(--space-4);
 
+    // Отступ контента от шапки и между карточками страницы. На телефоне такой же, как от края экрана
+    --space-page-gap: var(--space-page);
+
     // Фото и видео на весь экран: отступ кнопок от верхнего и боковых краёв
     --space-media-top: var(--space-3);
     --space-media-side: var(--space-page);
@@ -291,6 +294,7 @@
 // На планшете над заголовками внутренних страниц остаётся общая навигация.
 @include media.tablet {
     :root {
+        --space-page-gap: var(--space-5);
         --size-cat: 184px;
         --size-message-cat: 148px;
         --size-tablet-nav: calc(76px + var(--safe-top));

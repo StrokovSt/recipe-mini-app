@@ -1,5 +1,6 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
+@use "@/shared/styles/page-column";
 @use "@/shared/styles/title-brush";
 
 .header {
@@ -26,10 +27,6 @@
         font: var(--font-sm);
         font-style: italic;
     }
-}
-
-.page {
-    gap: var(--space-3);
 }
 
 // Строки «название — значение» через тонкую линию
@@ -71,21 +68,10 @@
     text-align: center;
 }
 
-// Планшет: строки «название — кнопка» во всю ширину разъезжаются по краям, поэтому карточки узкой колонкой по центру
-@include media.tablet {
-    main.page {
-        padding-inline: max(var(--space-page), calc((100% - var(--size-content-narrow)) / 2));
-
-        // Место под прокрутку с обеих сторон, иначе колонка стоит чуть левее середины
-        scrollbar-gutter: stable both-edges;
-    }
+@media (media.$tablet <= width < media.$desktop) {
+    main.page { @include page-column.narrow; }
 }
 
 @media (width < media.$tablet) {
-    main.page {
-        gap: var(--space-2);
-        padding-top: calc(var(--size-page-header) + var(--space-3));
-    }
-
     .info .row { padding-block: var(--space-3); }
 }
