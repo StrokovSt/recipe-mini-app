@@ -64,40 +64,39 @@ test("Телефон: шапка прозрачная, пока под ней о
     await expect.poll(glass).toBe("1");
 });
 
-for (const [name, withFlight] of [["обложка летит с карточки", true], ["браузер без View Transitions", false]] as const) {
-    test(`Телефон: шапка рецепта становится прозрачной, когда фото уже под ней, ${name}`, async ({ page }) => {
-        await page.addInitScript((flight) => {
-            localStorage.removeItem("animations");
-            if (!flight) Object.defineProperty(Document.prototype, "startViewTransition", { value: undefined });
-        }, withFlight);
-        await mockApi(page, { animations: true });
-        await page.goto("/");
-        await page.waitForSelector("#splash", { state: "hidden" });
-
-        // Покадрово: шапка и то, что в это время происходит со страницей
-        const frames = page.evaluate(() => new Promise<{ isMoving: boolean; glass: number; color: string }[]>(resolve => {
-            const bar = document.querySelector("#root > header")!;
-            const seen: { isMoving: boolean; glass: number; color: string }[] = [];
-            const tick = () => {
-                const content = document.querySelector("main:has([data-recipe-source]) > div");
-                const glass = Number(getComputedStyle(bar, "::before").opacity);
-                if (content && bar.textContent?.startsWith("Рецепт")) seen.push({
-                    isMoving: "recipeTransition" in document.documentElement.dataset || Number(getComputedStyle(content).opacity) < 1,
-                    glass,
-                    color: getComputedStyle(bar).color,
-                });
-                if (seen.length && glass === 0) return resolve(seen);
-                requestAnimationFrame(tick);
-            };
-            tick();
-        }));
-        await page.locator("main a[href^='/recipe/r3']").click();
-        const moving = (await frames).filter(({ isMoving }) => isMoving);
-        expect(moving.length).toBeGreaterThan(2);
-        expect(moving.every(({ glass, color }) => glass === 1 && color === moving[0].color)).toBe(true);
-        expect(moving[0].color).not.toBe("rgb(255, 255, 255)");
+// С перелётом обложки шапка меняется вместе с ним: cover.e2e.ts
+test("Телефон без View Transitions: шапка рецепта становится прозрачной, когда фото уже под ней", async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.removeItem("animations");
+        Object.defineProperty(Document.prototype, "startViewTransition", { value: undefined });
     });
-}
+    await mockApi(page, { animations: true });
+    await page.goto("/");
+    await page.waitForSelector("#splash", { state: "hidden" });
+
+    // Покадрово: шапка и то, что в это время происходит со страницей
+    const frames = page.evaluate(() => new Promise<{ isMoving: boolean; glass: number; color: string }[]>(resolve => {
+        const bar = document.querySelector("#root > header")!;
+        const seen: { isMoving: boolean; glass: number; color: string }[] = [];
+        const tick = () => {
+            const content = document.querySelector("main:has([data-recipe-source]) > div");
+            const glass = Number(getComputedStyle(bar, "::before").opacity);
+            if (content && bar.textContent?.startsWith("Рецепт")) seen.push({
+                isMoving: Number(getComputedStyle(content).opacity) < 1,
+                glass,
+                color: getComputedStyle(bar).color,
+            });
+            if (seen.length && glass === 0) return resolve(seen);
+            requestAnimationFrame(tick);
+        };
+        tick();
+    }));
+    await page.locator("main a[href^='/recipe/r3']").click();
+    const moving = (await frames).filter(({ isMoving }) => isMoving);
+    expect(moving.length).toBeGreaterThan(2);
+    expect(moving.every(({ glass, color }) => glass === 1 && color === moving[0].color)).toBe(true);
+    expect(moving[0].color).not.toBe("rgb(255, 255, 255)");
+});
 
 test("Телефон: уходим из рецепта, и тень под шапкой гаснет вместе с фото", async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem("animations"));

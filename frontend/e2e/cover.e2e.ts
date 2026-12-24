@@ -106,7 +106,19 @@ test("Телефон: шапка становится прозрачной чу�
     await mockApi(page, { animations: true });
     await openHome(page);
     await card(page).click();
-    await expect.poll(() => page.evaluate(() => Reflect.get(window, "times"))).toEqual({ cover: [[0, 400]], snapshots: [[0, 160], [0, 160]], header: [[140, 400]] });
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, "times"))).toEqual({ cover: [[0, 400]], snapshots: [[0, 240], [0, 240]], header: [[90, 400]] });
+});
+
+test("Первый рецепт после запуска открывается с перелётом обложки, хотя нажатие было первым действием", async ({ page }) => {
+    await watchFlights(page);
+    await mockApi(page, { animations: true });
+    const code = page.waitForResponse(response => response.url().includes("/pages/RecipePage/ui/RecipePage.tsx"));
+    await page.goto("/");
+    await page.waitForSelector("#splash", { state: "hidden" });
+    await code;
+    await page.waitForLoadState("networkidle");
+    await card(page).click();
+    await expect.poll(async () => (await takeFlights(page)).filter(Boolean).length).toBe(1);
 });
 
 test("Двойное нажатие открывает рецепт один раз", async ({ page }) => {
