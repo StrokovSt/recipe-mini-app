@@ -24,7 +24,7 @@ export function Message({ title, text, illustration, action, isOverlay }: Messag
     return (
         <div ref={messageRef} className={styles.message} role="status">
             <div ref={panelRef} className={styles.panel}>
-                <Cat scene={illustration} isMain={isOverlay} />
+                <Cat scene={illustration} isMain={isOverlay} hasArch />
                 <h2 className={styles.title}>{title}</h2>
                 {text && <p className={styles.text}>{text}</p>}
                 {action ? <div className={styles.action}>{action}</div> : (

@@ -13,6 +13,8 @@ interface CatRequest {
     scene: CatScene;
     // Загрузка поверх страницы главнее сообщений под ней
     isMain: boolean;
+    // За котиком стоит арка
+    hasArch: boolean;
     // Показать на этом месте неподвижную картинку или убрать её
     onStill: (isStill: boolean) => void;
 }
@@ -28,6 +30,8 @@ const WAIT_S = 0.05;
 const NEAR = 1.2;
 const GLIDE_S = 0.35;
 const FADE_S = 0.15;
+// Арка гаснет, пока котик рассыпается: к появлению страницы (CRUMBLE_MS в useAfterCat) её уже нет
+const ARCH_FADE_S = 0.24;
 // Второе сообщение на том же экране обходится картинкой. Не сразу: оно может уже гаснуть под загрузкой
 const SECOND_STILL_MS = 500;
 // Поле котика чуть больше его места: у рисунка прозрачные края
@@ -52,12 +56,17 @@ let spot = { x: 0, y: 0, size: 0 };
 // Сколько осталось съезжать к новому месту
 let glide = { x: 0, y: 0, seconds: 0 };
 let opacity = 0;
+let archOpacity = 0;
 let isFading = false;
 let aloneSeconds = 0;
 let poseSeconds = 0;
 let lastFrame = 0;
 let frameId = 0;
 let isLeaving = false;
+
+// Не принадлежит экрану, как и сам котик: загрузка сменяется ошибкой, а арка за ним не моргает
+const arch = document.createElement("span");
+arch.dataset.arch = "";
 
 const isOnScreen = ({ place }: Request) => place.isConnected && place.offsetWidth > 0;
 
@@ -93,6 +102,10 @@ function placeCanvas({ canvas, room }: LiveCat["stage"]) {
     canvas.style.height = `${field * (1 + room.top)}px`;
     canvas.style.transform = `translate(${x}px, ${y}px)`;
     canvas.style.opacity = String(opacity);
+
+    arch.style.width = arch.style.height = `${spot.size}px`;
+    arch.style.transform = `translate(${spot.x + left.x - (parent?.x ?? 0)}px, ${spot.y + left.y - (parent?.y ?? 0)}px)`;
+    arch.style.opacity = String(archOpacity);
 }
 
 // Чёткость по экрану. Мельче 360 тонкие линии рябят, крупнее 640 разницы уже не видно
@@ -108,7 +121,7 @@ const getLayer = ({ place }: Request) =>
 function returnToLayer({ stage }: LiveCat) {
     const layer = home && getLayer(home);
     if (!layer || stage.canvas.parentElement === layer) return;
-    layer.append(stage.canvas);
+    layer.append(arch, stage.canvas);
     placeCanvas(stage);
 }
 
@@ -118,15 +131,17 @@ function handleScroll({ target }: Event) {
 
     const { canvas } = live.stage;
     if (canvas.parentElement === home.place || glide.seconds > 0 || !measurePlace(home.place).isSettled) return;
-    home.place.append(canvas);
+    home.place.append(arch, canvas);
     placeCanvas(live.stage);
 }
 
 function hide({ cat, stage }: LiveCat) {
     cat.show("away");
     stage.canvas.remove();
+    arch.remove();
     home = null;
     opacity = 0;
+    archOpacity = 0;
     isFading = false;
     glide.seconds = 0;
 }
@@ -140,6 +155,7 @@ function appear(current: LiveCat, wanted: Request) {
     home = wanted;
     spot = place;
     opacity = 1;
+    archOpacity = wanted.isStill && wanted.hasArch ? 1 : 0;
     if (wanted.isStill) cat.show(wanted.scene);
     else cat.set(wanted.scene);
     returnToLayer(current);
@@ -192,6 +208,8 @@ function step(current: LiveCat, seconds: number) {
         if (!isSettled || home !== wanted) returnToLayer(current);
     }
     opacity = Math.min(1, Math.max(0, opacity + (isFading ? -seconds : seconds) / FADE_S));
+    const isArchShown = home.hasArch && !isFading && (cat.state !== "away" || cat.closing);
+    archOpacity = Math.min(1, Math.max(0, archOpacity + (isArchShown ? seconds : -seconds) / ARCH_FADE_S));
     glide.seconds = Math.max(0, glide.seconds - seconds);
     poseSeconds += seconds;
 
@@ -260,6 +278,7 @@ function dropLive() {
 
     live.stage.canvas.removeEventListener("webglcontextlost", dropLive);
     live.stage.canvas.remove();
+    arch.remove();
     document.removeEventListener("scroll", handleScroll, true);
     cancelAnimationFrame(frameId);
     frameId = 0;

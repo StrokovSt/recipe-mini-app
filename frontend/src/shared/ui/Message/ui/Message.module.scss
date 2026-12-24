@@ -7,7 +7,6 @@
     --notice-action: #b54838;
     --notice-label: var(--color-active-text);
     --notice-wash: #fff3da;
-    --cat-wind: none;
     --size-cat: var(--size-message-cat);
 
     display: flex;
@@ -39,17 +38,7 @@
     flex-direction: column;
     align-items: center;
     width: min(100%, 500px);
-    padding: 12px min(4cqi, 21px) 24px;
-
-    [data-cat]::before {
-        content: "";
-        position: absolute;
-        inset: -13%;
-        z-index: -1;
-        background: var(--notice-body);
-        mask: url("./enso.svg") center / contain no-repeat;
-        opacity: 0.09;
-    }
+    padding: 0 min(4cqi, 21px) 24px;
 }
 
 .title {
@@ -227,7 +216,7 @@
         .panel {
             display: grid;
             grid-template: 1fr auto auto auto 1fr / var(--size-cat) minmax(280px, auto);
-            column-gap: 24px;
+            column-gap: calc(var(--size-cat) * 0.18 + 24px);
             justify-items: start;
             width: auto;
             max-width: 100%;

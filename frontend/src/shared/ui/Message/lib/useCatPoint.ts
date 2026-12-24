@@ -13,7 +13,9 @@ export function useCatPoint(messageRef: RefObject<HTMLElement | null>, panelRef:
 
         const place = () => {
             const free = message.clientHeight - panel.offsetHeight;
-            const catCenter = cat.offsetTop + cat.offsetHeight / 2;
+            // offsetTop округлён до пикселя, и котик вставал бы то на пиксель выше, то ниже
+            const { y, height } = cat.getBoundingClientRect();
+            const catCenter = y - panel.getBoundingClientRect().y + height / 2;
             const margin = getCatPoint(message) - catCenter;
             panel.style.marginTop = `${Math.max(0, Math.min(margin, free))}px`;
         };

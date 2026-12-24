@@ -112,6 +112,35 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
 }
 
+test("Арка за котиком не гаснет, когда загрузка сменяется ошибкой, и уходит вместе с ним", async ({ page }) => {
+    await open(page, "/settings");
+    const answer = await holdDrafts(page);
+    await go(page, "/add/drafts");
+    const arch = page.locator("[data-arch]");
+    await expect(canvas(page)).toBeVisible();
+    await expect(arch).toHaveCSS("opacity", "1");
+
+    // Самая бледная арка за всё время, 0 — в каком-то кадре её не было совсем
+    const palest = page.evaluate(() => new Promise<number>(resolve => {
+        const start = performance.now();
+        let min = 1;
+        const check = () => {
+            const el = document.querySelector("[data-arch]");
+            min = Math.min(min, el ? Number(getComputedStyle(el).opacity) : 0);
+            if (performance.now() - start < 1500) requestAnimationFrame(check);
+            else resolve(min);
+        };
+        check();
+    }));
+    answer({ status: 404, json: {} });
+    await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
+    expect(await palest).toBe(1);
+    await expect(arch).toHaveCount(1);
+
+    await page.getByRole("link", { name: "Коллекция" }).click();
+    await expect(arch).toHaveCount(0);
+});
+
 test("Быстрая загрузка проходит без котика", async ({ page }) => {
     await open(page, "/settings");
     await page.evaluate(() => {
