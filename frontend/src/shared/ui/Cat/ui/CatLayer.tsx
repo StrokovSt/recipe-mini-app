@@ -4,8 +4,7 @@ import { addCatLayer } from "../model/catStore";
 
 import styles from "./Cat.module.scss";
 
-// Здесь живёт котик. Главный слой в корне приложения, поэтому при смене экранов котик не прерывается.
-// Окну поверх всего приложения нужен свой: главный остался бы под ним
+// Здесь живёт котик. Слой один, в корне приложения, поэтому при смене экранов котик не прерывается
 export function CatLayer() {
     const layerRef = useRef<HTMLDivElement>(null);
     const paperRef = useRef<HTMLDivElement>(null);

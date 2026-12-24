@@ -4,3 +4,4 @@ export { useAfterCat } from "./model/useAfterCat";
 export { AfterCat } from "./ui/AfterCat";
 export { Cat } from "./ui/Cat";
 export { CatLayer } from "./ui/CatLayer";
+export { CatStill } from "./ui/CatStill";

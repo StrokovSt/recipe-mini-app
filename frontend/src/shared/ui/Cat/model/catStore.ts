@@ -49,8 +49,8 @@ const CALM_AFTER_S = 4;
 
 const requests: Request[] = [];
 const listeners = new Set<() => void>();
-// Первый слой главный, следующие — у окон поверх приложения
-const layers: HTMLElement[] = [];
+// Слой над страницами, где стоит котик
+let catLayer: HTMLElement | null = null;
 let live: LiveCat | null = null;
 
 // Чьё место котик занимает и где оно на экране. null — котика нет
@@ -151,12 +151,12 @@ function placePaper() {
 // Открытку уносит та же волна от хлопка, что и котика. Пока он закрывает книжку, готовим её рисунок, на хлопке подменяем
 // им бумагу. Частицы летят над страницей, как и сам котик
 function blowCard({ cat, stage, dust }: LiveCat) {
-    if (!dust || !home?.hasCard) return;
+    if (!dust || !catLayer || !home?.hasCard) return;
 
     const { closing, wind } = cat;
     const isClap = wind > 0 && !isCardBlown && cardOpacity > 0 && cat.state === "away";
     if (!isFading && (closing || isClap)) {
-        const isReady = prepareCard(dust, paper, getCard(), getField(), getLayer(home));
+        const isReady = prepareCard(dust, paper, getCard(), getField(), catLayer);
         if (isClap && isReady) {
             isCardBlown = true;
             dust.canvas.style.opacity = String(cardOpacity);
@@ -178,13 +178,9 @@ function fitCanvas({ canvas, room, resize }: LiveCat["stage"]) {
     if (canvas.width !== Math.round(field * (1 + room.right))) resize(field);
 }
 
-const getLayer = ({ place }: Request) =>
-    layers.filter((layer) => layer.parentElement?.contains(place)).pop() ?? layers[0];
-
 function returnToLayer({ stage }: LiveCat) {
-    const layer = home && getLayer(home);
-    if (!layer || stage.canvas.parentElement === layer) return;
-    layer.append(stage.canvas);
+    if (!home || !catLayer || stage.canvas.parentElement === catLayer) return;
+    catLayer.append(stage.canvas);
     paperLayer?.append(paper);
     placeCanvas(stage);
 }
@@ -408,19 +404,19 @@ export function requestCat(options: CatRequest) {
 }
 
 export function addCatLayer(layer: HTMLElement, paperPlace: HTMLElement | null) {
-    layers.push(layer);
-    if (layers.length === 1) paperLayer = paperPlace;
+    catLayer = layer;
+    paperLayer = paperPlace;
 
     return () => {
-        layers.splice(layers.indexOf(layer), 1);
-        // Окно закрылось вместе с котиком
+        catLayer = null;
+        paperLayer = null;
         if (live && layer.contains(live.stage.canvas)) hide(live);
     };
 }
 
 // Высота точки, где котик стоит на загрузке и в сообщениях страниц, от верха сообщения
 export function getCatPoint(message: HTMLElement) {
-    const point = layers[0]?.firstElementChild;
+    const point = catLayer?.firstElementChild;
     if (!point) return 0;
 
     const scrolled = message.closest("main")?.scrollTop ?? 0;

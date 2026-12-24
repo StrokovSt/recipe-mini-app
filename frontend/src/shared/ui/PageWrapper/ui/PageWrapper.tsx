@@ -89,23 +89,25 @@ export function PageWrapper(props: PageWrapperProps) {
             onScroll={(event) => saveScroll(key, event.currentTarget.scrollTop)}
             onClick={(event) => rememberLink(key, event)}
         >
-            <PageShownContext value={isShown}>{header}</PageShownContext>
-            <m.div
-                ref={contentRef}
-                className={clsx(styles.content, width && styles[width])}
-                initial={HIDDEN}
-                animate={isHidden ? HIDDEN : VISIBLE}
-                exit={LEAVING}
-                transition={TRANSITION_PAGE}
-                onAnimationComplete={(target) => {
-                    if (target !== VISIBLE) return;
-                    // Контент ещё открывает волна от котика: ждём и её
-                    const waves = contentRef.current?.getAnimations() ?? [];
-                    Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
-                }}
-            >
-                {children}
-            </m.div>
+            <PageShownContext value={isShown}>
+                {header}
+                <m.div
+                    ref={contentRef}
+                    className={clsx(styles.content, width && styles[width])}
+                    initial={HIDDEN}
+                    animate={isHidden ? HIDDEN : VISIBLE}
+                    exit={LEAVING}
+                    transition={TRANSITION_PAGE}
+                    onAnimationComplete={(target) => {
+                        if (target !== VISIBLE) return;
+                        // Контент ещё открывает волна от котика: ждём и её
+                        const waves = contentRef.current?.getAnimations() ?? [];
+                        Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
+                    }}
+                >
+                    {children}
+                </m.div>
+            </PageShownContext>
         </main>
     );
 }
