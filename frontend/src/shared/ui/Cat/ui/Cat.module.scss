@@ -30,7 +30,7 @@
 .wind {
     position: absolute;
     display: block;
-    width: min(100cqi, 308%, 200% + 144px);
+    width: var(--size-wind, min(100cqi, 308%, 200% + 144px));
     background: url("./wind.svg") center / auto 100% no-repeat;
     inset: max(-36px, -27%) auto max(-36px, -27%) 50%;
     translate: -50% 0;

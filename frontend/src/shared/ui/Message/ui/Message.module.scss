@@ -219,6 +219,30 @@
     }
 }
 
+// В карточке: текст сбоку от котика, иначе сообщение выше полей, вместо которых оно стоит, и страница под ним съезжала бы
+@container (width >= 400px) {
+    .panel.inCard {
+        --size-cat: min(var(--size-message-cat), 168px);
+        --size-wind: calc(100% + 80px); // ветер кончается перед текстом
+
+        display: grid;
+        grid-template: 1fr auto auto 1fr / var(--size-cat) auto;
+        column-gap: 44px;
+        justify-items: start;
+        width: auto;
+        text-align: start;
+
+        [data-cat] { grid-area: 1 / 1 / -1; }
+
+        .title {
+            grid-area: 2 / 2;
+            margin: 0;
+        }
+
+        .text { grid-area: 3 / 2; }
+    }
+}
+
 // Низкое окно: телефон на боку или открытые инструменты разработчика. Кот слева, остальное столбиком справа от него.
 // У столбика есть наименьшая ширина, поэтому при смене загрузки на короткое сообщение кот не сдвигается
 @media (height <= 500px) {

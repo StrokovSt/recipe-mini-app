@@ -25,7 +25,7 @@ export function Message({ title, text, illustration, action, isOverlay, isInCard
 
     return (
         <div ref={messageRef} className={styles.message} role="status">
-            <div ref={panelRef} className={clsx(styles.panel, !isInCard && styles.card)}>
+            <div ref={panelRef} className={clsx(styles.panel, isInCard ? styles.inCard : styles.card)}>
                 <Cat scene={illustration} isMain={isOverlay} hasCard={!isInCard} />
                 <h2 className={styles.title}>{title}</h2>
                 {text && <p className={styles.text}>{text}</p>}
