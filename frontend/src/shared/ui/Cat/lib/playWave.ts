@@ -18,7 +18,7 @@ export function playWave(element: HTMLElement, { x, y }: { x: number; y: number 
     const getFrame = (radius: number) => ({
         maskImage: MASK,
         maskRepeat: "no-repeat",
-        // Тени карточек и обложка рецепта выходят за край элемента: их маска открывает, а не срезает
+        // Тени карточек выходят за край элемента: их маска не срезает
         maskClip: "no-clip",
         maskSize: `${radius * 2}px ${radius * 2}px`,
         maskPosition: `${left - radius}px ${top - radius}px`,

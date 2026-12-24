@@ -83,8 +83,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
         await go(page, "/recipe/r2");
         await expect(canvas(page)).toBeVisible();
         const content = page.locator("main > div").last();
+        // На телефоне и планшете волна открывает всю страницу вместе с краями обложки, на компьютере — содержимое
+        const revealed = width < 1200 ? page.locator("main").last() : content;
         // Останавливаем волну на середине
-        const wave = content.evaluate(el => new Promise<boolean>(resolve => {
+        const wave = revealed.evaluate(el => new Promise<boolean>(resolve => {
             const wait = () => {
                 const [found] = el.getAnimations().filter(({ effect }) =>
                     effect instanceof KeyframeEffect && effect.getKeyframes().some(frame => "maskSize" in frame));
@@ -107,7 +109,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
         }));
         const during = await places();
         await page.evaluate(() => (Reflect.get(window, "wave") as Animation).finish());
-        await expect(content).toHaveCSS("mask-image", "none");
+        await expect(revealed).toHaveCSS("mask-image", "none");
         expect(await places()).toEqual(during);
     });
 }

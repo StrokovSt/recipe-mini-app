@@ -42,7 +42,9 @@ export function PageWrapper(props: PageWrapperProps) {
     const { children, title, header, className, width } = props;
     const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    const isHidden = useAfterCat(useIsLoaderShown(), contentRef);
+    // На телефоне обложка рецепта шире контента, до краёв экрана: волна открывает всю страницу, иначе края показались бы раньше
+    const revealRef = props.book ? contentRef : pageRef;
+    const isHidden = useAfterCat(useIsLoaderShown(), revealRef);
     const { key } = useLocation();
     // initial: false — страница показана сразу, без анимации, и о её конце motion не сообщит
     const presence = useContext(PresenceContext);
@@ -101,7 +103,7 @@ export function PageWrapper(props: PageWrapperProps) {
                     onAnimationComplete={(target) => {
                         if (target !== VISIBLE) return;
                         // Контент ещё открывает волна от котика: ждём и её
-                        const waves = contentRef.current?.getAnimations() ?? [];
+                        const waves = revealRef.current?.getAnimations() ?? [];
                         Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
                     }}
                 >
