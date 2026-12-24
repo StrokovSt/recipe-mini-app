@@ -11,6 +11,7 @@ import { TagComponent } from "@/shared/ui/Tag";
 
 import { NUTRITION_FIELDS } from "../../model/constants";
 import type { RecipeFormValues } from "../../model/schema";
+import type { FormFieldId } from "../../model/types";
 import CategorySelect from "../CategorySelect/CategorySelect";
 import NutritionFields from "../NutritionFields/NutritionFields";
 import ServingsField from "../ServingsField/ServingsField";
@@ -21,19 +22,20 @@ import styles from "./MainFields.module.scss";
 
 interface DisclosureProps {
     label: string;
+    field?: FormFieldId;
     value?: ReactNode;
     defaultOpen: boolean;
     hasError?: boolean;
     children: ReactNode;
 }
 
-function Disclosure({ label, value, defaultOpen, hasError, children }: DisclosureProps) {
+function Disclosure({ label, field, value, defaultOpen, hasError, children }: DisclosureProps) {
     const id = useId();
     const [open, setOpen] = useState(defaultOpen);
     const expanded = open || !!hasError;
 
     return (
-        <div className={styles.picker}>
+        <div className={styles.picker} data-field={field}>
             <button type="button" className={styles.toggle} aria-expanded={expanded} aria-controls={id}
                 onClick={() => setOpen(!expanded)}>
                 {label}
@@ -69,14 +71,14 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
 
     return (
         <>
-            <label className={styles.field}>
+            <label className={styles.field} data-field="title">
                 {t("recipe.title")}
                 <span className={styles.control}>
                     <input {...register("title")} placeholder={t("editor.example")} aria-invalid={!!errors.title} />
                     <FieldError message={errors.title?.message} />
                 </span>
             </label>
-            <label className={styles.field}>
+            <label className={styles.field} data-field="description">
                 {t("recipe.description")}
                 <span className={styles.control}>
                     <textarea {...register("description")} rows={3} aria-invalid={!!errors.description} />
@@ -113,6 +115,7 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
             </Disclosure>
             <Disclosure
                 label={t("tags")}
+                field="tags"
                 defaultOpen={isNew}
                 value={selected?.length ? selected.map(tag => <TagComponent key={tag.id} tag={tag} />) : t("editor.choose")}
             >
@@ -126,6 +129,7 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
 
             <Disclosure
                 label={t("recipe.nutrition")}
+                field="nutrition"
                 defaultOpen={hasNutrition}
                 hasError={NUTRITION_FIELDS.some(name => errors[name])}
             >

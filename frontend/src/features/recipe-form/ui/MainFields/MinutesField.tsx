@@ -19,7 +19,7 @@ const MinutesField = ({ name }: MinutesFieldProps) => {
     const { field, fieldState: { error } } = useController({ control, name });
 
     return (
-        <label className={styles.field}>
+        <label className={styles.field} data-field={name === "prepTime" ? "time" : undefined}>
             {t(`recipe.${name}`)}
             <span className={clsx(styles.control, styles.time)}>
                 <input {...field} inputMode="numeric" value={field.value ?? ""} placeholder="—" aria-invalid={!!error}

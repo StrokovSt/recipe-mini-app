@@ -197,5 +197,16 @@
         "order": "Isi dalam urutan apa pun",
         "choose": "Pilih",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Tempat untuk sampul",
+        "coverHint": "Foto hidangan atau video resep",
+        "info": "Ceritakan tentang hidangan ini",
+        "time": "Waktu",
+        "nutrition": "Gizi",
+        "ingredients": "Belum ada bahan",
+        "ingredientsHint": "Tambahkan satu per satu atau tempelkan seluruh daftar sekaligus",
+        "steps": "Belum ada langkah",
+        "stepsHint": "Singkat saja, satu tindakan per langkah. Foto bisa ditambahkan"
     }
 }

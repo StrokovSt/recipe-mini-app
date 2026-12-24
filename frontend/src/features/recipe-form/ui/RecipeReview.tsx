@@ -9,7 +9,10 @@ import { SectionCardHeader } from "@/shared/ui/SectionCard";
 
 import { NUTRITION_FIELDS } from "../model/constants";
 import { dropEmptyRows, type RecipeFormValues } from "../model/schema";
-import type { FormSectionId } from "../model/types";
+import type { FormFieldId, FormSectionId } from "../model/types";
+import { BlankCover } from "./Blank/BlankCover";
+import { BlankInfo } from "./Blank/BlankInfo";
+import { BlankSection } from "./Blank/BlankSection";
 import { Columns } from "./Columns/Columns";
 import FormSection from "./FormSection/FormSection";
 import { MediaPreview } from "./Media/MediaPreview";
@@ -26,10 +29,12 @@ interface Props {
     details: string;
     video?: string | null;
     onBack: () => void;
-    onEdit: (section: FormSectionId) => void;
+    // Правка раздела, а с пустого места — сразу нужного поля
+    onEdit: (section: FormSectionId, field?: FormFieldId) => void;
+    onMedia: (kind: "cover" | "video") => void;
 }
 
-export function RecipeReview({ mode, side, tabs, sideRef, values, details, video, onBack, onEdit }: Props) {
+export function RecipeReview({ mode, side, tabs, sideRef, values, details, video, onBack, onEdit, onMedia }: Props) {
     const { t } = useTranslation(["recipeForm", "common"]);
     const format = useFormatQuantity();
     const { data: tags } = useTags();
@@ -51,13 +56,13 @@ export function RecipeReview({ mode, side, tabs, sideRef, values, details, video
                     t(`recipe.${key}`) + " " + values[key] + " " + t(key === "calories" ? "recipe.caloriesSuffix" : "recipe.gramsSuffix")
                 ).join(" · ")}</p>
             )}
-            {!isWide && change("main")}
+            <BlankInfo values={values} isTall={isWide} action={!isWide && change("main")} onOpen={field => onEdit("main", field)} />
         </div>
     );
     // На вкладках название раздела уже есть, а к правке ведёт кнопка вверху
     const ingredientList = (
-        <FormSection hasHeader={!isWide} mark="二" title={t("sections.ingredients")} action={change("ingredients")}>
-            {!ingredients.length && <small>{t("editor.ingredientsHint")}</small>}
+        <FormSection hasHeader={!isWide} mark="二" title={t("sections.ingredients")} action={ingredients.length > 0 && change("ingredients")}>
+            {!ingredients.length && <BlankSection section="ingredients" isTall={isWide} onOpen={() => onEdit("ingredients", "ingredients")} />}
             {ingredients.map(({ title: name, items }, i) => (
                 <div key={i}>
                     {name && <h3>{name}</h3>}
@@ -69,8 +74,8 @@ export function RecipeReview({ mode, side, tabs, sideRef, values, details, video
         </FormSection>
     );
     const stepList = (
-        <FormSection hasHeader={!isWide} mark="三" title={t("sections.steps")} action={change("steps")}>
-            {!steps.length && <small>{t("editor.stepsHint")}</small>}
+        <FormSection hasHeader={!isWide} mark="三" title={t("sections.steps")} action={steps.length > 0 && change("steps")}>
+            {!steps.length && <BlankSection section="steps" isTall={isWide} onOpen={() => onEdit("steps", "steps")} />}
             {steps.map((step, i) => (
                 <div key={i} className={styles.step}>
                     <b>{i + 1}</b><p>{step.text}</p>
@@ -92,14 +97,12 @@ export function RecipeReview({ mode, side, tabs, sideRef, values, details, video
     return (
         <div className={styles.layout}>
             {/* Компьютер: слева только фото или видео, как на странице рецепта. Уже — вместе со сведениями */}
-            {(hasMedia || !isDesktop) && (
-                <div className={styles.aside}>
-                    <div className={styles.mediaCard}>
-                        <MediaPreview cover={cover} video={video} large={isDesktop} />
-                        {!isDesktop && info}
-                    </div>
+            <div className={styles.aside}>
+                <div className={styles.mediaCard}>
+                    {hasMedia ? <MediaPreview cover={cover} video={video} large={isDesktop} /> : <BlankCover onOpen={onMedia} />}
+                    {!isDesktop && info}
                 </div>
-            )}
+            </div>
             <Columns
                 columns={isWide
                     ? [

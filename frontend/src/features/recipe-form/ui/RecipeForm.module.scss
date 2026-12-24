@@ -165,7 +165,7 @@
     }
 }
 
-.aside:has(.mediaCard > button) {
+.aside:has(.mediaCard > :is(button, [data-blank])) {
     @include media.desktop {
         height: 100%;
 
@@ -311,7 +311,7 @@
         margin: var(--space-3) 0;
         white-space: pre-wrap;
     }
-    button { margin: var(--space-2) 0 0 auto; }
+    > button { margin: var(--space-2) 0 0 auto; }
 }
 
 .product {

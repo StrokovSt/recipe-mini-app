@@ -199,5 +199,16 @@
         "order": "Remplissez dans l’ordre souhaité",
         "choose": "Choisir",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Emplacement de la couverture",
+        "coverHint": "Une photo du plat ou une vidéo de la recette",
+        "info": "Parlez-nous du plat",
+        "time": "Durée",
+        "nutrition": "Nutrition",
+        "ingredients": "Pas encore d'ingrédients",
+        "ingredientsHint": "Ajoutez-les un par un ou collez toute la liste d'un coup",
+        "steps": "Pas encore d'étapes",
+        "stepsHint": "Courtes, une action par étape. Vous pouvez y ajouter des photos"
     }
 }

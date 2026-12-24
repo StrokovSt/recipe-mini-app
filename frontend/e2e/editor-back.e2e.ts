@@ -49,13 +49,26 @@ test("Системная «Назад» ведёт из просмотра в ф
     await expect(page).toHaveURL(/\/add$/);
 });
 
-test("Из предпросмотра «Изменить» открывает раздел и не оставляет просмотр в истории", async ({ page }) => {
+test("Из предпросмотра «Описать шаги» открывает раздел и не оставляет просмотр в истории", async ({ page }) => {
     await openNew(page);
     await btn(page, "Предпросмотр").click();
-    await page.getByRole("button", { name: "Изменить", exact: true }).last().click();
+    await btn(page, "Описать шаги").click();
     await expectTab(page, "Приготовление");
     await page.goBack();
     await expect(page).toHaveURL(/\/add$/);
+});
+
+test("Из предпросмотра «Изменить» открывает заполненный раздел и не оставляет просмотр в истории", async ({ page }) => {
+    await openNew(page);
+    await btn(page, "Приготовление").click();
+    await page.getByPlaceholder("Опишите шаг").fill("Сварить бульон");
+    await expect(page).toHaveURL(/draft=/);
+    await btn(page, /Предпросмотр$/).click();
+    await page.getByRole("button", { name: "Изменить", exact: true }).last().click();
+    await expectTab(page, "Приготовление");
+    // Сразу вопрос про уход из формы, а не снова просмотр
+    await page.goBack();
+    await expect(page.getByText("Выйти из формы?")).toBeVisible();
 });
 
 for (const how of ["крестиком", "системной «Назад»"]) {

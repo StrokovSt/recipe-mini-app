@@ -1,0 +1,244 @@
+@use "@/shared/styles/media";
+@use "@/shared/styles/states";
+
+// Незаполненные места предпросмотра: страница рецепта целиком, только ещё не исписанная.
+// Обложка — пейзаж приложения и рамка под фотографию
+.cover {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 212px;
+    padding: var(--space-5) var(--space-3);
+    border-radius: inherit;
+    background:
+        radial-gradient(closest-side, color-mix(in srgb, var(--color-surface) 82%, transparent), transparent),
+        var(--app-image) 62% 78% / cover;
+    text-align: center;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: var(--space-3);
+        border: 1px dashed var(--color-border-strong);
+        border-radius: 10px;
+        pointer-events: none;
+    }
+
+    // Уже компьютера под обложкой в той же карточке сведения
+    @media (width < media.$desktop) {
+        border-bottom: 1px solid var(--color-border);
+        border-bottom-right-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    > svg {
+        width: 60px;
+        height: 70px;
+
+        @include media.desktop {
+            width: 108px;
+            height: 124px;
+        }
+    }
+
+    > div {
+        // Над пунктиром рамки
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-2);
+        margin-top: var(--space-2);
+    }
+
+    // Длинная подпись переносится, не доходя до рамки
+    > p { max-width: calc(100% - 2 * var(--space-3)); }
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding-inline: 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: var(--color-app-bg);
+        color: var(--tg-text);
+        font: 600 14px/19px var(--font-family-ui);
+        cursor: pointer;
+        transition: border-color var(--transition-base), box-shadow var(--transition-base);
+
+        svg { color: var(--color-active); }
+
+        @include states.hover {
+            border-color: var(--color-active);
+            box-shadow: var(--interaction-ring);
+        }
+    }
+}
+
+.cover, .call {
+    h3 { font: 700 18px/24px var(--font-family-header); }
+
+    p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font: var(--font-ui-sm);
+        text-wrap: balance;
+    }
+}
+
+.cover button, .chip, .add {
+    svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.blank {
+    position: relative;
+    display: grid;
+    min-height: 262px;
+    overflow: hidden;
+
+    // Компьютер: ингредиенты и шаги друг под другом в одной карточке, оба видны без прокрутки
+    @include media.desktop {
+        flex: 1;
+        min-height: 206px;
+    }
+
+    @include media.wide { min-height: 320px; }
+}
+
+// Следы кисти тают книзу, к надписи
+.lines {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask: linear-gradient(#000 0, #000a 30%, transparent 62%);
+
+    // Очень широкий экран: следы во всю колонку, надпись в просвете посередине
+    @include media.wide {
+        mask:
+            radial-gradient(ellipse 330px 150px at center, transparent 62%, #000 100%),
+            linear-gradient(#000 0, #0009 60%, #0003 100%);
+        mask-composite: intersect;
+    }
+}
+
+.line {
+    display: block;
+    height: 9px;
+    background: var(--tg-text);
+    opacity: 0.17;
+    mask: url("@/shared/assets/images/brush/rule-2.webp") center / 100% 100% no-repeat;
+
+    &[data-brush="1"] { mask-image: url("@/shared/assets/images/brush/rule-4.webp"); }
+    &[data-brush="2"] { mask-image: url("@/shared/assets/images/brush/rule-6.webp"); }
+    &[data-brush="3"] { mask-image: url("@/shared/assets/images/brush/rule-1.webp"); }
+}
+
+.product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 38px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.paragraph {
+    display: flex;
+    gap: var(--space-2);
+    padding-block: 10px 14px;
+
+    b {
+        flex: none;
+        width: 24px;
+        color: color-mix(in srgb, var(--color-active) 55%, transparent);
+    }
+
+    > div {
+        display: grid;
+        flex: 1;
+        gap: 13px;
+        padding-top: 6px;
+    }
+}
+
+.call {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 460px;
+    padding: 0 var(--space-4) var(--space-2);
+    text-align: center;
+    place-self: end center;
+
+    @include media.wide {
+        align-self: center;
+        padding-bottom: 0;
+    }
+
+    .chips {
+        justify-content: center;
+        margin-top: var(--space-2);
+    }
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+
+    // «Изменить» для уже заполненных сведений — в той же строке справа
+    > button:not(.chip) { margin-left: auto; }
+}
+
+.chip, .add {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.chip {
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px 0 10px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: 18px;
+    background: none;
+    color: var(--color-text-muted);
+    font: 600 14px/19px var(--font-family-ui);
+    transition: border-color var(--transition-base), color var(--transition-base);
+
+    svg { color: var(--color-active); }
+
+    @include states.hover {
+        border-color: var(--color-active);
+        color: var(--color-active);
+    }
+}
+
+.add {
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-2);
+    padding-inline: var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--color-active) 52%, transparent);
+    border-radius: var(--radius-md);
+    background: var(--color-active-bg);
+    color: var(--color-active);
+    font: 600 15px/20px var(--font-family-ui);
+    transition: box-shadow var(--transition-base);
+
+    @include states.hover { box-shadow: var(--interaction-ring); }
+}

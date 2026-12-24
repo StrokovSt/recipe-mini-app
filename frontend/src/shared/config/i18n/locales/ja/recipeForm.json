@@ -197,5 +197,16 @@
         "order": "どの順番でも入力できます",
         "choose": "選択",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "ここにカバー写真が入ります",
+        "coverHint": "料理の写真またはレシピ動画",
+        "info": "料理について書きましょう",
+        "time": "時間",
+        "nutrition": "栄養",
+        "ingredients": "材料はまだありません",
+        "ingredientsHint": "1つずつ追加するか、リストをまとめて貼り付けてください",
+        "steps": "手順はまだありません",
+        "stepsHint": "1つの手順に1つの作業を短く。写真も追加できます"
     }
 }

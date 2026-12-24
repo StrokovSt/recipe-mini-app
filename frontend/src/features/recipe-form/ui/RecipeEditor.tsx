@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -20,8 +20,9 @@ import type { LayoutMode } from "@/shared/lib/layout";
 import { SectionCardHeader } from "@/shared/ui/SectionCard";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 
+import { openField } from "../model/openField";
 import type { RecipeFormValues } from "../model/schema";
-import type { EditorScreen, EditorView, FormSectionId } from "../model/types";
+import type { EditorScreen, EditorView, FormFieldId, FormSectionId } from "../model/types";
 import { useSections } from "../model/useSections";
 import { Columns } from "./Columns/Columns";
 import FormSection from "./FormSection/FormSection";
@@ -96,6 +97,18 @@ export function RecipeEditor(props: Props) {
         for (const ref of [cardRef, sideRef, previewRef]) ref.current?.scrollTo({ top: 0 });
     }, [section]);
 
+    // С пустого места в предпросмотре форма открывается на нужном поле. Ждём, пока она станет видна
+    const fieldRef = useRef<FormFieldId | null>(null);
+    useEffect(() => {
+        if (view !== "edit" || !fieldRef.current) return;
+        openField(fieldRef.current);
+        fieldRef.current = null;
+    }, [view]);
+    const editField = (id: FormSectionId, field?: FormFieldId) => {
+        fieldRef.current = field ?? null;
+        edit(id);
+    };
+
     // Вкладки разной высоты: карточка плавно меняет высоту, а не прыгает, как на странице рецепта
     const switchTab = (id: FormSectionId) => {
         const content = (view === "preview" ? previewRef : isWide ? sideRef : cardRef).current;
@@ -133,7 +146,7 @@ export function RecipeEditor(props: Props) {
                     action={id === "steps"
                         ? <small>{t("editor.photoLimit")}</small>
                         : !isDesktop && <button className={styles.textAction} type="button" onClick={() => show("preview")}>{t("editor.preview")}</button>}>
-                    <div className={styles.fields}>
+                    <div className={styles.fields} data-field={id === "main" ? undefined : id}>
                         {id === "main" && <MainFields isNew={isNew} />}
                         {id === "ingredients" && <IngredientsField />}
                         {id === "steps" && <StepsField />}
@@ -224,7 +237,7 @@ export function RecipeEditor(props: Props) {
                     tabs={isWide && renderTabs(side, ["ingredients", "steps"])}
                     sideRef={previewRef}
                     values={getValues()} video={video} details={details}
-                    onBack={onBack} onEdit={edit} />
+                    onBack={onBack} onEdit={editField} onMedia={openMedia} />
             )}
             {media && (
                 <MediaEditor key={media.id} kind={media.kind} current={media.kind === "cover" ? cover : video}

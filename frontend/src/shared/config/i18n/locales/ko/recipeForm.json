@@ -197,5 +197,16 @@
         "order": "원하는 순서대로 작성하세요",
         "choose": "선택",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "대표 사진 자리",
+        "coverHint": "요리 사진이나 레시피 동영상",
+        "info": "요리를 소개해 주세요",
+        "time": "시간",
+        "nutrition": "영양",
+        "ingredients": "아직 재료가 없습니다",
+        "ingredientsHint": "하나씩 추가하거나 목록 전체를 한 번에 붙여 넣으세요",
+        "steps": "아직 단계가 없습니다",
+        "stepsHint": "한 단계에 한 동작씩 짧게 적어 주세요. 사진도 추가할 수 있습니다"
     }
 }

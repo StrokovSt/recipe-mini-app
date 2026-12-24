@@ -198,5 +198,16 @@
         "order": "İstediğiniz sırayla doldurun",
         "choose": "Seç",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Kapak için yer",
+        "coverHint": "Yemeğin fotoğrafı veya tarif videosu",
+        "info": "Yemekten biraz bahsedin",
+        "time": "Süre",
+        "nutrition": "Besin değeri",
+        "ingredients": "Henüz malzeme yok",
+        "ingredientsHint": "Tek tek ekleyin ya da listenin tamamını yapıştırın",
+        "steps": "Henüz adım yok",
+        "stepsHint": "Kısa tutun, her adımda tek işlem. Adıma fotoğraf ekleyebilirsiniz"
     }
 }

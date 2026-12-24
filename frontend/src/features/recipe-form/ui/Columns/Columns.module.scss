@@ -16,6 +16,19 @@
     .scroll { @include recipe-columns.scroll; }
 
     .column, .content { display: contents; }
+
+    // Пустые разделы предпросмотра (Blank) растягивают карточку до низа обложки
+    .card:has([data-blank]) {
+        height: 100%;
+
+        .scroll { flex: 1; }
+
+        .content > :has([data-blank]) {
+            display: flex;
+            flex: 1 0 auto;
+            flex-direction: column;
+        }
+    }
 }
 
 // Очень широкий экран: каждая колонка — своя карточка
@@ -23,6 +36,19 @@
     .card, .scroll { display: contents; }
     .column { @include recipe-columns.column; }
     .content { @include recipe-columns.scroll; }
+
+    // Пустой раздел предпросмотра (Blank): колонка в рост страницы, как обложка, и следы кисти занимают её целиком
+    .column:has([data-blank]) {
+        height: 100%;
+
+        .content, .content > * {
+            display: flex;
+            flex: 1 0 auto;
+            flex-direction: column;
+        }
+
+        .content { flex-shrink: 1; }
+    }
 }
 
 .header { @include recipe-columns.header; }

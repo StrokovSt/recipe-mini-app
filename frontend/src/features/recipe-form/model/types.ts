@@ -7,6 +7,9 @@ export type RecipeFormSource = Pick<ParsedRecipe, "source" | "sourceUrl" | "sour
 
 export type FormSectionId = "main" | "ingredients" | "steps";
 
+// Поле формы, к которому ведёт пустое место в предпросмотре (data-field). У ингредиентов и шагов — первое поле раздела
+export type FormFieldId = "title" | "description" | "time" | "tags" | "nutrition" | "ingredients" | "steps";
+
 // Форма или предпросмотр рецепта
 export type EditorView = "edit" | "preview";
 

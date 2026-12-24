@@ -199,5 +199,16 @@
         "order": "Completa en cualquier orden",
         "choose": "Elegir",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Aquí irá la portada",
+        "coverHint": "Una foto del plato o un vídeo de la receta",
+        "info": "Cuente algo sobre el plato",
+        "time": "Tiempo",
+        "nutrition": "Nutrición",
+        "ingredients": "Aún no hay ingredientes",
+        "ingredientsHint": "Añádalos de uno en uno o pegue la lista entera de una vez",
+        "steps": "Aún no hay pasos",
+        "stepsHint": "Breves, una acción en cada uno. Puede añadir fotos a cada paso"
     }
 }

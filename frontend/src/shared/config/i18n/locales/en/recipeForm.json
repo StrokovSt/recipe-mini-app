@@ -198,5 +198,16 @@
         "order": "Fill in any order",
         "choose": "Choose",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Your cover goes here",
+        "coverHint": "A photo of the dish or a recipe video",
+        "info": "Tell us about the dish",
+        "time": "Time",
+        "nutrition": "Nutrition",
+        "ingredients": "No ingredients yet",
+        "ingredientsHint": "Add them one by one or paste the whole list at once",
+        "steps": "No steps yet",
+        "stepsHint": "Keep them short, one action each. You can add photos to a step"
     }
 }

@@ -198,5 +198,16 @@
         "order": "Reihenfolge frei wählbar",
         "choose": "Auswählen",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "Platz für das Titelbild",
+        "coverHint": "Ein Foto des Gerichts oder ein Rezeptvideo",
+        "info": "Erzählen Sie etwas über das Gericht",
+        "time": "Zeit",
+        "nutrition": "Nährwerte",
+        "ingredients": "Noch keine Zutaten",
+        "ingredientsHint": "Einzeln hinzufügen oder die ganze Liste auf einmal einfügen",
+        "steps": "Noch keine Schritte",
+        "stepsHint": "Kurz, je Schritt eine Handlung. Fotos lassen sich hinzufügen"
     }
 }

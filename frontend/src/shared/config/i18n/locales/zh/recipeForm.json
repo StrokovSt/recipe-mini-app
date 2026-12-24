@@ -197,5 +197,16 @@
         "order": "可按任意顺序填写",
         "choose": "选择",
         "videoHint": "YouTube, Shorts, MP4, WebM, MOV"
+    },
+    "blank": {
+        "cover": "封面放在这里",
+        "coverHint": "菜品照片或食谱视频",
+        "info": "介绍一下这道菜",
+        "time": "时间",
+        "nutrition": "营养",
+        "ingredients": "还没有食材",
+        "ingredientsHint": "逐个添加，或一次粘贴整个清单",
+        "steps": "还没有步骤",
+        "stepsHint": "简短描述，每步一个动作。可以为步骤添加照片"
     }
 }
