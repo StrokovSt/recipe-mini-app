@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, m, type MotionStyle } from 'motion/react';
-import { memo, type ReactNode, useCallback, useState } from 'react';
+import { memo, type ReactNode, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Recipe } from '@recipe/common';
@@ -58,12 +58,14 @@ const RecipeList = (props: RecipeListProps) => {
     const [fitColumns, setFitColumns] = useState(0);
     const [minColumns, setMinColumns] = useState(0);
     const count = recipes.length;
-    const isListHidden = useAfterCat(count === 0);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const isListHidden = useAfterCat(count === 0, contentRef);
     const bentoColumns = isBento && fitColumns > 0 ? getBentoColumns(count, fitColumns, minColumns) : 0;
     const placements = bentoColumns > 0 ? getBentoPlacements(count, bentoColumns) : [];
 
     // Следим за обёрткой той же ширины: сам список сменяется сообщением, когда ничего не нашлось
     const observeBento = useCallback((list: HTMLDivElement | null) => {
+        contentRef.current = list;
         if (!list || !isBento) return;
 
         const measure = () => {

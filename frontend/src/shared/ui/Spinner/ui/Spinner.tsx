@@ -1,10 +1,10 @@
-import { m } from "motion/react";
+import { m, type Variants } from "motion/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { LOADER_DELAY, TRANSITION_BASE } from "@/shared/config/animation";
-import { isCatShown } from "@/shared/ui/Cat";
+import { isCatLeaving, isCatShown } from "@/shared/ui/Cat";
 import { Message } from "@/shared/ui/Message";
 
 import styles from "./Spinner.module.scss";
@@ -22,8 +22,10 @@ interface SpinnerProps {
 
 const HIDDEN = { opacity: 0, transform: "translateY(5px)" };
 const VISIBLE = { opacity: 1, transform: "translateY(0)" };
-// Подпись гаснет быстро: страница или сообщение под ней уже готовы
-const LEAVING = { opacity: 0, transition: { duration: 0.09, ease: "easeIn" as const } };
+// Котик прощается — подпись гаснет, пока он закрывает книжку. Остаётся с сообщением — быстро: её место займёт новый текст
+const VARIANTS: Variants = {
+    leaving: () => ({ opacity: 0, transition: { duration: isCatLeaving() ? 0.4 : 0.09, ease: "easeIn" } }),
+};
 
 export function Spinner({ label, description, delay = LOADER_DELAY, inline = false }: SpinnerProps) {
     const { t } = useTranslation();
@@ -43,7 +45,8 @@ export function Spinner({ label, description, delay = LOADER_DELAY, inline = fal
             className={inline ? styles.inline : styles.overlay}
             initial={HIDDEN}
             animate={VISIBLE}
-            exit={LEAVING}
+            variants={VARIANTS}
+            exit="leaving"
             transition={TRANSITION_BASE}
         >
             <Message illustration="read" title={label ?? t("loading")} text={description} isOverlay={!inline} />

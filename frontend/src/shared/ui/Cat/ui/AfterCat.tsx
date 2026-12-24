@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 import { TRANSITION_PAGE } from "@/shared/config/animation";
 
@@ -15,10 +15,12 @@ interface AfterCatProps {
 
 // Содержимое, которое встаёт на место загрузки внутри страницы. Без котика видно сразу
 export function AfterCat({ className, children }: AfterCatProps) {
-    const isHidden = useAfterCat(false);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const isHidden = useAfterCat(false, contentRef);
 
     return (
         <m.div
+            ref={contentRef}
             className={className}
             initial={isHidden ? HIDDEN : false}
             animate={isHidden ? HIDDEN : VISIBLE}

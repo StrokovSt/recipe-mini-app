@@ -37,12 +37,12 @@ const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { tra
 const LEAVING = { opacity: 0, transition: { duration: 0.09, ease: "easeIn" as const } };
 
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
-// Пока идёт загрузка, контент ждёт скрытым. Появляется он с хлопком книжки: котик уходит, частицы летят уже над контентом
+// Пока идёт загрузка, контент ждёт скрытым. Открывает его волна от хлопка книжки: от неё же рассыпается котик
 export function PageWrapper(props: PageWrapperProps) {
     const { children, title, header, className, width } = props;
-    const isHidden = useAfterCat(useIsLoaderShown());
     const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+    const isHidden = useAfterCat(useIsLoaderShown(), contentRef);
     const { key } = useLocation();
     // initial: false — страница показана сразу, без анимации, и о её конце motion не сообщит
     const presence = useContext(PresenceContext);
@@ -98,7 +98,10 @@ export function PageWrapper(props: PageWrapperProps) {
                 exit={LEAVING}
                 transition={TRANSITION_PAGE}
                 onAnimationComplete={(target) => {
-                    if (target === VISIBLE) setIsShown(true);
+                    if (target !== VISIBLE) return;
+                    // Контент ещё открывает волна от котика: ждём и её
+                    const waves = contentRef.current?.getAnimations() ?? [];
+                    Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
                 }}
             >
                 {children}

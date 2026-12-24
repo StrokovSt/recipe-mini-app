@@ -32,6 +32,8 @@ const FADE_S = 0.15;
 const SECOND_STILL_MS = 500;
 // Поле котика чуть больше его места: у рисунка прозрачные края
 const FIELD = 1.07;
+// Где в поле котика захлопывается книжка
+const CLAP = { x: 0.5, y: 0.7 };
 const MAX_FRAME_S = 0.05;
 // Экран на 120 Гц не заставляет рисовать вдвое чаще, а котик, замерший в позе, только дышит: ему хватает 30 кадров
 const FRAME_MS = 10;
@@ -330,6 +332,15 @@ export const isCatShown = () => requests.some(isOnScreen) || (!!home && live?.ca
 
 // Котик прощается, но книжку ещё не захлопнул: то, что под ним, показываем после хлопка
 export const isCatLeaving = () => isLeaving;
+
+// Точка на экране, от которой только что разошлась волна: середина захлопнутой книжки
+export function getClapPoint() {
+    if (!live || !home || live.cat.state !== "away" || live.cat.closing || live.cat.gone || isFading) return null;
+
+    const field = spot.size * FIELD;
+    const edge = (field - spot.size) / 2;
+    return { x: spot.x - edge + field * CLAP.x, y: spot.y - edge + field * CLAP.y };
+}
 
 export function subscribeCat(listener: () => void) {
     listeners.add(listener);

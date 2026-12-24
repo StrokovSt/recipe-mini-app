@@ -70,6 +70,48 @@ test("Загрузка, ошибка, «Повторить» и сообщени
     await expect(canvas(page)).toHaveCount(0);
 });
 
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+    test(`Волна от захлопнутой книжки открывает страницу, внутри ничего не сдвигается: ${width}×${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await open(page, "/settings");
+        let release = () => {};
+        const pending = new Promise<void>(resolve => { release = resolve; });
+        await page.route("**/api/recipes/r2", async route => {
+            await pending;
+            await route.fallback();
+        });
+        await go(page, "/recipe/r2");
+        await expect(canvas(page)).toBeVisible();
+        const content = page.locator("main > div").last();
+        // Останавливаем волну на середине
+        const wave = content.evaluate(el => new Promise<boolean>(resolve => {
+            const wait = () => {
+                const [found] = el.getAnimations().filter(({ effect }) =>
+                    effect instanceof KeyframeEffect && effect.getKeyframes().some(frame => "maskSize" in frame));
+                if (!found) return requestAnimationFrame(wait);
+                found.pause();
+                found.currentTime = 300;
+                Object.assign(window, { wave: found });
+                resolve(getComputedStyle(el).maskImage.includes("radial-gradient"));
+            };
+            wait();
+        }));
+        release();
+        expect(await wave).toBe(true);
+        // Котик уже рассыпается, но частицы ещё летят
+        await expect(canvas(page)).toBeVisible();
+        await expect(content).toHaveCSS("opacity", "1");
+        const places = () => content.evaluate(el => [...el.querySelectorAll("*")].map(item => {
+            const { x, y, width: itemWidth } = item.getBoundingClientRect();
+            return [x, y, itemWidth].map(Math.round);
+        }));
+        const during = await places();
+        await page.evaluate(() => (Reflect.get(window, "wave") as Animation).finish());
+        await expect(content).toHaveCSS("mask-image", "none");
+        expect(await places()).toEqual(during);
+    });
+}
+
 test("Быстрая загрузка проходит без котика", async ({ page }) => {
     await open(page, "/settings");
     await page.evaluate(() => {
