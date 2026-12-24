@@ -1,8 +1,8 @@
 import { onFirstAction } from "@/shared/lib/first-action";
 import { registerServiceWorker } from "@/shared/lib/pwa";
 import { preloadBottomSheet } from "@/shared/ui/BottomSheet";
+import { preloadCat } from "@/shared/ui/Cat";
 import { preloadModal } from "@/shared/ui/Modal";
-import { preloadLoader } from "@/shared/ui/Spinner";
 
 import { preloadPages } from "./config";
 
@@ -17,9 +17,8 @@ export const preloadOnFirstAction = () => {
         // Шторки первыми: первое действие часто и есть открытие меню или фильтров
         preloadBottomSheet();
         preloadModal();
-        preloadLoader();
-        preloadLoader("catMagnifier");
         preloadPages();
+        void preloadCat();
         registerServiceWorker();
     });
 };

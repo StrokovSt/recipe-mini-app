@@ -6,7 +6,7 @@ import { useRecipe, useUpdateRecipe } from "@/entities/recipe";
 import { EMPTY_FORM_VALUES, getCover, getVideo, RecipeForm, type RecipeFormValues, type SubmitCallbacks, toMedia } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
 import { useGoBack } from "@/shared/lib/hooks";
-import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
@@ -17,8 +17,7 @@ const EditRecipePage = () => {
     const { t } = useTranslation("recipeForm");
 
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
-    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
-    useLoader(isLoading || (!recipe && isFetching), PAGE_LOADER);
+    useLoader(isLoading || (!recipe && isFetching));
     const { mutate: updateRecipe, isPending } = useUpdateRecipe();
 
     if (isLoading) return null;

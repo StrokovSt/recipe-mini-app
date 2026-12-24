@@ -7,6 +7,7 @@ import { queryClient } from "@/app/providers/queryClient";
 import { RouterProvider } from "@/app/providers/RouterProvider";
 import { SettingsSync } from "@/app/providers/SettingsSync";
 import { AppRouter } from "@/app/router";
+import { CatLayer } from "@/shared/ui/Cat";
 import { ErrorBoundary } from "@/shared/ui/ErrorBoundary";
 import { GlobalLoader } from "@/shared/ui/GlobalLoader";
 import { PageFooterProvider } from "@/shared/ui/PageFooter";
@@ -18,6 +19,7 @@ export default function App() {
         <MotionProvider>
             <QueryClientProvider client={queryClient}>
                 <SettingsSync />
+                <CatLayer />
                 <RouterProvider>
                     <AuthGate>
                         <ImportsSync />

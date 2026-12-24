@@ -1,5 +1,3 @@
-@use "@/shared/styles/media";
-
 .overlay, .inline {
     display: flex;
     flex-direction: column;
@@ -12,42 +10,9 @@
     position: fixed;
     inset: var(--size-page-header) 0 var(--size-page-footer) var(--size-side-nav);
     z-index: var(--z-above);
-
-    // Загрузка сменилась сообщением об ошибке: там есть ещё текст, и по центру экрана кот стоял бы выше.
-    // Держим под загрузкой место под этот текст, чтобы кот не скакал. На компьютере высоты и так совпадают
-    @media (width < media.$desktop) and (height > 500px) {
-        padding-bottom: 64px;
-    }
 }
 
 .inline {
     flex: 1 0 auto;
     width: 100%;
-}
-
-.shine {
-    position: absolute;
-    top: 26%;
-    left: 55%;
-    width: 9%;
-    aspect-ratio: 1;
-    clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 38%);
-    background: radial-gradient(circle, #fffcec 15%, #edb859 65%);
-    opacity: 0;
-}
-
-[data-animations="on"] video[data-lens-up] + .shine {
-    animation: shine 0.72s ease-in-out;
-}
-
-@keyframes shine {
-    0%, 100% {
-        opacity: 0;
-        transform: scale(0.2) rotate(-20deg);
-    }
-
-    42% {
-        opacity: 1;
-        transform: scale(1) rotate(8deg);
-    }
 }

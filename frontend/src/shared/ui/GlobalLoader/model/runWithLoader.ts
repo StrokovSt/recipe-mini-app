@@ -17,7 +17,7 @@ interface RunOptions {
 // action завершается, когда список обновлён, поэтому после котика виден готовый результат.
 // Не вышло — уведомление. «Повторить» предлагаем, только если повтор может помочь
 export async function runWithLoader(action: () => Promise<unknown>, options: RunOptions = {}): Promise<void> {
-    const task = startLoading({ delay: 0, label: options.label });
+    const task = startLoading({ label: options.label });
 
     try {
         await action();

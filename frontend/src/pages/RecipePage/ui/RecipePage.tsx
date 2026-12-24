@@ -13,7 +13,7 @@ import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { IconButton } from "@/shared/ui/Buttons";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
-import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageHeader, usePageHeaderBar } from "@/shared/ui/PageHeader";
@@ -42,8 +42,7 @@ const RecipePage = () => {
     const isDesktop = mode === "desktop" || isWide;
     const { data: recipe, isLoading, error, isFetching, refetch } = useRecipe(id!);
     // «Повторить» после ошибки тоже показывает котика
-    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
-    useLoader(isLoading || (!recipe && isFetching), PAGE_LOADER);
+    useLoader(isLoading || (!recipe && isFetching));
 
     const [cover, setCover] = useState<HTMLElement | null>(null);
     const isCoverHidden = useIsHiddenBehind(cover, usePageHeaderBar(), COVER_REST);

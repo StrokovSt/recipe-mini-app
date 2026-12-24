@@ -6,7 +6,7 @@ import { AppRoute } from "@/app/router";
 import { useDraft } from "@/entities/draft";
 import { parsedToFormValues, type RecipeDraftData, type RecipeDraftState, RecipeForm } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
-import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { BookPage } from "@/widgets/BookPage";
 
@@ -21,8 +21,7 @@ const CreateRecipePage = () => {
     const id = openedId ?? savedId ?? undefined;
     const { parsed, isImported, sourceImage } = (useLocation().state as RecipeDraftState | null) ?? {};
     const { data: draft, isLoading, error, refetch } = useDraft<RecipeDraftData>(id);
-    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
-    useLoader(!!id && isLoading, PAGE_LOADER);
+    useLoader(!!id && isLoading);
 
     if (id && isLoading) return null;
     if (id && !draft) {

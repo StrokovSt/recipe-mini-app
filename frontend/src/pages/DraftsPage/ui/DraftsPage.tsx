@@ -6,7 +6,7 @@ import { useDrafts } from "@/entities/draft";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
-import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage, Message } from "@/shared/ui/Message";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -26,12 +26,7 @@ const DraftsPage = () => {
     const { data, isLoading, error, refetch } = useDrafts();
     const drafts = data ?? [];
 
-    // Страница без данных пуста: котик сразу, без обычной задержки, иначе видна голая шапка
-    useLoader(isLoading, {
-        ...PAGE_LOADER,
-        label: t("drafts.loadingTitle"),
-        description: t("drafts.loadingText"),
-    });
+    useLoader(isLoading, { label: t("drafts.loadingTitle"), description: t("drafts.loadingText") });
     if (isLoading) return null;
 
     const byName = isDesktop && params.get("sort") === "name";

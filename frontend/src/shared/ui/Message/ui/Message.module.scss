@@ -8,23 +8,13 @@
     --notice-label: var(--color-active-text);
     --notice-wash: #fff3da;
     --cat-wind: none;
-    --size-cat: clamp(70px, 40dvh - 158px, 136px);
-
-    @media (width >= media.$tablet) {
-        --size-cat: 148px;
-    }
-
-    @media (width >= media.$desktop) {
-        --size-cat: 168px;
-    }
-
-    @media (height <= 500px) {
-        --size-cat: clamp(54px, 50dvh - 106px, 70px);
-    }
+    --size-cat: var(--size-message-cat);
 
     display: flex;
     flex: 1 0 auto;
-    align-items: center;
+
+    // По высоте сообщение ставит useCatPoint: котик на всех экранах в одной точке
+    align-items: flex-start;
     justify-content: center;
     width: 100%;
     min-width: 0;

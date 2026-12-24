@@ -1,24 +1,30 @@
 import clsx from "clsx";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
-import { RecipeCat } from "@/shared/ui/RecipeCat";
+import { Cat, type CatScene } from "@/shared/ui/Cat";
 
-import type { MessageIllustration } from "../config/illustrations";
+import { useCatPoint } from "../lib/useCatPoint";
 
 import styles from "./Message.module.scss";
 
 interface MessageProps {
     title: string;
     text?: string;
-    illustration: MessageIllustration | ReactElement;
+    illustration: CatScene;
     action?: ReactNode;
+    // Загрузка поверх страницы: котик нужен ей, а не сообщению под ней
+    isOverlay?: boolean;
 }
 
-export function Message({ title, text, illustration, action }: MessageProps) {
+export function Message({ title, text, illustration, action, isOverlay }: MessageProps) {
+    const messageRef = useRef<HTMLDivElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    useCatPoint(messageRef, panelRef);
+
     return (
-        <div className={styles.message} role="status">
-            <div className={styles.panel}>
-                {typeof illustration === "string" ? <RecipeCat scene={illustration} /> : illustration}
+        <div ref={messageRef} className={styles.message} role="status">
+            <div ref={panelRef} className={styles.panel}>
+                <Cat scene={illustration} isMain={isOverlay} />
                 <h2 className={styles.title}>{title}</h2>
                 {text && <p className={styles.text}>{text}</p>}
                 {action ? <div className={styles.action}>{action}</div> : (

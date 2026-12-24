@@ -33,7 +33,7 @@ export function ImportPanel({ importer, initialUrl, disabled }: Props) {
         }}>
             <h2 className={styles.heading}>{t("import.submit")}</h2>
             {isParsing && (
-                <Spinner inline delay={0} loader="catMagnifier" label={t("import.loading")} description={t("editor.background")} />
+                <Spinner inline delay={0} label={t("import.loading")} description={t("editor.background")} />
             )}
             <fieldset hidden={isParsing} disabled={disabled || isParsing}>
                 <ImportField

@@ -12,7 +12,7 @@ import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
 import SignOutIcon from "@/shared/assets/icons/icon-sign-out.svg?react";
 import TelegramIcon from "@/shared/assets/icons/source/icon-telegram.svg?react";
 import { OutlineButton } from "@/shared/ui/Buttons";
-import { PAGE_LOADER, useLoader } from "@/shared/ui/GlobalLoader";
+import { useLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { SectionCard } from "@/shared/ui/SectionCard";
 
@@ -44,7 +44,7 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
 
     const isBusy = link.isPending || unlink.isPending || remove.isPending;
     // Окно подтверждения уже закрыто: дальше котик, пока страница не перезагрузится
-    useLoader(remove.isPending, PAGE_LOADER);
+    useLoader(remove.isPending);
     const isFailed = link.isError || unlink.isError || remove.isError;
     const isLast = user.providers.length < 2;
 

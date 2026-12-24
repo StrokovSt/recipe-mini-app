@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { TRANSITION_BASE, TRANSITION_PAGE } from "@/shared/config/animation";
 import { useCloseOnBack } from "@/shared/lib/hooks";
 import { OutlineButton, RegularButton } from "@/shared/ui/Buttons";
-import { RecipeCat } from "@/shared/ui/RecipeCat";
+import { Cat, CatLayer } from "@/shared/ui/Cat";
 
 import { ONBOARDING_STEPS } from "../../config/steps";
 import { getCardStyle, getHole, type Hole, isSameHole } from "../../lib/hole";
@@ -93,7 +93,7 @@ export function Onboarding() {
                             </header>
 
                             <div className={styles.body}>
-                                {!step.target && <RecipeCat scene="idea" />}
+                                {!step.target && <Cat scene="idea" />}
                                 <p className={styles.text}>{t(`${step.id}.text`)}</p>
 
                                 <div className={styles.actions}>
@@ -108,6 +108,8 @@ export function Onboarding() {
                             </div>
                         </m.div>
                     </AnimatePresence>
+
+                    <CatLayer />
                 </m.div>
             )}
         </AnimatePresence>,

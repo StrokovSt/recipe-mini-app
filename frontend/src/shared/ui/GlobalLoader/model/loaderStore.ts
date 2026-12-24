@@ -1,46 +1,39 @@
-// Глобальный котик: один на всё приложение. Загрузки регистрируются задачами.
+// Загрузка поверх страницы: одна на всё приложение. Загрузки регистрируются задачами
+import { LOADER_DELAY } from "@/shared/config/animation";
 import { isSplashShown, splashHidden } from "@/shared/lib/splash";
-import type { LoaderName } from "@/shared/ui/Spinner";
+import { isCatShown } from "@/shared/ui/Cat";
 
-// Котик виден, пока есть хоть одна задача, дождавшаяся своей задержки, и не меньше MIN_VISIBLE_MS
+// Загрузка видна, пока есть хоть одна задача, дождавшаяся своей задержки
 export interface LoaderOptions {
     // Подпись под котиком, например «Распознаём рецепт…»
     label?: string;
     description?: string;
     // Через сколько мс показать котика: быстрые загрузки проходят без него. 0 — сразу
     delay?: number;
-    // Какой котик, по умолчанию обычный
-    loader?: LoaderName;
 }
 
 export interface LoaderState {
     isVisible: boolean;
-    // Котик уже скрыт, но ещё гаснет: контент страницы ждёт, чтобы не просвечивать сквозь него
+    // Подпись уже гаснет: контент страницы ждёт, чтобы не просвечивать сквозь неё
     isLeaving: boolean;
     label?: string;
     description?: string;
-    loader?: LoaderName;
 }
 
 interface Task {
     label?: string;
     description?: string;
-    loader?: LoaderName;
     isDue: boolean;
     isHandedOff: boolean;
     timer?: ReturnType<typeof setTimeout>;
 }
 
-const DEFAULT_DELAY = 300;
-const MIN_VISIBLE_MS = 1000;
 const HANDOFF_TIMEOUT_MS = 15000;
 
 const tasks = new Map<number, Task>();
 const listeners = new Set<() => void>();
 let nextId = 1;
 let state: LoaderState = { isVisible: false, isLeaving: false };
-let shownAt = 0;
-let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setState(next: LoaderState) {
     if (
@@ -48,7 +41,6 @@ function setState(next: LoaderState) {
         && next.isLeaving === state.isLeaving
         && next.label === state.label
         && next.description === state.description
-        && next.loader === state.loader
     ) return;
     state = next;
     listeners.forEach((listener) => listener());
@@ -58,29 +50,19 @@ function update() {
     const due = [...tasks.values()].filter((task) => task.isDue);
 
     if (due.length > 0) {
-        clearTimeout(hideTimer);
-        hideTimer = undefined;
-        if (!state.isVisible) shownAt = Date.now();
-        // Подпись и котик последней задачи, у которой они есть
-        const latest = due.reverse();
-        const { label, description } = latest.find((task) => task.label) ?? {};
-        const loader = latest.find((task) => task.loader)?.loader;
-        setState({ isVisible: true, isLeaving: false, label, description, loader });
+        // Подпись последней задачи, у которой она есть
+        const { label, description } = due.reverse().find((task) => task.label) ?? {};
+        setState({ isVisible: true, isLeaving: false, label, description });
         return;
     }
 
-    if (!state.isVisible || hideTimer) return;
-
-    // Подпись и котика не сбрасываем, чтобы он уходил тем же
-    hideTimer = setTimeout(() => {
-        hideTimer = undefined;
-        setState({ ...state, isVisible: false, isLeaving: true });
-    }, Math.max(0, MIN_VISIBLE_MS - (Date.now() - shownAt)));
+    // Подпись не сбрасываем, чтобы гасла та же
+    if (state.isVisible) setState({ ...state, isVisible: false, isLeaving: true });
 }
 
-export function startLoading({ label, description, delay = DEFAULT_DELAY, loader }: LoaderOptions = {}): number {
+export function startLoading({ label, description, delay = LOADER_DELAY }: LoaderOptions = {}): number {
     const id = nextId++;
-    const task: Task = { label, description, loader, isDue: false, isHandedOff: false };
+    const task: Task = { label, description, isDue: false, isHandedOff: false };
 
     const markDue = () => {
         if (!tasks.has(id)) return;
@@ -88,15 +70,15 @@ export function startLoading({ label, description, delay = DEFAULT_DELAY, loader
         update();
     };
 
-    // Пока на экране заставка, котик под ней не нужен, даже без задержки: он только продлил бы
-    // заставку на своё минимальное время и качал бы ролик. Если загрузка переживёт заставку, котик появится после неё
+    // Пока на экране заставка, котик под ней не нужен, даже без задержки. Если загрузка переживёт заставку, он появится после неё
     const show = () => {
         if (isSplashShown()) splashHidden.then(markDue);
         else markDue();
     };
 
     tasks.set(id, task);
-    if (delay === 0) show();
+    // Котик уже на экране, например с ошибкой, и нажали «Повторить»: он берётся за книжку сразу
+    if (delay === 0 || isCatShown()) show();
     else task.timer = setTimeout(show, delay);
     return id;
 }
@@ -126,7 +108,7 @@ export function finishHandedOffLoading() {
     });
 }
 
-// Котик догас (onExitComplete в GlobalLoader)
+// Подпись догасла (onExitComplete в GlobalLoader)
 export function finishLeaving() {
     if (state.isVisible) return;
     setState({ ...state, isLeaving: false });

@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 import { TRANSITION_PAGE } from "@/shared/config/animation";
 import { focusPage, rememberLink } from "@/shared/lib/focus";
 import { getSavedScroll, saveScroll } from "@/shared/lib/scroll";
+import { useAfterCat } from "@/shared/ui/Cat";
 import { finishHandedOffLoading, useIsLoaderShown } from "@/shared/ui/GlobalLoader";
 
 import { markFirstPageShown } from "../model/firstPageShown";
@@ -36,16 +37,16 @@ const VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { tra
 const LEAVING = { opacity: 0, transition: { duration: 0.09, ease: "easeIn" as const } };
 
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
-// Пока котик на экране или гаснет, контент ждёт скрытым и всплывает после него
+// Пока идёт загрузка, контент ждёт скрытым. Появляется он с хлопком книжки: котик уходит, частицы летят уже над контентом
 export function PageWrapper(props: PageWrapperProps) {
     const { children, title, header, className, width } = props;
-    const isLoaderShown = useIsLoaderShown();
+    const isHidden = useAfterCat(useIsLoaderShown());
     const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
     // initial: false — страница показана сразу, без анимации, и о её конце motion не сообщит
     const presence = useContext(PresenceContext);
-    const [isShown, setIsShown] = useState(presence?.initial === false && !isLoaderShown);
+    const [isShown, setIsShown] = useState(presence?.initial === false && !isHidden);
 
     // Один раз при появлении страницы: вернулись «Назад» — встаём туда, где ушли.
     // Функция в useState, чтобы ref не перезапускался при каждой отрисовке
@@ -72,12 +73,12 @@ export function PageWrapper(props: PageWrapperProps) {
 
     // Котик ушёл и картинки контента загрузились: даём знать, что можно грузить второстепенное
     useEffect(() => {
-        if (isLoaderShown || !contentRef.current) return;
+        if (isHidden || !contentRef.current) return;
         // На главной достаточно первой приоритетной обложки. Медленное фото ниже не держит заставку.
         const priority = contentRef.current.querySelector<HTMLImageElement>('img[fetchpriority="high"]');
         const images = priority ? [priority] : [...contentRef.current.querySelectorAll("img")].filter((image) => image.loading !== "lazy");
         Promise.all(images.map((image) => image.decode().catch(() => undefined))).then(markFirstPageShown);
-    }, [isLoaderShown]);
+    }, [isHidden]);
 
     return (
         <main
@@ -93,7 +94,7 @@ export function PageWrapper(props: PageWrapperProps) {
                 ref={contentRef}
                 className={clsx(styles.content, width && styles[width])}
                 initial={HIDDEN}
-                animate={isLoaderShown ? HIDDEN : VISIBLE}
+                animate={isHidden ? HIDDEN : VISIBLE}
                 exit={LEAVING}
                 transition={TRANSITION_PAGE}
                 onAnimationComplete={(target) => {

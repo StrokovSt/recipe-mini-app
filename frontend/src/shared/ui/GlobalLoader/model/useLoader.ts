@@ -8,7 +8,7 @@ interface UseLoaderOptions extends LoaderOptions {
     handOff?: boolean;
 }
 
-// Котик на экране или ещё гаснет: PageWrapper до этого держит контент скрытым
+// Загрузка на экране или ещё гаснет: PageWrapper до этого держит контент скрытым
 export function useIsLoaderShown() {
     const { isVisible, isLeaving } = useSyncExternalStore(subscribeLoader, getLoaderState);
     return isVisible || isLeaving;
@@ -16,7 +16,7 @@ export function useIsLoaderShown() {
 
 // Показывает глобального котика, пока isLoading
 export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
-    const { label, description, delay, loader, handOff = false } = options;
+    const { label, description, delay, handOff = false } = options;
     const idRef = useRef<number | null>(null);
 
     useEffect(() => {
@@ -25,8 +25,8 @@ export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
             idRef.current = null;
         }
 
-        if (isLoading) idRef.current = startLoading({ label, description, delay, loader });
-    }, [isLoading, label, description, delay, loader]);
+        if (isLoading) idRef.current = startLoading({ label, description, delay });
+    }, [isLoading, label, description, delay]);
 
     useEffect(() => () => {
         const id = idRef.current;
@@ -37,6 +37,3 @@ export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
         idRef.current = null;
     }, [handOff]);
 }
-
-// Загрузка данных всей страницы: пока их нет, страница пустая, поэтому котик без задержки
-export const PAGE_LOADER: UseLoaderOptions = { delay: 0 };

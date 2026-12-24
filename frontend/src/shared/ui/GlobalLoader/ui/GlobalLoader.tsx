@@ -7,11 +7,11 @@ import { finishLeaving, getLoaderState, subscribeLoader } from "../model/loaderS
 
 // Один котик на всё приложение. Страницы сообщают о загрузке через useLoader
 export function GlobalLoader() {
-    const { isVisible, label, description, loader } = useSyncExternalStore(subscribeLoader, getLoaderState);
+    const { isVisible, label, description } = useSyncExternalStore(subscribeLoader, getLoaderState);
 
     return (
         <AnimatePresence onExitComplete={finishLeaving}>
-            {isVisible && <Spinner key="loader" label={label} description={description} loader={loader} delay={0} />}
+            {isVisible && <Spinner key="loader" label={label} description={description} delay={0} />}
         </AnimatePresence>
     );
 }
