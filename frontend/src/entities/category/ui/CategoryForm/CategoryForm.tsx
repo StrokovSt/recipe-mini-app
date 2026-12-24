@@ -5,10 +5,9 @@ import { type Category, TEXT_LIMITS } from '@recipe/common';
 
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
-import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { runWithLoader } from '@/shared/ui/GlobalLoader';
 import { IconPicker } from '@/shared/ui/IconPicker';
-import { Input } from '@/shared/ui/Input';
+import { FieldError, Input } from '@/shared/ui/Input';
 
 import { CATEGORY_ICON_LIST, getCategoryIcon, getCategoryIconName } from '../../config/categoryIcons';
 import { useCategories, useCreateCategory, useUpdateCategory } from '../../hooks';
@@ -96,14 +95,18 @@ const CategoryForm = (props: CategoryFormProps) => {
                     >
                         <Icon />
                     </button>
-                    <input
-                        aria-label={t('categories.form.name')}
-                        placeholder={t('categories.form.name')}
-                        value={name}
-                        maxLength={TEXT_LIMITS.sectionName}
-                        disabled={isPending}
-                        onChange={event => setName(event.target.value)}
-                    />
+                    <div>
+                        <input
+                            aria-label={t('categories.form.name')}
+                            placeholder={t('categories.form.name')}
+                            value={name}
+                            maxLength={TEXT_LIMITS.sectionName}
+                            disabled={isPending}
+                            aria-invalid={!!error}
+                            onChange={event => setName(event.target.value)}
+                        />
+                        <FieldError message={error} />
+                    </div>
                     <button type="submit" disabled={!trimmedName || isDuplicate || isPending}>
                         {t('create.action')} <ForwardIcon aria-hidden />
                     </button>
@@ -114,7 +117,6 @@ const CategoryForm = (props: CategoryFormProps) => {
                     isOpen={isPickerOpen}
                     onChange={handleIconChange}
                 />
-                {error && <ErrorMessage message={error} />}
             </form>
         );
     }

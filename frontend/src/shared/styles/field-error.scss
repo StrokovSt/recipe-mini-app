@@ -1,0 +1,17 @@
+// Плашка ошибки в правом верхнем углу поля. На узком поле вылезает влево, а не обрезается.
+// Поле или его обёртка с position: relative
+@mixin plaque {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    padding: 0 var(--space-2);
+    border-radius: 0 var(--radius-md);
+    background: var(--color-error);
+    color: var(--color-error-text);
+    font: var(--font-ui-xs);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    transition: opacity var(--transition-base);
+    pointer-events: none;
+}

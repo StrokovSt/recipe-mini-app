@@ -1,3 +1,4 @@
+@use "@/shared/styles/field-error";
 @use "@/shared/styles/field-line";
 @use "@/shared/styles/states";
 
@@ -152,30 +153,13 @@
     pointer-events: none;
 }
 
-// Плашка ошибки в правом верхнем углу; на узком поле вылезает влево, а не обрезается
 .error {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 1;
-
-    padding: 0 var(--space-2);
-    border-radius: 0 var(--radius-md);
-    
-    background: var(--color-error);
-    color: var(--color-error-text);
-    font: var(--font-ui-xs);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-    transition: all var(--transition-base);
-
-    pointer-events: none;
+    @include field-error.plaque;
 
     @starting-style {
         opacity: 0;
     }
 }
-
 
 .inputNumber {
     appearance: textfield;

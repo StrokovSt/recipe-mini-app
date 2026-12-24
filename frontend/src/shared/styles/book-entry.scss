@@ -13,6 +13,21 @@
     color: var(--color-text);
     font: var(--font-ui-md);
 
+    &:has([aria-invalid="true"]) { border-color: var(--color-error); }
+
+    // Поле вместе с плашкой ошибки: она у верхней рамки, перед кнопкой
+    > div {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+
+        [role="alert"] {
+            top: -8px;
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+        }
+    }
+
     > svg, > span {
         flex: none;
         width: 20px;

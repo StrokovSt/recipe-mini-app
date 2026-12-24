@@ -5,9 +5,8 @@ import { type Tag, TEXT_LIMITS } from '@recipe/common';
 
 import ForwardIcon from '@/shared/assets/icons/icon-forward.svg?react';
 import { OutlineButton, RegularButton } from '@/shared/ui/Buttons';
-import { ErrorMessage } from '@/shared/ui/ErrorMessage';
 import { runWithLoader } from '@/shared/ui/GlobalLoader';
-import { Input } from '@/shared/ui/Input';
+import { FieldError, Input } from '@/shared/ui/Input';
 
 import { useCreateTag, useRenameTag, useTags } from '../../hooks';
 
@@ -72,19 +71,22 @@ const TagForm = (props: TagFormProps) => {
             <form className={styles.inline} onSubmit={handleSubmit}>
                 <div className={styles.entry}>
                     <span aria-hidden>#</span>
-                    <input
-                        aria-label={t('tags.form.name')}
-                        placeholder={t('tags.form.name')}
-                        value={name}
-                        maxLength={TEXT_LIMITS.sectionName}
-                        disabled={isPending}
-                        onChange={event => setName(event.target.value)}
-                    />
+                    <div>
+                        <input
+                            aria-label={t('tags.form.name')}
+                            placeholder={t('tags.form.name')}
+                            value={name}
+                            maxLength={TEXT_LIMITS.sectionName}
+                            disabled={isPending}
+                            aria-invalid={!!error}
+                            onChange={event => setName(event.target.value)}
+                        />
+                        <FieldError message={error} />
+                    </div>
                     <button type="submit" disabled={!trimmedName || isDuplicate || isPending}>
                         {t('create.action')} <ForwardIcon aria-hidden />
                     </button>
                 </div>
-                {error && <ErrorMessage message={error} />}
             </form>
         );
     }

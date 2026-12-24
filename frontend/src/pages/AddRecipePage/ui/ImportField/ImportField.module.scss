@@ -55,6 +55,7 @@
     @media (width < media.$tablet) {
         @include frame;
 
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -64,6 +65,19 @@
     }
 
     @include media.tablet { display: contents; }
+}
+
+// Текст ошибки длинный. На телефоне плашка переносится и сдвигает написанное вниз, а не закрывает его
+.error {
+    @media (width < media.$tablet) {
+        position: static;
+        align-self: flex-end;
+        order: -1;
+        max-width: 85%;
+        margin: -14px -14px 0 0;
+        white-space: normal;
+        text-wrap: balance;
+    }
 }
 
 .dragging {

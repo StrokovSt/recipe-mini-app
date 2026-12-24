@@ -2,6 +2,8 @@ import { type CSSProperties } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { FieldError } from "@/shared/ui/Input";
+
 import { NUTRITION_FIELDS } from "../../model/constants";
 import type { RecipeFormValues } from "../../model/schema";
 
@@ -13,8 +15,8 @@ import styles from "./NutritionFields.module.scss";
 const NutritionFields = () => {
     const { t } = useTranslation(["recipeForm", "recipe"]);
     const { control, formState: { errors } } = useFormContext<RecipeFormValues>();
-    // Предел у всех плиток один, поэтому и ошибка одна, под рядом
-    const error = NUTRITION_FIELDS.map((name) => errors[name]).find(Boolean);
+    // Предел у всех плиток один, поэтому и плашка одна, на первой неверной
+    const invalid = NUTRITION_FIELDS.find((name) => errors[name]);
 
     return (
         <div className={styles.fields}>
@@ -48,13 +50,13 @@ const NutritionFields = () => {
                                         aria-invalid={!!errors[name]}
                                     />
                                     <span className={styles.caption} aria-hidden>{caption}</span>
+                                    {name === invalid && <FieldError message={errors[name]?.message} className={styles.error} />}
                                 </label>
                             )}
                         />
                     );
                 })}
             </div>
-            {error && <p className={styles.error} role="alert">{error.message}</p>}
         </div>
     );
 };

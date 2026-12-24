@@ -1,5 +1,4 @@
 @use "@/shared/styles/states";
-@use "../compact";
 
 // Уже этой ширины плитки встают 2×2: в ряд из четырёх подписи («углеводы, г») переносились бы.
 // В @container нельзя подставить CSS-переменную, поэтому граница здесь, а не в variables.scss
@@ -19,6 +18,7 @@ $grid-split-width: 340px;
 // в соседней плитке перенеслась на две строки, числа всё равно стоят в ряд.
 // Рамка фокуса внутрь: снаружи её обрезал бы сворачиваемый блок
 .tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -40,6 +40,8 @@ $grid-split-width: 340px;
         border-color: var(--color-active);
         box-shadow: inset 0 0 0 1px var(--color-active);
     }
+
+    &:has([aria-invalid="true"]) { border-color: var(--color-error); }
 }
 
 .input {
@@ -116,8 +118,9 @@ $grid-split-width: 340px;
     }
 }
 
-.error {
-    @include compact.error;
-
-    margin-top: var(--space-2);
+// Плашка шире плитки: у левой выходит вправо, иначе её обрезал бы край сворачиваемого блока
+.tile:first-child .error {
+    right: auto;
+    left: 0;
+    border-radius: var(--radius-md) 0;
 }

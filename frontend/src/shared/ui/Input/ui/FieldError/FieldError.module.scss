@@ -1,0 +1,9 @@
+@use "@/shared/styles/field-error";
+
+.error {
+    @include field-error.plaque;
+
+    @starting-style {
+        opacity: 0;
+    }
+}

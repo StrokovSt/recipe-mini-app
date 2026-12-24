@@ -8,6 +8,7 @@ import FormIcon from "@/shared/assets/icons/icon-form.svg?react";
 import ImageIcon from "@/shared/assets/icons/icon-image.svg?react";
 import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
 import { IconButton } from "@/shared/ui/Buttons";
+import { FieldError } from "@/shared/ui/Input";
 import { showToast } from "@/shared/ui/Toast";
 
 import styles from "./ImportField.module.scss";
@@ -25,14 +26,14 @@ interface ImportFieldProps {
     found: ImportInput | null;
     photo: Photo | null;
     onPhotoChange: (photo: Photo | null) => void;
-    invalid?: boolean;
+    error?: string;
     disabled?: boolean;
 }
 
 // Одно поле для ссылки, текста и фото рецепта: что в него попало, показывает метка внизу.
 // На сервер всё уходит только по кнопке «Распознать», здесь просто запоминается
 export const ImportField = (props: ImportFieldProps) => {
-    const { value, onChange, found, photo, onPhotoChange, invalid, disabled } = props;
+    const { value, onChange, found, photo, onPhotoChange, error, disabled } = props;
     const { t } = useTranslation("recipeForm");
     const fileId = useId();
     const input = useRef<HTMLTextAreaElement>(null);
@@ -142,13 +143,14 @@ export const ImportField = (props: ImportFieldProps) => {
                             ref={input}
                             rows={3}
                             aria-label={t("import.field")}
-                            aria-invalid={invalid}
+                            aria-invalid={!!error}
                             placeholder={t("import.field")}
                             value={value}
                             onChange={event => onChange(event.target.value)}
                             onKeyDown={handleKeyDown}
                             onPaste={handlePaste}
                         />
+                        <FieldError message={error} className={styles.error} />
                         {found && (
                             <span className={styles.found}>
                                 {"url" in found ? <LinkIcon aria-hidden /> : <FormIcon aria-hidden />}

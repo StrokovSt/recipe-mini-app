@@ -34,12 +34,10 @@
         &:disabled { @include states.disabled; }
     }
 
-    small, .error {
+    small {
         display: block;
         color: var(--color-text-muted);
     }
-
-    .error { color: var(--color-error); }
 
     @include media.desktop {
         padding: 26px;

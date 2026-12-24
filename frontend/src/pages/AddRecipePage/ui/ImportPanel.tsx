@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { getHost, getYoutubeId } from "@/entities/recipe";
 import { MediaPreview, parseImportInput, type useImportDraft } from "@/features/recipe-form";
 import { RegularButton } from "@/shared/ui/Buttons";
+import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { Spinner } from "@/shared/ui/Spinner";
 
 import { ImportField, type Photo } from "./ImportField/ImportField";
@@ -50,7 +51,7 @@ export function ImportPanel({ importer, initialUrl, disabled }: Props) {
                             setPhoto(next);
                             resetErrors();
                         }}
-                        invalid={!!inputError}
+                        error={inputError}
                         disabled={disabled || isParsing}
                     />
                     {video && (
@@ -59,7 +60,7 @@ export function ImportPanel({ importer, initialUrl, disabled }: Props) {
                             <span>YouTube<small>{getHost(video)}</small></span>
                         </div>
                     )}
-                    {(errorMessage || inputError) && <p role="alert" className={styles.error}>{inputError || errorMessage}</p>}
+                    {errorMessage && <div role="alert"><ErrorMessage message={errorMessage} /></div>}
                     <div className={styles.footer}>
                         <p>{t("import.note")}</p>
                         <RegularButton type="submit" label={t("import.submit")} disabled={!source} />

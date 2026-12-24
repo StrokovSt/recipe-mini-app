@@ -27,6 +27,8 @@
             outline: none;
             box-shadow: var(--interaction-ring);
         }
+
+        &[aria-invalid="true"] { border-color: var(--color-error); }
     }
 
     textarea {
@@ -34,14 +36,17 @@
         field-sizing: content;
         resize: vertical;
     }
-    [role="alert"] { color: var(--color-error); }
+}
+
+.control {
+    position: relative;
+    display: grid;
 }
 
 .time {
-    position: relative;
     input { padding-right: 52px; }
 
-    span {
+    .suffix {
         position: absolute;
         top: 50%;
         right: 12px;

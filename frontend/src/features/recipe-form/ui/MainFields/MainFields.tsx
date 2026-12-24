@@ -6,6 +6,7 @@ import { getCategoryIcon, getCategoryIconName, useCategories } from "@/entities/
 import { useTags } from "@/entities/tag";
 import ChevronIcon from "@/shared/assets/icons/icon-chevron.svg?react";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
+import { FieldError } from "@/shared/ui/Input";
 import { TagComponent } from "@/shared/ui/Tag";
 
 import { NUTRITION_FIELDS } from "../../model/constants";
@@ -70,13 +71,17 @@ const MainFields = ({ isNew }: MainFieldsProps) => {
         <>
             <label className={styles.field}>
                 {t("recipe.title")}
-                <input {...register("title")} placeholder={t("editor.example")} aria-invalid={!!errors.title} />
-                {errors.title && <span role="alert">{errors.title.message}</span>}
+                <span className={styles.control}>
+                    <input {...register("title")} placeholder={t("editor.example")} aria-invalid={!!errors.title} />
+                    <FieldError message={errors.title?.message} />
+                </span>
             </label>
             <label className={styles.field}>
                 {t("recipe.description")}
-                <textarea {...register("description")} rows={3} aria-invalid={!!errors.description} />
-                {errors.description && <span role="alert">{errors.description.message}</span>}
+                <span className={styles.control}>
+                    <textarea {...register("description")} rows={3} aria-invalid={!!errors.description} />
+                    <FieldError message={errors.description?.message} />
+                </span>
             </label>
 
             <div className={styles.numbers}>
