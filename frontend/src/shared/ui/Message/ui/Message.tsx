@@ -14,7 +14,7 @@ interface MessageProps {
     action?: ReactNode;
     // Загрузка поверх страницы: котик нужен ей, а не сообщению под ней
     isOverlay?: boolean;
-    // Уже лежит в карточке: своя открытка внутри неё не нужна
+    // Уже лежит в карточке: ни своей открытки, ни росчерка внизу
     isInCard?: boolean;
 }
 
@@ -29,7 +29,8 @@ export function Message({ title, text, illustration, action, isOverlay, isInCard
                 <Cat scene={illustration} isMain={isOverlay} hasCard={!isInCard} />
                 <h2 className={styles.title}>{title}</h2>
                 {text && <p className={styles.text}>{text}</p>}
-                {action ? <div className={styles.action}>{action}</div> : (
+                {action && <div className={styles.action}>{action}</div>}
+                {!action && !isInCard && (
                     <span className={styles.end} aria-hidden>
                         <svg viewBox="-20 -20 40 40" fill="currentColor">
                             <path fillRule="evenodd" d={[

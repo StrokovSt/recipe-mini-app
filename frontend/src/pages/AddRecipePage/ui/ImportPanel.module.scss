@@ -22,16 +22,13 @@
     }
 
     fieldset {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-4);
         min-width: 0;
         margin: 0;
         padding: 0;
         border: 0;
-
-        &:not([hidden]) {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: var(--space-4);
-        }
 
         // Лимит рецептов: поле и кнопки гаснут вместе, как соседняя карточка «Создать вручную»
         &:disabled { @include states.disabled; }
@@ -47,8 +44,19 @@
     @include media.desktop {
         padding: 26px;
 
-        fieldset:not([hidden]) { gap: var(--space-5); }
+        fieldset { gap: var(--space-5); }
     }
+}
+
+// Загрузка стоит на месте поля, а невидимое поле держит высоту карточки: страница не меняет размер и не прокручивается
+.body {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+
+    > * { grid-area: 1 / 1; }
+
+    &.parsing > fieldset { visibility: hidden; }
 }
 
 .source, .footer {

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,37 +33,39 @@ export function ImportPanel({ importer, initialUrl, disabled }: Props) {
             if (source && !disabled && !isParsing) startImport(source);
         }}>
             <h2 className={styles.heading}>{t("import.submit")}</h2>
-            {isParsing && (
-                <Spinner inline isInCard delay={0} label={t("import.loading")} description={t("editor.background")} />
-            )}
-            <fieldset hidden={isParsing} disabled={disabled || isParsing}>
-                <ImportField
-                    value={value}
-                    onChange={next => {
-                        setValue(next);
-                        resetErrors();
-                    }}
-                    found={found}
-                    photo={photo}
-                    onPhotoChange={next => {
-                        setPhoto(next);
-                        resetErrors();
-                    }}
-                    invalid={!!inputError}
-                    disabled={disabled || isParsing}
-                />
-                {video && (
-                    <div className={styles.source}>
-                        <MediaPreview compact video={video} />
-                        <span>YouTube<small>{getHost(video)}</small></span>
-                    </div>
+            <div className={clsx(styles.body, isParsing && styles.parsing)}>
+                {isParsing && (
+                    <Spinner inline isInCard delay={0} label={t("import.loading")} description={t("editor.background")} />
                 )}
-                {(errorMessage || inputError) && <p role="alert" className={styles.error}>{inputError || errorMessage}</p>}
-                <div className={styles.footer}>
-                    <p>{t("import.note")}</p>
-                    <RegularButton type="submit" label={t("import.submit")} disabled={!source} />
-                </div>
-            </fieldset>
+                <fieldset disabled={disabled || isParsing}>
+                    <ImportField
+                        value={value}
+                        onChange={next => {
+                            setValue(next);
+                            resetErrors();
+                        }}
+                        found={found}
+                        photo={photo}
+                        onPhotoChange={next => {
+                            setPhoto(next);
+                            resetErrors();
+                        }}
+                        invalid={!!inputError}
+                        disabled={disabled || isParsing}
+                    />
+                    {video && (
+                        <div className={styles.source}>
+                            <MediaPreview compact video={video} />
+                            <span>YouTube<small>{getHost(video)}</small></span>
+                        </div>
+                    )}
+                    {(errorMessage || inputError) && <p role="alert" className={styles.error}>{inputError || errorMessage}</p>}
+                    <div className={styles.footer}>
+                        <p>{t("import.note")}</p>
+                        <RegularButton type="submit" label={t("import.submit")} disabled={!source} />
+                    </div>
+                </fieldset>
+            </div>
         </form>
     );
 }
