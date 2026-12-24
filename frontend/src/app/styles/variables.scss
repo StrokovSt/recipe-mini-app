@@ -272,7 +272,11 @@
     --transition-slow: var(--duration-slow) var(--ease-ui);
     --transition-theme: 320ms var(--ease-ui);
     --transition-overlay: 320ms var(--ease-ui);
-    --transition-header: var(--duration-slow) ease-in-out; /* шапка над обложкой рецепта становится прозрачной, пока та летит с карточки */
+
+    /* Шапка над обложкой рецепта становится прозрачной: начинает чуть позже, чем обложка вылетает с карточки, заканчивает вместе с ней */
+    --delay-header: 140ms;
+    --duration-header: calc(var(--duration-slow) - var(--delay-header));
+    --transition-header: var(--duration-header) ease-in-out var(--delay-header);
     --interaction-ring: 0 0 0 1px var(--color-active), 0 0 0 5px color-mix(in srgb, var(--color-active) 14%, transparent);
 
     // ─── Z-index ──────────────────────────────────────────────
@@ -353,6 +357,7 @@
     --duration-base: 0s;
     --transition-base: 0s;
     --duration-slow: 0s;
+    --delay-header: 0s;
     --transition-slow: 0s;
     --transition-theme: 0s;
     --transition-overlay: 0s;

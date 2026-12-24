@@ -58,12 +58,12 @@ header.bar {
         // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
         &:empty::before { display: none; }
 
-        // Обложка летит сюда с карточки (index.scss) столько же: прилетела — шапка уже прозрачная
+        // Обложка летит сюда с карточки (index.scss) и прилетает в тот же миг, когда шапка становится прозрачной
         &:has([data-over-media]) {
             color: var(--color-media-text);
 
             // Текст меняет цвет быстрее фона, на середине перехода: иначе он надолго сливается с шапкой
-            transition: color calc(var(--duration-slow) * 0.3) linear calc(var(--duration-slow) * 0.35);
+            transition: color calc(var(--duration-header) * 0.3) linear calc(var(--delay-header) + var(--duration-header) * 0.35);
 
             &::before, &::after { transition: opacity var(--transition-header); }
             &::before { opacity: 0; }
