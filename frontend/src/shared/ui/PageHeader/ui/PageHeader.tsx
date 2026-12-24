@@ -18,16 +18,20 @@ interface PageHeaderProps {
     actions?: ReactNode;
     // Телефон: под шапкой фото или видео, полоса прозрачная
     overMedia?: boolean;
+    // Прячет всю полосу: страницу накрыл котик-загрузчик
+    isHidden?: boolean;
 }
 
 // Был ли поиск в шапке прошлой страницы
 let hadSearch: boolean | undefined;
+// Прятала ли прошлая страница шапку под котика
+let wasHidden = false;
 
 // Содержимое шапки страницы: порталом в общую полосу PageHeaderBar.
 // На компьютере полоса разбита на зоны: слева логотип, по центру поиск, справа кнопки, с краю профиль.
 // Без анимации: при смене страницы шапка меняется сразу, кнопки на тех же местах не моргают
 export function PageHeader(props: PageHeaderProps) {
-    const { children, className, searchRef, actions, overMedia } = props;
+    const { children, className, searchRef, actions, overMedia, isHidden } = props;
     const bar = usePageHeaderBar();
     // Страница уходит вместе с фото: шапка становится обычной сразу, а не темнеет над пустым местом
     const isPresent = useIsPresent();
@@ -41,11 +45,22 @@ export function PageHeader(props: PageHeaderProps) {
         hadSearch = hasSearch;
     }, [hasSearch]);
 
+    const [isReturning] = useState(wasHidden);
+    useEffect(() => {
+        wasHidden = !!isHidden;
+    }, [isHidden]);
+
     if (!bar) return null;
 
     return createPortal(
         <>
-            <div className={clsx(styles.header, className)} data-over-media={(overMedia && isShown && isPresent) || undefined}>{children}</div>
+            <div
+                className={clsx(styles.header, isReturning && styles.returning, className)}
+                data-over-media={(overMedia && isShown && isPresent) || undefined}
+                data-header-hidden={isHidden || undefined}
+            >
+                {children}
+            </div>
             {searchRef && <div className={clsx(styles.search, isNew && styles.appearing)} ref={searchRef} />}
             {actions && <div className={styles.actions}>{actions}</div>}
         </>,

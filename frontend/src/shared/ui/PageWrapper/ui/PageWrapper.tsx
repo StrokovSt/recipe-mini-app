@@ -10,7 +10,7 @@ import { useAfterCat } from "@/shared/ui/Cat";
 import { finishHandedOffLoading, useIsLoaderShown } from "@/shared/ui/GlobalLoader";
 
 import { markFirstPageShown } from "../model/firstPageShown";
-import { PageShownContext } from "../model/pageShown";
+import { PageCoveredContext, PageShownContext } from "../model/pageShown";
 
 import styles from "./PageWrapper.module.scss";
 
@@ -107,7 +107,7 @@ export function PageWrapper(props: PageWrapperProps) {
                         Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
                     }}
                 >
-                    {children}
+                    <PageCoveredContext value={isShown && isHidden}>{children}</PageCoveredContext>
                 </m.div>
             </PageShownContext>
         </main>

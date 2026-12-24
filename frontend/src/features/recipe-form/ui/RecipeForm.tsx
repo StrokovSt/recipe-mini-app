@@ -22,6 +22,7 @@ import { Modal } from "@/shared/ui/Modal";
 import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
+import { useIsPageCovered } from "@/shared/ui/PageWrapper";
 
 import { toMedia } from "../model/cover";
 import { flushPending, type PendingInput, PendingInputContext } from "../model/pendingInput";
@@ -115,6 +116,8 @@ const RecipeForm = (props: RecipeFormProps) => {
 
     // Пока рецепт сохраняется — котик
     useLoader(isPending);
+    // На телефоне и планшете шапка и кнопки формы лежат вне страницы, поэтому прячутся под котика отдельно
+    const isCovered = useIsPageCovered();
     // Рецепт не сохранился (лимит рецептов, нет сети): объясняем в окне. Текст отдельно от isOpen,
     // чтобы он не сменился, пока окно закрывается
     const [saveError, setSaveError] = useState({ isOpen: false, message: "" });
@@ -267,7 +270,7 @@ const RecipeForm = (props: RecipeFormProps) => {
             {isDesktop ? (
                 <PageTitle title={heading}>{saveBar}</PageTitle>
             ) : (
-                <PageHeader className={styles.header} actions={mode === "tablet" && saveBar}>
+                <PageHeader className={styles.header} actions={mode === "tablet" && saveBar} isHidden={isCovered}>
                     <div className={styles.heading}>
                         <h1 className={styles.title}>{heading}</h1>
                         {(status || subtitle) && (
@@ -299,7 +302,7 @@ const RecipeForm = (props: RecipeFormProps) => {
                     {phone && view === "edit" && <SectionTabs active={section} onSelect={id => open({ section: id, view: "edit" })} />}
                 </PageHeader>
             )}
-            {phone && <PageFooter>{saveBar}</PageFooter>}
+            {phone && <PageFooter isHidden={isCovered}>{saveBar}</PageFooter>}
 
             <form id={formId} ref={formRef} className={styles.form} noValidate onSubmit={uploads ? event => event.preventDefault() : submit}>
                 <PendingInputContext value={pending}>

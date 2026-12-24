@@ -18,6 +18,15 @@ header.bar {
     border-bottom: 1px solid var(--color-header-border);
     background: var(--color-header-bg);
 
+    // Страницу накрыл котик-загрузчик (PageHeader isHidden): шапка гаснет вместе с содержимым и нажать на неё нельзя
+    &:has([data-header-hidden]) { pointer-events: none; }
+
+    @include media.tablet {
+        transition: opacity var(--transition-base);
+
+        &:has([data-header-hidden]) { opacity: 0; }
+    }
+
     // Телефон: полупрозрачное «стекло» с тёплым отсветом. Шапка отделена от пейзажа, а прокручиваемый список под ней
     // просвечивает размыто
     @media (width < media.$tablet) {
@@ -57,6 +66,19 @@ header.bar {
 
         // Страница ещё грузится и ничего не положила в шапку: пустую полосу не показываем
         &:empty::before { display: none; }
+
+        // Прозрачность самой полосы отключила бы размытие, и форма мелькнула бы сквозь шапку. Поэтому гаснут её слои:
+        // сначала надписи вместе с формой, а стекло после них, когда под ним уже пусто
+        .header { transition: opacity var(--transition-base); }
+        .header[data-header-hidden] { opacity: 0; }
+
+        &:has([data-header-hidden])::before {
+            opacity: 0;
+            transition-delay: var(--duration-base);
+        }
+
+        // Следующая страница после спрятанной шапки: надписи проявляются вместе со стеклом
+        .returning { animation: appear var(--transition-base); }
 
         // Обложка летит сюда с карточки (index.scss) и прилетает в тот же миг, когда шапка становится прозрачной
         &:has([data-over-media]) {

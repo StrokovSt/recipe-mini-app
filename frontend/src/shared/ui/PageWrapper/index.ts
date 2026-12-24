@@ -1,3 +1,3 @@
 export { firstPageShown } from "./model/firstPageShown";
-export { useIsPageShown } from "./model/pageShown";
+export { useIsPageCovered, useIsPageShown } from "./model/pageShown";
 export { PageWrapper } from "./ui/PageWrapper";

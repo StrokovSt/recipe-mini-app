@@ -212,3 +212,40 @@ test("Видеокарта забрала холст: на месте котик
     await expect(page.locator('[data-cat="lost"] img')).toBeVisible();
     await expect(canvas(page)).toHaveCount(0);
 });
+
+for (const { name, viewport } of [
+    { name: "Телефон", viewport: { width: 390, height: 844 } },
+    { name: "Планшет", viewport: { width: 820, height: 1180 } },
+]) {
+    test(`${name}: рецепт сохраняется — на экране только котик, без шапки и кнопок формы`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await open(page, "/edit/r1");
+        let fail = () => {};
+        await page.route("**/api/recipes/r1", async route => {
+            if (route.request().method() === "GET") return route.fallback();
+            await new Promise<void>(resolve => { fail = resolve; });
+            await route.fulfill({ status: 500, json: {} });
+        });
+
+        const title = page.locator("#root > header h1");
+        const save = page.getByRole("button", { name: "Сохранить изменения" });
+        // Прозрачными становятся не сами надпись и кнопка, а шапка и плашка, в которых они лежат
+        const opacityOf = (item: typeof title) => () => item.evaluate(el => {
+            let opacity = 1;
+            for (let node: Element | null = el; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+            return opacity;
+        });
+        await expect.poll(opacityOf(title)).toBe(1);
+
+        await save.click();
+        await expect(page.locator('[data-cat="read"]')).toBeVisible();
+        await expect.poll(opacityOf(title)).toBe(0);
+        await expect.poll(opacityOf(save)).toBe(0);
+
+        // Не сохранилось: форма возвращается вместе с шапкой и кнопкой
+        fail();
+        await page.getByRole("dialog", { name: "Рецепт не сохранён" }).getByRole("button", { name: "Закрыть" }).click();
+        await expect.poll(opacityOf(title)).toBe(1);
+        await expect.poll(opacityOf(save)).toBe(1);
+    });
+}
