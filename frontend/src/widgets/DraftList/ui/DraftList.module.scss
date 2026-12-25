@@ -1,3 +1,4 @@
+@use "@/shared/styles/card";
 @use "@/shared/styles/card-grid";
 @use "@/shared/styles/media";
 @use "@/shared/styles/states";
@@ -80,4 +81,47 @@
 
 .list {
     @include card-grid.grid;
+}
+
+// Высоту задаёт рабочая область рядом, список под неё подстраивается и прокручивается сам
+.shelf {
+    @include card.card;
+
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 0;
+    min-height: 100%;
+    padding: 0;
+    overflow: hidden;
+
+    > h2 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 64px;
+        padding-inline: var(--space-4);
+        border-bottom: 1px solid var(--color-border-strong);
+        background: color-mix(in srgb, var(--color-active) 6%, transparent);
+        font: 700 19px/26px var(--font-family-header);
+
+        small {
+            color: var(--color-text-muted);
+            font: var(--font-ui-sm);
+        }
+    }
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: var(--space-3);
+        overflow: hidden auto;
+
+        > * { flex: none; }
+
+        > p {
+            color: var(--color-text-muted);
+            font: var(--font-ui-sm);
+        }
+    }
 }

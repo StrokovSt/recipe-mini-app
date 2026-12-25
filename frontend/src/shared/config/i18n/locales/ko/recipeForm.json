@@ -102,6 +102,8 @@
         "or": "또는",
         "submit": "레시피 인식",
         "field": "링크나 레시피 글을 붙여넣으세요",
+        "canvasTitle": "레시피 링크, 글 또는 사진을 붙여넣으세요",
+        "sources": "웹사이트, YouTube, Pinterest, Telegram 또는 레시피 글",
         "photoButton": "사진 또는 스크린샷",
         "photoCheck": "레시피 글자가 잘 보이는지 확인하세요",
         "photoReplace": "바꾸기",

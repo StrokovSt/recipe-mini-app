@@ -28,12 +28,14 @@ interface ImportFieldProps {
     onPhotoChange: (photo: Photo | null) => void;
     error?: string;
     disabled?: boolean;
+    placeholder?: string;
+    className?: string;
 }
 
 // Одно поле для ссылки, текста и фото рецепта: что в него попало, показывает метка внизу.
 // На сервер всё уходит только по кнопке «Распознать», здесь просто запоминается
 export const ImportField = (props: ImportFieldProps) => {
-    const { value, onChange, found, photo, onPhotoChange, error, disabled } = props;
+    const { value, onChange, found, photo, onPhotoChange, error, disabled, placeholder, className } = props;
     const { t } = useTranslation("recipeForm");
     const fileId = useId();
     const input = useRef<HTMLTextAreaElement>(null);
@@ -103,7 +105,7 @@ export const ImportField = (props: ImportFieldProps) => {
 
     return (
         <div
-            className={clsx(styles.field, isDragging && styles.dragging, photo && styles.withPhoto)}
+            className={clsx(styles.field, isDragging && styles.dragging, photo && styles.withPhoto, className)}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -144,7 +146,7 @@ export const ImportField = (props: ImportFieldProps) => {
                             rows={3}
                             aria-label={t("import.field")}
                             aria-invalid={!!error}
-                            placeholder={t("import.field")}
+                            placeholder={placeholder ?? t("import.field")}
                             value={value}
                             onChange={event => onChange(event.target.value)}
                             onKeyDown={handleKeyDown}

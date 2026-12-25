@@ -102,6 +102,8 @@
         "or": "或",
         "submit": "识别食谱",
         "field": "粘贴链接或食谱文字",
+        "canvasTitle": "粘贴食谱的链接、文字或照片",
+        "sources": "网站、YouTube、Pinterest、Telegram 或食谱文字",
         "photoButton": "照片或截图",
         "photoCheck": "请确认食谱文字清晰可读",
         "photoReplace": "更换",

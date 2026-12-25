@@ -104,6 +104,8 @@
         "or": "ou",
         "submit": "Reconhecer receita",
         "field": "Cole um link ou o texto da receita",
+        "canvasTitle": "Cole um link, texto ou foto da receita",
+        "sources": "Site, YouTube, Pinterest, Telegram ou texto da receita",
         "photoButton": "Foto ou captura de tela",
         "photoCheck": "Verifique se o texto da receita está legível",
         "photoReplace": "Trocar",

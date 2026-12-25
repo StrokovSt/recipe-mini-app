@@ -102,6 +102,8 @@
         "or": "または",
         "submit": "レシピを認識",
         "field": "リンクまたはレシピの文章を貼り付け",
+        "canvasTitle": "レシピのリンク・文章・写真を貼り付け",
+        "sources": "ウェブサイト、YouTube、Pinterest、Telegram、またはレシピの文章",
         "photoButton": "写真・スクリーンショット",
         "photoCheck": "レシピの文字が読めるか確認してください",
         "photoReplace": "差し替える",

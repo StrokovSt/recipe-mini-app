@@ -103,6 +103,8 @@
         "or": "veya",
         "submit": "Tarifi tanı",
         "field": "Bağlantıyı veya tarif metnini yapıştırın",
+        "canvasTitle": "Tarifin bağlantısını, metnini veya fotoğrafını yapıştırın",
+        "sources": "Web sitesi, YouTube, Pinterest, Telegram veya tarif metni",
         "photoButton": "Fotoğraf veya ekran görüntüsü",
         "photoCheck": "Tarif metninin okunabildiğinden emin olun",
         "photoReplace": "Değiştir",

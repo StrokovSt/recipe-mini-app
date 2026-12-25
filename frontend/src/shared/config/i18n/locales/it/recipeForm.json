@@ -104,6 +104,8 @@
         "or": "oppure",
         "submit": "Riconosci ricetta",
         "field": "Incolli un link o il testo della ricetta",
+        "canvasTitle": "Incolli un link, un testo o una foto della ricetta",
+        "sources": "Sito web, YouTube, Pinterest, Telegram o testo della ricetta",
         "photoButton": "Foto o screenshot",
         "photoCheck": "Controlli che il testo della ricetta sia leggibile",
         "photoReplace": "Sostituisci",

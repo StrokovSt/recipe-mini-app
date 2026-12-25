@@ -71,7 +71,10 @@ for (const width of [390, 768, 1440]) {
         await page.keyboard.press("Escape");
         if (width >= 768) await expect(page.locator('[data-onboarding="add"] span')).toHaveText("Добавить рецепт");
         await page.locator('[data-onboarding="add"]').click();
-        await expect(page.getByRole("button", { name: /Создать вручную/ })).toContainText("Записать ингредиенты и шаги");
+        const manual = page.getByRole("button", { name: /Создать вручную/ });
+        await expect(manual).toBeVisible();
+        // На компьютере это кнопка под полем, пояснение есть только у карточки
+        if (width < 1200) await expect(manual).toContainText("Записать ингредиенты и шаги");
         await page.getByRole("button", { name: /Действия с черновиком/ }).click();
         await expect(page.getByRole("menuitem", { name: "Продолжить" })).toBeVisible();
     });

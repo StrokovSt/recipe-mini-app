@@ -103,6 +103,8 @@
         "or": "oder",
         "submit": "Rezept erkennen",
         "field": "Link oder Rezepttext einfügen",
+        "canvasTitle": "Link, Text oder Foto eines Rezepts einfügen",
+        "sources": "Website, YouTube, Pinterest, Telegram oder Rezepttext",
         "photoButton": "Foto oder Screenshot",
         "photoCheck": "Prüfen Sie, ob der Rezepttext lesbar ist",
         "photoReplace": "Ersetzen",

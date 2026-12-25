@@ -22,6 +22,8 @@ interface DraftListProps {
     // В превью передаём число всех черновиков. На отдельной странице список уже полный.
     // null — количество недоступно, например при ошибке загрузки.
     total?: number | null;
+    // Полка сбоку от рабочей области: карточка с шапкой, черновики прокручиваются внутри
+    isShelf?: boolean;
     // Строки над черновиками, например рецепты, которые ещё распознаются
     children?: ReactNode;
 }
@@ -73,7 +75,7 @@ function DraftListHeading({ total, shown }: { total?: number | null; shown: numb
 }
 
 // Список черновиков: плитка открывает черновик, удаление спрашивает подтверждение
-export const DraftList = ({ drafts, children, total }: DraftListProps) => {
+export const DraftList = ({ drafts, children, total, isShelf }: DraftListProps) => {
     const { t } = useTranslation(["recipeForm", "sections"]);
     const { mutateAsync: removeDraft } = useDeleteDraft();
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -92,15 +94,28 @@ export const DraftList = ({ drafts, children, total }: DraftListProps) => {
         if (deletingDraft) void runWithLoader(() => removeDraft(deletingDraft.id), { errorText: t("sections:deleteFailed") });
     };
 
+    const items = (
+        <>
+            {children}
+            {drafts.map((draft) => (
+                <DraftItem key={draft.id} draft={draft} to={buildRoute.draft(draft.id)} onDelete={askDelete} />
+            ))}
+        </>
+    );
+
     return (
         <>
-            <div className={total === undefined ? styles.list : styles.preview}>
-                <DraftListHeading total={total} shown={drafts.length} />
-                {children}
-                {drafts.map((draft) => (
-                    <DraftItem key={draft.id} draft={draft} to={buildRoute.draft(draft.id)} onDelete={askDelete} />
-                ))}
-            </div>
+            {isShelf ? (
+                <aside className={styles.shelf}>
+                    <h2>{t("drafts.title")}{drafts.length > 0 && <small>{drafts.length}</small>}</h2>
+                    <div>{items}</div>
+                </aside>
+            ) : (
+                <div className={total === undefined ? styles.list : styles.preview}>
+                    <DraftListHeading total={total} shown={drafts.length} />
+                    {items}
+                </div>
+            )}
 
             <ConfirmModal
                 isOpen={isConfirmOpen}

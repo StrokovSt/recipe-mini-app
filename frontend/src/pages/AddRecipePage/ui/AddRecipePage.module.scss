@@ -54,6 +54,14 @@
     @include media.tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+// Компьютер: рабочая область в рост окна, черновики на полке справа
+.workshop {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 19vw, 400px);
+    gap: var(--space-page-gap);
+}
+
 .withImport {
     @include media.tablet { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
 }

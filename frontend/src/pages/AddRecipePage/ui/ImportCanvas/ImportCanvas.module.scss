@@ -1,0 +1,181 @@
+@use "@/shared/styles/card";
+@use "@/shared/styles/states";
+
+// Пейзаж приложения и рамка: сюда кладут рецепт
+.canvas {
+    @include card.card;
+
+    // В низком окне всё ужимается, чтобы страница не прокручивалась
+    --size-cat: clamp(84px, 31dvh - 122px, 250px);
+    --canvas-gap: clamp(8px, 3dvh - 12px, 20px);
+
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 18px 40px;
+    background:
+        radial-gradient(ellipse 46% 52% at center, color-mix(in srgb, var(--color-surface) 88%, transparent), transparent),
+        var(--app-image) 62% 100% / cover;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 14px;
+        border: 1px dashed var(--color-border-strong);
+        border-radius: 10px;
+        pointer-events: none;
+    }
+}
+
+.work {
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 720px);
+    text-align: center;
+    container-type: inline-size;
+
+    h2 {
+        font: 700 clamp(24px, 3dvh, 36px) / 1.25 var(--font-family-header);
+        text-wrap: balance;
+    }
+
+    fieldset {
+        display: grid;
+        grid-area: 2 / 1;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+}
+
+.canvas:not(.parsing) fieldset:disabled { @include states.disabled; }
+
+// Пока рецепт распознаётся, поля держат своё место невидимыми
+.parsing fieldset {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.status {
+    grid-area: 2 / 1;
+    transition: opacity var(--duration-slow);
+
+    p {
+        max-width: 27em;
+        margin: 10px auto 0;
+        color: var(--color-text-muted);
+        font: var(--font-ui-md);
+        text-wrap: balance;
+    }
+
+    h2, p { animation: appear var(--transition-base) backwards; }
+}
+
+.leaving .status { opacity: 0; }
+
+@keyframes appear {
+    from { opacity: 0; }
+}
+
+// Место на две строки: заголовок и ошибка разной длины не сдвигают поле
+.heading {
+    display: grid;
+    align-items: start;
+    height: clamp(60px, 7.5dvh, 90px);
+    margin-bottom: var(--canvas-gap);
+
+    .error {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--color-error);
+        font-size: clamp(20px, 2.5dvh, 28px);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+// Высота одна и у пустого поля, и у ссылки, и у фото. Длинный текст прокручивается внутри
+.field.field {
+    box-sizing: border-box;
+    width: 100%;
+    height: clamp(104px, 22dvh - 44px, 190px);
+    text-align: start;
+
+    > img {
+        height: 100%;
+        min-height: 0;
+    }
+
+    textarea {
+        height: 100%;
+        max-height: none;
+        field-sizing: fixed;
+    }
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    margin-top: var(--canvas-gap);
+    text-align: start;
+
+    button {
+        flex: none;
+        min-height: 46px;
+    }
+}
+
+.note {
+    color: var(--color-text-muted);
+    font: var(--font-ui-sm);
+    text-wrap: balance;
+}
+
+.or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 260px;
+    margin-block: var(--canvas-gap);
+    color: var(--color-text-muted);
+    font: var(--font-ui-sm);
+
+    &::before, &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--color-border-strong);
+    }
+}
+
+.manual {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 46px;
+    padding-inline: 22px;
+    border: 1px solid var(--color-active);
+    border-radius: var(--radius-md);
+    background: var(--color-app-bg);
+    color: var(--color-active);
+    font: 650 15px/20px var(--font-family-ui);
+    cursor: pointer;
+    transition: box-shadow var(--transition-base);
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .note + & { margin-top: var(--canvas-gap); }
+
+    @include states.hover { box-shadow: var(--interaction-ring); }
+}

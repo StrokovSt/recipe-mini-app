@@ -103,6 +103,8 @@
         "or": "or",
         "submit": "Recognize recipe",
         "field": "Paste a link or the recipe text",
+        "canvasTitle": "Paste a link, text or photo of a recipe",
+        "sources": "Website, YouTube, Pinterest, Telegram or recipe text",
         "photoButton": "Photo or screenshot",
         "photoCheck": "Make sure the recipe text is readable",
         "photoReplace": "Replace",

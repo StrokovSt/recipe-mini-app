@@ -20,6 +20,7 @@ import { Spinner } from "@/shared/ui/Spinner";
 import { BookPage } from "@/widgets/BookPage";
 import { DraftList, DraftPageHeader } from "@/widgets/DraftList";
 
+import { ImportCanvas } from "./ImportCanvas/ImportCanvas";
 import { ImportingItem } from "./ImportingItem/ImportingItem";
 import { ImportPanel } from "./ImportPanel";
 import { OptionCard } from "./OptionCard/OptionCard";
@@ -53,6 +54,8 @@ const AddRecipePage = () => {
     const retrying = sources.some(query => query.isFetched && query.isLoading);
     const showDrafts = drafts.length > 0 || failed.length > 0 || retrying;
     const [search] = useSearchParams();
+    // Текст живёт здесь: при смене ширины окна поле другое, а введённое остаётся
+    const [value, setValue] = useState(search.get("url") ?? "");
     const importer = useImportDraft({ inline: true });
     const importing = imports.filter(item => item.status !== "done" && item.id !== importer.activeId);
     const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
@@ -74,6 +77,29 @@ const AddRecipePage = () => {
         dismissImport(id);
         importer.startImport({ url });
     };
+
+    const draftNotes = (
+        <>
+            {retrying ? <Spinner inline /> : failed.length > 0 && (
+                <div className={styles.failure}>
+                    <LoadErrorMessage
+                        error={failed[0].error}
+                        onRetry={() => failed.forEach(query => void query.refetch())}
+                    />
+                </div>
+            )}
+            {importing.map((item) => (
+                <ImportingItem
+                    key={item.id}
+                    item={item}
+                    onRetry={(url) => retryImport(item.id, url)}
+                    retryDisabled={isLimitReached || importer.isParsing}
+                    onDismiss={dismissImport}
+                />
+            ))}
+        </>
+    );
+    const createManually = () => navigate(AppRoute.CreateRecipe);
 
     return (
         <BookPage
@@ -117,49 +143,52 @@ const AddRecipePage = () => {
                 </p>
             )}
 
-            <div className={clsx(styles.options, !isAiLocked && styles.withImport)}>
-                {isAiLocked ? (
-                    <OptionCard
-                        title={t("choose.import.title")}
-                        description={t("choose.locked")}
-                        locked
+            {isDesktop ? (
+                <div className={styles.workshop}>
+                    <ImportCanvas
+                        importer={importer}
+                        value={value}
+                        onChange={setValue}
                         disabled={isLimitReached}
-                        onClick={() => setIsAiSheetOpen(true)}
+                        locked={isAiLocked}
+                        onManual={createManually}
                     />
-                ) : (
-                    <ImportPanel importer={importer} initialUrl={search.get("url") ?? ""} disabled={isLimitReached} />
-                )}
-                <OptionCard
-                    title={t("choose.manual.title")}
-                    description={t("choose.manual.short")}
-                    stacked={!isAiLocked}
-                    disabled={isLimitReached}
-                    onClick={() => navigate(AppRoute.CreateRecipe)}
-                />
-            </div>
-
-            {(showDrafts || importing.length > 0) && (
-                <section>
-                    <DraftList drafts={drafts.slice(0, mode === "tablet" ? TABLET_DRAFTS_PREVIEW : DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
-                        {retrying ? <Spinner inline /> : failed.length > 0 && (
-                            <div className={styles.failure}>
-                                <LoadErrorMessage
-                                    error={failed[0].error}
-                                    onRetry={() => failed.forEach(query => void query.refetch())}
-                                />
-                            </div>
-                        )}
-                        {importing.map((item) => (
-                            <ImportingItem
-                                key={item.id}
-                                item={item}
-                                onRetry={(url) => retryImport(item.id, url)}
-                                retryDisabled={isLimitReached || importer.isParsing}
-                                onDismiss={dismissImport}
-                            />
-                        ))}
+                    <DraftList isShelf drafts={drafts}>
+                        {draftNotes}
+                        {!showDrafts && !importing.length && draftQuery.data && <p>{t("drafts.empty.text")}</p>}
                     </DraftList>
-                </section>
+                </div>
+            ) : (
+                <>
+                    <div className={clsx(styles.options, !isAiLocked && styles.withImport)}>
+                        {isAiLocked ? (
+                            <OptionCard
+                                title={t("choose.import.title")}
+                                description={t("choose.locked")}
+                                locked
+                                disabled={isLimitReached}
+                                onClick={() => setIsAiSheetOpen(true)}
+                            />
+                        ) : (
+                            <ImportPanel importer={importer} value={value} onChange={setValue} disabled={isLimitReached} />
+                        )}
+                        <OptionCard
+                            title={t("choose.manual.title")}
+                            description={t("choose.manual.short")}
+                            stacked={!isAiLocked}
+                            disabled={isLimitReached}
+                            onClick={createManually}
+                        />
+                    </div>
+
+                    {(showDrafts || importing.length > 0) && (
+                        <section>
+                            <DraftList drafts={drafts.slice(0, mode === "tablet" ? TABLET_DRAFTS_PREVIEW : DRAFTS_PREVIEW)} total={draftQuery.data ? drafts.length : null}>
+                                {draftNotes}
+                            </DraftList>
+                        </section>
+                    )}
+                </>
             )}
 
             <BottomSheet

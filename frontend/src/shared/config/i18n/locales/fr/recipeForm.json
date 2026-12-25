@@ -104,6 +104,8 @@
         "or": "ou",
         "submit": "Reconnaître la recette",
         "field": "Collez un lien ou le texte de la recette",
+        "canvasTitle": "Collez un lien, un texte ou une photo de la recette",
+        "sources": "Site web, YouTube, Pinterest, Telegram ou texte de la recette",
         "photoButton": "Photo ou capture d’écran",
         "photoCheck": "Vérifiez que le texte de la recette est lisible",
         "photoReplace": "Remplacer",

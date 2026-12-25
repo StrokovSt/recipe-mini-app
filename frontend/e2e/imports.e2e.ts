@@ -257,3 +257,64 @@ test("Импорт закончился ошибкой: строка вырас�
     const biggestStep = Math.max(...heights.slice(1).map((height, index) => height - heights[index]));
     expect(biggestStep).toBeLessThan(growth / 2);
 });
+
+// Компьютер: котик, заголовок, поле и кнопки стоят на своих местах, что бы ни происходило с рецептом
+for (const [width, height] of [[1280, 680], [1440, 900], [2549, 1279]]) {
+    test(`новый рецепт на компьютере: в разных состояниях ничего не сдвигается, ${width}×${height}`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport: { width, height }, isMobile: false, hasTouch: false });
+        const page = await context.newPage();
+        const state: ServerState = {
+            status: "done", claimed: true, claims: 0,
+            drafts: Array.from({ length: 30 }, (_, i) => ({ id: `d${i}`, title: `Черновик ${i}`, origin: "ai", source: "other", createdAt: NOW, updatedAt: NOW })),
+        };
+        await mockServer(page, state);
+        await page.goto("/add");
+        const field = page.getByLabel("Вставьте ссылку или текст рецепта");
+        const canvas = page.locator("main form");
+        await expect(page.getByText("Черновик 29")).toBeAttached();
+
+        // Кнопки и поле меряем и тогда, когда они скрыты под словами о загрузке
+        const measure = () => canvas.evaluate((form) => {
+            const main = form.closest("main")!;
+            const targets = [form, form.querySelector("[data-cat]")!, form.querySelector("fieldset")!, form.querySelector("fieldset > div:nth-of-type(2)")!, ...form.querySelectorAll("h2, button[type=submit], fieldset > button")];
+            return {
+                places: targets.map((node) => {
+                    const { x, y, width: w, height: h } = node.getBoundingClientRect();
+                    return node.tagName === "H2" ? [y] : [x, y, w, h];
+                }),
+                scroll: main.scrollHeight - main.clientHeight,
+            };
+        });
+        const idle = await measure();
+        expect(idle.scroll).toBe(0);
+
+        await field.fill(PARSED.sourceUrl);
+        expect(await measure(), "ссылка").toEqual(idle);
+        await field.fill("Сварить бульон, добавить креветки и молоко.\n".repeat(60));
+        expect(await measure(), "длинный текст").toEqual(idle);
+
+        await field.fill("том ям");
+        await page.getByRole("button", { name: "Распознать рецепт" }).click();
+        await expect(page.getByRole("alert")).toBeVisible();
+        expect(await measure(), "ошибка ввода").toEqual(idle);
+
+        await page.locator('main input[type="file"]').first().setInputFiles({ name: "shot.png", mimeType: "image/png", buffer: Buffer.from("png") });
+        await expect(page.getByText("shot.png")).toBeVisible();
+        expect(await measure(), "фото").toEqual(idle);
+        await page.getByRole("button", { name: "Убрать фото" }).click();
+
+        await field.fill(PARSED.sourceUrl);
+        await page.getByRole("button", { name: "Распознать рецепт" }).click();
+        await expect(canvas.getByText("Распознаём рецепт…")).toBeVisible();
+        const parsing = await measure();
+        // Слова о загрузке начинаются там же, где заголовок
+        expect(parsing.places.filter((place) => place.length === 1)).toEqual([idle.places[4], idle.places[4]]);
+        expect(parsing.places.filter((place) => place.length > 1), "загрузка").toEqual(idle.places.filter((place) => place.length > 1));
+
+        state.status = "failed";
+        await expect(page.getByRole("alert")).toContainText("Не удалось открыть страницу");
+        await expect(field).toHaveValue(PARSED.sourceUrl);
+        expect(await measure(), "ошибка распознавания").toEqual(idle);
+        await context.close();
+    });
+}
