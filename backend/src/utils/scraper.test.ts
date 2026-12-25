@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractMedia, extractText } from "./scraper";
+import { extractMedia, extractText, isTooDeep } from "./scraper";
 
 const page = (jsonLd: unknown, body = "") => `<html><head><script type="application/ld+json">${JSON.stringify(jsonLd)}</script></head><body>${body}</body></html>`;
 
@@ -47,5 +47,22 @@ describe("обложка и видео страницы", () => {
         const media = extractMedia(page({ "@type": "Recipe", image: [{ "@type": "ImageObject", url: "/a.jpg" }, "//cdn.site.ru/b.jpg"] }), "https://site.ru/recipe");
 
         expect(media.map(({ url }) => url)).toEqual(["https://site.ru/a.jpg", "https://cdn.site.ru/b.jpg"]);
+    });
+});
+
+describe("защита от страниц, на которых зависает разбор", () => {
+    it("находит слишком глубокую вложенность", () => {
+        expect(isTooDeep("<div>".repeat(5000))).toBe(true);
+    });
+
+    it("длинную обычную страницу пропускает: незакрытые абзацы и пункты не считаются", () => {
+        expect(isTooDeep("<ul><li>мука<li>соль</ul><p>текст<br><img src='a.jpg'><svg><path d='1'/></svg>".repeat(5000))).toBe(false);
+    });
+
+    it("проверяет быстро даже испорченную страницу", () => {
+        const start = performance.now();
+        isTooDeep("<a ".repeat(1_500_000));
+        isTooDeep(`${"<br ".repeat(1_000_000)}>`);
+        expect(performance.now() - start).toBeLessThan(2000);
     });
 });

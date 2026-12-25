@@ -25,6 +25,33 @@ const PAGE_HEADERS = {
 // Ссылка ведёт не на страницу, а на файл: читать его как текст бесполезно, ИИ получил бы мусор
 const FILE_TYPE = /^(image|video|audio|font)\/|^application\/(pdf|zip|octet-stream|msword|vnd\.)/i;
 
+// Обычная страница вложена на десятки уровней. На десятках тысяч разбор HTML занимает сервер на секунды
+// и падает от переполнения стека, а место это нужно всем: такие страницы не разбираем
+const MAX_DEPTH = 2000;
+// Эти теги не закрывают или закрывают не всегда
+const UNCLOSED_TAGS = /^(area|base|br|col|colgroup|dd|dt|embed|hr|img|input|li|link|meta|option|p|param|source|tbody|td|tfoot|th|thead|tr|track|wbr)$/i;
+
+// Один проход без повторного просмотра: на испорченной странице проверка сама не должна зависнуть
+export function isTooDeep(html: string): boolean {
+    let depth = 0;
+    let end = -1;
+
+    for (let start = html.indexOf("<"); start !== -1; start = html.indexOf("<", start + 1)) {
+        if (end < start) end = html.indexOf(">", start);
+        if (end === -1) break;
+
+        const closing = html[start + 1] === "/";
+        const nameStart = closing ? start + 2 : start + 1;
+        const name = html.slice(nameStart, nameStart + 30).match(/^[a-z][^\s/>]*/i)?.[0];
+        if (!name || UNCLOSED_TAGS.test(name) || html[end - 1] === "/") continue;
+
+        depth = closing ? Math.max(0, depth - 1) : depth + 1;
+        if (depth > MAX_DEPTH) return true;
+    }
+
+    return false;
+}
+
 // Старые сайты (russianfood и т.п.) отдают windows-1251: кодировку берём из заголовка или <meta>, иначе UTF-8
 export async function fetchPage(url: string): Promise<string> {
     const { data, headers } = await safeHttp.get<ArrayBuffer>(url, {
@@ -40,8 +67,14 @@ export async function fetchPage(url: string): Promise<string> {
     const head = buffer.subarray(0, 2048).toString("latin1");
     const charset = (contentType.match(/charset=([\w-]+)/i) ?? head.match(/charset=["']?([\w-]+)/i))?.[1];
 
+    const html = decode(buffer, charset);
+    if (isTooDeep(html)) throw new ImportError(ErrorCode.PARSE_FAILED, "Страница вложена слишком глубоко");
+    return html;
+}
+
+function decode(buffer: Buffer, charset = "utf-8") {
     try {
-        return new TextDecoder(charset ?? "utf-8").decode(buffer);
+        return new TextDecoder(charset).decode(buffer);
     } catch {
         return buffer.toString("utf-8");
     }
