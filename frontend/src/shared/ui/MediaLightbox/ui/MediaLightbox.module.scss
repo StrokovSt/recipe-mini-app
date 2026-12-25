@@ -60,9 +60,11 @@
     &.zoomed { touch-action: auto; }
 }
 
-// Сверху и снизу место под крестик и точки, чтобы они не ложились на картинку
+// Сверху и снизу место под крестик и точки, чтобы они не ложились на картинку.
+// Ячейка не растёт вслед за видео, иначе его max-height: 100% ничего не ограничивает
 .slide {
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     flex: none;
     width: 100%;
     height: 100%;
@@ -70,6 +72,12 @@
     place-items: center;
     scroll-snap-align: center;
     scroll-snap-stop: always;
+
+    // Видео высокое, а окно Telegram на компьютере низкое: сверху оставляем место только крестику, снизу точкам
+    &:has(> .video) {
+        padding-top: calc(var(--space-media-top) + var(--size-menu-button) + var(--space-3));
+        padding-bottom: calc(2 * var(--space-4) + var(--size-lightbox-dot));
+    }
 }
 
 // Размер известен до загрузки: по пропорциям миниатюры
