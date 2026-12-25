@@ -5,8 +5,10 @@ import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { OpenRecipeContext } from "@/entities/recipe";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { VideoLayoutContext } from "@/shared/lib/layout/VideoLayoutContext";
+import { type PageDirection, PageDirectionContext } from "@/shared/ui/PageWrapper";
 
 import { getRoutePage, routeConfig } from "./config";
+import { getPageDirection } from "./pageDirection";
 import { AppRoute } from "./routes";
 import { useRecipeTransition } from "./useRecipeTransition";
 
@@ -32,30 +34,37 @@ export function AppRouter() {
     // Для перехода с обложкой браузеру нужны снимки обеих страниц, и сменяются они сразу:
     // новый AnimatePresence не ждёт, пока прежняя страница погаснет
     const { isActive, openRecipe } = useRecipeTransition();
-    const [shown, setShown] = useState({ pageKey, generation: 0 });
-    if (shown.pageKey !== pageKey) setShown({ pageKey, generation: shown.generation + (isActive ? 1 : 0) });
+    const [shown, setShown] = useState({ pageKey, pathname: location.pathname, generation: 0, direction: null as PageDirection | null });
+    if (shown.pageKey !== pageKey) setShown({
+        pageKey,
+        pathname: location.pathname,
+        generation: shown.generation + (isActive ? 1 : 0),
+        direction: getPageDirection(shown.pathname, location.pathname, mode),
+    });
 
     // fallback не нужен: шапка общая и стоит на месте, а котик показывается в самих страницах
     return (
         <VideoLayoutContext.Provider value={setPlaying}>
             <OpenRecipeContext value={openRecipe}>
                 <Suspense fallback={null}>
-                    <AnimatePresence key={shown.generation} mode="wait" initial={false}>
-                        <Routes location={location} key={pageKey}>
-                            {routeConfig.map((route) => {
-                                const { path } = route;
-                                const { Component } = getRoutePage(route, mode);
+                    <PageDirectionContext value={shown.direction}>
+                        <AnimatePresence key={shown.generation} mode="wait" initial={false} custom={shown.direction}>
+                            <Routes location={location} key={pageKey}>
+                                {routeConfig.map((route) => {
+                                    const { path } = route;
+                                    const { Component } = getRoutePage(route, mode);
 
-                                return (
-                                    <Route key={path} path={path} element={
-                                        tablet && (path === AppRoute.Home || path === AppRoute.Recipe)
-                                            ? <TabletCollection />
-                                            : <Component />
-                                    } />
-                                );
-                            })}
-                        </Routes>
-                    </AnimatePresence>
+                                    return (
+                                        <Route key={path} path={path} element={
+                                            tablet && (path === AppRoute.Home || path === AppRoute.Recipe)
+                                                ? <TabletCollection />
+                                                : <Component />
+                                        } />
+                                    );
+                                })}
+                            </Routes>
+                        </AnimatePresence>
+                    </PageDirectionContext>
                 </Suspense>
             </OpenRecipeContext>
         </VideoLayoutContext.Provider>

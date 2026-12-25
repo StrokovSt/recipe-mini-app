@@ -198,3 +198,35 @@ test("Прежняя страница уходит быстро, новая по
     expect(fades[0].duration).toBeLessThanOrEqual(100);
     expect(fades[1].duration).toBeGreaterThan(200);
 });
+
+for (const { name, width, height, axis, steps } of [
+    { name: "телефоне вбок", width: 390, height: 844, axis: "X", steps: [["sections", 1], ["add", -1], ["home", -1]] },
+    { name: "компьютере вверх и вниз", width: 1440, height: 900, axis: "Y", steps: [["sections", 1], ["home", -1]] },
+] as const) {
+    test(`Страницы листаются на ${name}, в сторону своей кнопки в меню`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto("/");
+        await page.waitForSelector("#splash", { state: "hidden" });
+        await expect(page.locator("main > div").last()).toHaveCSS("opacity", "1");
+        await page.evaluate(() => {
+            const { animate } = Element.prototype;
+            const moves: string[] = [];
+            Object.assign(window, { moves });
+            Element.prototype.animate = function (...args) {
+                const { transform } = args[0] as PropertyIndexedKeyframes;
+                if (this.parentElement?.tagName === "MAIN" && Array.isArray(transform)) moves.push(`${transform[0]} ${transform.at(-1)}`);
+                return animate.apply(this, args);
+            };
+        });
+        const takeMoves = () => page.evaluate(() => Reflect.get(window, "moves") as string[]);
+        for (const [target, sign] of steps) {
+            await page.evaluate(() => { (Reflect.get(window, "moves") as string[]).length = 0; });
+            await page.locator(`[data-onboarding="${target}"]:visible`).first().click();
+            await expect.poll(async () => (await takeMoves()).length).toBe(2);
+            const [leaving, arriving] = await takeMoves();
+            expect(leaving).toContain(`translate${axis}(${-26 * sign}px)`);
+            expect(arriving).toBe(`translate${axis}(${44 * sign}px) translate${axis}(0px)`);
+            await expect(page.locator("main > div").last()).toHaveCSS("transform", "none");
+        }
+    });
+}

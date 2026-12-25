@@ -25,6 +25,8 @@
         @media (pointer: coarse) { overflow: hidden; }
     }
 
+    &.arriving { overflow: hidden; }
+
     // Фокус сюда ставит сама страница после перехода, рамка вокруг всего экрана ни к чему
     outline: none;
     font-family: var(--font-family-main);
