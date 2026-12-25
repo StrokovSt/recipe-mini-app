@@ -15,5 +15,8 @@ export const hintMessage = ({ hint, whatToSend }: Texts) => `${hint}\n${list(wha
 
 export const doneMessage = ({ done }: Texts, title: string) => `<b>${escapeHtml(title)}</b>\n\n${done}`;
 
-export const recipesMessage = (texts: Texts, shown: number, total: number) =>
-    shown < total ? `<b>${texts.recipesLatest}</b> (${texts.recipesShown(shown, total)})` : `<b>${texts.recipesAll}</b>`;
+// Список целиком на одной странице — без номеров
+export const recipesMessage = (texts: Texts, from: number, to: number, total: number) =>
+    `<b>${texts.recipesTitle}</b>` + (to - from + 1 < total ? ` (${texts.recipesShown(from === to ? `${to}` : `${from}–${to}`, total)})` : "");
+
+export const recipeMessage = (title: string) => `<b>${escapeHtml(title)}</b>`;

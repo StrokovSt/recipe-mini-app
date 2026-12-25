@@ -5,7 +5,8 @@ import type { Message } from "grammy/types";
 // Повтор — то же самое, отправленное раньше, чем мы ответили: человек ответа ещё не видел. После ответа повторять можно.
 // Заодно не срабатывает дважды и обновление, которое Telegram прислал повторно
 const KEEP_MS = 10 * 60_000;
-// Время нажатия на кнопку Telegram не сообщает, поэтому повтором считаем нажатие сразу после ответа
+// Время нажатия на кнопку Telegram не сообщает, поэтому повтором считаем нажатие сразу после ответа.
+// Только для статей: они приходят новым сообщением. Остальные кнопки меняют своё, и листать туда-обратно можно быстро
 const TAP_REPEAT_MS = 5000;
 
 // Когда ответили. Infinity — ещё отвечаем
@@ -22,7 +23,8 @@ function getKey({ chat, message, callbackQuery }: Context): string | undefined {
 
 function isRepeat(ctx: Context, answeredAt: number | undefined, now: number) {
     if (answeredAt === undefined) return false;
-    return ctx.message ? ctx.message.date * 1000 <= answeredAt : now - answeredAt < TAP_REPEAT_MS;
+    if (ctx.message) return ctx.message.date * 1000 <= answeredAt;
+    return answeredAt === Infinity || (ctx.callbackQuery?.data?.startsWith("read:") && now - answeredAt < TAP_REPEAT_MS);
 }
 
 export async function skipRepeats(ctx: Context, next: NextFunction) {

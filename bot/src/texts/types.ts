@@ -19,11 +19,14 @@ export interface Texts {
     tooManyRequests: string;
     errors: Partial<Record<ErrorCode, string>> & { default: string };
     recipesEmpty: string;
-    recipesLatest: string;
-    recipesShown: (shown: number, total: number) => string;
-    recipesAll: string;
+    // «1–5 из 34»
+    recipesShown: (shown: string, total: number) => string;
+    recipesTitle: string;
     openCollection: string;
     recipesFailed: string;
+    openInApp: string;
+    backToList: string;
+    recipeFailed: string;
     // Рецепт статьёй Telegraph
     readInTelegram: string;
     articleIsPublic: string;

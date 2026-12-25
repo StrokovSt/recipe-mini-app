@@ -63,7 +63,7 @@ async function edit(userId: string, draftId: string, { title, recipeId }: Outcom
             reply_markup: {
                 inline_keyboard: [
                     [{ text: texts.open, web_app: { url: `${site}/recipe/${recipeId}` } }],
-                    // Нажатие обрабатывает бот: создаёт статью Telegraph и присылает ссылку (bot/src/commands/read.ts)
+                    // Нажатие обрабатывает бот: создаёт статью Telegraph и присылает ссылку (bot/src/commands/recipes.ts)
                     [{ text: texts.read, callback_data: `read:${recipeId}` }],
                 ],
             },

@@ -3,23 +3,13 @@ import { type Bot, type Context, InlineKeyboard } from "grammy";
 import { isLanguage, type Language, LANGUAGES } from "@recipe/common";
 
 import { api, toApiUser } from "../lib/api";
-import { appLink } from "../lib/config";
 import { getLanguage, getTexts, rememberLanguage } from "../lib/i18n";
-import { helpMessage, recipesMessage, startMessage } from "../lib/messages";
-import type { Texts } from "../texts";
-import { READ_LIST, registerRead } from "./read";
+import { openAppKeyboard } from "../lib/keyboards";
+import { logError } from "../lib/logError";
+import { helpMessage, startMessage } from "../lib/messages";
+import { registerRecipes } from "./recipes";
 
-// Сколько последних рецептов показывать в /recipes
-const RECIPES_SHOWN = 5;
-// Длиннее Telegram обрежет текст кнопки сам, но некрасиво
-const BUTTON_TEXT_MAX = 40;
 const LANGUAGES_IN_ROW = 2;
-
-const openAppKeyboard = (texts: Texts) => new InlineKeyboard().webApp(texts.openApp, appLink());
-
-const truncate = (text: string) => (text.length > BUTTON_TEXT_MAX ? `${text.slice(0, BUTTON_TEXT_MAX - 1)}…` : text);
-
-const logError = (what: string, error: unknown) => console.error(`${what}:`, error instanceof Error ? error.message : error);
 
 async function start(ctx: Context) {
     if (!ctx.from) return;
@@ -31,33 +21,6 @@ async function help(ctx: Context) {
     if (!ctx.from) return;
     const texts = getTexts(await getLanguage(ctx.from));
     await ctx.reply(helpMessage(texts), { parse_mode: "HTML", reply_markup: openAppKeyboard(texts) });
-}
-
-// Последние рецепты одним сообщением: каждый — кнопка, открывающая его в мини-аппе
-async function recipes(ctx: Context) {
-    if (!ctx.from) return;
-
-    try {
-        const all = await api.getRecipes(toApiUser(ctx.from));
-        // После рецептов: бэкенд уже проснулся и сразу скажет, какой язык выбран
-        const texts = getTexts(await getLanguage(ctx.from));
-        if (all.length === 0) {
-            await ctx.reply(texts.recipesEmpty, { reply_markup: openAppKeyboard(texts) });
-            return;
-        }
-
-        const shown = all.slice(0, RECIPES_SHOWN);
-        const keyboard = new InlineKeyboard();
-        shown.forEach((recipe) => keyboard.webApp(truncate(recipe.title), appLink(`/recipe/${recipe.id}`)).row());
-        keyboard.text(texts.readInTelegram, READ_LIST).row();
-        keyboard.webApp(texts.openCollection, appLink());
-
-        await ctx.reply(recipesMessage(texts, shown.length, all.length), { parse_mode: "HTML", reply_markup: keyboard });
-    }
-    catch (error) {
-        logError("Не удалось загрузить рецепты", error);
-        await ctx.reply(getTexts(await getLanguage(ctx.from)).recipesFailed);
-    }
 }
 
 async function language(ctx: Context) {
@@ -100,10 +63,9 @@ async function chooseLanguage(ctx: Context) {
 export function registerCommands(bot: Bot) {
     bot.command("start", start);
     bot.command(["help", "add"], help);
-    bot.command("recipes", recipes);
     bot.command("language", language);
     bot.callbackQuery(/^language:/, chooseLanguage);
-    registerRead(bot);
+    registerRecipes(bot);
 }
 
 const getMenu = (code: Language) => {
