@@ -3,14 +3,16 @@ import { NextFunction, Request, Response, Router } from "express";
 import { createError, ErrorCode } from "@recipe/common";
 
 import prisma from "../lib/prisma";
+import { isBotRequest } from "../middleware/auth";
 import { checkImportLimit } from "../middleware/checkLimits";
 import { parseLimiter } from "../middleware/rateLimit";
 import { requireAi } from "../middleware/requireAi";
 import { validateId } from "../middleware/validate";
+import { rememberBotMessage } from "../services/botMessage";
 import { resumeImports, waitForImport } from "../services/importQueue";
 import { IMPORT_SELECT, IMPORT_SUMMARY_SELECT, importToDraft, startImport } from "../services/imports";
 import { getRecipeLanguage } from "../services/user";
-import { createImportSchema } from "../validation/import";
+import { botMessageSchema, createImportSchema } from "../validation/import";
 
 const router = Router();
 
@@ -98,10 +100,19 @@ router.post("/:id/claim", validateId, async (req: Request, res: Response, next: 
 });
 
 // POST /api/imports/:id/draft — готовый рецепт в черновик. Его создаёт первый запрос (claimed: true),
-// остальные получают тот же draftId. Импорт при этом пропадает из списка, как после claim
+// остальные получают тот же draftId. Импорт при этом пропадает из списка, как после claim.
+// Бот передаёт { message }: своё сообщение с кнопкой на черновик
 router.post("/:id/draft", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
-        res.json(await importToDraft(req.params.id as string, req.userId as string));
+        const id = req.params.id as string;
+        const userId = req.userId as string;
+        const draft = await importToDraft(id, userId);
+
+        // Сообщение принимаем только от бота: иначе через нас можно было бы менять его сообщения в чужих чатах
+        const message = botMessageSchema.safeParse(req.body?.message);
+        if (draft.draftId && message.success && isBotRequest(req)) await rememberBotMessage(id, userId, message.data);
+
+        res.json(draft);
     }
     catch (error) {
         next(error);

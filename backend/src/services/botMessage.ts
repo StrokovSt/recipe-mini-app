@@ -1,0 +1,62 @@
+import { Prisma } from "@prisma/client";
+
+import type { BotMessage } from "@recipe/common";
+
+import prisma from "../lib/prisma";
+import { callBotApi } from "./botApi";
+
+// Сообщение бота «Рецепт распознан» с кнопкой «Проверить и сохранить». Черновик сохранили или удалили — кнопка
+// больше никуда не ведёт, поэтому меняем сообщение. Рецепт сохраняет приложение, поэтому и правит его бэкенд, а не бот
+
+const TEXTS = {
+    ru: { saved: "Рецепт сохранён в коллекцию.", open: "Открыть рецепт", deleted: "Черновик удалён, рецепт не сохранён." },
+    en: { saved: "The recipe is saved to your collection.", open: "Open recipe", deleted: "The draft was deleted, the recipe is not saved." },
+};
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+export async function rememberBotMessage(importId: string, userId: string, message: BotMessage) {
+    await prisma.recipeImport.updateMany({
+        where: { id: importId, userId },
+        data: { botMessage: message as unknown as Prisma.InputJsonValue },
+    });
+}
+
+interface Outcome {
+    title: string;
+    // Сохранённый рецепт. Нет — черновик удалили
+    recipeId?: string;
+}
+
+async function edit(userId: string, draftId: string, { title, recipeId }: Outcome) {
+    const where = { userId, draftId, botMessage: { not: Prisma.DbNull } };
+    const found = await prisma.recipeImport.findFirst({ where, select: { id: true, botMessage: true } });
+    if (!found) return;
+
+    // Меняем один раз: повтор сохранения и вторая вкладка сообщение не трогают
+    const { count } = await prisma.recipeImport.updateMany({ where: { ...where, id: found.id }, data: { botMessage: Prisma.DbNull } });
+    if (!count) return;
+
+    const { chatId, messageId, lang } = found.botMessage as unknown as BotMessage;
+    const texts = TEXTS[lang];
+    const site = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+    const heading = title.trim() ? `<b>${escapeHtml(title.trim())}</b>\n\n` : "";
+
+    await callBotApi("editMessageText", {
+        chat_id: chatId,
+        message_id: messageId,
+        text: heading + (recipeId ? texts.saved : texts.deleted),
+        parse_mode: "HTML",
+        // Кнопку мини-аппа Telegram принимает только с https. Без reply_markup прежняя кнопка пропадает
+        ...(recipeId && site?.startsWith("https://") && {
+            reply_markup: { inline_keyboard: [[{ text: texts.open, web_app: { url: `${site}/recipe/${recipeId}` } }]] },
+        }),
+    });
+}
+
+// В фоне: рецепт уже сохранён, и сбой Telegram не должен этому мешать
+export function updateBotMessage(userId: string, draftId: string, outcome: Outcome) {
+    edit(userId, draftId, outcome).catch((error) => {
+        console.warn("Не удалось изменить сообщение бота:", error instanceof Error ? error.message : error);
+    });
+}

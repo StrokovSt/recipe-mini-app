@@ -131,6 +131,8 @@ model RecipeImport {
   claimedAt  DateTime?
   // Черновик, который сервер собрал из результата (POST /api/imports/:id/draft)
   draftId    String?
+  // Сообщение бота с кнопкой на этот черновик (BotMessage). Черновик сохранили или удалили — сообщение меняем и забываем
+  botMessage Json?
   createdAt  DateTime  @default(now())
   finishedAt DateTime?
 

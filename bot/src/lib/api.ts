@@ -1,4 +1,4 @@
-import type { CreateImportDto, ImportDraftResponse, Recipe, RecipeImport, RecipeImportSummary } from "@recipe/common";
+import type { BotMessage, CreateImportDto, ImportDraftResponse, Recipe, RecipeImport, RecipeImportSummary } from "@recipe/common";
 
 import { config } from "./config";
 
@@ -44,9 +44,10 @@ export const api = {
     getImport: (user: ApiUser, id: string, wait: number) =>
         request<RecipeImport>(`/api/imports/${id}?wait=${wait}`, user),
 
-    // Готовый рецепт → черновик. Если его уже забрало приложение, приходит тот же draftId
-    importToDraft: (user: ApiUser, id: string) =>
-        request<ImportDraftResponse>(`/api/imports/${id}/draft`, user, { method: "POST" }),
+    // Готовый рецепт → черновик. Если его уже забрало приложение, приходит тот же draftId.
+    // message — наше сообщение с кнопкой: бэкенд изменит его, когда рецепт сохранят
+    importToDraft: (user: ApiUser, id: string, message: BotMessage) =>
+        request<ImportDraftResponse>(`/api/imports/${id}/draft`, user, { method: "POST", body: JSON.stringify({ message }) }),
 
     // Ошибку человек увидел в чате: в приложении она больше не нужна
     dismissImport: (user: ApiUser, id: string) =>

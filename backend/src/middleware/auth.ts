@@ -54,7 +54,7 @@ function isSameSecret(value: string, secret: string): boolean {
 }
 
 // Запрос от бота: в заголовке секрет BOT_SECRET
-function isBotRequest(req: Request): boolean {
+export function isBotRequest(req: Request): boolean {
     const secret = process.env.BOT_SECRET;
     const botSecret = req.headers["x-bot-secret"] as string | undefined;
     return Boolean(secret && botSecret && isSameSecret(botSecret, secret));

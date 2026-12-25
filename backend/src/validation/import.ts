@@ -19,6 +19,9 @@ export const importUrlSchema = z.string().trim().max(RECIPE_LIMITS.url).refine(i
 
 const imageSchema = z.object({ base64: z.string().min(1), mimeType: z.string().regex(/^image\/[\w.+-]+$/) });
 
+// POST /api/imports/:id/draft от бота
+export const botMessageSchema = z.object({ chatId: z.number().int(), messageId: z.number().int(), lang: z.enum(["ru", "en"]) });
+
 // POST /api/imports: ссылка, фото или текст поста (с фото, роликом и ссылкой на пост, если есть)
 export const createImportSchema = z.union([
     z.object({ url: importUrlSchema }),

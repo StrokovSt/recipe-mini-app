@@ -6,6 +6,7 @@ import type { DraftSummary } from "@recipe/common";
 import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
+import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
 import { createDraftSchema, updateDraftSchema } from "../validation/draft";
 
@@ -149,10 +150,13 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
 router.delete("/:id", validateId, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const where = { id: req.params.id as string, userId: req.userId };
-        const draft = await prisma.draft.findFirst({ where, select: { data: true } });
+        const draft = await prisma.draft.findFirst({ where, select: { data: true, title: true } });
 
         await prisma.draft.deleteMany({ where });
-        if (draft) cleanUpFiles(collectFileUrls(draft.data));
+        if (draft) {
+            cleanUpFiles(collectFileUrls(draft.data));
+            updateBotMessage(req.userId as string, where.id, { title: draft.title });
+        }
 
         res.json({ ok: true });
     }

@@ -55,19 +55,3 @@ export async function findPostVideo(url: string): Promise<string | null> {
     const widgetUrl = getPostWidgetUrl(url);
     return widgetUrl ? extractPostVideo(await fetchPage(widgetUrl)) : null;
 }
-
-// Ролик, который прислали боту, по его file_id. Bot API отдаёт файлы только до 20 МБ.
-// В адресе файла токен бота, поэтому скачиваем сами: ни в Cloudinary, ни в лог адрес попасть не должен
-export async function downloadBotFile(fileId: string): Promise<Buffer> {
-    const root = process.env.TELEGRAM_API_ROOT ?? "https://api.telegram.org";
-    const token = process.env.TELEGRAM_TOKEN;
-    if (!token) throw new Error("TELEGRAM_TOKEN не задан");
-
-    const info = await fetch(`${root}/bot${token}/getFile?file_id=${encodeURIComponent(fileId)}`, { signal: AbortSignal.timeout(15_000) });
-    const { result } = (await info.json()) as { result?: { file_path?: string } };
-    if (!result?.file_path) throw new Error(`Telegram не отдал путь к файлу: ${info.status}`);
-
-    const file = await fetch(`${root}/file/bot${token}/${result.file_path}`, { signal: AbortSignal.timeout(60_000) });
-    if (!file.ok) throw new Error(`Telegram не отдал файл: ${file.status}`);
-    return Buffer.from(await file.arrayBuffer());
-}

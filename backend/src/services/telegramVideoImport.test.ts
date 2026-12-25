@@ -1,7 +1,6 @@
-import http from "node:http";
-import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { botApi, startBotApi } from "../test/botApi";
 import { newUser } from "../test/client";
 import { gemini } from "../test/gemini";
 
@@ -28,30 +27,15 @@ vi.mock("../api/cloudinary", async (original) => ({
     },
 }));
 
-// Поддельный Bot API: знает только файл good
-const requests: string[] = [];
-const telegram = http.createServer((req, res) => {
-    requests.push(req.url ?? "");
-    if (req.url?.startsWith("/file/")) return void res.end("ролик");
-    const isGood = req.url?.includes("file_id=good");
-    res.statusCode = isGood ? 200 : 400;
-    res.end(JSON.stringify(isGood ? { ok: true, result: { file_path: "videos/1.mp4" } } : { ok: false }));
-});
+beforeAll(startBotApi);
 
-beforeAll(async () => {
-    await new Promise<void>((resolve) => telegram.listen(0, "127.0.0.1", resolve));
-    process.env.TELEGRAM_API_ROOT = `http://127.0.0.1:${(telegram.address() as AddressInfo).port}`;
-});
-afterAll(() => {
-    telegram.close();
-});
 let hours = 0;
 beforeEach(() => {
     // Долю лимита сервер помнит 10 минут: каждый тест начинается позже
     hours += 1;
     vi.setSystemTime(Date.now() + hours * 60 * 60 * 1000);
     Object.assign(cloud, { percent: 10, saved: [], frames: [] });
-    requests.length = 0;
+    botApi.reset();
     return () => {
         vi.useRealTimers();
     };
@@ -86,13 +70,13 @@ describe("ролик из поста, пересланного боту", () => 
         cloud.percent = 70;
         const { done } = await send("good");
         expect(done).toMatchObject({ status: "done", result: { media: [] } });
-        expect(requests).toEqual([]);
+        expect(botApi.requests).toEqual([]);
     });
 
     it("рецепта в тексте нет: ролик не нужен", async () => {
         gemini.reply(() => ({ title: "", ingredients: [], steps: [] }));
         expect((await send("good")).done.status).toBe("failed");
-        expect(requests).toEqual([]);
+        expect(botApi.requests).toEqual([]);
     });
 
     it("номер файла не может быть чужим адресом", async () => {

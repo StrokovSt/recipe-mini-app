@@ -36,6 +36,14 @@ export type CreateImportDto =
     | ImportImage
     | { text: string; sourceUrl?: string; image?: ImportImage; videoFileId?: string };
 
+// Сообщение бота о готовом рецепте. Бот передаёт его в POST /api/imports/:id/draft,
+// чтобы после сохранения рецепта бэкенд убрал из него кнопку на черновик
+export interface BotMessage {
+    chatId: number;
+    messageId: number;
+    lang: "ru" | "en";
+}
+
 // POST /api/imports/:id/draft. claimed — черновик создал этот запрос; draftId есть, если черновик уже создан
 export interface ImportDraftResponse {
     claimed: boolean;

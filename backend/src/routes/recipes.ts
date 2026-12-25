@@ -7,6 +7,7 @@ import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
 import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
+import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
 import { createRecipePage, eraseRecipePages, publishRecipeToTelegraph } from "../services/telegraph";
 import { getRecipeLanguage } from "../services/user";
@@ -230,6 +231,7 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
 
         // Фото, которые убрали из формы перед сохранением, больше не нужны
         cleanUpFiles(files);
+        if (draftId) updateBotMessage(userId, draftId, { title: recipe.title, recipeId: recipe.id });
 
         res.status(201).json(parseRecipe(recipe));
     } catch (error) {

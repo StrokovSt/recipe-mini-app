@@ -3,7 +3,7 @@ export { EMPTY_DRAFT_VALUES, getCover, getVideo, parsedToDraftData, parsedToDraf
 export type { RecipeDraftData, RecipeDraftValues } from "./draftData";
 export { createError, ErrorCode } from "./errors";
 export type { AppError } from "./errors";
-export type { CreateImportDto, ImportDraftResponse, ImportKind, ImportStatus, RecipeImport, RecipeImportSummary } from "./import";
+export type { BotMessage, CreateImportDto, ImportDraftResponse, ImportKind, ImportStatus, RecipeImport, RecipeImportSummary } from "./import";
 export { IMPORT_LIMITS, RECIPE_LIMITS, TEXT_LIMITS } from "./limits";
 export type { CreateRecipeDto, Media, ParsedRecipe, Recipe, RecipeSource, RecipeTag, Tag, MediaType, MediaInput, Category, RecipeOmitFields, Ingredient, IngredientGroup, RecipeStep } from "./recipe";
 export type { UnitCode, UnitInfo, UnitKind } from "./units";

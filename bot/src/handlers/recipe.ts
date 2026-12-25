@@ -159,7 +159,7 @@ async function finishImport(botApi: Api, message: Message, statusId: number, use
             return;
         }
 
-        const { draftId } = await api.importToDraft(user, created.id);
+        const { draftId } = await api.importToDraft(user, created.id, { chatId, messageId: statusId, lang });
         const title = current.result?.title ?? "";
         // Ролик в посте был, а в рецепте его нет: говорим сразу, иначе человек узнает об этом, когда откроет карточку
         const video = "text" in dto ? getVideo(message) : undefined;
