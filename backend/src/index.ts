@@ -2,12 +2,14 @@ import "dotenv/config"
 
 import app from "./app";
 import { startImportQueue, stopImportQueue } from "./services/importQueue";
+import { scheduleImportCleanup } from "./services/imports";
 
 const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
     startImportQueue();
+    scheduleImportCleanup();
 });
 
 // Render присылает SIGTERM при деплое и когда усыпляет сервер

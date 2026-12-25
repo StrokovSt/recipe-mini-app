@@ -62,3 +62,32 @@ export async function importToDraft(id: string, userId: string): Promise<{ claim
         return { claimed: true, draftId: draft.id };
     });
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Рецепт из забранного импорта уже в черновике или коллекции. Неделя — запас на разбор жалоб
+const RESULT_KEEP_MS = 7 * DAY_MS;
+// Расход токенов нужен дольше: по нему считаем, во что обходятся импорты
+const IMPORT_KEEP_MS = 90 * DAY_MS;
+
+// Уборка старых импортов. Готовые, которые человек ещё не забрал, не трогаем: распознавание оплачено
+export async function cleanUpImports() {
+    await prisma.recipeImport.updateMany({
+        where: { claimedAt: { lt: new Date(Date.now() - RESULT_KEEP_MS) }, result: { not: Prisma.DbNull } },
+        data: { result: Prisma.DbNull },
+    });
+
+    const { count } = await prisma.recipeImport.deleteMany({
+        where: { createdAt: { lt: new Date(Date.now() - IMPORT_KEEP_MS) }, OR: [{ claimedAt: { not: null } }, { status: "failed" }] },
+    });
+    if (count) console.log(`Удалено старых импортов: ${count}`);
+}
+
+// После запуска и раз в сутки. Чаще базу будить незачем
+export function scheduleImportCleanup() {
+    const run = () => {
+        cleanUpImports().catch((error) => console.error("Не удалось убрать старые импорты:", error instanceof Error ? error.message : error));
+    };
+
+    run();
+    setInterval(run, DAY_MS);
+}
