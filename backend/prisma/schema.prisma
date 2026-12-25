@@ -115,6 +115,12 @@ model RecipeImport {
   language   String
   // "pending" | "done" | "failed"
   status     String    @default("pending")
+  // Что распознаём (ссылка, текст или фото). Хранится, только пока импорт не закончен: по нему работу продолжит другой процесс
+  input      Json?
+  // Сколько раз распознавание начинали
+  attempts   Int       @default(0)
+  // До этого времени импорт занят процессом, который над ним работает. Время прошло — процесса больше нет
+  lockedUntil DateTime?
   // Код ошибки из ErrorCode, если status = "failed"
   errorCode  String?
   // Распознанный рецепт (ParsedRecipe)

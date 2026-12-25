@@ -6,7 +6,8 @@ import prisma from "../lib/prisma";
 import { parseLimiter } from "../middleware/rateLimit";
 import { requireAi } from "../middleware/requireAi";
 import { validateId } from "../middleware/validate";
-import { failStaleImports, IMPORT_SELECT, IMPORT_SUMMARY_SELECT, importToDraft, startImport, waitForImport } from "../services/imports";
+import { resumeImports, waitForImport } from "../services/importQueue";
+import { IMPORT_SELECT, IMPORT_SUMMARY_SELECT, importToDraft, startImport } from "../services/imports";
 import { getRecipeLanguage } from "../services/user";
 import { createImportSchema } from "../validation/import";
 
@@ -18,7 +19,7 @@ const MAX_WAIT_SECONDS = 25;
 // GET /api/imports — импорты, которые приложение ещё не забрало: идут, готовы или с ошибкой
 router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
-        await failStaleImports(req.userId as string);
+        await resumeImports(req.userId as string);
         const imports = await prisma.recipeImport.findMany({
             where: { userId: req.userId, claimedAt: null },
             select: IMPORT_SUMMARY_SELECT,
@@ -61,9 +62,9 @@ router.get("/:id", validateId, async (req: Request, res: Response, next: NextFun
         let found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
 
         if (found?.status === "pending" && wait > 0) {
-            // Потерянный импорт отмечаем и здесь: форма ждёт его по id и список не открывает
-            const { count } = await failStaleImports(userId);
-            if (count === 0) await waitForImport(found.id, wait * 1000);
+            // Брошенный импорт продолжаем и здесь: форма ждёт его по id и список не открывает
+            await resumeImports(userId);
+            await waitForImport(found.id, wait * 1000);
             found = await prisma.recipeImport.findFirst({ where, select: IMPORT_SELECT });
         }
 
