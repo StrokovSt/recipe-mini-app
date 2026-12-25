@@ -5,6 +5,7 @@ import { ErrorCode } from "@recipe/common";
 import { isBadRequest, type UsageEntry, usageStorage } from "../api/gemeni";
 import { toErrorCode } from "../lib/importError";
 import prisma from "../lib/prisma";
+import { alertAdmin } from "./alerts";
 import { cleanUpFiles, collectFileUrls } from "./media";
 import { type ImportInput, recognize } from "./recognize";
 
@@ -30,6 +31,12 @@ const SHUTDOWN_WAIT_MS = 20_000;
 const SAVE_ATTEMPTS = 5;
 const SAVE_RETRY_MS = 5000;
 const POLL_MS = 2000;
+// Сбои на нашей стороне, о них узнаёт хозяин. Остальные — про то, что прислал человек: нет рецепта, сайт закрыт
+const OUR_FAILURES: Partial<Record<ErrorCode, string>> = {
+    [ErrorCode.INTERNAL_ERROR]: "Рецепт не распознан: ошибка сервера",
+    [ErrorCode.AI_UNAVAILABLE]: "Рецепт не распознан: ИИ не отвечает",
+    [ErrorCode.AI_QUOTA_EXCEEDED]: "Рецепт не распознан: закончился лимит ИИ",
+};
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const lockTime = () => new Date(Date.now() + LOCK_MS);
@@ -128,6 +135,8 @@ async function processImport(id: string, knownInput?: ImportInput) {
             // Gemini не смог прочитать присланное (битое фото, закрытое видео): для человека это «рецепт не найден»
             const errorCode = isBadRequest(error) ? ErrorCode.PARSE_FAILED : toErrorCode(error);
             console.error(`Импорт ${id} не удался (${errorCode}) за ${timing()}:`, errorMessage(error));
+            const failure = OUR_FAILURES[errorCode];
+            if (failure) alertAdmin(`import:${errorCode}`, failure, error);
             await finish({ status: "failed", errorCode });
             return;
         }
@@ -152,13 +161,15 @@ export async function resumeImports(userId?: string) {
     if (stopping) return;
     const abandoned = { ...isFree(), ...(userId && { userId }), id: { notIn: [...active.keys()] } };
 
-    await prisma.recipeImport.updateMany({
+    const { count: interrupted } = await prisma.recipeImport.updateMany({
         where: {
             ...abandoned,
             AND: { OR: [{ attempts: { gte: MAX_ATTEMPTS } }, { input: { equals: Prisma.DbNull }, createdAt: { lt: new Date(Date.now() - LEGACY_IMPORT_MS) } }] },
         },
         data: { status: "failed", errorCode: ErrorCode.IMPORT_INTERRUPTED, finishedAt: new Date(), lockedUntil: null, input: Prisma.DbNull },
     });
+
+    if (interrupted) alertAdmin("import:interrupted", `Распознавание оборвалось после ${MAX_ATTEMPTS} попыток, рецептов: ${interrupted}`);
 
     const found = await prisma.recipeImport.findMany({
         where: { ...abandoned, attempts: { lt: MAX_ATTEMPTS }, input: { not: Prisma.DbNull } },

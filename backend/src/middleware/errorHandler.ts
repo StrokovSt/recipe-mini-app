@@ -2,8 +2,9 @@ import { NextFunction, Request, Response } from "express";
 
 import { isBrokenLink, isDbUnavailable, isDuplicate, isRecordMissing } from "../lib/dbError";
 import { HttpError } from "../lib/httpError";
+import { alertAdmin } from "../services/alerts";
 
-export const errorHandler = (error: unknown, _req: Request, res: Response, next: NextFunction) => {
+export const errorHandler = (error: unknown, req: Request, res: Response, next: NextFunction) => {
     if (error instanceof HttpError && !res.headersSent) {
         res.status(error.status).json({ error: error.message });
         return;
@@ -44,9 +45,13 @@ export const errorHandler = (error: unknown, _req: Request, res: Response, next:
 
     // Временный сбой: приложение повторит запрос само
     if (isDbUnavailable(error)) {
+        alertAdmin("database", "База данных не отвечает", error);
         res.status(503).json({ error: "База данных временно недоступна" });
         return;
     }
 
+    // Без id в адресе: одна и та же ошибка у разных рецептов — одно уведомление
+    const route = `${req.method} ${req.baseUrl}${(req.route as { path?: string } | undefined)?.path ?? ""}`;
+    alertAdmin(`request:${route}`, `Ошибка сервера: ${route}`, error);
     res.status(500).json({ error: "Внутренняя ошибка сервера" });
 };
