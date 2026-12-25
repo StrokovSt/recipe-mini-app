@@ -169,6 +169,9 @@ model User {
     // Можно ли распознавать рецепты через ИИ
     aiEnabled     Boolean   @default(true)
 
+    // Последний визит, с точностью до часа. Только для статистики: сколько людей пользуется Kokoro
+    lastSeenAt    DateTime?
+
     sessions      Session[]
     accounts      Account[]
 }

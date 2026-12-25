@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { NextFunction, Request, Response } from "express";
 
 import { auth } from "../lib/auth";
-import { getTelegramUserId, isDeletedUser, type TelegramUser } from "../services/user";
+import { getTelegramUserId, isDeletedUser, rememberVisit, type TelegramUser } from "../services/user";
 
 // Подпись мини-аппа живёт сутки: перехваченная строка initData дольше не действует
 const INIT_DATA_MAX_AGE_SECONDS = 24 * 60 * 60;
@@ -108,6 +108,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
         }
 
         req.userId = userId;
+        rememberVisit(userId);
         next();
     }
     catch (error) {

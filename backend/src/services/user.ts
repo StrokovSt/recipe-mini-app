@@ -36,6 +36,21 @@ function rememberDeletedUser(userId: string) {
     setTimeout(() => deletedUserIds.delete(userId), SESSION_CACHE_SECONDS * 1000).unref();
 }
 
+const VISIT_STEP_MS = 60 * 60 * 1000;
+const visits = new Map<string, number>();
+
+// Отмечает визит, не чаще раза в час: писать в базу на каждый запрос незачем. Запрос человека этого не ждёт
+export function rememberVisit(userId: string) {
+    const now = Date.now();
+    if (now - (visits.get(userId) ?? 0) < VISIT_STEP_MS) return;
+    visits.set(userId, now);
+
+    prisma.user.updateMany({ where: { id: userId }, data: { lastSeenAt: new Date(now) } }).catch((error) => {
+        visits.delete(userId);
+        console.warn("Не удалось отметить визит:", error instanceof Error ? error.message : error);
+    });
+}
+
 // Язык рецепта: выбранный для рецептов, иначе язык интерфейса из настроек, иначе язык браузера, иначе русский (бот языка не присылает)
 export async function getRecipeLanguage(userId: string, acceptLanguage?: string) {
     const { recipeLanguage, language } = await getUser(userId);
