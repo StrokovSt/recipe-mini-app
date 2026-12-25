@@ -111,6 +111,7 @@ export const mockApi = async (page: Page, { animations = false } = {}) => {
         if (path === "/api/tags") return json(route, TAGS);
         if (path === "/api/imports" && route.request().method() === "GET") return json(route, []);
         if (path === "/api/drafts") return json(route, [{ ...DRAFT, filledSections: 2 }]);
+        if (path === "/api/drafts/copy") return json(route, { error: "Not found" }, 404);
         if (path.startsWith("/api/drafts/")) return json(route, { ...DRAFT, data: {} });
 
         if (path === "/api/recipes") {

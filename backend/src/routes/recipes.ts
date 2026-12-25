@@ -203,7 +203,7 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
 
             return prisma.$transaction(async (tx) => {
                 const saved = draftId ? await tx.recipe.findUnique({ where: { id: draftId }, select: { userId: true, ...RECIPE_FILES_SELECT } }) : null;
-                const draft = draftId ? await tx.draft.findFirst({ where: { id: draftId, userId }, select: { data: true } }) : null;
+                const draft = draftId ? await tx.draft.findFirst({ where: { id: draftId, userId }, select: { data: true, copiedFrom: true } }) : null;
 
                 const recipe = saved?.userId === userId
                     ? await tx.recipe.update({
@@ -217,7 +217,7 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
                         include: RECIPE_INCLUDE,
                     })
                     : await tx.recipe.create({
-                        data: { ...data, ...links, ...(!saved && { id: draftId }), media: { create: recipeMedia }, tags: { create: recipeTags } },
+                        data: { ...data, ...links, ...(!saved && { id: draftId }), copiedFrom: draft?.copiedFrom, media: { create: recipeMedia }, tags: { create: recipeTags } },
                         include: RECIPE_INCLUDE,
                     });
                 if (draft) await tx.draft.deleteMany({ where: { id: draftId, userId } });

@@ -18,8 +18,8 @@ export const draftApi = {
         return api.post<Draft<T>>("/api/drafts", dto, lastChance());
     },
 
-    // Копия рецепта, которым поделились, по адресу его страницы Telegraph
-    copyShared: async (url: string): Promise<RecipeCopyResponse> => {
+    // Уже сохранённый рецепт с этой ссылкой или копия рецепта, которым поделились. 404 — ссылку нужно распознавать
+    openLink: async (url: string): Promise<RecipeCopyResponse> => {
         return api.post<RecipeCopyResponse>("/api/drafts/copy", { url });
     },
 

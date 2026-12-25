@@ -36,6 +36,7 @@ async function mockServer(page: Page, state: ServerState) {
         if (pathname === "/api/me") return json(route, ME);
         if (pathname === "/api/categories" || pathname === "/api/tags" || pathname === "/api/recipes") return json(route, []);
         if (pathname === "/api/drafts" && method === "GET") return json(route, state.drafts);
+        if (pathname === "/api/drafts/copy") return json(route, { error: "Not found" }, 404);
         if (pathname.startsWith("/api/drafts/")) return json(route, { ...state.drafts[0], data: {} });
 
         if (pathname === "/api/imports" && method === "GET") return json(route, state.claimed ? [] : [summary()]);
@@ -217,7 +218,10 @@ test("Ошибка распознавания видна один раз: кар
     });
     await page.goto("/add");
     await page.getByLabel("Вставьте ссылку или текст рецепта").fill(PARSED.sourceUrl);
+    // Сначала приложение спрашивает, нет ли уже рецепта с этой ссылкой: ждём сам запрос на распознавание
+    const started = page.waitForResponse(response => response.url().endsWith("/api/imports") && response.request().method() === "POST");
     await page.getByRole("button", { name: "Распознать рецепт" }).click();
+    await started;
     await expect(page.getByText("Распознаём рецепт…")).toBeVisible();
     state.status = "failed";
 

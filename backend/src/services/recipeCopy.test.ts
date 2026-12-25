@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPage, editPage } from "../api/telegraph";
 import prisma from "../lib/prisma";
 import { newUser, type TestUser } from "../test/client";
+import { getSourceKey } from "../utils/sourceKey";
 
 vi.mock("../api/telegraph", () => ({ createPage: vi.fn(), editPage: vi.fn() }));
 
@@ -82,20 +83,67 @@ describe("«Сохранить себе» со страницы Telegraph", () =
         expect(second).toEqual(first);
 
         await reader.patch(`/api/drafts/${first.draftId}`, { title: "Мой борщ" });
-        expect(await copy()).toEqual(first);
+        expect(await copy()).toEqual({ draftId: first.draftId, title: "Мой борщ" });
         expect((await reader.get(`/api/drafts/${first.draftId}`)).body.title).toBe("Мой борщ");
         expect((await reader.get("/api/drafts")).body).toHaveLength(1);
 
         await reader.post("/api/recipes", { title: "Мой борщ", draftId: first.draftId, ingredients: [], steps: [] });
-        expect(await copy()).toEqual({ recipeId: first.draftId });
+        expect(await copy()).toEqual({ recipeId: first.draftId, title: "Мой борщ" });
+        expect((await reader.get("/api/recipes")).body).toHaveLength(1);
+        expect((await reader.get("/api/drafts")).body).toHaveLength(0);
+    });
+
+    // Аккаунты объединили: рецепт или черновик переехал к другому userId, а id копии остался прежним
+    it("копия находится и после объединения аккаунтов", async () => {
+        const { telegraphUrl } = await shareRecipe(newUser());
+        const [old, reader] = [newUser(), newUser()];
+        const userId = (await reader.get("/api/me")).body.id as string;
+        const { draftId } = (await old.post("/api/drafts/copy", { url: telegraphUrl })).body;
+
+        await prisma.draft.update({ where: { id: draftId }, data: { userId } });
+        expect((await reader.post("/api/drafts/copy", { url: telegraphUrl })).body).toEqual({ draftId, title: "Борщ" });
+
+        const { id } = (await reader.post("/api/recipes", { title: "Борщ", draftId, ingredients: [], steps: [] })).body;
+        expect(id).toBe(draftId);
+        expect((await reader.post("/api/drafts/copy", { url: telegraphUrl })).body).toEqual({ recipeId: draftId, title: "Борщ" });
+    });
+
+    it("рецепт уже распознали по источнику этой страницы: открывается он. Общий источник у разных рецептов не мешает", async () => {
+        const { telegraphUrl } = await shareRecipe(newUser());
+        const other = await shareRecipe(newUser(), { title: "Солянка" });
+        const reader = newUser();
+        const { id } = (await reader.post("/api/recipes", { title: "Борщ", ingredients: [], steps: [], sourceUrl: "https://www.food.test/borsch/?utm_source=tg" })).body;
+
+        expect((await reader.post("/api/drafts/copy", { url: telegraphUrl })).body).toEqual({ recipeId: id, title: "Борщ" });
+        expect((await reader.post("/api/drafts/copy", { url: other.telegraphUrl })).body).toMatchObject({ draftId: expect.any(String) });
     });
 
     it("автору открывается его рецепт, а незнакомая страница не находится", async () => {
         const owner = newUser();
         const { recipe, telegraphUrl } = await shareRecipe(owner);
-        expect((await owner.post("/api/drafts/copy", { url: telegraphUrl })).body).toEqual({ recipeId: recipe.id });
+        expect((await owner.post("/api/drafts/copy", { url: telegraphUrl })).body).toEqual({ recipeId: recipe.id, title: "Борщ" });
         expect((await owner.post("/api/drafts/copy", { url: "https://telegra.ph/Other-1" })).status).toBe(404);
         expect((await owner.post("/api/drafts/copy", {})).status).toBe(404);
+    });
+
+    it("обычная ссылка открывает рецепт, сохранённый по ней, но только свой", async () => {
+        const [owner, stranger] = [newUser(), newUser()];
+        const open = (user: TestUser, url: string) => user.post("/api/drafts/copy", { url });
+        const { id } = (await owner.post("/api/recipes", { title: "Суп", ingredients: [], steps: [], sourceUrl: "https://food.test/soup" })).body;
+
+        expect((await open(owner, "https://food.test/soup?utm_medium=share#comments")).body).toEqual({ recipeId: id, title: "Суп" });
+        expect((await open(owner, "https://food.test/salad")).status).toBe(404);
+        expect((await open(stranger, "https://food.test/soup")).status).toBe(404);
+
+        await owner.delete(`/api/recipes/${id}`);
+        expect((await open(owner, "https://food.test/soup")).status).toBe(404);
+    });
+
+    it("одна страница по разным адресам", () => {
+        expect(getSourceKey("https://youtu.be/dQw4w9WgXcQ?si=abc")).toBe(getSourceKey("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10"));
+        expect(getSourceKey("http://m.food.test/a/?b=2&a=1")).toBe(getSourceKey("https://food.test/a?a=1&b=2"));
+        expect(getSourceKey("https://food.test/?p=1")).not.toBe(getSourceKey("https://food.test/?p=2"));
+        expect(getSourceKey("не ссылка")).toBeNull();
     });
 
     it("страница из прежней версии обновляется, когда ею делятся снова", async () => {

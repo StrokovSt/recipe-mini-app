@@ -33,13 +33,13 @@ export function useDraft<T>(id: string | undefined) {
 }
 
 // Повтор безопасен: сервер вернёт ту же копию. В кэше не держим: копию могли сохранить или удалить
-export function useSharedRecipeCopy(url: string) {
+export function useRecipeLink(url: string) {
     const queryClient = useQueryClient();
 
     return useQuery({
         queryKey: [...DRAFT_KEYS.all, "copy", url],
         queryFn: async () => {
-            const copy = await draftApi.copyShared(url);
+            const copy = await draftApi.openLink(url);
             void queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
             return copy;
         },

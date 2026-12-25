@@ -33,9 +33,9 @@ export interface CreateDraftDto<T = unknown> {
     data: T;
 }
 
-// POST /api/drafts/copy { url }: копия рецепта, которым поделились, по адресу его страницы Telegraph.
-// recipeId — черновик не нужен: рецепт свой или копия уже сохранена
-export type RecipeCopyResponse = { draftId: string } | { recipeId: string };
+// POST /api/drafts/copy { url }: рецепт, который можно открыть по ссылке без распознавания.
+// recipeId — он уже в коллекции, draftId — копия рецепта, которым поделились страницей Telegraph
+export type RecipeCopyResponse = { title: string } & ({ draftId: string } | { recipeId: string });
 
 // PATCH /api/drafts/:id
 export type UpdateDraftDto<T = unknown> = Partial<Pick<CreateDraftDto<T>, "title" | "data">>;

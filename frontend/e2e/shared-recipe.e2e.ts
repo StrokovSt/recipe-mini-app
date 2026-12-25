@@ -16,7 +16,7 @@ for (const width of [390, 820, 1440]) {
         let copied: unknown;
         await page.route("**/api/drafts/copy", route => {
             copied = route.request().postDataJSON();
-            return route.fulfill({ json: { draftId: "d1" } });
+            return route.fulfill({ json: { draftId: "d1", title: "Том ям" } });
         });
         await page.route("**/api/drafts/d1", route => route.fulfill({
             json: {
@@ -37,13 +37,54 @@ for (const width of [390, 820, 1440]) {
         await expect(page).toHaveURL(/\/add\/draft\/d1$/);
         await expect(page.locator("main")).toContainText("Креветки");
         expect(copied).toEqual({ url: PAGE_URL });
+
+        // Своей истории нет: стрелка ведёт на главную, а не в никуда. На компьютере её нет, там меню сбоку
+        if (width < 1440) {
+            await page.getByRole("button", { name: "Назад" }).click();
+            await expect(page).toHaveURL(/\/$/);
+        }
     });
 }
 
-test("Копия уже сохранена: открывается рецепт", async ({ page }) => {
-    await page.route("**/api/drafts/copy", route => route.fulfill({ json: { recipeId: "r0" } }));
-    await page.goto(LINK);
+for (const url of [PAGE_URL, "https://food.test/soup"]) {
+    test(`Рецепт по ссылке уже сохранён: открывается он, ${url}`, async ({ page }) => {
+        await page.route("**/api/drafts/copy", route => route.fulfill({ json: { recipeId: "r0", title: "Борщ" } }));
+        await page.goto(`/add/import?url=${encodeURIComponent(url)}`);
+        await expect(page).toHaveURL(/\/recipe\/r0$/);
+        await page.getByRole("button", { name: "Назад" }).click();
+        await expect(page).toHaveURL(/\/$/);
+    });
+}
+
+test("Ссылку вставили в поле, а рецепт уже сохранён: открывается он, без распознавания", async ({ page }) => {
+    let isRecognized = false;
+    await page.route("**/api/drafts/copy", route => route.fulfill({ json: { recipeId: "r0", title: "Борщ" } }));
+    await page.route("**/api/imports", route => {
+        isRecognized ||= route.request().method() === "POST";
+        return route.fallback();
+    });
+    await page.goto("/add");
+    await page.getByLabel("Вставьте ссылку или текст рецепта").fill("https://food.test/soup");
+    await page.getByRole("button", { name: "Распознать рецепт" }).click();
     await expect(page).toHaveURL(/\/recipe\/r0$/);
+    expect(isRecognized).toBe(false);
+});
+
+test("Старая кнопка бота на черновик: «Назад» работает после любого перенаправления", async ({ page }) => {
+    // Черновика нет, рецепт есть
+    await page.route("**/api/drafts/r0", route => route.fulfill({ status: 404, json: { error: "Черновик не найден" } }));
+    await page.goto("/add/draft/r0");
+    await expect(page).toHaveURL(/\/recipe\/r0$/);
+    await page.getByRole("button", { name: "Назад" }).click();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Нет ни черновика, ни рецепта: страница добавления
+    await page.route("**/api/drafts/gone", route => route.fulfill({ status: 404, json: { error: "Черновик не найден" } }));
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await page.goto("/add/draft/gone");
+    await expect(page).toHaveURL(/\/add$/);
+    await page.getByRole("button", { name: "Назад" }).click();
+    await expect(page).toHaveURL(/\/$/);
 });
 
 test("Рецепта больше нет или ссылка на другой сайт: обычное добавление с подставленной ссылкой", async ({ page }) => {
@@ -59,7 +100,7 @@ test("Сервер не ответил: можно повторить", async ({
     let fails = true;
     await page.route("**/api/drafts/copy", route => fails
         ? route.fulfill({ status: 500, json: { error: "Ошибка" } })
-        : route.fulfill({ json: { recipeId: "r0" } }));
+        : route.fulfill({ json: { recipeId: "r0", title: "Борщ" } }));
     await page.goto(LINK);
     const retry = page.getByRole("button", { name: /Повторить|Попробовать/ });
     await expect(retry).toBeVisible();

@@ -6,7 +6,7 @@ import { type CreateImportDto, ErrorCode, type ParsedRecipe, type RecipeImport, 
 
 import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
-import { DRAFT_KEYS } from "@/entities/draft";
+import { DRAFT_KEYS, draftApi } from "@/entities/draft";
 import { IMPORT_KEYS, IMPORT_WAIT_SECONDS, importApi } from "@/entities/import";
 import { ApiError } from "@/shared/api";
 import { fileToBase64 } from "@/shared/lib/file";
@@ -19,9 +19,9 @@ import type { RecipeDraftState } from "./types";
 // Что распознаём: ссылку, текст или фото
 export type ImportSource = ImportInput | { file: File };
 
-// Итог: черновик на сервере; распознанный рецепт, если черновик сохранить не вышло;
+// Итог: черновик на сервере; рецепт, который по этой ссылке уже сохранили; распознанный рецепт, если черновик сохранить не вышло;
 // или ничего — результат уже забрала другая вкладка или устройство, черновик есть в списке
-export type ImportResult = { draftId: string } | { parsed: ParsedRecipe } | { elsewhere: true };
+export type ImportResult = { draftId: string } | { recipeId: string } | { parsed: ParsedRecipe } | { elsewhere: true };
 
 const IMPORT_KEY = ["recipe-import"] as const;
 
@@ -86,6 +86,13 @@ const refreshLists = (queryClient: QueryClient) => {
 // Распознавание идёт на сервере: ставим импорт, ждём результат и сразу сохраняем его в черновик.
 // Закрыли вкладку или перезагрузили страницу — импорт остаётся на сервере, его подхватит syncFinishedImports
 async function importRecipe(source: ImportSource, queryClient: QueryClient, onCreated?: (id: string) => void): Promise<ImportResult> {
+    // Рецепт по этой ссылке уже есть — распознавать незачем. Не удалось узнать — распознаём как обычно
+    const known = "url" in source ? await draftApi.openLink(source.url).catch(() => null) : null;
+    if (known) {
+        refreshLists(queryClient);
+        return known;
+    }
+
     const created = await importApi.create(await toImportDto(source));
     activeImports.add(created.id);
     onCreated?.(created.id);
@@ -111,9 +118,10 @@ async function importRecipe(source: ImportSource, queryClient: QueryClient, onCr
     }
 }
 
-// Куда открыть результат: в черновик, в форму с распознанным рецептом или в список черновиков
+// Куда открыть результат: в черновик, в сохранённый рецепт, в форму с распознанным рецептом или в список черновиков
 export const getImportRoute = (result: ImportResult): { to: string; state?: RecipeDraftState } => {
     if ("draftId" in result) return { to: buildRoute.draft(result.draftId), state: { isImported: true } };
+    if ("recipeId" in result) return { to: buildRoute.recipe(result.recipeId) };
     if ("parsed" in result) return { to: AppRoute.CreateRecipe, state: { parsed: result.parsed } };
     return { to: AppRoute.Drafts };
 };

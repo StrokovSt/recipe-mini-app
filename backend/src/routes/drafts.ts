@@ -8,7 +8,7 @@ import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
 import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
-import { copySharedRecipe } from "../services/recipeCopy";
+import { openRecipeLink } from "../services/recipeCopy";
 import { copyRecipeSchema, createDraftSchema, updateDraftSchema } from "../validation/draft";
 
 const router = Router();
@@ -109,11 +109,12 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
     }
 });
 
-// POST /api/drafts/copy { url } — «Сохранить себе» на странице Telegraph: копия рецепта в черновики
+// POST /api/drafts/copy { url } — ссылка, по которой добавляют рецепт: уже сохранённый рецепт
+// или копия рецепта со страницы Telegraph. 404 — ссылку нужно распознавать
 router.post("/copy", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = copyRecipeSchema.safeParse(req.body);
-        const copy = parsed.success ? await copySharedRecipe(parsed.data.url, req.userId as string, req.get("accept-language")) : null;
+        const copy = parsed.success ? await openRecipeLink(parsed.data.url, req.userId as string, req.get("accept-language")) : null;
 
         if (!copy) {
             res.status(404).json({ error: "Рецепт не найден" });

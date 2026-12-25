@@ -8,6 +8,7 @@ import {
 import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
 import { isSameSection } from "../utils/section";
+import { getSourceKey } from "../utils/sourceKey";
 import { getFallbackCategory } from "./userDefaults";
 
 // Один человек и один рецепт — всегда один и тот же id: второе нажатие на «Сохранить себе» откроет ту же копию,
@@ -15,20 +16,47 @@ import { getFallbackCategory } from "./userDefaults";
 const getCopyId = (userId: string, recipeId: string) =>
     `c${createHash("sha256").update(`copy:${userId}:${recipeId}`).digest("hex").slice(0, 24)}`;
 
-// «Сохранить себе» на странице Telegraph: готовый рецепт целиком в черновик, без распознавания.
-// Отдаём только рецепты со страницей Telegraph: ими автор уже поделился. null — такой страницы у нас нет
-export async function copySharedRecipe(telegraphUrl: string, userId: string, acceptLanguage?: string): Promise<RecipeCopyResponse | null> {
+const isSameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// Рецепт из коллекции, распознанный по этой же ссылке. Со страницы Telegraph могли импортировать и раньше,
+// через её источник, но у разных рецептов он бывает общим (ссылка на канал в посте), поэтому сверяем и название
+async function findBySource(url: string, userId: string, shared: { title: string; sourceUrl: string } | null) {
+    const key = getSourceKey(url);
+    const sharedKey = shared && getSourceKey(shared.sourceUrl);
+    const recipes = await prisma.recipe.findMany({
+        where: { userId, sourceUrl: { not: "" } },
+        select: { id: true, title: true, sourceUrl: true },
+        orderBy: { createdAt: "desc" },
+    });
+
+    return recipes.find(({ title, sourceUrl }) => {
+        const own = getSourceKey(sourceUrl);
+        return own !== null && (own === key || (own === sharedKey && isSameTitle(title, shared!.title)));
+    });
+}
+
+// Ссылка, по которой добавляют рецепт. Он уже сохранён — отдаём его, второй такой же не нужен.
+// Страница Telegraph, которой поделились, — готовый рецепт целиком в черновик, без распознавания: отдаём только рецепты
+// с такой страницей, ими автор уже поделился. null — рецепта у нас нет, ссылку нужно распознавать
+export async function openRecipeLink(url: string, userId: string, acceptLanguage?: string): Promise<RecipeCopyResponse | null> {
     const recipe = await prisma.recipe.findFirst({
-        where: { telegraphUrl },
+        where: { telegraphUrl: url },
         include: { category: true, media: { orderBy: { order: "asc" } }, tags: { include: { tag: true } } },
     });
-    if (!recipe) return null;
     // Свой рецепт копировать незачем
-    if (recipe.userId === userId) return { recipeId: recipe.id };
+    if (recipe?.userId === userId) return { recipeId: recipe.id, title: recipe.title };
 
-    const id = getCopyId(userId, recipe.id);
-    const saved = await prisma.recipe.findFirst({ where: { id, userId }, select: { id: true } });
-    if (saved) return { recipeId: saved.id };
+    // copiedFrom находит копию и после объединения аккаунтов: её id посчитан по прежнему userId
+    const id = recipe && getCopyId(userId, recipe.id);
+    const isCopy = recipe && { userId, OR: [{ id: id! }, { copiedFrom: recipe.id }] };
+    const saved = (isCopy && await prisma.recipe.findFirst({ where: isCopy, select: { id: true, title: true } }))
+        ?? await findBySource(url, userId, recipe);
+    if (saved) return { recipeId: saved.id, title: saved.title };
+    if (!recipe || !id || !isCopy) return null;
+
+    // Черновик уже есть — не трогаем: в нём могли быть правки
+    const existing = await prisma.draft.findFirst({ where: isCopy, select: { id: true, title: true } });
+    if (existing) return { draftId: existing.id, title: existing.title };
 
     // Разделы и теги у каждого свои: подбираем с тем же названием, а базовые узнаём на любом языке. Новых не заводим
     const fallback = await getFallbackCategory(userId, acceptLanguage);
@@ -62,15 +90,15 @@ export async function copySharedRecipe(telegraphUrl: string, userId: string, acc
         sourceUrl: recipe.sourceUrl,
     };
 
-    // Черновик уже есть — не трогаем: в нём могли быть правки
+    // Два нажатия сразу: второе получит черновик первого
     const draft = await retryOnConflict(() => prisma.draft.upsert({
         where: { id },
         update: {},
         create: {
-            id, userId, title: recipe.title, origin: "manual", source: recipe.source, importKind: "url",
+            id, userId, title: recipe.title, origin: "manual", source: recipe.source, importKind: "url", copiedFrom: recipe.id,
             data: data as unknown as Prisma.InputJsonValue,
         },
-        select: { id: true },
+        select: { id: true, title: true },
     }));
-    return { draftId: draft.id };
+    return { draftId: draft.id, title: draft.title };
 }
