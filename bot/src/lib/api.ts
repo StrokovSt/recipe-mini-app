@@ -1,7 +1,7 @@
 import type { User as TelegramUser } from "grammy/types";
 
 import type {
-    BotMessage, CreateImportDto, ImportDraftResponse, Language, Recipe, RecipeImport, RecipeImportSummary, User,
+    BotMessage, CreateImportDto, ImportDraftResponse, Language, Recipe, RecipeImport, RecipeImportSummary, Stats, User,
 } from "@recipe/common";
 
 import { config } from "./config";
@@ -68,6 +68,9 @@ export const api = {
     getRecipes: (user: ApiUser) => request<Recipe[]>("/api/recipes", user),
 
     getRecipe: (user: ApiUser, id: string) => request<Recipe>(`/api/recipes/${id}`, user),
+
+    // Остальным, кроме хозяина, бэкенд отвечает 404
+    getStats: (user: ApiUser) => request<Stats>("/api/stats", user),
 
     // Публичная страница Telegraph. Создаётся при первом запросе, дальше приходит та же ссылка
     shareRecipe: (user: ApiUser, id: string) =>

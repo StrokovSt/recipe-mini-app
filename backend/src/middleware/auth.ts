@@ -53,6 +53,12 @@ function isSameSecret(value: string, secret: string): boolean {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Хозяин Kokoro в боте: его Telegram id задан в ADMIN_TELEGRAM_ID. Только ему видна статистика
+export function isAdminRequest(req: Request): boolean {
+    const adminId = process.env.ADMIN_TELEGRAM_ID;
+    return Boolean(adminId) && req.headers["x-user-id"] === adminId && isBotRequest(req);
+}
+
 // Запрос от бота: в заголовке секрет BOT_SECRET
 export function isBotRequest(req: Request): boolean {
     const secret = process.env.BOT_SECRET;

@@ -8,6 +8,7 @@ import { openAppKeyboard } from "../lib/keyboards";
 import { logError } from "../lib/logError";
 import { helpMessage, startMessage } from "../lib/messages";
 import { registerRecipes } from "./recipes";
+import { stats } from "./stats";
 
 const LANGUAGES_IN_ROW = 2;
 
@@ -64,6 +65,7 @@ export function registerCommands(bot: Bot) {
     bot.command("start", start);
     bot.command(["help", "add"], help);
     bot.command("language", language);
+    bot.command("stats", stats);
     bot.callbackQuery(/^language:/, chooseLanguage);
     registerRecipes(bot);
 }
