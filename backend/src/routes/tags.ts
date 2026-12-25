@@ -22,7 +22,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         // Обычно теги уже есть: один запрос. Нет ни одного — человек новый или сам удалил все
         let tags = await findTags(userId);
         if (tags.length === 0) {
-            await ensureDefaults(userId);
+            await ensureDefaults(userId, req.get("accept-language"));
             tags = await findTags(userId);
         }
 
@@ -69,10 +69,13 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
 
         const { name } = parsed.data;
 
+        // Своё название базового тега: дальше он не меняется вместе с языком рецептов
+        const current = await prisma.tag.findFirst({ where: { id, userId }, select: { name: true } });
+
         // Тег уже удалили на другом устройстве: update сообщит об этом, и ответ будет 404
         const tag = await prisma.tag.update({
             where: { id, userId },
-            data: { name },
+            data: { name, ...(current?.name !== name && { baseKey: null }) },
         });
 
         res.json(tag);

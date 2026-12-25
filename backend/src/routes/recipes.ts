@@ -198,7 +198,7 @@ router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: 
         // Рецепт и удаление черновика вместе: либо сохранилось всё, либо можно спокойно повторить.
         // Повтор не создаёт копию, а записывает в тот же рецепт то, что сейчас в форме
         const save = async () => {
-            const links = { categoryId: await resolveCategoryId(categoryId, userId) };
+            const links = { categoryId: await resolveCategoryId(categoryId, userId, req.get("accept-language")) };
             const recipeTags = await resolveTags(tags, userId);
 
             return prisma.$transaction(async (tx) => {
@@ -271,7 +271,7 @@ router.patch("/:id", validateId, async (req: Request, res: Response, next: NextF
                     ...(title && { title }),
                     hideSourceVideo: parsed.data.hideSourceVideo,
                     ...(description !== undefined && { description: description || null }),
-                    ...(categoryId !== undefined && { categoryId: await resolveCategoryId(categoryId, userId) }),
+                    ...(categoryId !== undefined && { categoryId: await resolveCategoryId(categoryId, userId, req.get("accept-language")) }),
                     ...(ingredients && { ingredients }),
                     ...(steps && { steps }),
                     ...(prepTime !== undefined && { prepTime }),
@@ -377,13 +377,13 @@ router.delete("/:id", validateId, async (req: Request, res: Response, next: Next
 });
 
 // Категория должна принадлежать пользователю, иначе рецепт попадает в «Разное»
-async function resolveCategoryId(categoryId: string | null | undefined, userId: string) {
+async function resolveCategoryId(categoryId: string | null | undefined, userId: string, acceptLanguage?: string) {
     if (categoryId) {
         const category = await prisma.category.findFirst({ where: { id: categoryId, userId } });
         if (category) return category.id;
     }
 
-    const fallback = await getFallbackCategory(userId);
+    const fallback = await getFallbackCategory(userId, acceptLanguage);
     return fallback.id;
 }
 

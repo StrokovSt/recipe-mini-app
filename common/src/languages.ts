@@ -17,5 +17,15 @@ export const LANGUAGES = [
 
 export type Language = (typeof LANGUAGES)[number]["code"];
 
+// Языки, которых в Kokoro нет, но где русский обычно понятнее английского
+const RUSSIAN_SPEAKING = ["be", "kk", "uz", "ky", "tg", "hy", "az", "ka"];
+
 export const isLanguage = (code: string | null | undefined): code is Language =>
     LANGUAGES.some((language) => language.code === code);
+
+// Язык Kokoro для любого кода: «pt-BR» → «pt», неподдерживаемый → русский или английский
+export function toLanguage(code: string | null | undefined): Language {
+    const base = code?.toLowerCase().split("-")[0] ?? "";
+    if (isLanguage(base)) return base;
+    return RUSSIAN_SPEAKING.includes(base) ? "ru" : "en";
+}

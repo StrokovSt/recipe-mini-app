@@ -1,17 +1,19 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
-import type { AuthProvider, Theme, User } from "@recipe/common";
+import { type AuthProvider, isLanguage, type Theme, toLanguage, type User } from "@recipe/common";
 
 import { PLAN_LIMITS } from "../config/limits";
 import prisma from "../lib/prisma";
 import { getMergeOffer, mergeTelegramAccount } from "../services/accountMerge";
-import { deleteUserData, getUser, unlinkProvider } from "../services/user";
+import { deleteUserData, getRecipeLanguage, getUser, unlinkProvider } from "../services/user";
+import { renameDefaults } from "../services/userDefaults";
 
 const router = Router();
 
 const updateSettingsSchema = z.object({
     language: z.string().regex(/^[a-z]{2,3}$/).nullable().optional(),
+    recipeLanguage: z.string().refine(isLanguage).nullable().optional(),
     theme: z.enum(["light", "dark"]).nullable().optional(),
     animations: z.boolean().nullable().optional(),
 });
@@ -22,6 +24,11 @@ async function buildUser(userId: string): Promise<User> {
         prisma.recipe.count({ where: { userId } }),
         prisma.account.findMany({ where: { userId }, select: { providerId: true } }),
     ]);
+
+    // Язык выбрали в боте или до того, как базовые категории научились его менять. Только явный выбор:
+    // язык браузера на разных устройствах разный, и названия менялись бы туда-обратно
+    const language = user.recipeLanguage ?? user.language;
+    if (language && toLanguage(language) !== (user.baseLanguage ?? "ru")) await renameDefaults(userId, toLanguage(language));
 
     const limit = PLAN_LIMITS[user.plan as keyof typeof PLAN_LIMITS].recipes;
 
@@ -35,6 +42,7 @@ async function buildUser(userId: string): Promise<User> {
         recipeCount,
         aiEnabled: user.aiEnabled,
         language: user.language,
+        recipeLanguage: user.recipeLanguage,
         theme: user.theme as Theme | null,
         animations: user.animations,
     };
@@ -50,7 +58,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
     }
 });
 
-// PATCH /api/me { language?, theme?, animations? } — тариф и флаг ИИ отсюда не меняются
+// PATCH /api/me { language?, recipeLanguage?, theme?, animations? } — тариф и флаг ИИ отсюда не меняются
 router.patch("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = updateSettingsSchema.safeParse(req.body);
@@ -65,6 +73,11 @@ router.patch("/", async (req: Request, res: Response, next: NextFunction) => {
         const userId = req.userId as string;
 
         await prisma.user.update({ where: { id: userId }, data: parsed.data });
+
+        const { language, recipeLanguage } = parsed.data;
+        if (language !== undefined || recipeLanguage !== undefined) {
+            await renameDefaults(userId, toLanguage(await getRecipeLanguage(userId, req.get("accept-language"))));
+        }
 
         res.json(await buildUser(userId));
     }

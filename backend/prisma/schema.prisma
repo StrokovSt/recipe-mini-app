@@ -17,6 +17,8 @@ model Category {
   recipes   Recipe[]
   createdAt DateTime @default(now())
   iconName String?
+  // Базовая категория (config/defaults.ts): название меняется вместе с языком рецептов. null — создана или переименована человеком
+  baseKey  String?
   // Резервная категория «Разное»: одна на пользователя, удалить нельзя
   isDefault Boolean  @default(false)
 
@@ -71,6 +73,8 @@ model Tag {
   id      String      @id @default(cuid())
   userId  String
   name    String
+  // Как у Category
+  baseKey String?
   recipes RecipeTag[]
 
   @@unique([userId, name])
@@ -156,6 +160,11 @@ model User {
     language      String?
     theme         String?   // "light" | "dark"
     animations    Boolean?
+
+    // Язык новых рецептов, базовых категорий и тегов. null — как в интерфейсе
+    recipeLanguage String?
+    // На каком языке сейчас базовые категории и теги. null — на русском, раньше другого не было
+    baseLanguage   String?
 
     // Можно ли распознавать рецепты через ИИ
     aiEnabled     Boolean   @default(true)

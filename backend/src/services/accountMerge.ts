@@ -1,16 +1,15 @@
 import { Prisma } from "@prisma/client";
 
-import type { AccountMergeOffer } from "@recipe/common";
+import { type AccountMergeOffer, toLanguage } from "@recipe/common";
 
 import prisma from "../lib/prisma";
+import { isSameSection } from "../utils/section";
 import { findMergeOffer, toMergeIdentifier } from "./mergeOffer";
-import { forgetMergedUser } from "./user";
-import { getFallbackCategory } from "./userDefaults";
+import { forgetMergedUser, getUser } from "./user";
+import { getFallbackCategory, renameDefaults } from "./userDefaults";
 
 // Рецептов бывает много, а база далеко: пяти секунд по умолчанию может не хватить
 const TRANSACTION_TIMEOUT_MS = 30_000;
-
-const normalize = (name: string) => name.trim().toLowerCase();
 
 // Что перенесётся, если человек согласится
 export async function getMergeOffer(userId: string): Promise<AccountMergeOffer | null> {
@@ -44,7 +43,7 @@ export async function mergeTelegramAccount(userId: string): Promise<boolean> {
 
         const [fromCategories, categories] = await Promise.all([fromId, userId].map((id) => tx.category.findMany({ where: { userId: id } })));
         for (const category of fromCategories) {
-            const same = category.isDefault ? fallback : categories.find(({ name }) => normalize(name) === normalize(category.name));
+            const same = category.isDefault ? fallback : categories.find((own) => isSameSection(own, category));
             if (!same) {
                 await tx.category.update({ where: { id: category.id }, data: { userId } });
                 continue;
@@ -55,7 +54,7 @@ export async function mergeTelegramAccount(userId: string): Promise<boolean> {
 
         const [fromTags, tags] = await Promise.all([fromId, userId].map((id) => tx.tag.findMany({ where: { userId: id } })));
         for (const tag of fromTags) {
-            const same = tags.find(({ name }) => normalize(name) === normalize(tag.name));
+            const same = tags.find((own) => isSameSection(own, tag));
             if (!same) {
                 await tx.tag.update({ where: { id: tag.id }, data: { userId } });
                 continue;
@@ -95,6 +94,11 @@ export async function mergeTelegramAccount(userId: string): Promise<boolean> {
         return true;
     }, { timeout: TRANSACTION_TIMEOUT_MS });
 
-    if (merged) forgetMergedUser(fromId, userId);
-    return merged;
+    if (!merged) return false;
+    forgetMergedUser(fromId, userId);
+
+    // Базовые разделы и теги старого аккаунта могли быть на другом языке
+    const { recipeLanguage, language, baseLanguage } = await getUser(userId);
+    await renameDefaults(userId, toLanguage(recipeLanguage ?? language ?? baseLanguage ?? "ru"));
+    return true;
 }

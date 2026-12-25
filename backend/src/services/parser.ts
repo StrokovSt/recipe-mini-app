@@ -81,7 +81,7 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
         throw notFound();
     }
 
-    const lists = await getUserLists(userId);
+    const lists = await getUserLists(userId, language);
     const recipe = await recognizeText(text, toPromptContext(lists, language), lists);
     const media = extractMedia(html, url);
     const video = media.find((item) => item.type === "video")?.url ?? null;
@@ -96,7 +96,7 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
 async function parseYoutube(id: string, userId: string, language: string) {
     const video = await fetchYoutubeVideo(id);
     const text = youtubeToText(video);
-    const lists = await getUserLists(userId);
+    const lists = await getUserLists(userId, language);
     const context = toPromptContext(lists, language);
 
     const fromText =
@@ -133,7 +133,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
 // Пост Telegram: рецепт в тексте, а если его там нет — на картинке. Картинка становится обложкой
 async function parseTelegramPost(widgetUrl: string, userId: string, language: string) {
     const { text, image } = extractPost(await fetchPage(widgetUrl).catch(toSourceError));
-    const lists = await getUserLists(userId);
+    const lists = await getUserLists(userId, language);
     const found = await recognizePost(text, image, toPromptContext(lists, language), lists);
     const [recipe, cover] = await Promise.all([complete(found), storeImage(image)]);
 
@@ -150,7 +150,7 @@ async function parsePin(html: string, userId: string, language: string) {
         pin.video ? toPlayableVideo(pin.video) : null,
     ]);
     const text = pinToText(pin, captions);
-    const lists = await getUserLists(userId);
+    const lists = await getUserLists(userId, language);
     const context = toPromptContext(lists, language);
 
     const fromText = await recognizePost(text, video ? null : pin.cover, context, lists).catch((error) => {
@@ -353,7 +353,7 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
     const stored = storeUploadedImage({ base64, mimeType });
 
     try {
-        const lists = await getUserLists(userId);
+        const lists = await getUserLists(userId, language);
         const raw = await generateFromImage(base64, mimeType, toPromptContext(lists, language));
         const recipe = await complete(normalizeRecipe(raw, lists));
         return { ...recipe, media: [], sourceImage: await stored };
@@ -389,7 +389,7 @@ export async function parseRecipeFromText(text: string, userId: string, language
     let video: Promise<string | null> | null = null;
 
     try {
-        const lists = await getUserLists(userId);
+        const lists = await getUserLists(userId, language);
         const found = await recognizeText(text, toPromptContext(lists, language), lists);
         // Ролик тяжёлый: качаем, только когда рецепт нашёлся
         video = videoFileId ? storeTelegramVideo(videoFileId) : null;
@@ -402,9 +402,9 @@ export async function parseRecipeFromText(text: string, userId: string, language
     }
 }
 
-async function getUserLists(userId: string): Promise<UserLists> {
+async function getUserLists(userId: string, language: string): Promise<UserLists> {
     // Новому пользователю она заодно создаёт стандартные категории и теги, поэтому идёт первой
-    const fallback = await getFallbackCategory(userId);
+    const fallback = await getFallbackCategory(userId, language);
 
     const [categories, tags] = await Promise.all([
         prisma.category.findMany({ where: { userId }, select: { id: true, name: true } }),

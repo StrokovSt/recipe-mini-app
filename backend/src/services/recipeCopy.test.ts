@@ -61,6 +61,18 @@ describe("«Сохранить себе» со страницы Telegraph", () =
         expect(await prisma.recipeImport.count({ where: { userId: draft.userId } })).toBe(0);
     });
 
+    it("базовый раздел узнаётся на другом языке", async () => {
+        const { recipe, telegraphUrl } = await shareRecipe(newUser());
+        const reader = newUser();
+        await reader.patch("/api/me", { recipeLanguage: "de" });
+        const { body } = await reader.post("/api/drafts/copy", { url: telegraphUrl });
+
+        const { categoryId } = (await reader.get(`/api/drafts/${body.draftId}`)).body.data.values;
+        const { baseKey, name } = await prisma.category.findUniqueOrThrow({ where: { id: categoryId } });
+        expect(baseKey).toBe(recipe.category.iconName);
+        expect(name).not.toBe(recipe.category.name);
+    });
+
     it("второе нажатие открывает ту же копию с правками, а после сохранения — рецепт", async () => {
         const { telegraphUrl } = await shareRecipe(newUser());
         const reader = newUser();

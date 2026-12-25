@@ -1,12 +1,9 @@
 import type { User } from "grammy/types";
 
-import { isLanguage, type Language } from "@recipe/common";
+import { isLanguage, type Language, toLanguage } from "@recipe/common";
 
 import { TEXTS } from "../texts";
 import { api, ApiError, toApiUser } from "./api";
-
-// Языки, которых в Kokoro нет, но где русский обычно понятнее английского
-const RUSSIAN_SPEAKING = ["be", "kk", "uz", "ky", "tg", "hy", "az", "ka"];
 
 // Выбор в аккаунте Kokoro. Помним недолго: язык могут сменить и на сайте
 const CHOICE_TTL_MS = 60_000;
@@ -20,11 +17,7 @@ export function rememberLanguage(userId: number, language: Language | null) {
     choices.set(userId, { language, time: now });
 }
 
-function getTelegramLanguage({ language_code }: User): Language {
-    const code = language_code?.toLowerCase().split("-")[0] ?? "";
-    if (isLanguage(code)) return code;
-    return RUSSIAN_SPEAKING.includes(code) ? "ru" : "en";
-}
+const getTelegramLanguage = ({ language_code }: User) => toLanguage(language_code);
 
 // Язык ответа: выбранный в боте или на сайте, иначе язык Telegram
 export async function getLanguage(from: User): Promise<Language> {

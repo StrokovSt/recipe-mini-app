@@ -22,7 +22,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
         // Обычно категории уже есть: один запрос. Нет ни одной или нет «Разного» — создаём и читаем заново
         let categories = await findCategories(userId);
         if (!categories.some((category) => category.isDefault)) {
-            await getFallbackCategory(userId);
+            await getFallbackCategory(userId, req.get("accept-language"));
             categories = await findCategories(userId);
         }
 
@@ -79,12 +79,15 @@ router.patch("/:id", async (req: Request, res: Response, next: NextFunction) => 
         }
 
         const { name, iconName } = parsed.data;
+        // Своё название базовой категории: дальше она не меняется вместе с языком рецептов. Сменили только иконку — меняется
+        const current = await prisma.category.findFirst({ where: { id, userId }, select: { name: true } });
 
         // Категорию уже удалили на другом устройстве: update сообщит об этом, и ответ будет 404
         const category = await prisma.category.update({
             where: { id, userId },
             data: {
                 name,
+                ...(current?.name !== name && { baseKey: null }),
                 ...(iconName !== undefined && { iconName }),
             },
         });

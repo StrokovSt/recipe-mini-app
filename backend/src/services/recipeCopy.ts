@@ -7,9 +7,8 @@ import {
 
 import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
+import { isSameSection } from "../utils/section";
 import { getFallbackCategory } from "./userDefaults";
-
-const normalize = (name: string) => name.trim().toLowerCase();
 
 // Один человек и один рецепт — всегда один и тот же id: второе нажатие на «Сохранить себе» откроет ту же копию,
 // а не создаст ещё одну. Сохранённый рецепт получает id черновика, поэтому найдётся и он
@@ -18,7 +17,7 @@ const getCopyId = (userId: string, recipeId: string) =>
 
 // «Сохранить себе» на странице Telegraph: готовый рецепт целиком в черновик, без распознавания.
 // Отдаём только рецепты со страницей Telegraph: ими автор уже поделился. null — такой страницы у нас нет
-export async function copySharedRecipe(telegraphUrl: string, userId: string): Promise<RecipeCopyResponse | null> {
+export async function copySharedRecipe(telegraphUrl: string, userId: string, acceptLanguage?: string): Promise<RecipeCopyResponse | null> {
     const recipe = await prisma.recipe.findFirst({
         where: { telegraphUrl },
         include: { category: true, media: { orderBy: { order: "asc" } }, tags: { include: { tag: true } } },
@@ -31,14 +30,13 @@ export async function copySharedRecipe(telegraphUrl: string, userId: string): Pr
     const saved = await prisma.recipe.findFirst({ where: { id, userId }, select: { id: true } });
     if (saved) return { recipeId: saved.id };
 
-    // Разделы и теги у каждого свои: подбираем с тем же названием, новых не заводим
-    const fallback = await getFallbackCategory(userId);
+    // Разделы и теги у каждого свои: подбираем с тем же названием, а базовые узнаём на любом языке. Новых не заводим
+    const fallback = await getFallbackCategory(userId, acceptLanguage);
     const [categories, tags] = await Promise.all([
-        prisma.category.findMany({ where: { userId }, select: { id: true, name: true } }),
-        prisma.tag.findMany({ where: { userId }, select: { id: true, name: true } }),
+        prisma.category.findMany({ where: { userId }, select: { id: true, name: true, baseKey: true } }),
+        prisma.tag.findMany({ where: { userId }, select: { id: true, name: true, baseKey: true } }),
     ]);
-    const category = categories.find(({ name }) => normalize(name) === normalize(recipe.category.name)) ?? fallback;
-    const tagNames = new Set(recipe.tags.map(({ tag }) => normalize(tag.name)));
+    const category = categories.find((own) => isSameSection(own, recipe.category)) ?? fallback;
     const media = recipe.media.map(({ url, type }) => ({ url, type }) as MediaInput);
 
     const data: RecipeDraftData = {
@@ -55,7 +53,7 @@ export async function copySharedRecipe(telegraphUrl: string, userId: string): Pr
             protein: recipe.protein,
             fat: recipe.fat,
             carbs: recipe.carbs,
-            tagIds: tags.filter(({ name }) => tagNames.has(normalize(name))).map((tag) => tag.id),
+            tagIds: tags.filter((own) => recipe.tags.some(({ tag }) => isSameSection(own, tag))).map((tag) => tag.id),
             // Файлы общие с исходным рецептом: они удаляются, только когда на них не останется ссылок (services/media.ts)
             cover: getCover(media),
             video: getVideo(media),

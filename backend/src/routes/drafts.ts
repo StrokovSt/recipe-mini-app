@@ -113,7 +113,7 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
 router.post("/copy", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = copyRecipeSchema.safeParse(req.body);
-        const copy = parsed.success ? await copySharedRecipe(parsed.data.url, req.userId as string) : null;
+        const copy = parsed.success ? await copySharedRecipe(parsed.data.url, req.userId as string, req.get("accept-language")) : null;
 
         if (!copy) {
             res.status(404).json({ error: "Рецепт не найден" });

@@ -36,10 +36,10 @@ function rememberDeletedUser(userId: string) {
     setTimeout(() => deletedUserIds.delete(userId), SESSION_CACHE_SECONDS * 1000).unref();
 }
 
-// Язык рецепта: язык из настроек пользователя, иначе язык браузера, иначе русский (бот языка не присылает)
+// Язык рецепта: выбранный для рецептов, иначе язык интерфейса из настроек, иначе язык браузера, иначе русский (бот языка не присылает)
 export async function getRecipeLanguage(userId: string, acceptLanguage?: string) {
-    const { language } = await getUser(userId);
-    return language ?? acceptLanguage?.match(/^[a-z]{2,3}/i)?.[0].toLowerCase() ?? "ru";
+    const { recipeLanguage, language } = await getUser(userId);
+    return recipeLanguage ?? language ?? acceptLanguage?.match(/^[a-z]{2,3}/i)?.[0].toLowerCase() ?? "ru";
 }
 
 // Telegram id → id аккаунта. Мини-апп подписывает каждый запрос, и без памяти каждый шёл бы в базу.

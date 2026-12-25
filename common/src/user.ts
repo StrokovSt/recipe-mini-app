@@ -5,6 +5,8 @@ export type Theme = "light" | "dark";
 // Настройки интерфейса. null — пользователь не выбирал, устройство определяет само
 export interface UserSettings {
     language: string | null;
+    // Язык новых рецептов, базовых разделов и тегов. null — как в интерфейсе
+    recipeLanguage: string | null;
     theme: Theme | null;
     animations: boolean | null;
 }

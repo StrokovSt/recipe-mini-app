@@ -153,6 +153,26 @@ describe("привязка Telegram", () => {
         expect(await prisma.category.count({ where: { userId: oldId } })).toBe(0);
     });
 
+    it("аккаунты на разных языках: «Супы» и «Soups» — один раздел", async () => {
+        const { browser } = await newGoogleUser();
+        const bot = newUser();
+        await browser.get("/api/categories");
+        await prisma.user.update({ where: { id: (await browser.get("/api/me")).body.id }, data: { language: "en" } });
+        await browser.get("/api/me");
+
+        const old = (await bot.get("/api/categories")).body as { id: string; name: string }[];
+        await bot.post("/api/recipes", recipe("Борщ", { categoryId: old.find(({ name }) => name === "Супы")!.id }));
+        // Удалённый на сайте базовый раздел приходит из бота и называется уже по-английски
+        const english = (await browser.get("/api/categories")).body as { id: string; name: string }[];
+        await browser.delete(`/api/categories/${english.find(({ name }) => name === "Salads")!.id}`);
+        await link(browser, bot.telegramId);
+        expect((await browser.post("/api/me/telegram-merge")).status).toBe(200);
+
+        expect((await browser.get("/api/recipes")).body).toMatchObject([{ title: "Борщ", category: { name: "Soups" } }]);
+        const names = ((await browser.get("/api/categories")).body as { name: string }[]).map(({ name }) => name).sort();
+        expect(names).toEqual(english.map(({ name }) => name).sort());
+    });
+
     it("чужое или старое предложение не принять", async () => {
         const { browser, id } = await newGoogleUser();
         const bot = newUser();
