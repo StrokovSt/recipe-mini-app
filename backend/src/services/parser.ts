@@ -4,14 +4,14 @@ import { ErrorCode, type Ingredient, type IngredientGroup, RECIPE_LIMITS, UNIT_C
 
 import cloudinary, { LIMIT_IMAGE_SIZE, UPLOAD_FOLDER } from "../api/cloudinary";
 import { generateJson, isBadRequest, STRONG_MODEL, toVideoPart } from "../api/gemeni";
+import { CONTAINS, type Contains } from "../config/foods";
 import { ImportError, isImportError } from "../lib/importError";
 import prisma from "../lib/prisma";
 import { safeHttp } from "../lib/safeHttp";
 import {
     amountsPrompt,
     amountsSchema,
-    nutritionPrompt,
-    nutritionSchema,
+    NUTRITION_BASES,
     type PromptContext,
     recipeImagePrompt,
     recipePrompt,
@@ -24,6 +24,7 @@ import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
 import { downloadBotFile } from "./botApi";
 import { cleanUpFiles } from "./media";
+import { type Nutrition, weighDish } from "./nutrition";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
 import { extractPost, getPostWidgetUrl } from "./telegram";
 import { getFallbackCategory } from "./userDefaults";
@@ -55,12 +56,29 @@ interface RawRecipeAI {
     fat?: unknown;
     carbs?: unknown;
     tags?: unknown;
+    contains?: unknown;
+    oven?: unknown;
+    nutritionPer?: unknown;
+}
+
+interface UserSection {
+    id: string;
+    name: string;
+    // Базовый раздел или тег: его смысл известен, поэтому сверяем его с составом
+    baseKey: string | null;
 }
 
 interface UserLists {
-    categories: { id: string; name: string }[];
-    tags: { id: string; name: string }[];
+    categories: UserSection[];
+    tags: UserSection[];
     fallbackCategoryId: string;
+}
+
+// Распознанный рецепт до проверки: что ИИ заметил в составе и на сколько указано КБЖУ
+interface Recognized extends ParsedRecipeAI {
+    contains: Contains[];
+    oven: boolean;
+    nutritionPer: (typeof NUTRITION_BASES)[number];
 }
 
 export async function parseRecipeFromUrl(url: string, userId: string, language: string) {
@@ -86,7 +104,7 @@ export async function parseRecipeFromUrl(url: string, userId: string, language: 
     const media = extractMedia(html, url);
     const video = media.find((item) => item.type === "video")?.url ?? null;
     // Обложка заливается, пока ИИ досчитывает количества и КБЖУ
-    const [completed, cover] = await Promise.all([complete(recipe), storeImage(media.find((item) => item.type === "image")?.url ?? null)]);
+    const [completed, cover] = await Promise.all([complete(recipe, lists), storeImage(media.find((item) => item.type === "image")?.url ?? null)]);
 
     return { ...completed, media: toMediaList(cover, video) };
 }
@@ -125,7 +143,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
     if (!found && video.duration > MAX_YOUTUBE_SECONDS) throw new ImportError(ErrorCode.VIDEO_TOO_LONG);
     if (!found) throw notFound();
 
-    const [recipe, cover] = await Promise.all([complete(found), storeImage(video.cover)]);
+    const [recipe, cover] = await Promise.all([complete(found, lists), storeImage(video.cover)]);
 
     return { ...recipe, title: recipe.title || clipText(video.title, RECIPE_LIMITS.title), media: toMediaList(cover, null) };
 }
@@ -135,7 +153,7 @@ async function parseTelegramPost(widgetUrl: string, userId: string, language: st
     const { text, image } = extractPost(await fetchPage(widgetUrl).catch(toSourceError));
     const lists = await getUserLists(userId, language);
     const found = await recognizePost(text, image, toPromptContext(lists, language), lists);
-    const [recipe, cover] = await Promise.all([complete(found), storeImage(image)]);
+    const [recipe, cover] = await Promise.all([complete(found, lists), storeImage(image)]);
 
     return { ...recipe, media: toMediaList(cover, null) };
 }
@@ -162,7 +180,7 @@ async function parsePin(html: string, userId: string, language: string) {
     const found = pickBetter(fromText, fromVideo);
     // Обложку заливаем только после распознавания, чтобы при ошибке не оставлять файлы в Cloudinary.
     // Досчёт количеств и КБЖУ не падает, поэтому заливаем параллельно с ним
-    const [recipe, cover] = await Promise.all([found ? complete(found) : emptyRecipe(lists), storeImage(pin.cover)]);
+    const [recipe, cover] = await Promise.all([found ? complete(found, lists) : emptyRecipe(lists), storeImage(pin.cover)]);
 
     return { ...recipe, title: recipe.title || clipText(pin.title, RECIPE_LIMITS.title), media: toMediaList(cover, video) };
 }
@@ -186,7 +204,7 @@ const score = (recipe: ParsedRecipeAI | null) =>
     recipe ? (recipe.ingredients.length ? 2 : 0) + (recipe.steps.length ? 2 : 0) + (1 - vagueShare(recipe)) : -1;
 
 // При равной оценке остаётся первый
-const pickBetter = (first: ParsedRecipeAI | null, second: ParsedRecipeAI | null) => (score(second) > score(first) ? second : first);
+const pickBetter = (first: Recognized | null, second: Recognized | null) => (score(second) > score(first) ? second : first);
 
 // «200 г», «2 ст. л.», «1 cup», «½ tsp»: количество с единицей в исходном тексте
 const QUANTITY_PATTERN = /[\d½¼¾⅓⅔]\s*(?:г|гр|кг|мл|л|ст|ч|шт|стак|зуб|g|kg|ml|l|oz|lb|cups?|tbsp|tsp|pcs|cloves?)(?![\p{L}])/giu;
@@ -198,7 +216,7 @@ async function recognizeText(text: string, context: PromptContext, lists: UserLi
     const parts = [{ text: recipePrompt(text, context) }];
     const recognizeStrong = async () => normalizeRecipe(await generateRecipe(parts, context, { step: "text-strong", model: STRONG_MODEL }), lists);
 
-    let fast: ParsedRecipeAI;
+    let fast: Recognized;
     try {
         fast = normalizeRecipe(await generateRecipe(parts, context, { step: "text" }), lists);
     } catch (error) {
@@ -279,7 +297,7 @@ async function recognizePost(text: string, image: string | null, context: Prompt
     if (!image) throw notFound();
 
     const { base64, mimeType } = await downloadFile(image);
-    return normalizeRecipe(await generateFromImage(base64, mimeType, context), lists);
+    return recognizeImage(base64, mimeType, context, lists);
 }
 
 // В источнике нет рецепта
@@ -354,8 +372,7 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
 
     try {
         const lists = await getUserLists(userId, language);
-        const raw = await generateFromImage(base64, mimeType, toPromptContext(lists, language));
-        const recipe = await complete(normalizeRecipe(raw, lists));
+        const recipe = await complete(await recognizeImage(base64, mimeType, toPromptContext(lists, language), lists), lists);
         return { ...recipe, media: [], sourceImage: await stored };
     } catch (error) {
         void stored.then((url) => url && cleanUpFiles([url]));
@@ -393,7 +410,7 @@ export async function parseRecipeFromText(text: string, userId: string, language
         const found = await recognizeText(text, toPromptContext(lists, language), lists);
         // Ролик тяжёлый: качаем, только когда рецепт нашёлся
         video = videoFileId ? storeTelegramVideo(videoFileId) : null;
-        const [recipe, videoUrl, imageUrl] = await Promise.all([complete(found), video, cover]);
+        const [recipe, videoUrl, imageUrl] = await Promise.all([complete(found, lists), video, cover]);
         const coverUrl = imageUrl ?? (videoUrl && (await storeVideoFrame(videoUrl)));
         return { ...recipe, media: toMediaList(coverUrl, videoUrl) };
     } catch (error) {
@@ -407,8 +424,8 @@ async function getUserLists(userId: string, language: string): Promise<UserLists
     const fallback = await getFallbackCategory(userId, language);
 
     const [categories, tags] = await Promise.all([
-        prisma.category.findMany({ where: { userId }, select: { id: true, name: true } }),
-        prisma.tag.findMany({ where: { userId }, select: { id: true, name: true } }),
+        prisma.category.findMany({ where: { userId }, select: { id: true, name: true, baseKey: true } }),
+        prisma.tag.findMany({ where: { userId }, select: { id: true, name: true, baseKey: true } }),
     ]);
 
     return { categories, tags, fallbackCategoryId: fallback.id };
@@ -445,7 +462,7 @@ const isUnitCode = (value: unknown): value is UnitCode =>
 // Приводит ответ AI к формату рецепта: категория и теги — id из списков пользователя,
 // неизвестная категория → «Разное», неизвестные теги и единицы отбрасываются.
 // Длинное укладываем в ограничения формы, иначе черновик нельзя было бы сохранить без ручной правки
-function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
+function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): Recognized {
     const categoryName = toText(raw.category);
     const category = lists.categories.find((item) => sameName(item.name, categoryName));
 
@@ -498,14 +515,72 @@ function normalizeRecipe(raw: RawRecipeAI, lists: UserLists): ParsedRecipeAI {
         fat: toNutrition(raw.fat),
         carbs: toNutrition(raw.carbs),
         tags: tags.slice(0, RECIPE_LIMITS.tags).map((tag) => tag.id),
+        contains: CONTAINS.filter((part) => Array.isArray(raw.contains) && raw.contains.includes(part)),
+        oven: raw.oven === true,
+        nutritionPer: NUTRITION_BASES.find((base) => base === raw.nutritionPer) ?? "estimate",
     };
 }
 
-// Доводим рецепт: сначала недостающие количества, потом КБЖУ (ему количества нужны)
-const complete = async (recipe: ParsedRecipeAI) => withNutrition(await withAmounts(recipe));
+// Доводим рецепт: сначала недостающие количества, потом вес (ему количества нужны), а по нему КБЖУ и проверка раздела и тегов
+async function complete(recognized: Recognized, lists: UserLists): Promise<ParsedRecipeAI> {
+    const { contains, oven, nutritionPer, ...recipe } = await withAmounts(recognized);
+    const dish = await weighDish(recipe.title, allItems(recipe));
+
+    return {
+        ...recipe,
+        ...getNutrition(recipe, nutritionPer, dish?.missing.length ? null : dish),
+        ...checkSections(recipe, new Set([...contains, ...(dish?.contains ?? [])]), oven, lists),
+    };
+}
+
+const EMPTY_NUTRITION = { calories: null, protein: null, fat: null, carbs: null };
+
+// КБЖУ на порцию. Делим и пересчитываем сами. Своя оценка ИИ остаётся, только когда взвесить ингредиенты не вышло
+function getNutrition(recipe: ParsedRecipeAI, base: Recognized["nutritionPer"], dish: { total: Nutrition; grams: number } | null) {
+    const { calories, protein, fat, carbs, servings } = recipe;
+    const perServing = (values: { [Key in keyof Nutrition]: number | null }, share: number) => ({
+        calories: toNutrition((values.calories ?? 0) * share),
+        protein: toNutrition((values.protein ?? 0) * share),
+        fat: toNutrition((values.fat ?? 0) * share),
+        carbs: toNutrition((values.carbs ?? 0) * share),
+    });
+    const stated = { calories, protein, fat, carbs };
+    const isStated = base !== "estimate" && calories !== null;
+
+    if (isStated && base === "serving") return stated;
+    if (isStated && base === "dish" && servings) return perServing(stated, 1 / servings);
+    if (isStated && base === "100g" && servings && dish) return perServing(stated, dish.grams / 100 / servings);
+    if (dish && servings) return perServing(dish.total, 1 / servings);
+    // Число из источника на 100 г или на всё блюдо выдавать за порцию нельзя
+    return isStated ? EMPTY_NUTRITION : stated;
+}
+
+// С чем базовый раздел или тег несовместим
+const FORBIDDEN: Record<string, Contains[]> = {
+    vegan: ["meat", "fish", "eggs", "dairy", "honey", "gelatin"],
+    Veg: ["meat", "fish", "gelatin"],
+    sugarFree: ["sugar", "honey"],
+};
+
+// Дольше этого — уже не «быстро», как и в промпте
+const QUICK_MINUTES = 30;
+
+// ИИ может поставить «веганское» пирогу с яйцами. Снимаем то, что противоречит составу.
+// Свои и переименованные разделы и теги не трогаем: их смысл знает только человек
+function checkSections({ categoryId, tags, prepTime, cookTime }: ParsedRecipeAI, contains: Set<Contains>, oven: boolean, lists: UserLists) {
+    const minutes = (prepTime ?? 0) + (cookTime ?? 0);
+    const fits = ({ baseKey }: UserSection) =>
+        !baseKey || !((baseKey === "noBake" && oven) || (baseKey === "quick" && minutes > QUICK_MINUTES) || FORBIDDEN[baseKey]?.some((part) => contains.has(part)));
+    const category = lists.categories.find(({ id }) => id === categoryId);
+
+    return {
+        categoryId: category && !fits(category) ? lists.fallbackCategoryId : categoryId,
+        tags: tags.filter((id) => lists.tags.some((tag) => tag.id === id && fits(tag))),
+    };
+}
 
 // ИИ оставил ингредиенты без количества — оцениваем их отдельным запросом и помечаем «~». Не вышло — оставляем пустыми
-async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
+async function withAmounts(recipe: Recognized): Promise<Recognized> {
     const items = allItems(recipe);
     const missing = items.flatMap((item, index) => (item.amount === null && item.unit !== "to_taste" ? [index + 1] : []));
     if (missing.length === 0) return recipe;
@@ -539,31 +614,6 @@ async function withAmounts(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
     }
 }
 
-// КБЖУ не пришло вместе с рецептом — досчитываем отдельным запросом. Не вышло — оставляем пустым
-async function withNutrition(recipe: ParsedRecipeAI): Promise<ParsedRecipeAI> {
-    if (recipe.calories !== null || recipe.ingredients.length === 0) return recipe;
-
-    const ingredients = allItems(recipe).map((item) => formatIngredient(item));
-
-    try {
-        const raw = await generateJson<RawRecipeAI>({
-            parts: [{ text: nutritionPrompt(recipe.title, recipe.servings, ingredients) }],
-            schema: nutritionSchema,
-            step: "nutrition",
-        });
-        return {
-            ...recipe,
-            calories: toNutrition(raw.calories),
-            protein: toNutrition(raw.protein),
-            fat: toNutrition(raw.fat),
-            carbs: toNutrition(raw.carbs),
-        };
-    } catch (error) {
-        console.warn("Не удалось оценить КБЖУ:", error instanceof Error ? error.message : error);
-        return recipe;
-    }
-}
-
 interface RecipeRequest {
     step: string;
     model?: string;
@@ -573,5 +623,27 @@ interface RecipeRequest {
 const generateRecipe = (parts: Part[], context: PromptContext, { step, model, lowResolution }: RecipeRequest) =>
     generateJson<RawRecipeAI>({ parts, schema: recipeSchema(context), model, lowResolution, step });
 
-const generateFromImage = (base64: string, mimeType: string, context: PromptContext) =>
-    generateRecipe([{ inlineData: { mimeType, data: base64 } }, { text: recipeImagePrompt(context) }], context, { step: "image" });
+// Фото → рецепт. Мелкий или рукописный текст быстрая модель читает хуже: рецепт неполный или не нашёлся — пробуем сильную
+async function recognizeImage(base64: string, mimeType: string, context: PromptContext, lists: UserLists) {
+    const parts = [{ inlineData: { mimeType, data: base64 } }, { text: recipeImagePrompt(context) }];
+    const recognizeWith = async (request: RecipeRequest) => normalizeRecipe(await generateRecipe(parts, context, request), lists);
+
+    let fast: Recognized | null = null;
+    let fastError: unknown;
+    try {
+        fast = await recognizeWith({ step: "image" });
+        if (!isWeak(fast)) return fast;
+    } catch (error) {
+        // Сам файл битый: сильная модель его тоже не прочитает
+        if (isBadRequest(error)) throw error;
+        fastError = error;
+    }
+
+    try {
+        return pickBetter(fast, await recognizeWith({ step: "image-strong", model: STRONG_MODEL }))!;
+    } catch (error) {
+        console.warn("Вторая попытка распознать фото не удалась:", error instanceof Error ? error.message : error);
+        if (fast) return fast;
+        throw fastError;
+    }
+}

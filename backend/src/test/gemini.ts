@@ -10,13 +10,13 @@ export const SOUP = {
     tags: ["быстро"],
     servings: 2,
     prepTime: 10,
-    cookTime: 30,
+    cookTime: 20,
     calories: 120,
     protein: 4,
     fat: 5,
     carbs: 12,
     ingredients: [{ title: null, items: [{ name: "вода", amount: 1, unit: "l" }, { name: "лук", amount: 3, unit: "pcs" }] }],
-    steps: ["Нарезать лук.", "Варить 30 минут."],
+    steps: ["Нарезать лук.", "Варить 20 минут."],
 };
 
 export interface GeminiRequest {

@@ -2,6 +2,8 @@ import { type Schema, Type } from "@google/genai";
 
 import { UNIT_CODES } from "@recipe/common";
 
+import { CONTAINS, FOODS } from "../config/foods";
+
 // Списки пользователя: ИИ выбирает категорию и теги только из них. language — код языка, на котором нужен рецепт
 export interface PromptContext {
     categories: string[];
@@ -31,17 +33,20 @@ glass — a drinking glass as used in Russian recipes ("стакан", 200–250
 pcs — pieces/whole items; clove; slice; bunch; sprig; can — tin/jar; pack — package/sachet;
 pinch; handful; to_taste — "to taste"`;
 
+// На сколько указано КБЖУ в источнике. estimate — в источнике его нет, ИИ оценил сам
+export const NUTRITION_BASES = ["serving", "dish", "100g", "estimate"] as const;
+
 const nullable = (type: Type): Schema => ({ type, nullable: true });
 
-// Схема ответа: категория и теги — только из списков пользователя, единицы — только наши коды
+const RECIPE_FIELDS = ["title", "description", "prepTime", "cookTime", "ingredients", "steps", "servings", "contains", "oven", "category", "tags", "nutritionPer", "calories", "protein", "fat", "carbs"];
+
+// Схема ответа: категория и теги — только из списков пользователя, единицы — только наши коды.
+// Поля ИИ заполняет по порядку, поэтому сначала состав и шаги, а раздел, теги и КБЖУ — потом, когда блюдо уже разобрано
 export const recipeSchema = ({ categories, tags }: PromptContext): Schema => ({
     type: Type.OBJECT,
     properties: {
         title: { type: Type.STRING },
         description: nullable(Type.STRING),
-        category: categories.length ? { type: Type.STRING, enum: categories, nullable: true } : nullable(Type.STRING),
-        tags: { type: Type.ARRAY, items: tags.length ? { type: Type.STRING, enum: tags } : { type: Type.STRING } },
-        servings: nullable(Type.INTEGER),
         prepTime: nullable(Type.INTEGER),
         cookTime: nullable(Type.INTEGER),
         ingredients: {
@@ -70,25 +75,20 @@ export const recipeSchema = ({ categories, tags }: PromptContext): Schema => ({
             },
         },
         steps: { type: Type.ARRAY, items: { type: Type.STRING } },
+        servings: nullable(Type.INTEGER),
+        contains: { type: Type.ARRAY, items: { type: Type.STRING, enum: [...CONTAINS] } },
+        oven: { type: Type.BOOLEAN },
+        category: categories.length ? { type: Type.STRING, enum: categories, nullable: true } : nullable(Type.STRING),
+        tags: { type: Type.ARRAY, items: tags.length ? { type: Type.STRING, enum: tags } : { type: Type.STRING } },
+        nutritionPer: { type: Type.STRING, enum: [...NUTRITION_BASES] },
         calories: nullable(Type.INTEGER),
         protein: nullable(Type.INTEGER),
         fat: nullable(Type.INTEGER),
         carbs: nullable(Type.INTEGER),
     },
-    required: ["title", "description", "category", "tags", "servings", "prepTime", "cookTime", "ingredients", "steps", "calories", "protein", "fat", "carbs"],
-    propertyOrdering: ["title", "description", "category", "tags", "servings", "prepTime", "cookTime", "ingredients", "steps", "calories", "protein", "fat", "carbs"],
+    required: RECIPE_FIELDS,
+    propertyOrdering: RECIPE_FIELDS,
 });
-
-export const nutritionSchema: Schema = {
-    type: Type.OBJECT,
-    properties: {
-        calories: { type: Type.INTEGER },
-        protein: { type: Type.INTEGER },
-        fat: { type: Type.INTEGER },
-        carbs: { type: Type.INTEGER },
-    },
-    required: ["calories", "protein", "fat", "carbs"],
-};
 
 const sharedRules = ({ categories, tags, language }: PromptContext) => {
     const languageName = LANGUAGE_NAMES[language] ?? language;
@@ -104,13 +104,27 @@ NO RECIPE
 FIELDS
 - title: the dish name, without emojis, hashtags, channel names or words like "recipe". If the source has no name, make one from the dish.
 - description: 1–2 sentences about the dish if the source has an intro or description, otherwise null. Do not invent.
-- category: exactly one name from the user's categories, or null if none fits.
-- tags: 0–5 tags, only from the user's tags, verbatim.
-- servings: number of servings if stated, otherwise null.
 - prepTime: preparation in minutes (chopping, kneading, marinating) if stated, otherwise null.
 - cookTime: cooking in minutes (boiling, frying, baking) if stated. If only one total time is given, put it in cookTime and leave prepTime null.
 - steps: cooking steps in order, one action block per step, complete sentences, no numbering. Keep temperatures, times and amounts mentioned in the steps. Split one long paragraph into logical steps. Drop greetings, ads, calls to subscribe and stories unrelated to cooking.
-- calories, protein, fat, carbs: per ONE serving, integers (kcal and grams). Take them from the source if given (recalculate to one serving if given per 100 g or for the whole dish). Otherwise estimate from the ingredients and amounts; if servings are not stated, treat the whole dish as one serving. null only if there are no ingredients.
+- servings: number of servings if stated; a yield in pieces counts too ("12 muffins" → 12). If not stated, estimate it from the total amount of food: a usual serving is about 300–400 g of a main dish or soup, 200 g of a salad, 120 g of cake or pie. null only if there are no ingredients.
+- nutritionPer: what the nutrition facts written in the source refer to: "serving", "dish" (the whole dish) or "100g". If the source has none, "estimate".
+- calories, protein, fat, carbs: integers (kcal and grams). If the source gives them, copy its numbers as they are, without recalculating. With "estimate", estimate them for ONE serving: the whole dish divided by servings. null only if there are no ingredients or the source gives only some of them.
+
+COMPOSITION, CATEGORY AND TAGS — decide them last, by looking at the ingredients and steps you have already written
+- contains: everything the dish contains, checked ingredient by ingredient. meat — any meat, poultry, sausage, lard, meat broth; fish — fish, seafood, fish sauce; eggs — also mayonnaise and egg noodles; dairy — milk, butter, cream, sour cream, cheese, yogurt, whey; honey; gelatin; sugar — any added sugar, syrup, jam, condensed milk, sweet chocolate. Plant products do not count, even if they are called milk, cream or butter: coconut milk, oat milk, peanut butter, cocoa butter, vegan mayonnaise.
+- oven: true if any step bakes or roasts in an oven, air fryer or bread maker.
+- category: exactly one name from the user's categories, the most specific one that fits by the type of the dish, or null if none fits.
+- tags: 0–5 tags, only from the user's tags, verbatim. Add a tag only if the recipe clearly proves it. When in doubt, leave it out: a wrong tag is worse than a missing one, and an empty list is fine.
+- The names of categories and tags are in any language; judge them by meaning:
+  - vegan: decide by "contains". If it has any of meat, fish, eggs, dairy, honey, gelatin, the dish is NOT vegan: a cake with eggs or sour cream never is. If it has none of them, the dish IS vegan, even if the source does not say so: add this tag;
+  - vegetarian: no meat, fish or gelatin; eggs and dairy are allowed;
+  - "sugar-free", "gluten-free", "lactose-free" and the like: not a single ingredient breaks it;
+  - "no bake": a dessert or pastry made without an oven, not just any dish that is not baked;
+  - quick: ready in 30 minutes or less in total, including waiting; easy: few ingredients and simple steps;
+  - spicy: hot pepper, chili or another really hot ingredient, not just black pepper;
+  - healthy: mostly vegetables, lean protein or whole grains, with little sugar and fat;
+  - festive, holiday: the source says so, or the dish is traditionally served on holidays.
 
 INGREDIENTS
 - ingredients: an array of groups. If the source splits ingredients into parts ("For the dough", "For the cream"), make one group per part with its title; otherwise a single group with title null.
@@ -189,14 +203,46 @@ Ingredients:
 ${ingredients.map((line, index) => `${index + 1}. ${line}`).join("\n")}
 `;
 
-// Отдельный запрос только за КБЖУ: когда основной ответ пришёл без него
-export const nutritionPrompt = (title: string, servings: number | null, ingredients: string[]) => `
-You are a nutritionist. Estimate calories (kcal), protein, fat and carbs (grams) of the dish per ONE serving, as integers.
+export const weightsSchema: Schema = {
+    type: Type.OBJECT,
+    properties: {
+        items: {
+            type: Type.ARRAY,
+            items: {
+                type: Type.OBJECT,
+                properties: {
+                    index: { type: Type.INTEGER },
+                    food: nullable(Type.STRING),
+                    grams: { type: Type.NUMBER },
+                    edible: { type: Type.NUMBER },
+                    kcal: nullable(Type.NUMBER),
+                    protein: nullable(Type.NUMBER),
+                    fat: nullable(Type.NUMBER),
+                    carbs: nullable(Type.NUMBER),
+                },
+                required: ["index", "food", "grams", "edible", "kcal", "protein", "fat", "carbs"],
+                propertyOrdering: ["index", "food", "grams", "edible", "kcal", "protein", "fat", "carbs"],
+            },
+        },
+    },
+    required: ["items"],
+};
 
-Estimate missing amounts from a usual recipe and a usual serving of such a dish.
-${servings ? `Servings in the recipe: ${servings}.` : "Servings are not stated: assume one usual serving."}
+// Отдельный запрос: что за продукт каждый ингредиент и сколько он весит. КБЖУ по этим данным считает сервер
+// missing — номера, про которые в прошлый раз ответа не было или он не подошёл
+export const weightsPrompt = (title: string, ingredients: string[], missing?: number[]) => `
+You are a nutritionist. For every ingredient of the dish below, identify the product and its weight. Do not calculate totals.
+
+Return one entry for ${missing ? `each of these ingredient numbers: ${missing.join(", ")}` : "each ingredient number, in order"}:
+- index: the ingredient number.
+- food: the key of the same product from the FOODS list, or null. Copy the key exactly, never invent one. Use a key only for the same or a nearly identical product: "beef, neck" → beef, "cream 30%" → cream_33. A plant substitute, a different fat content or a cooked product when the list has a raw one → null. Grains, pasta, meat and fish in the list are raw.
+- grams: weight of the WHOLE amount in grams, not of one piece. Usual weights of one piece without shell or peel: egg 50, onion 100, carrot 75, potato 130, tomato 110, bell pepper 130, apple 160, banana 120, garlic clove 4; a bunch of herbs 30, a pinch 0.5. For "to taste": the usual amount for this dish.
+- edible: the share of this weight that is actually eaten, from 0 to 1. Usually 1. Meat with bones and chicken legs about 0.7, a whole chicken 0.65, ribs 0.6, chicken wings 0.55, whole fish with head and bones 0.55; oil for deep frying 0.1; a marinade that is poured away 0.2; bay leaf 0.
+- kcal, protein, fat, carbs: per 100 g of the product, only when food is null. Otherwise null.
+
+FOODS: ${Object.keys(FOODS).join(", ")}
 
 Dish: ${title || "untitled"}
 Ingredients:
-${ingredients.map((line) => `- ${line}`).join("\n")}
+${ingredients.map((line, index) => `${index + 1}. ${line}`).join("\n")}
 `;

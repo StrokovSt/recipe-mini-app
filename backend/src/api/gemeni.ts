@@ -113,6 +113,8 @@ interface GenerateOptions {
     lowResolution?: boolean;
     // Что это за запрос: в расходе импорта видно, на каком шаге ушло время
     step?: string;
+    // Сколько ждать ответа. По умолчанию — как для текста или видео
+    timeout?: number;
 }
 
 const hasVideo = (parts: Part[]) =>
@@ -124,7 +126,7 @@ const hasVideo = (parts: Part[]) =>
 const noThinkingConfig = new Set<string>();
 
 export async function generateJson<T>(options: GenerateOptions, attempt = 1): Promise<T> {
-    const { parts, schema, model = FAST_MODEL, lowResolution, step = "recipe" } = options;
+    const { parts, schema, model = FAST_MODEL, lowResolution, step = "recipe", timeout = hasVideo(parts) ? VIDEO_TIMEOUT : TEXT_TIMEOUT } = options;
     const thinkingConfig = noThinkingConfig.has(model) ? undefined : thinkingFor(model);
     const config: GenerateContentConfig = {
         responseMimeType: "application/json",
@@ -132,7 +134,7 @@ export async function generateJson<T>(options: GenerateOptions, attempt = 1): Pr
         // Gemini 3 с температурой ниже 1 зацикливается и отвечает хуже (так пишет Google), оставляем ему значение по умолчанию.
         // Старым моделям 0 — ответ стабильнее
         ...(!isGemini3(model) && { temperature: 0 }),
-        httpOptions: { timeout: hasVideo(parts) ? VIDEO_TIMEOUT : TEXT_TIMEOUT },
+        httpOptions: { timeout },
         ...(thinkingConfig && { thinkingConfig }),
         ...(lowResolution && { mediaResolution: MediaResolution.MEDIA_RESOLUTION_LOW }),
     };

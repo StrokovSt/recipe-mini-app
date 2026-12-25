@@ -51,7 +51,7 @@ describe("импорт", () => {
         const { id } = (await user.post("/api/imports", { text: TEXT })).body;
 
         expect((await wait(user, id)).status).toBe("done");
-        expect(gemini.requests.map(({ model }) => model)).toEqual(["test-lite", "test-strong"]);
+        expect(gemini.requests.map(({ model }) => model)).toEqual(["test-lite", "test-strong", "test-lite"]);
     });
 
     it("за сутки распознаёт не больше 30: неудачи сервера и вчерашние не считаются", async () => {
