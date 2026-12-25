@@ -1,4 +1,5 @@
 import type { ErrorCode } from "./errors";
+import type { Language } from "./languages";
 import type { ParsedRecipe } from "./recipe";
 
 // Что распознаём: страницу по ссылке, фото или текст (пост из Telegram)
@@ -41,7 +42,7 @@ export type CreateImportDto =
 export interface BotMessage {
     chatId: number;
     messageId: number;
-    lang: "ru" | "en";
+    lang: Language;
 }
 
 // POST /api/imports/:id/draft. claimed — черновик создал этот запрос; draftId есть, если черновик уже создан

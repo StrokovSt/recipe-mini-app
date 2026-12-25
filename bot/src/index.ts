@@ -17,7 +17,7 @@ bot.catch(({ error, ctx }) => {
     console.error(`Ошибка в обновлении ${ctx.update.update_id}:`, error instanceof Error ? error.message : error);
 });
 
-const ALLOWED_UPDATES = ["message"] as const;
+const ALLOWED_UPDATES = ["message", "callback_query"] as const;
 const WEBHOOK_PATH = "/telegram";
 // Telegram присылает его в заголовке каждого обновления: чужие запросы на адрес вебхука отбрасываются.
 // Выводим из токена, чтобы не заводить ещё одну переменную
@@ -40,8 +40,6 @@ app.listen(config.port, async () => {
 
     try {
         await bot.init();
-        await setCommandsMenu(bot);
-
         if (config.publicUrl) {
             await bot.api.setWebhook(`${config.publicUrl}${WEBHOOK_PATH}`, { secret_token: webhookSecret, allowed_updates: ALLOWED_UPDATES });
             console.log(`Бот @${bot.botInfo.username} получает обновления вебхуком`);
@@ -51,6 +49,11 @@ app.listen(config.port, async () => {
             void bot.start({ allowed_updates: ALLOWED_UPDATES });
             console.log(`Бот @${bot.botInfo.username} запущен локально`);
         }
+
+        // Меню — четырнадцать запросов и для работы не нужно, поэтому последним
+        await setCommandsMenu(bot).catch((error: unknown) => {
+            console.error("Меню команд не обновилось:", error instanceof Error ? error.message : error);
+        });
     }
     catch (error) {
         console.error("Бот не запустился:", error instanceof Error ? error.message : error);

@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const ko: Texts = {
+    whatToSend: [
+        "레시피 링크: 웹사이트, Pinterest, YouTube",
+        "레시피 사진이나 스크린샷",
+        "레시피가 담긴 게시물(그대로 전달하면 됩니다)",
+    ],
+    start: {
+        hello: (name) => `${name}님, 안녕하세요!`,
+        intro: "레시피를 Kokoro에 저장해 드려요. 다음을 보내 주세요:",
+        outro: "레시피를 인식해 임시 저장해 두겠습니다. 확인한 뒤 컬렉션에 저장해 주세요.",
+    },
+    help: {
+        title: "레시피 추가 방법",
+        send: "다음을 보내 주세요:",
+        result: "1분쯤 뒤에 ‘확인하고 저장’ 버튼이 있는 메시지가 도착합니다.",
+        recipes: "컬렉션의 최근 레시피",
+        language: "봇과 앱의 언어",
+    },
+    openApp: "Kokoro 열기",
+    working: "레시피를 인식하고 있어요… 보통 1분 안에 끝납니다.",
+    done: "레시피를 인식해 임시 저장했습니다. 확인한 뒤 컬렉션에 저장해 주세요.",
+    review: "확인하고 저장",
+    slow: "인식이 평소보다 오래 걸리고 있습니다. 끝나면 Kokoro의 임시 저장 목록에 나타납니다.",
+    openDrafts: "임시 저장 열기",
+    hint: "레시피를 보내 주시면 임시 저장해 두겠습니다:",
+    videoUnsupported: "Telegram 동영상은 아직 인식하지 못합니다. 동영상 링크(YouTube, Pinterest)나 레시피 글이 있는 게시물을 보내 주세요.",
+    videoTooBig: "동영상이 레시피에 포함되지 않았습니다. 20MB가 넘는 파일은 Telegram이 봇에 전달하지 않습니다.",
+    videoLost: "동영상이 레시피에 포함되지 않았습니다. 이번에는 저장하지 못했습니다.",
+    fileTooBig: "파일이 너무 큽니다. 이미지를 파일이 아닌 사진으로 보내 주세요.",
+    tooManyRequests: "레시피를 너무 많이 연달아 보냈습니다. 몇 분 뒤에 다시 시도해 주세요.",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "여기에서 레시피를 찾지 못했습니다. 다른 링크나 사진을 보내 주세요.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "페이지를 열지 못했습니다. 링크를 확인하거나 나중에 다시 시도해 주세요.",
+        [ErrorCode.INVALID_URL]: "이 링크는 열 수 없습니다. 레시피가 있는 페이지의 링크를 보내 주세요.",
+        [ErrorCode.VIDEO_TOO_LONG]: "동영상이 너무 길고 설명에도 레시피가 없습니다.",
+        [ErrorCode.AI_UNAVAILABLE]: "지금은 인식을 사용할 수 없습니다. 몇 분 뒤에 다시 시도해 주세요.",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "지금은 인식 요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+        [ErrorCode.AI_DISABLED]: "이 계정에서는 레시피 인식이 꺼져 있습니다.",
+        [ErrorCode.IMPORT_INTERRUPTED]: "인식이 중단되었습니다. 레시피를 다시 보내 주세요.",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "오늘 사용할 수 있는 인식 횟수를 모두 썼습니다. 내일 다시 시도하거나 Kokoro에서 직접 추가해 주세요.",
+        default: "레시피를 인식하지 못했습니다. 다시 시도해 주세요.",
+    },
+    recipesEmpty: "컬렉션에 아직 레시피가 없습니다. 링크, 사진, 게시물을 보내 주시면 첫 레시피를 준비해 드릴게요.",
+    recipesLatest: "최근 레시피",
+    recipesShown: (shown, total) => `${total}개 중 ${shown}개`,
+    recipesAll: "내 레시피",
+    openCollection: "전체 컬렉션",
+    recipesFailed: "레시피를 불러오지 못했습니다. 나중에 다시 시도해 주세요.",
+    chooseLanguage: "언어를 선택해 주세요. 봇과 Kokoro 앱에 모두 적용됩니다.",
+    languageSaved: "이제 한국어로 안내해 드릴게요. Kokoro 앱도 한국어로 열립니다.",
+    languageFailed: "언어를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    commands: { recipes: "최근 레시피", help: "레시피 추가 방법", language: "언어" },
+};

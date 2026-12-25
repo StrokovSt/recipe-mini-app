@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const tr: Texts = {
+    whatToSend: [
+        "bir tarif bağlantısı: web sitesi, Pinterest, YouTube;",
+        "bir tarifin fotoğrafı veya ekran görüntüsü;",
+        "tarif içeren bir gönderi, iletmeniz yeterli.",
+    ],
+    start: {
+        hello: (name) => `Merhaba, ${name}!`,
+        intro: "Tarifleri Kokoro’ya kaydediyorum. Bana şunları gönderin:",
+        outro: "Tarifi tanıyıp bir taslak hazırlarım. Siz kontrol edip koleksiyonunuza kaydedersiniz.",
+    },
+    help: {
+        title: "Tarif nasıl eklenir",
+        send: "Bana şunları gönderin:",
+        result: "Yaklaşık bir dakika içinde “Kontrol et ve kaydet” düğmesiyle bir taslak gelir.",
+        recipes: "koleksiyonunuzdaki son tarifler",
+        language: "botun ve uygulamanın dili",
+    },
+    openApp: "Kokoro’yu aç",
+    working: "Tarif tanınıyor… Genellikle bir dakikadan kısa sürer.",
+    done: "Tarif tanındı ve taslaklara eklendi. Kontrol edip koleksiyonunuza kaydedin.",
+    review: "Kontrol et ve kaydet",
+    slow: "Tanıma her zamankinden uzun sürüyor. Bitince tarif Kokoro taslaklarınızda görünecek.",
+    openDrafts: "Taslakları aç",
+    hint: "Bana bir tarif gönderin, taslağını hazırlayayım:",
+    videoUnsupported: "Telegram videolarını henüz tanıyamıyorum. Videonun bağlantısını (YouTube, Pinterest) veya tarif metni olan bir gönderi gönderin.",
+    videoTooBig: "Video tarife eklenmedi: 20 MB’tan büyük ve Telegram bu boyuttaki dosyaları botlara vermiyor.",
+    videoLost: "Video tarife eklenmedi: bu sefer kaydedilemedi.",
+    fileTooBig: "Dosya çok büyük. Resmi dosya olarak değil, fotoğraf olarak gönderin.",
+    tooManyRequests: "Arka arkaya çok fazla tarif geldi. Birkaç dakika sonra tekrar deneyin.",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "Burada bir tarif bulamadım. Başka bir bağlantı veya fotoğraf deneyin.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Sayfa açılamadı. Bağlantıyı kontrol edin veya daha sonra deneyin.",
+        [ErrorCode.INVALID_URL]: "Bu bağlantıyı açamıyorum. Tarif içeren bir sayfanın bağlantısını gönderin.",
+        [ErrorCode.VIDEO_TOO_LONG]: "Video çok uzun ve açıklamasında tarif yok.",
+        [ErrorCode.AI_UNAVAILABLE]: "Tanıma şu anda kullanılamıyor. Birkaç dakika sonra tekrar deneyin.",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "Tanıma şu anda çok yoğun. Biraz sonra tekrar deneyin.",
+        [ErrorCode.AI_DISABLED]: "Tarif tanıma hesabınız için kapalı.",
+        [ErrorCode.IMPORT_INTERRUPTED]: "Tanıma yarıda kaldı. Tarifi tekrar gönderin.",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "Bugünkü tanıma hakkınız bitti. Yarın deneyin veya tarifi Kokoro’da elle ekleyin.",
+        default: "Tarif tanınamadı. Tekrar deneyin.",
+    },
+    recipesEmpty: "Koleksiyonunuz henüz boş. Bir bağlantı, fotoğraf veya gönderi gönderin, ilk tarifi hazırlayayım.",
+    recipesLatest: "Son tarifler",
+    recipesShown: (shown, total) => `${shown} / ${total}`,
+    recipesAll: "Tarifleriniz",
+    openCollection: "Tüm koleksiyon",
+    recipesFailed: "Tarifler yüklenemedi. Daha sonra tekrar deneyin.",
+    chooseLanguage: "Bir dil seçin. Hem bot hem de Kokoro uygulaması için geçerli olur.",
+    languageSaved: "Tamam, artık Türkçe yazıyorum. Kokoro uygulaması da Türkçe açılacak.",
+    languageFailed: "Dil kaydedilemedi. Biraz sonra tekrar deneyin.",
+    commands: { recipes: "Son tarifler", help: "Tarif nasıl eklenir", language: "Dil" },
+};

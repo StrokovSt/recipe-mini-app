@@ -1,11 +1,12 @@
 import { type Api, type Context, InlineKeyboard } from "grammy";
-import type { Message, MessageEntity, PhotoSize } from "grammy/types";
+import type { Message, MessageEntity, PhotoSize, User } from "grammy/types";
 
-import { type CreateImportDto, ErrorCode, IMPORT_LIMITS } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, IMPORT_LIMITS, type Language } from "@recipe/common";
 
-import { api, ApiError, type ApiUser } from "../lib/api";
+import { api, ApiError, toApiUser } from "../lib/api";
 import { appLink, config } from "../lib/config";
-import { errorText, getLang, getTexts, type Lang, t } from "../lib/i18n";
+import { errorText, getLanguage, getTexts } from "../lib/i18n";
+import { doneMessage, hintMessage } from "../lib/messages";
 
 // Бэкенд принимает до 10 МБ JSON, base64 длиннее файла на треть
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
@@ -115,16 +116,16 @@ async function toImport(botApi: Api, message: Message): Promise<CreateImportDto 
     return null;
 }
 
-const reviewKeyboard = (lang: Lang, draftId: string) =>
+const reviewKeyboard = (lang: Language, draftId: string) =>
     new InlineKeyboard().webApp(getTexts(lang).review, appLink(`/add/draft/${draftId}`));
 
-const draftsKeyboard = (lang: Lang) =>
+const draftsKeyboard = (lang: Language) =>
     new InlineKeyboard().webApp(getTexts(lang).openDrafts, appLink("/add/drafts"));
 
 // Распознавание идёт в фоне: обновление от Telegram отвечаем сразу, а сообщение «Распознаю…» меняем на итог
-async function finishImport(botApi: Api, message: Message, statusId: number, user: ApiUser, lang: Lang, dto: CreateImportDto) {
+async function finishImport(botApi: Api, message: Message, statusId: number, from: User, dto: CreateImportDto) {
     const chatId = message.chat.id;
-    const texts = getTexts(lang);
+    const user = toApiUser(from);
     const edit = (text: string, reply_markup?: InlineKeyboard) =>
         botApi.editMessageText(chatId, statusId, text, { parse_mode: "HTML", reply_markup }).catch((error: unknown) => {
             console.error("Не удалось обновить сообщение:", error instanceof Error ? error.message : error);
@@ -148,6 +149,10 @@ async function finishImport(botApi: Api, message: Message, statusId: number, use
             }
         }
 
+        // К этому времени бэкенд точно проснулся, а язык могли сменить
+        const lang = await getLanguage(from);
+        const texts = getTexts(lang);
+
         if (!current || current.status === "pending") {
             await edit(texts.slow, draftsKeyboard(lang));
             return;
@@ -165,11 +170,12 @@ async function finishImport(botApi: Api, message: Message, statusId: number, use
         const video = "text" in dto ? getVideo(message) : undefined;
         const isVideoLost = video && !current.result?.media.some(({ type }) => type === "video");
         const note = !isVideoLost ? "" : `\n\n${isTooBig(video) ? texts.videoTooBig : texts.videoLost}`;
-        await edit(texts.done(title) + note, draftId ? reviewKeyboard(lang, draftId) : draftsKeyboard(lang));
+        await edit(doneMessage(texts, title) + note, draftId ? reviewKeyboard(lang, draftId) : draftsKeyboard(lang));
     }
     catch (error) {
         console.error("Импорт из бота не удался:", error instanceof Error ? error.message : error);
-        if (error instanceof ApiError && error.code === ErrorCode.TOO_MANY_REQUESTS) await edit(texts.tooManyRequests);
+        const lang = await getLanguage(from);
+        if (error instanceof ApiError && error.code === ErrorCode.TOO_MANY_REQUESTS) await edit(getTexts(lang).tooManyRequests);
         else await edit(errorText(lang, error instanceof ApiError ? error.code : undefined));
     }
 }
@@ -179,8 +185,7 @@ export async function handleRecipeMessage(ctx: Context) {
     const message = ctx.message;
     if (!message || !ctx.from || ctx.chat?.type !== "private" || isRepeatedAlbum(message)) return;
 
-    const texts = t(ctx);
-    const lang = getLang(ctx);
+    const texts = getTexts(await getLanguage(ctx.from));
     const replyTo = { reply_parameters: { message_id: message.message_id } };
 
     let dto: CreateImportDto | null;
@@ -196,13 +201,12 @@ export async function handleRecipeMessage(ctx: Context) {
     }
 
     if (!dto) {
-        await ctx.reply(getVideo(message) || message.video_note ? texts.videoUnsupported : texts.hint, replyTo);
+        await ctx.reply(getVideo(message) || message.video_note ? texts.videoUnsupported : hintMessage(texts), replyTo);
         return;
     }
 
     const status = await ctx.reply(texts.working, replyTo);
-    const user = { id: ctx.from.id, language: ctx.from.language_code };
 
     // Не ждём: Telegram повторит обновление, если вебхук не ответит за несколько секунд
-    void finishImport(ctx.api, message, status.message_id, user, lang, dto);
+    void finishImport(ctx.api, message, status.message_id, ctx.from, dto);
 }

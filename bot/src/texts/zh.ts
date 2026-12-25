@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const zh: Texts = {
+    whatToSend: [
+        "食谱链接：网站、Pinterest、YouTube；",
+        "食谱的照片或截图；",
+        "含有食谱的帖子，直接转发即可。",
+    ],
+    start: {
+        hello: (name) => `${name}，您好！`,
+        intro: "我可以把食谱保存到 Kokoro。请发送给我：",
+        outro: "我会识别食谱并准备草稿，您检查后保存到收藏即可。",
+    },
+    help: {
+        title: "如何添加食谱",
+        send: "请发送给我：",
+        result: "大约一分钟后，您会收到带有“检查并保存”按钮的草稿。",
+        recipes: "收藏中的最新食谱",
+        language: "机器人和应用的语言",
+    },
+    openApp: "打开 Kokoro",
+    working: "正在识别食谱… 通常不超过一分钟。",
+    done: "食谱已识别并放入草稿。请检查后保存到收藏。",
+    review: "检查并保存",
+    slow: "识别时间比平时长。完成后，食谱会出现在 Kokoro 的草稿中。",
+    openDrafts: "打开草稿",
+    hint: "发送食谱给我，我来准备草稿：",
+    videoUnsupported: "我暂时无法识别 Telegram 视频。请发送视频链接（YouTube、Pinterest）或含有食谱文字的帖子。",
+    videoTooBig: "视频未加入食谱：它超过 20 MB，Telegram 不会向机器人提供这么大的文件。",
+    videoLost: "视频未加入食谱：这次未能保存。",
+    fileTooBig: "文件太大。请以照片而不是文件的形式发送图片。",
+    tooManyRequests: "连续发送的食谱太多。请几分钟后再试。",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "这里没有找到食谱。请换一个链接或照片试试。",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "无法打开页面。请检查链接或稍后再试。",
+        [ErrorCode.INVALID_URL]: "我无法打开此链接。请发送含有食谱的页面链接。",
+        [ErrorCode.VIDEO_TOO_LONG]: "视频太长，而且简介中没有食谱。",
+        [ErrorCode.AI_UNAVAILABLE]: "识别功能暂时不可用。请几分钟后再试。",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "识别功能现在很繁忙。请稍后再试。",
+        [ErrorCode.AI_DISABLED]: "您的账号已关闭食谱识别。",
+        [ErrorCode.IMPORT_INTERRUPTED]: "识别中断。请重新发送食谱。",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "今天的识别次数已用完。请明天再试，或在 Kokoro 中手动添加食谱。",
+        default: "未能识别食谱。请再试一次。",
+    },
+    recipesEmpty: "收藏中还没有食谱。发送链接、照片或帖子，我来准备第一个。",
+    recipesLatest: "最新食谱",
+    recipesShown: (shown, total) => `${shown}/${total}`,
+    recipesAll: "您的食谱",
+    openCollection: "全部收藏",
+    recipesFailed: "无法加载食谱。请稍后再试。",
+    chooseLanguage: "请选择语言。机器人和 Kokoro 应用都会使用该语言。",
+    languageSaved: "好了，现在我用中文回复。Kokoro 应用也会以中文打开。",
+    languageFailed: "未能保存语言。请稍后再试。",
+    commands: { recipes: "最新食谱", help: "如何添加食谱", language: "语言" },
+};

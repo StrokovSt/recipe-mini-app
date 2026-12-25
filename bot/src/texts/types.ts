@@ -1,0 +1,31 @@
+import type { ErrorCode } from "@recipe/common";
+
+// Тексты бота на одном языке. Разметку (жирный, списки) добавляют сообщения в lib/messages.ts
+export interface Texts {
+    whatToSend: string[];
+    start: { hello: (name: string) => string; intro: string; outro: string };
+    help: { title: string; send: string; result: string; recipes: string; language: string };
+    openApp: string;
+    working: string;
+    done: string;
+    review: string;
+    slow: string;
+    openDrafts: string;
+    hint: string;
+    videoUnsupported: string;
+    videoTooBig: string;
+    videoLost: string;
+    fileTooBig: string;
+    tooManyRequests: string;
+    errors: Partial<Record<ErrorCode, string>> & { default: string };
+    recipesEmpty: string;
+    recipesLatest: string;
+    recipesShown: (shown: number, total: number) => string;
+    recipesAll: string;
+    openCollection: string;
+    recipesFailed: string;
+    chooseLanguage: string;
+    languageSaved: string;
+    languageFailed: string;
+    commands: { recipes: string; help: string; language: string };
+}

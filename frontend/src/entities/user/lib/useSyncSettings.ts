@@ -1,10 +1,10 @@
 import i18next from "i18next";
 import { useEffect, useRef } from "react";
 
-import type { UpdateUserSettingsDto } from "@recipe/common";
+import { isLanguage, type UpdateUserSettingsDto } from "@recipe/common";
 
 import { getAnimations, getSavedAnimations, setAnimations } from "@/shared/lib/animations";
-import { getSavedLanguage, isLanguage, setLanguage } from "@/shared/lib/i18n";
+import { getSavedLanguage, setLanguage } from "@/shared/lib/i18n";
 import { getSavedTheme, getTheme, setTheme } from "@/shared/lib/theme";
 
 import { useMe, useUpdateSettings } from "../hooks";

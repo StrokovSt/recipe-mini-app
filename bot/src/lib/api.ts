@@ -1,4 +1,8 @@
-import type { BotMessage, CreateImportDto, ImportDraftResponse, Recipe, RecipeImport, RecipeImportSummary } from "@recipe/common";
+import type { User as TelegramUser } from "grammy/types";
+
+import type {
+    BotMessage, CreateImportDto, ImportDraftResponse, Language, Recipe, RecipeImport, RecipeImportSummary, User,
+} from "@recipe/common";
 
 import { config } from "./config";
 
@@ -15,6 +19,8 @@ export interface ApiUser {
     id: number;
     language?: string;
 }
+
+export const toApiUser = ({ id, language_code }: TelegramUser): ApiUser => ({ id, language: language_code });
 
 // Бэкенд верит x-user-id только вместе с секретом бота
 async function request<T>(path: string, user: ApiUser, init: RequestInit = {}): Promise<T> {
@@ -37,6 +43,12 @@ async function request<T>(path: string, user: ApiUser, init: RequestInit = {}): 
 }
 
 export const api = {
+    getMe: (user: ApiUser, signal?: AbortSignal) => request<User>("/api/me", user, { signal }),
+
+    // Язык хранится в аккаунте, поэтому сайт и мини-апп откроются на нём же
+    setLanguage: (user: ApiUser, language: Language) =>
+        request<User>("/api/me", user, { method: "PATCH", body: JSON.stringify({ language }) }),
+
     createImport: (user: ApiUser, dto: CreateImportDto) =>
         request<RecipeImportSummary>("/api/imports", user, { method: "POST", body: JSON.stringify(dto) }),
 

@@ -70,6 +70,26 @@ describe("сообщение бота о распознанном рецепте
         expect(botApi.edits[0]).not.toHaveProperty("reply_markup");
     });
 
+    it("язык бота любой из языков сайта, другой не принимаем", async () => {
+        const user = newUser();
+        const { draftId } = await receive(user, "ja");
+        await user.delete(`/api/drafts/${draftId}`);
+        await vi.waitFor(() => expect(botApi.edits).toHaveLength(1));
+        expect(botApi.edits[0].text).toContain("下書きを削除しました");
+
+        const unknown = await receive(user, "xx");
+        await user.delete(`/api/drafts/${unknown.draftId}`);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(botApi.edits).toHaveLength(1);
+    });
+
+    it("язык, выбранный в боте, приложение получает из аккаунта", async () => {
+        const user = newUser();
+        await user.patch("/api/me", { language: "es" });
+        const { body } = await request("GET", "/api/me", { "x-init-data": signInitData(user.telegramId) });
+        expect(body.language).toBe("es");
+    });
+
     it("Telegram недоступен: рецепт всё равно сохраняется", async () => {
         const user = newUser();
         const { draftId, categoryId } = await receive(user);

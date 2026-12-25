@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const fr: Texts = {
+    whatToSend: [
+        "un lien vers une recette : site, Pinterest, YouTube ;",
+        "une photo ou une capture d’écran d’une recette ;",
+        "une publication avec une recette, il suffit de la transférer.",
+    ],
+    start: {
+        hello: (name) => `Bonjour, ${name} !`,
+        intro: "J’enregistre des recettes dans Kokoro. Envoyez-moi :",
+        outro: "Je reconnais la recette et je prépare un brouillon. Vous le vérifiez et l’enregistrez dans votre collection.",
+    },
+    help: {
+        title: "Comment ajouter une recette",
+        send: "Envoyez-moi :",
+        result: "Environ une minute plus tard, vous recevrez un brouillon avec le bouton « Vérifier et enregistrer ».",
+        recipes: "dernières recettes de votre collection",
+        language: "langue du bot et de l’application",
+    },
+    openApp: "Ouvrir Kokoro",
+    working: "Je reconnais la recette… Cela prend en général moins d’une minute.",
+    done: "La recette est reconnue et se trouve dans les brouillons. Vérifiez-la et enregistrez-la dans votre collection.",
+    review: "Vérifier et enregistrer",
+    slow: "La reconnaissance prend plus de temps que d’habitude. Une fois terminée, la recette apparaîtra dans vos brouillons Kokoro.",
+    openDrafts: "Ouvrir les brouillons",
+    hint: "Envoyez-moi une recette et je préparerai un brouillon :",
+    videoUnsupported: "Je ne reconnais pas encore les vidéos de Telegram. Envoyez un lien vers la vidéo (YouTube, Pinterest) ou une publication avec le texte de la recette.",
+    videoTooBig: "La vidéo n’est pas dans la recette : elle dépasse 20 Mo, et Telegram ne transmet pas aux bots des fichiers aussi lourds.",
+    videoLost: "La vidéo n’est pas dans la recette : impossible de l’enregistrer cette fois-ci.",
+    fileTooBig: "Le fichier est trop lourd. Envoyez l’image comme photo, et non comme fichier.",
+    tooManyRequests: "Trop de recettes à la suite. Réessayez dans quelques minutes.",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "Je n’ai pas trouvé de recette ici. Essayez un autre lien ou une photo.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Impossible d’ouvrir la page. Vérifiez le lien ou réessayez plus tard.",
+        [ErrorCode.INVALID_URL]: "Je ne peux pas ouvrir ce lien. Envoyez un lien vers une page avec une recette.",
+        [ErrorCode.VIDEO_TOO_LONG]: "La vidéo est trop longue et sa description ne contient pas de recette.",
+        [ErrorCode.AI_UNAVAILABLE]: "La reconnaissance est indisponible pour le moment. Réessayez dans quelques minutes.",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "La reconnaissance est surchargée pour le moment. Réessayez un peu plus tard.",
+        [ErrorCode.AI_DISABLED]: "La reconnaissance de recettes est désactivée pour votre compte.",
+        [ErrorCode.IMPORT_INTERRUPTED]: "La reconnaissance a été interrompue. Envoyez la recette encore une fois.",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "Vous avez utilisé toutes les reconnaissances du jour. Réessayez demain ou ajoutez la recette à la main dans Kokoro.",
+        default: "Impossible de reconnaître la recette. Réessayez.",
+    },
+    recipesEmpty: "Votre collection est encore vide. Envoyez un lien, une photo ou une publication, et je préparerai la première recette.",
+    recipesLatest: "Dernières recettes",
+    recipesShown: (shown, total) => `${shown} sur ${total}`,
+    recipesAll: "Vos recettes",
+    openCollection: "Toute la collection",
+    recipesFailed: "Impossible de charger les recettes. Réessayez plus tard.",
+    chooseLanguage: "Choisissez une langue. Elle s’appliquera au bot et à l’application Kokoro.",
+    languageSaved: "C’est fait, j’écris maintenant en français. L’application Kokoro s’ouvrira aussi en français.",
+    languageFailed: "Impossible d’enregistrer la langue. Réessayez un peu plus tard.",
+    commands: { recipes: "Dernières recettes", help: "Comment ajouter une recette", language: "Langue" },
+};

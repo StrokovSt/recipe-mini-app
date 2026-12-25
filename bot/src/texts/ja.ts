@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const ja: Texts = {
+    whatToSend: [
+        "レシピのリンク（ウェブサイト、Pinterest、YouTube）",
+        "レシピの写真やスクリーンショット",
+        "レシピが書かれた投稿（転送するだけでOK）",
+    ],
+    start: {
+        hello: (name) => `${name}さん、こんにちは！`,
+        intro: "レシピをKokoroに保存します。次のいずれかを送ってください：",
+        outro: "レシピを読み取って下書きを用意します。確認してコレクションに保存してください。",
+    },
+    help: {
+        title: "レシピの追加方法",
+        send: "次のいずれかを送ってください：",
+        result: "1分ほどで「確認して保存」ボタン付きの下書きが届きます。",
+        recipes: "コレクションの最新レシピ",
+        language: "ボットとアプリの言語",
+    },
+    openApp: "Kokoroを開く",
+    working: "レシピを読み取っています… 通常は1分以内に終わります。",
+    done: "レシピを読み取り、下書きに入れました。確認してコレクションに保存してください。",
+    review: "確認して保存",
+    slow: "読み取りにいつもより時間がかかっています。終わるとKokoroの下書きに表示されます。",
+    openDrafts: "下書きを開く",
+    hint: "レシピを送ってください。下書きを用意します：",
+    videoUnsupported: "Telegramの動画はまだ読み取れません。動画のリンク（YouTube、Pinterest）か、レシピの文章がある投稿を送ってください。",
+    videoTooBig: "動画はレシピに入りませんでした。20 MBを超えるファイルはTelegramからボットに渡されません。",
+    videoLost: "動画はレシピに入りませんでした。今回は保存できませんでした。",
+    fileTooBig: "ファイルが大きすぎます。画像はファイルではなく写真として送ってください。",
+    tooManyRequests: "レシピが続けて送られすぎています。数分後にもう一度お試しください。",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "レシピが見つかりませんでした。別のリンクか写真をお試しください。",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "ページを開けませんでした。リンクを確認するか、後でもう一度お試しください。",
+        [ErrorCode.INVALID_URL]: "このリンクは開けません。レシピのあるページのリンクを送ってください。",
+        [ErrorCode.VIDEO_TOO_LONG]: "動画が長すぎます。説明欄にもレシピがありません。",
+        [ErrorCode.AI_UNAVAILABLE]: "現在、読み取りを利用できません。数分後にもう一度お試しください。",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "現在、読み取りが混み合っています。少し後でもう一度お試しください。",
+        [ErrorCode.AI_DISABLED]: "このアカウントではレシピの読み取りがオフになっています。",
+        [ErrorCode.IMPORT_INTERRUPTED]: "読み取りが中断されました。レシピをもう一度送ってください。",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "本日の読み取り回数を使い切りました。明日もう一度試すか、Kokoroで手動で追加してください。",
+        default: "レシピを読み取れませんでした。もう一度お試しください。",
+    },
+    recipesEmpty: "コレクションにはまだレシピがありません。リンク、写真、投稿を送ると、最初のレシピを用意します。",
+    recipesLatest: "最新のレシピ",
+    recipesShown: (shown, total) => `${total}件中${shown}件`,
+    recipesAll: "あなたのレシピ",
+    openCollection: "コレクションをすべて見る",
+    recipesFailed: "レシピを読み込めませんでした。後でもう一度お試しください。",
+    chooseLanguage: "言語を選んでください。ボットとKokoroアプリの両方に反映されます。",
+    languageSaved: "これからは日本語でお送りします。Kokoroアプリも日本語で開きます。",
+    languageFailed: "言語を保存できませんでした。少し後でもう一度お試しください。",
+    commands: { recipes: "最新のレシピ", help: "レシピの追加方法", language: "言語" },
+};

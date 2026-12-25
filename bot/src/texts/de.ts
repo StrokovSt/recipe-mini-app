@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const de: Texts = {
+    whatToSend: [
+        "einen Link zu einem Rezept: Website, Pinterest, YouTube;",
+        "ein Foto oder einen Screenshot eines Rezepts;",
+        "einen Beitrag mit einem Rezept, einfach weiterleiten.",
+    ],
+    start: {
+        hello: (name) => `Hallo, ${name}!`,
+        intro: "Ich speichere Rezepte in Kokoro. Senden Sie mir:",
+        outro: "Ich erkenne das Rezept und bereite einen Entwurf vor. Sie prüfen ihn und speichern ihn in Ihrer Sammlung.",
+    },
+    help: {
+        title: "So fügen Sie ein Rezept hinzu",
+        send: "Senden Sie mir:",
+        result: "Nach etwa einer Minute kommt ein Entwurf mit der Schaltfläche „Prüfen und speichern“.",
+        recipes: "neueste Rezepte in Ihrer Sammlung",
+        language: "Sprache des Bots und der App",
+    },
+    openApp: "Kokoro öffnen",
+    working: "Ich erkenne das Rezept… Das dauert meist bis zu einer Minute.",
+    done: "Das Rezept ist erkannt und liegt in den Entwürfen. Prüfen Sie es und speichern Sie es in Ihrer Sammlung.",
+    review: "Prüfen und speichern",
+    slow: "Die Erkennung dauert länger als üblich. Danach erscheint das Rezept in Ihren Kokoro-Entwürfen.",
+    openDrafts: "Entwürfe öffnen",
+    hint: "Senden Sie mir ein Rezept, und ich bereite einen Entwurf vor:",
+    videoUnsupported: "Videos aus Telegram kann ich noch nicht erkennen. Senden Sie einen Link zum Video (YouTube, Pinterest) oder einen Beitrag mit dem Rezepttext.",
+    videoTooBig: "Das Video ist nicht im Rezept: Es ist größer als 20 MB, und so große Dateien gibt Telegram nicht an Bots weiter.",
+    videoLost: "Das Video ist nicht im Rezept: Es konnte gerade nicht gespeichert werden.",
+    fileTooBig: "Die Datei ist zu groß. Senden Sie das Bild als Foto, nicht als Datei.",
+    tooManyRequests: "Zu viele Rezepte hintereinander. Versuchen Sie es in ein paar Minuten erneut.",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "Hier habe ich kein Rezept gefunden. Versuchen Sie einen anderen Link oder ein Foto.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Die Seite ließ sich nicht öffnen. Prüfen Sie den Link oder versuchen Sie es später.",
+        [ErrorCode.INVALID_URL]: "Diesen Link kann ich nicht öffnen. Senden Sie einen Link zu einer Seite mit einem Rezept.",
+        [ErrorCode.VIDEO_TOO_LONG]: "Das Video ist zu lang, und die Beschreibung enthält kein Rezept.",
+        [ErrorCode.AI_UNAVAILABLE]: "Die Erkennung ist gerade nicht verfügbar. Versuchen Sie es in ein paar Minuten erneut.",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "Die Erkennung ist gerade überlastet. Versuchen Sie es etwas später.",
+        [ErrorCode.AI_DISABLED]: "Die Rezepterkennung ist für Ihr Konto ausgeschaltet.",
+        [ErrorCode.IMPORT_INTERRUPTED]: "Die Erkennung wurde unterbrochen. Senden Sie das Rezept noch einmal.",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "Die Erkennungen für heute sind aufgebraucht. Versuchen Sie es morgen oder fügen Sie das Rezept in Kokoro von Hand hinzu.",
+        default: "Das Rezept konnte nicht erkannt werden. Versuchen Sie es noch einmal.",
+    },
+    recipesEmpty: "Ihre Sammlung ist noch leer. Senden Sie einen Link, ein Foto oder einen Beitrag, und ich bereite das erste Rezept vor.",
+    recipesLatest: "Neueste Rezepte",
+    recipesShown: (shown, total) => `${shown} von ${total}`,
+    recipesAll: "Ihre Rezepte",
+    openCollection: "Ganze Sammlung",
+    recipesFailed: "Die Rezepte konnten nicht geladen werden. Versuchen Sie es später.",
+    chooseLanguage: "Wählen Sie eine Sprache. Sie gilt für den Bot und für die Kokoro-App.",
+    languageSaved: "Fertig, ich schreibe jetzt auf Deutsch. Auch die Kokoro-App öffnet sich auf Deutsch.",
+    languageFailed: "Die Sprache konnte nicht gespeichert werden. Versuchen Sie es etwas später.",
+    commands: { recipes: "Neueste Rezepte", help: "Rezept hinzufügen", language: "Sprache" },
+};

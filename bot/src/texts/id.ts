@@ -1,0 +1,57 @@
+import { ErrorCode } from "@recipe/common";
+
+import type { Texts } from "./types";
+
+export const id: Texts = {
+    whatToSend: [
+        "tautan resep: situs web, Pinterest, YouTube;",
+        "foto atau tangkapan layar resep;",
+        "postingan berisi resep, cukup teruskan.",
+    ],
+    start: {
+        hello: (name) => `Halo, ${name}!`,
+        intro: "Saya menyimpan resep ke Kokoro. Kirimkan kepada saya:",
+        outro: "Saya akan mengenali resepnya dan menyiapkan draf. Anda memeriksanya lalu menyimpannya ke koleksi.",
+    },
+    help: {
+        title: "Cara menambahkan resep",
+        send: "Kirimkan kepada saya:",
+        result: "Sekitar satu menit kemudian Anda menerima draf dengan tombol “Periksa dan simpan”.",
+        recipes: "resep terbaru di koleksi Anda",
+        language: "bahasa bot dan aplikasi",
+    },
+    openApp: "Buka Kokoro",
+    working: "Mengenali resep… Biasanya kurang dari satu menit.",
+    done: "Resep sudah dikenali dan ada di draf. Periksa lalu simpan ke koleksi Anda.",
+    review: "Periksa dan simpan",
+    slow: "Pengenalan lebih lama dari biasanya. Setelah selesai, resep akan muncul di draf Kokoro Anda.",
+    openDrafts: "Buka draf",
+    hint: "Kirimkan resep dan saya akan menyiapkan draf:",
+    videoUnsupported: "Saya belum bisa mengenali video Telegram. Kirim tautan videonya (YouTube, Pinterest) atau postingan dengan teks resep.",
+    videoTooBig: "Video tidak masuk ke resep: ukurannya lebih dari 20 MB, dan Telegram tidak memberikan file sebesar itu kepada bot.",
+    videoLost: "Video tidak masuk ke resep: kali ini tidak berhasil disimpan.",
+    fileTooBig: "File terlalu besar. Kirim gambar sebagai foto, bukan sebagai file.",
+    tooManyRequests: "Terlalu banyak resep berturut-turut. Coba lagi beberapa menit lagi.",
+    errors: {
+        [ErrorCode.PARSE_FAILED]: "Saya tidak menemukan resep di sini. Coba tautan lain atau foto.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Halaman tidak bisa dibuka. Periksa tautannya atau coba lagi nanti.",
+        [ErrorCode.INVALID_URL]: "Saya tidak bisa membuka tautan ini. Kirim tautan ke halaman berisi resep.",
+        [ErrorCode.VIDEO_TOO_LONG]: "Videonya terlalu panjang dan deskripsinya tidak berisi resep.",
+        [ErrorCode.AI_UNAVAILABLE]: "Pengenalan sedang tidak tersedia. Coba lagi beberapa menit lagi.",
+        [ErrorCode.AI_QUOTA_EXCEEDED]: "Pengenalan sedang sangat sibuk. Coba lagi sebentar lagi.",
+        [ErrorCode.AI_DISABLED]: "Pengenalan resep dinonaktifkan untuk akun Anda.",
+        [ErrorCode.IMPORT_INTERRUPTED]: "Pengenalan terputus. Kirim resepnya sekali lagi.",
+        [ErrorCode.IMPORT_LIMIT_REACHED]: "Jatah pengenalan hari ini sudah habis. Coba besok atau tambahkan resep secara manual di Kokoro.",
+        default: "Resep tidak berhasil dikenali. Coba lagi.",
+    },
+    recipesEmpty: "Koleksi Anda masih kosong. Kirim tautan, foto, atau postingan, dan saya akan menyiapkan resep pertama.",
+    recipesLatest: "Resep terbaru",
+    recipesShown: (shown, total) => `${shown} dari ${total}`,
+    recipesAll: "Resep Anda",
+    openCollection: "Semua koleksi",
+    recipesFailed: "Resep tidak berhasil dimuat. Coba lagi nanti.",
+    chooseLanguage: "Pilih bahasa. Bahasa ini berlaku untuk bot dan aplikasi Kokoro.",
+    languageSaved: "Selesai, sekarang saya menulis dalam bahasa Indonesia. Aplikasi Kokoro juga akan terbuka dalam bahasa Indonesia.",
+    languageFailed: "Bahasa tidak berhasil disimpan. Coba lagi sebentar lagi.",
+    commands: { recipes: "Resep terbaru", help: "Cara menambahkan resep", language: "Bahasa" },
+};
