@@ -123,6 +123,9 @@ function planPose(p, name, plan, land, haste) {
     }
     add(0.16, { askX: p.askX });
     add(0.18, { askX: to.askX });
+    // Сменил состояние посреди появления: туман и прежний ветер тают дальше, а не замирают на книжке
+    if (p.poof > 0.004 && p.poof < 0.996) pass(add, "poof", 0, MIST, p.poof);
+    if (p.haze > 0.004 && p.haze < 0.996) pass(add, "haze", 0, WIND, p.haze);
     return keys.sort((a, b) => a.t - b.t);
 }
 
