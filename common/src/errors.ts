@@ -15,6 +15,8 @@ export const ErrorCode = {
     IMPORT_INTERRUPTED: "IMPORT_INTERRUPTED",
     // Сработал лимит запросов за 15 минут
     TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
+    // Закончились распознавания на сутки
+    IMPORT_LIMIT_REACHED: "IMPORT_LIMIT_REACHED",
     INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;
 

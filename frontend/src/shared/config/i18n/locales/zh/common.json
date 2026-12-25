@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "视频太长，且简介中没有食谱。",
         "IMPORT_INTERRUPTED": "识别已中断，请重试。",
         "TOO_MANY_REQUESTS": "请求过于频繁，请几分钟后再试。",
+        "IMPORT_LIMIT_REACHED": "今天的识别次数已用完。请明天再试，或手动添加食谱。",
         "INTERNAL_ERROR": "出了点问题，请重试。",
         "unknown": "出了点问题。"
     }

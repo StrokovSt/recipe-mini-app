@@ -3,6 +3,7 @@ import { NextFunction, Request, Response, Router } from "express";
 import { createError, ErrorCode } from "@recipe/common";
 
 import prisma from "../lib/prisma";
+import { checkImportLimit } from "../middleware/checkLimits";
 import { parseLimiter } from "../middleware/rateLimit";
 import { requireAi } from "../middleware/requireAi";
 import { validateId } from "../middleware/validate";
@@ -34,7 +35,7 @@ router.get("/", async (req: Request, res: Response, next: NextFunction) => {
 });
 
 // POST /api/imports { url } | { base64, mimeType } | { text, sourceUrl?, image? } — ставит рецепт на распознавание и сразу отвечает
-router.post("/", parseLimiter, requireAi, async (req: Request, res: Response, next: NextFunction) => {
+router.post("/", parseLimiter, requireAi, checkImportLimit, async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = createImportSchema.safeParse(req.body);
         if (!parsed.success) {

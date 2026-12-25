@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "La vidéo est trop longue et sa description ne contient pas de recette.",
         "IMPORT_INTERRUPTED": "La reconnaissance a été interrompue. Veuillez réessayer.",
         "TOO_MANY_REQUESTS": "Trop de requêtes à la suite. Réessayez dans quelques minutes.",
+        "IMPORT_LIMIT_REACHED": "Vous avez utilisé toutes les reconnaissances du jour. Réessayez demain ou ajoutez la recette manuellement.",
         "INTERNAL_ERROR": "Une erreur s'est produite. Veuillez réessayer.",
         "unknown": "Une erreur s'est produite."
     }

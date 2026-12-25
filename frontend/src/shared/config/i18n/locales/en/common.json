@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "The video is too long, and there is no recipe in its description.",
         "IMPORT_INTERRUPTED": "Recognition was interrupted. Please try again.",
         "TOO_MANY_REQUESTS": "Too many requests in a row. Please try again in a few minutes.",
+        "IMPORT_LIMIT_REACHED": "You have used up today's recognitions. Try again tomorrow or add the recipe manually.",
         "INTERNAL_ERROR": "Something went wrong. Please try again.",
         "unknown": "Something went wrong."
     }

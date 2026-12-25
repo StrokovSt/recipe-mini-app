@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",
         "IMPORT_INTERRUPTED": "Die Erkennung wurde unterbrochen. Bitte versuchen Sie es erneut.",
         "TOO_MANY_REQUESTS": "Zu viele Anfragen hintereinander. Bitte versuchen Sie es in ein paar Minuten erneut.",
+        "IMPORT_LIMIT_REACHED": "Die Erkennungen für heute sind aufgebraucht. Versuchen Sie es morgen erneut oder fügen Sie das Rezept manuell hinzu.",
         "INTERNAL_ERROR": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         "unknown": "Etwas ist schiefgelaufen."
     }

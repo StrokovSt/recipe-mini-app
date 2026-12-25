@@ -1,7 +1,7 @@
 import { type Api, type Context, InlineKeyboard } from "grammy";
 import type { Message, MessageEntity, PhotoSize } from "grammy/types";
 
-import { type CreateImportDto, IMPORT_LIMITS } from "@recipe/common";
+import { type CreateImportDto, ErrorCode, IMPORT_LIMITS } from "@recipe/common";
 
 import { api, ApiError, type ApiUser } from "../lib/api";
 import { appLink, config } from "../lib/config";
@@ -151,7 +151,7 @@ async function finishImport(botApi: Api, chatId: number, statusId: number, user:
     }
     catch (error) {
         console.error("Импорт из бота не удался:", error instanceof Error ? error.message : error);
-        if (error instanceof ApiError && error.status === 429) await edit(texts.tooManyRequests);
+        if (error instanceof ApiError && error.code === ErrorCode.TOO_MANY_REQUESTS) await edit(texts.tooManyRequests);
         else await edit(errorText(lang, error instanceof ApiError ? error.code : undefined));
     }
 }

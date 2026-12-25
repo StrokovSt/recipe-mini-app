@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "O vídeo é longo demais e não há receita na descrição.",
         "IMPORT_INTERRUPTED": "O reconhecimento foi interrompido. Tente novamente.",
         "TOO_MANY_REQUESTS": "Muitas solicitações seguidas. Tente novamente em alguns minutos.",
+        "IMPORT_LIMIT_REACHED": "Os reconhecimentos de hoje acabaram. Tente novamente amanhã ou adicione a receita manualmente.",
         "INTERNAL_ERROR": "Algo deu errado. Tente novamente.",
         "unknown": "Algo deu errado."
     }

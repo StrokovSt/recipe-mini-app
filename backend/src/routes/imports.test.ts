@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import prisma from "../lib/prisma";
 import { newUser, type TestUser } from "../test/client";
 import { gemini, GeminiFailure, SOUP } from "../test/gemini";
 
@@ -51,6 +52,23 @@ describe("импорт", () => {
 
         expect((await wait(user, id)).status).toBe("done");
         expect(gemini.requests.map(({ model }) => model)).toEqual(["test-lite", "test-strong"]);
+    });
+
+    it("за сутки распознаёт не больше 30: неудачи сервера и вчерашние не считаются", async () => {
+        const user = newUser();
+        const userId = (await user.get("/api/me")).body.id as string;
+        const add = (count: number, data: object) =>
+            prisma.recipeImport.createMany({ data: Array.from({ length: count }, () => ({ userId, kind: "url", language: "ru", status: "done", claimedAt: new Date(), ...data })) });
+
+        await add(29, {});
+        await add(5, { status: "failed", errorCode: "AI_UNAVAILABLE" });
+        await add(5, { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) });
+        expect((await user.post("/api/imports", { text: TEXT })).status).toBe(202);
+
+        const { status, body } = await user.post("/api/imports", { text: TEXT });
+        expect(status).toBe(429);
+        expect(body.code).toBe("IMPORT_LIMIT_REACHED");
+        expect((await newUser().post("/api/imports", { text: TEXT })).status).toBe(202);
     });
 
     it("чужой импорт не виден", async () => {

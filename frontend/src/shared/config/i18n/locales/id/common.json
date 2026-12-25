@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",
         "IMPORT_INTERRUPTED": "Pengenalan terhenti. Silakan coba lagi.",
         "TOO_MANY_REQUESTS": "Terlalu banyak permintaan berturut-turut. Coba lagi dalam beberapa menit.",
+        "IMPORT_LIMIT_REACHED": "Jatah pengenalan hari ini sudah habis. Coba lagi besok atau tambahkan resep secara manual.",
         "INTERNAL_ERROR": "Terjadi kesalahan. Silakan coba lagi.",
         "unknown": "Terjadi kesalahan."
     }

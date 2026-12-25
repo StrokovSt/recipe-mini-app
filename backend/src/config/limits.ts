@@ -13,3 +13,6 @@ export const PLAN_LIMITS = {
         mediaPerRecipe: 20,
     },
 } as const;
+
+// Распознаваний на человека за сутки: каждое стоит денег, а лимит запросов за 15 минут пропускал бы почти тысячу
+export const IMPORTS_PER_DAY = 30;

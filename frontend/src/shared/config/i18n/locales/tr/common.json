@@ -58,6 +58,7 @@
         "VIDEO_TOO_LONG": "Video çok uzun ve açıklamasında tarif yok.",
         "IMPORT_INTERRUPTED": "Tanıma işlemi yarıda kesildi. Lütfen tekrar deneyin.",
         "TOO_MANY_REQUESTS": "Art arda çok fazla istek gönderildi. Birkaç dakika sonra tekrar deneyin.",
+        "IMPORT_LIMIT_REACHED": "Bugünkü tanıma hakkınız doldu. Yarın tekrar deneyin veya tarifi elle ekleyin.",
         "INTERNAL_ERROR": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
         "unknown": "Bir şeyler ters gitti."
     }
