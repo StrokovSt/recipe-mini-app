@@ -123,3 +123,17 @@ test("Окно удаления закрывается сразу: пока се
     await expect(page.getByText("Черновиков нет")).toBeVisible();
     await expect(page.getByText("Загрузка", { exact: true })).toBeHidden();
 });
+
+// Кнопка в чате с ботом ведёт на черновик и после сохранения. id у рецепта тот же
+test("Черновик уже стал рецептом: старая ссылка открывает рецепт", async ({ page }) => {
+    await page.route("**/api/drafts/r0", route => route.fulfill({ status: 404, json: { error: "Черновик не найден" } }));
+    await page.goto("/add/draft/r0");
+    await expect(page).toHaveURL(/\/recipe\/r0$/);
+    await expect(page.getByText("Борщ с говядиной и пампушками").first()).toBeVisible();
+});
+
+test("Черновик удалён: старая ссылка ведёт на добавление рецепта", async ({ page }) => {
+    await page.route("**/api/drafts/gone", route => route.fulfill({ status: 404, json: { error: "Черновик не найден" } }));
+    await page.goto("/add/draft/gone");
+    await expect(page).toHaveURL(/\/add$/);
+});

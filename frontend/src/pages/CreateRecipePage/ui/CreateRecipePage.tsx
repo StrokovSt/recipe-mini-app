@@ -2,13 +2,24 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 
-import { AppRoute } from "@/app/router";
+import { AppRoute, buildRoute } from "@/app/router/routes";
 import { useDraft } from "@/entities/draft";
+import { useRecipe } from "@/entities/recipe";
 import { parsedToFormValues, type RecipeDraftData, type RecipeDraftState, RecipeForm } from "@/features/recipe-form";
 import { ApiError } from "@/shared/api";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { BookPage } from "@/widgets/BookPage";
+
+// Черновика уже нет. Рецепт получает id своего черновика, поэтому по старой ссылке (например, кнопке в чате с ботом)
+// открываем сам рецепт. Рецепта тоже нет — черновик удалили
+const MissingDraft = ({ id }: { id: string }) => {
+    const { data: recipe, isLoading } = useRecipe(id);
+    useLoader(isLoading);
+
+    if (isLoading) return null;
+    return <Navigate to={recipe ? buildRoute.recipe(id) : AppRoute.AddRecipe} replace />;
+};
 
 // Форма нового рецепта: пустая, открытый черновик или распознанное ИИ, если черновик создать не удалось.
 // Форма сама сохраняется в черновик
@@ -26,7 +37,7 @@ const CreateRecipePage = () => {
     if (id && isLoading) return null;
     if (id && !draft) {
         if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
-            return <Navigate to={AppRoute.AddRecipe} replace />;
+            return <MissingDraft id={id} />;
         }
         return (
             <BookPage noSearch title={t("form.newTitle")}>
