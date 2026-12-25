@@ -1,4 +1,4 @@
-export type CatScene = "read" | "error" | "lost" | "warning" | "search" | "empty" | "drafts" | "idea";
+export type CatScene = "read" | "error" | "lost" | "warning" | "search" | "empty" | "drafts" | "idea" | "ready";
 
 export interface Stage {
     canvas: HTMLCanvasElement;

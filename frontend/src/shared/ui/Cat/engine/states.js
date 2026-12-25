@@ -1,5 +1,5 @@
 // Состояния котика: чтение по кругу и семь реакций. Чтение задано ключами во времени, реакция одной позой.
-// Эмоция у каждого состояния своя: чтение увлечённость, error испуг, lost растерянность, warning грусть, search недоумение, empty мечты, drafts раздумья, idea радость.
+// Эмоция у каждого состояния своя: чтение увлечённость, error испуг, lost растерянность, warning грусть, search недоумение, empty мечты, drafts раздумья, idea радость, ready ожидание.
 // Каждый ключ чтения меняет только то, что в нём названо. Лист считает физика: hold и phi ведут его лапой (phi в градусах, 0 справа, 180 слева).
 
 export const L_OUT = { lx: 384, ly: 463, la: 146 };
@@ -60,7 +60,7 @@ export const READING = {
 const CHEEK = { cR: 1, rx: 611, ry: 426, ra: 258, headS: 0.95 };
 const CHIN = { cL: 1, lx: 398, ly: 416, la: 272, headS: 0.94 };
 
-/** art: рисунок в книге, pose: чем поза отличается от спокойного чтения */
+/** art: рисунок в книге, без него котик лист не переворачивает. pose: чем поза отличается от спокойного чтения */
 export const STATES = {
     error: { art: "error", pose: { ...CHIN, ...CHEEK, lx: 406, ly: 414, la: 279, rx: 600, ry: 426, ra: 256, headX: -4, headY: 2, headR: 2, headS: 0.98, yaw: -0.1, pitch: 0.35, gx: 0, gy: 0, eye: 1.42, brow: 1, browLy: -7, browRy: -7, browLa: 0.9, browRa: 0.9, oh: 1, earL: -0.26, earR: 0.24, m1: 1, m2: 1, m3: 1, T: T_STIFF } },
     lost: { art: "lost", pose: { headX: -2, headY: 2, headR: 9, headS: 0.98, yaw: -0.1, pitch: 0.3, gx: 0, gy: 0, eye: 1.1, brow: 1, browLy: -9, browRy: 1, browLa: 0.2, browRa: 0.9, wavy: 1, earL: 0, earR: 0.26, ask: 1, askX: 0 } },
@@ -69,4 +69,5 @@ export const STATES = {
     empty: { art: "empty", pose: { ...CHIN, headX: -4, headY: 22, headR: 4, yaw: 0.1, pitch: 0.95, gx: 2, gy: -5, eye: 1.2, brow: 0.9, browLy: -5, browRy: -5, browLa: 0.45, browRa: 0.45, spark: 1, blush: 0.8, joy: 0.8 } },
     drafts: { art: "drafts", pose: { ...CHIN, headX: -8, headY: 20, headR: 7, yaw: -0.3, pitch: 0.7, gx: 10, gy: -9, eye: 1.1, brow: 1, browLy: -2, browRy: -10, browLa: -0.2, browRa: 0.15, hoodL: 0.12, aside: 0.9, earL: -0.1, earR: -0.08 } },
     idea: { art: "idea", pose: { up: 1, wL: 1, headX: 0, headY: -2, headR: 2, headS: 0.98, yaw: 0, pitch: 0.05, eye: 1.25, smile: 1, brow: 1, browLy: -8, browRy: -8, browLa: 0.1, browRa: 0.1, spark: 1, blush: 1, joy: 1, grin: 1, lx: 240, ly: 336, la: 236, gx: 0, gy: 0, swish: 1, T: T_OUT } },
+    ready: { pose: { headX: -5, headY: 5, headR: 3.5, headS: 0.98, yaw: -0.05, pitch: 0.42, gx: 0, gy: 1, eye: 1.12, brow: 0.9, browLy: -5, browRy: -5, browLa: 0.15, browRa: 0.15, spark: 0.9, blush: 0.7, joy: 0.75, earL: 0.03, earR: -0.03 } },
 };

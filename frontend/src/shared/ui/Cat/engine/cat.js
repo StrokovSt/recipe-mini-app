@@ -238,6 +238,10 @@ function alive(name, p, t, force) {
         look = glance(t, 6.5, name === "drafts" ? [[1.6, -10, 13], [3.2, -17, 1], [4.8, 0, 0]] : [[3.3, 5, -2], [5.2, 0, 0]]);
         // Мечтает: прикрывает глаза и улыбается шире
         if (name === "empty") { const dream = smooth(1.2, 1.35, t % 6.5) * (1 - smooth(2.6, 2.75, t % 6.5)) * k; q.lid = Math.max(q.lid, dream); q.joy += smooth(1, 1.4, t % 6.5) * (1 - smooth(2.6, 3.2, t % 6.5)) * 0.2 * k; }
+    } else if (name === "ready") {
+        // Ждёт рецепт: поглядывает вниз на поле и снова на человека
+        look = glance(t, 8, [[2.4, 1, 11], [4.1, 0, 0]]);
+        q.pitch += look[1] * 0.02 * k;
     } else if (name === "idea") {
         // Помахал три раза, передохнул
         const s = t % 4.2, on = smooth(0.1, 0.4, s) * (1 - smooth(1.9, 2.4, s)) * k, a = Math.sin(s * 2 * Math.PI * 1.55) * on;

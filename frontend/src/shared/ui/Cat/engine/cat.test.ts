@@ -56,3 +56,14 @@ test("Котика позвали обратно и сменили состоя�
     expect(isGrowing(film.map(({ haze }) => haze))).toBe(true);
     expect(film[film.length - 1].haze).toBe(1);
 });
+
+test("Котик ждёт рецепт с раскрытой книжкой и из ожидания берётся за чтение без тумана и ветра", async () => {
+    const { cat, play } = await createFilm("ready");
+    play(CALM_S);
+    cat.set("read");
+    const film = play(CALM_S);
+
+    expect(cat.state).toBe("read");
+    expect(cat.closing).toBe(false);
+    expect(film.every(({ poof, haze }) => poof === film[0].poof && haze === film[0].haze)).toBe(true);
+});

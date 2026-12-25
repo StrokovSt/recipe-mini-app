@@ -16,6 +16,8 @@ interface CatRequest {
     isMain: boolean;
     // Котик сидит на открытке: её бумага занимает родителя этого места
     hasCard: boolean;
+    // Место исчезло — тает сразу, без прощания
+    isQuiet: boolean;
     // Показать на этом месте неподвижную картинку или убрать её
     onStill: (isStill: boolean) => void;
 }
@@ -24,6 +26,8 @@ interface Request extends CatRequest {
     isStill: boolean;
     // Место уже простояло кадр: в первом сообщение ещё не поставлено по высоте (useCatPoint)
     isReady: boolean;
+    // Котика отсюда уже отпустили (sayGoodbye), хотя место ещё на экране
+    isReleased: boolean;
     stillTimer?: ReturnType<typeof setTimeout>;
 }
 
@@ -46,6 +50,10 @@ const MAX_FRAME_S = 0.05;
 const FRAME_MS = 10;
 const CALM_FRAME_MS = 30;
 const CALM_AFTER_S = 4;
+// Ветер в начале своего пути: частицы ещё не разлетелись
+const CRUMBLE_WIND = 0.2;
+// Вкладку могли свернуть посреди прощания, тогда хлопка не будет
+const GOODBYE_LIMIT_MS = 1500;
 
 const requests: Request[] = [];
 const listeners = new Set<() => void>();
@@ -78,7 +86,7 @@ const paper = document.createElement("span");
 paper.dataset.cardPaper = "";
 let paperLayer: HTMLElement | null = null;
 
-const isOnScreen = ({ place }: Request) => place.isConnected && place.offsetWidth > 0;
+const isOnScreen = ({ place, isReleased }: Request) => !isReleased && place.isConnected && place.offsetWidth > 0;
 
 // Последняя просьба, но сначала загрузка поверх страницы
 const getWanted = () => {
@@ -249,9 +257,12 @@ function move({ cat }: LiveCat, wanted: Request) {
     glide = { x, y, seconds: GLIDE_S };
 }
 
-// Только начал проступать из тумана — просто тает
+// Прощается, только если его отпустили нарочно
+const isQuietHome = () => !!home?.isQuiet && !home.isReleased;
+
+// Только начал проступать из тумана или просто сидел на странице — тает
 function leave(cat: LiveCat["cat"]) {
-    if (cat.faint) isFading = true;
+    if (cat.faint || isQuietHome()) isFading = true;
     if (!isFading) cat.set("away");
 }
 
@@ -319,7 +330,7 @@ function handleFrame(now: number) {
 // Книжка захлопнулась — котика уже нет, только частицы летят
 function updateLeaving() {
     const cat = live?.cat;
-    const next = !!cat && !!home && !isFading && !cat.faint && (cat.state !== "away" || cat.closing) && !getWanted();
+    const next = !!cat && !!home && !isFading && !isQuietHome() && !cat.faint && (cat.state !== "away" || cat.closing) && !getWanted();
     if (next === isLeaving) return;
 
     isLeaving = next;
@@ -385,7 +396,7 @@ export async function preloadCat() {
 
 // Просьба действует, пока её не снимут возвращённой функцией
 export function requestCat(options: CatRequest) {
-    const request: Request = { ...options, isStill: false, isReady: false };
+    const request: Request = { ...options, isStill: false, isReady: false, isReleased: false };
     requests.push(request);
 
     if (!isCatLive()) setStill(request, true);
@@ -430,6 +441,29 @@ export const isCatShown = () => requests.some(isOnScreen) || (!!home && live?.ca
 
 // Котик прощается, но книжку ещё не захлопнул: то, что под ним, показываем после хлопка
 export const isCatLeaving = () => isLeaving;
+
+// Книжка только что захлопнулась: котик ещё рассыпается
+export const isCatCrumbling = () => getClapPoint() !== null && !!live && live.cat.wind < CRUMBLE_WIND;
+
+// Дело сделано: котик захлопывает книжку, пока страница ещё на месте. Ждём хлопка, и только потом переходим дальше
+export function sayGoodbye(): Promise<void> {
+    if (!isCatLive() || !home || !isOnScreen(home)) return Promise.resolve();
+
+    home.isReleased = true;
+    update();
+    return new Promise((resolve) => {
+        const finish = () => {
+            clearTimeout(timer);
+            unsubscribe();
+            resolve();
+        };
+        const timer = setTimeout(finish, GOODBYE_LIMIT_MS);
+        const unsubscribe = subscribeCat(() => {
+            if (!isLeaving) finish();
+        });
+        if (!isLeaving) finish();
+    });
+}
 
 // Точка на экране, от которой только что разошлась волна: середина захлопнутой книжки
 export function getClapPoint() {
