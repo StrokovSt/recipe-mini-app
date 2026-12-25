@@ -27,6 +27,7 @@ async function load(): Promise<LiveCat | null> {
     // Заставку и первую страницу не задерживаем
     await splashHidden;
     const { createCat, createDust, createReading, createStage } = await import("../engine");
+    await rest();
     const stage = await createStage(atlas, 360);
     if (!stage) {
         attempts = MAX_ATTEMPTS;

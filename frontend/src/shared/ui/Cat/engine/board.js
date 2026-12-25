@@ -425,10 +425,10 @@ export async function createStage(src, size) {
     resize(size);
     const painter = createPainter(canvas);
     if (!painter) return null;
-    const image = new Image();
-    image.src = src;
-    await image.decode();
+    // ImageBitmap распаковывается в фоне. Обычную картинку браузер распаковал бы при загрузке в видеокарту, и страница замерла бы
+    const image = await createImageBitmap(await (await fetch(src)).blob(), { premultiplyAlpha: "premultiply" });
     painter.load(image);
+    image.close();
     let p = BASE, clock = 0, caught = false; // caught: котик уже запомнен и рассыпается, рисовать его заново не нужно
     let breath = 0; // вдох от 0 до 1
 
