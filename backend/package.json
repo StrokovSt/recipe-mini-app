@@ -11,6 +11,7 @@
     "db:migrate": "npx prisma migrate dev",
     "test:scraper": "tsx src/utils/test-scraper.ts",
     "test:parser": "tsx src/utils/test-parser.ts",
+    "check:recipes": "tsx src/scripts/check-recipes.ts",
     "test:models": "tsx src/scripts/list-models.ts",
     "test:save": "tsx src/utils/test-save.ts",
     "test": "vitest run",

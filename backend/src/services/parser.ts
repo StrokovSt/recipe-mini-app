@@ -68,7 +68,7 @@ interface UserSection {
     baseKey: string | null;
 }
 
-interface UserLists {
+export interface UserLists {
     categories: UserSection[];
     tags: UserSection[];
     fallbackCategoryId: string;
@@ -235,6 +235,12 @@ async function recognizeText(text: string, context: PromptContext, lists: UserLi
         console.warn("Вторая попытка распознавания не удалась:", error instanceof Error ? error.message : error);
         return fast;
     }
+}
+
+// Для проверки точности (scripts/check-recipes.ts): ответ ИИ как есть и он же после наших подсчётов и сверок
+export async function checkText(text: string, lists: UserLists, language: string) {
+    const recognized = await recognizeText(text, toPromptContext(lists, language), lists);
+    return { recognized, completed: await complete(recognized, lists) };
 }
 
 // Видео → рецепт. Любая ошибка импорт не ломает: остаётся то, что нашлось в тексте
