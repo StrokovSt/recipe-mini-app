@@ -21,8 +21,14 @@
         "unlink": "Unlink",
         "onSite": "You can link it on the website",
         "soon": "Soon",
-        "taken": "This Google account is already linked to another account",
-        "failed": "Something went wrong. Please try again"
+        "taken": "This {{provider}} account is already linked to another account",
+        "failed": "Something went wrong. Please try again",
+        "merge": {
+            "title": "Merge accounts?",
+            "text": "The account of this Telegram already has recipes: {{recipes}}, drafts: {{drafts}}. They will move to this account, and the old one will be deleted. Matching categories and tags will be merged.",
+            "confirm": "Merge",
+            "done": "Accounts merged"
+        }
     },
     "manage": "Account management",
     "signOut": "Sign out",

@@ -13,13 +13,15 @@ interface ConfirmModalProps {
     title: string;
     text?: string;
     confirmLabel?: string;
+    // Красная кнопка: действие что-то удаляет безвозвратно
+    isDangerous?: boolean;
 }
 
-// Подтверждение опасного действия: «Вы уверены?». Ответа сервера окно не ждёт: закройте его в onConfirm
+// Подтверждение важного действия: «Вы уверены?». Ответа сервера окно не ждёт: закройте его в onConfirm
 // и запустите действие через runWithLoader
 export const ConfirmModal = (props: ConfirmModalProps) => {
     const { t } = useTranslation();
-    const { isOpen, onClose, onConfirm, title, text, confirmLabel = t("delete") } = props;
+    const { isOpen, onClose, onConfirm, title, text, confirmLabel = t("delete"), isDangerous = true } = props;
 
     return (
         <Modal
@@ -31,7 +33,7 @@ export const ConfirmModal = (props: ConfirmModalProps) => {
                     <OutlineButton label={t("cancel")} onClick={onClose} />
                     <RegularButton
                         label={confirmLabel}
-                        className={styles.danger}
+                        className={isDangerous ? styles.danger : undefined}
                         onClick={onConfirm}
                     />
                 </>

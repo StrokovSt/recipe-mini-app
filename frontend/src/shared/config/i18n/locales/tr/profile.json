@@ -21,8 +21,14 @@
         "unlink": "Bağlantıyı kaldır",
         "onSite": "Web sitesinden bağlayabilirsiniz",
         "soon": "Yakında",
-        "taken": "Bu Google hesabı zaten başka bir hesaba bağlı",
-        "failed": "Olmadı. Lütfen tekrar deneyin"
+        "taken": "Bu {{provider}} hesabı zaten başka bir hesaba bağlı",
+        "failed": "Olmadı. Lütfen tekrar deneyin",
+        "merge": {
+            "title": "Hesaplar birleştirilsin mi?",
+            "text": "Bu Telegram hesabında zaten tarifler: {{recipes}}, taslaklar: {{drafts}} var. Bunlar bu hesaba taşınacak ve eski hesap silinecek. Aynı kategoriler ve etiketler birleştirilecek.",
+            "confirm": "Birleştir",
+            "done": "Hesaplar birleştirildi"
+        }
     },
     "manage": "Hesap yönetimi",
     "signOut": "Çıkış yap",

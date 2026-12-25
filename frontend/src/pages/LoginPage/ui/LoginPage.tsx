@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
+import { useTelegramLogin } from "@/entities/user";
 import { signIn } from "@/features/auth";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
 import TelegramIcon from "@/shared/assets/icons/source/icon-telegram.svg?react";
@@ -14,7 +15,8 @@ import styles from "./LoginPage.module.scss";
 const LoginPage = () => {
     const { t } = useTranslation(["auth", "common", "profile"]);
     // isPending держится до ухода на страницу Google: кнопку не нажать дважды, на ней — «Открываем Google…»
-    const { mutate, isPending, isError } = useMutation({ mutationFn: signIn });
+    const { mutate, isPending, isError, variables } = useMutation({ mutationFn: signIn });
+    const canUseTelegram = useTelegramLogin();
     // Google вернул с ошибкой: ?error=<код> в адресе
     const [searchParams] = useSearchParams();
     const hasError = isError || searchParams.has("error");
@@ -39,17 +41,22 @@ const LoginPage = () => {
                                 <GoogleIcon aria-hidden />
                             </span>
                             {/* Названия сервисов не переводятся */}
-                            {isPending ? t("opening", { provider: "Google" }) : t("google")}
+                            {isPending && variables === "google" ? t("opening", { provider: "Google" }) : t("google")}
                         </button>
 
                         <p className={styles.or}>{t("or")}</p>
 
-                        {/* Вход через Телеграм на сайте появится после деплоя: кнопке Телеграма нужен настоящий https-адрес.
-                            Неактивная кнопка без подписи выглядит сломанной: говорим, что вход появится позже */}
-                        <button type="button" className={styles.telegram} disabled>
+                        {/* Вход через Телеграм включают на сервере. Пока его нет, неактивная кнопка без подписи
+                            выглядит сломанной: говорим, что вход появится позже */}
+                        <button
+                            type="button"
+                            className={styles.telegram}
+                            disabled={!canUseTelegram || isPending}
+                            onClick={() => mutate("telegram")}
+                        >
                             <TelegramIcon className={styles.telegramIcon} aria-hidden />
-                            {t("telegram")}
-                            <span className={styles.soon}>{t("profile:accounts.soon")}</span>
+                            {isPending && variables === "telegram" ? t("opening", { provider: "Telegram" }) : t("telegram")}
+                            {!canUseTelegram && <span className={styles.soon}>{t("profile:accounts.soon")}</span>}
                         </button>
 
                         {hasError ? (

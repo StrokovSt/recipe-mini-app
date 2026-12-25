@@ -4,6 +4,8 @@ import { userApi } from "./api";
 
 export const USER_KEYS = {
     me: ["me"] as const,
+    providers: ["providers"] as const,
+    mergeOffer: ["telegram-merge"] as const,
 };
 
 export const meQuery = {
@@ -39,6 +41,29 @@ export function useUnlinkProvider() {
         mutationFn: userApi.unlinkProvider,
         onSuccess: (user) => {
             queryClient.setQueryData(USER_KEYS.me, user);
+        },
+    });
+}
+
+// Включён ли вход через Telegram на сайте. Пока неизвестно или сервер не ответил — считаем, что нет
+export function useTelegramLogin({ enabled = true }: { enabled?: boolean } = {}) {
+    const { data } = useQuery({ queryKey: USER_KEYS.providers, queryFn: userApi.getProviders, staleTime: Infinity, enabled });
+    return data?.includes("telegram") ?? false;
+}
+
+export function useMergeOffer({ enabled }: { enabled: boolean }) {
+    return useQuery({ queryKey: USER_KEYS.mergeOffer, queryFn: userApi.getMergeOffer, enabled, staleTime: 0, gcTime: 0 });
+}
+
+export function useMergeTelegram() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: userApi.mergeTelegram,
+        onSuccess: async (user) => {
+            queryClient.setQueryData(USER_KEYS.me, user);
+            // Прибавились рецепты, черновики, разделы и теги: всё загруженное раньше устарело
+            await queryClient.invalidateQueries();
         },
     });
 }

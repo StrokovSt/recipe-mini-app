@@ -23,8 +23,14 @@
         "unlink": "Scollega",
         "onSite": "Può collegarlo sul sito",
         "soon": "Presto",
-        "taken": "Questo account Google è già collegato a un altro account",
-        "failed": "Non è riuscito. Riprovi"
+        "taken": "Questo account {{provider}} è già collegato a un altro account",
+        "failed": "Non è riuscito. Riprovi",
+        "merge": {
+            "title": "Unire gli account?",
+            "text": "L'account di questo Telegram contiene già ricette: {{recipes}}, bozze: {{drafts}}. Passeranno a questo account e quello precedente verrà eliminato. Le categorie e i tag uguali verranno uniti.",
+            "confirm": "Unisci",
+            "done": "Account uniti"
+        }
     },
     "manage": "Gestione account",
     "signOut": "Esci",

@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 
 import type { AuthProvider, User } from "@recipe/common";
 
-import { useUnlinkProvider } from "@/entities/user";
+import { useMergeOffer, useMergeTelegram, useTelegramLogin, useUnlinkProvider } from "@/entities/user";
 import { deleteAccount, linkProvider, useSignOut } from "@/features/auth";
 import DeleteIcon from "@/shared/assets/icons/icon-delete.svg?react";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
@@ -15,6 +15,7 @@ import { OutlineButton } from "@/shared/ui/Buttons";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { SectionCard } from "@/shared/ui/SectionCard";
+import { showToast } from "@/shared/ui/Toast";
 
 import styles from "./AccountSection.module.scss";
 
@@ -22,6 +23,9 @@ const PROVIDERS: { provider: AuthProvider; name: string; Icon: ComponentType<SVG
     { provider: "google", name: "Google", Icon: GoogleIcon },
     { provider: "telegram", name: "Telegram", Icon: TelegramIcon },
 ];
+
+// Этот способ входа уже привязан к другому аккаунту
+const TAKEN_ERROR = "account_already_linked_to_different_user";
 
 interface Props {
     user: User;
@@ -32,21 +36,40 @@ interface Props {
 // Способы входа в аккаунт, выход и удаление аккаунта
 export const AccountSection = ({ user, isTelegram }: Props) => {
     const { t } = useTranslation(["profile", "common"]);
-    // Google вернул с ошибкой (?error=...): чаще всего этот Google уже привязан к другому аккаунту
-    const [searchParams] = useSearchParams();
+    // Сервис вернул с ошибкой (?error=...): чаще всего он уже привязан к другому аккаунту
+    const [searchParams, setSearchParams] = useSearchParams();
     const linkError = searchParams.get("error");
+    const failedProvider = PROVIDERS.find(({ provider }) => provider === searchParams.get("provider")) ?? PROVIDERS[0];
+    // Второй аккаунт Telegram — свой же, из бота или мини-аппа: предлагаем объединить
+    const isTelegramTaken = linkError === TAKEN_ERROR && failedProvider.provider === "telegram";
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
     const link = useMutation({ mutationFn: linkProvider });
     const unlink = useUnlinkProvider();
+    const canLinkTelegram = useTelegramLogin({ enabled: !isTelegram });
+    const { data: mergeOffer, isFetching: isOfferLoading } = useMergeOffer({ enabled: isTelegramTaken });
+    const merge = useMergeTelegram();
     const signOut = useSignOut();
     const remove = useMutation({ mutationFn: deleteAccount });
 
-    const isBusy = link.isPending || unlink.isPending || remove.isPending;
+    const isBusy = link.isPending || unlink.isPending || remove.isPending || merge.isPending;
     // Окно подтверждения уже закрыто: дальше котик, пока страница не перезагрузится
-    useLoader(remove.isPending);
-    const isFailed = link.isError || unlink.isError || remove.isError;
+    useLoader(remove.isPending || merge.isPending);
+    const isFailed = link.isError || unlink.isError || remove.isError || merge.isError;
+    const isMergeOpen = isTelegramTaken && !!mergeOffer && !merge.isPending;
     const isLast = user.providers.length < 2;
+
+    // Окно объединения закрыто: метки ошибки в адресе больше не нужны, иначе после обновления страницы оно открылось бы снова
+    const clearLinkError = () =>
+        setSearchParams((params) => {
+            ["error", "error_description", "provider"].forEach((name) => params.delete(name));
+            return params;
+        }, { replace: true });
+
+    const mergeAccounts = () => {
+        clearLinkError();
+        merge.mutate(undefined, { onSuccess: () => showToast({ text: t("accounts.merge.done") }) });
+    };
 
     // Что можно сделать со способом входа: кнопка или короткая подсказка
     const renderAction = (provider: AuthProvider) => {
@@ -62,8 +85,8 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
             );
         }
 
-        // Вход через Телеграм на сайте появится после деплоя: кнопке Телеграма нужен настоящий https-адрес
-        if (provider === "telegram") return <span className={styles.hint}>{t("accounts.soon")}</span>;
+        // Вход через Телеграм включают на сервере
+        if (provider === "telegram" && !canLinkTelegram) return <span className={styles.hint}>{t("accounts.soon")}</span>;
         if (isTelegram) return <span className={styles.hint}>{t("accounts.onSite")}</span>;
 
         return (
@@ -100,9 +123,9 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
                     ))}
                 </ul>
 
-                {(linkError || isFailed) && (
+                {((linkError && !isOfferLoading && !isMergeOpen) || isFailed) && (
                     <p className={styles.error} role="alert">
-                        {t(linkError === "account_already_linked_to_different_user" ? "accounts.taken" : "accounts.failed")}
+                        {linkError === TAKEN_ERROR ? t("accounts.taken", { provider: failedProvider.name }) : t("accounts.failed")}
                     </p>
                 )}
             </SectionCard>
@@ -126,6 +149,16 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
                     </button>
                 </div>
             </SectionCard>
+
+            <ConfirmModal
+                isOpen={isMergeOpen}
+                onClose={clearLinkError}
+                onConfirm={mergeAccounts}
+                title={t("accounts.merge.title")}
+                text={t("accounts.merge.text", { recipes: mergeOffer?.recipes ?? 0, drafts: mergeOffer?.drafts ?? 0 })}
+                confirmLabel={t("accounts.merge.confirm")}
+                isDangerous={false}
+            />
 
             <ConfirmModal
                 isOpen={isDeleteOpen}

@@ -23,8 +23,14 @@
         "unlink": "Dissocier",
         "onSite": "Vous pouvez l'associer sur le site",
         "soon": "Bientôt",
-        "taken": "Ce compte Google est déjà associé à un autre compte",
-        "failed": "Une erreur s'est produite. Veuillez réessayer"
+        "taken": "Ce compte {{provider}} est déjà associé à un autre compte",
+        "failed": "Une erreur s'est produite. Veuillez réessayer",
+        "merge": {
+            "title": "Fusionner les comptes ?",
+            "text": "Le compte de ce Telegram contient déjà des recettes : {{recipes}}, des brouillons : {{drafts}}. Ils passeront dans ce compte et l'ancien sera supprimé. Les catégories et tags identiques seront fusionnés.",
+            "confirm": "Fusionner",
+            "done": "Comptes fusionnés"
+        }
     },
     "manage": "Gestion du compte",
     "signOut": "Se déconnecter",

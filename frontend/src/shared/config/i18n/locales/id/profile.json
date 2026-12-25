@@ -19,8 +19,14 @@
         "unlink": "Lepaskan",
         "onSite": "Anda dapat menautkannya di situs web",
         "soon": "Segera",
-        "taken": "Akun Google ini sudah tertaut ke akun lain",
-        "failed": "Gagal. Silakan coba lagi"
+        "taken": "Akun {{provider}} ini sudah tertaut ke akun lain",
+        "failed": "Gagal. Silakan coba lagi",
+        "merge": {
+            "title": "Gabungkan akun?",
+            "text": "Akun Telegram ini sudah berisi resep: {{recipes}}, draf: {{drafts}}. Semuanya akan dipindahkan ke akun ini, dan akun lama akan dihapus. Kategori dan tag yang sama akan digabungkan.",
+            "confirm": "Gabungkan",
+            "done": "Akun digabungkan"
+        }
     },
     "manage": "Kelola akun",
     "signOut": "Keluar",

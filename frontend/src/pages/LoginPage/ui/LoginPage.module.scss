@@ -257,7 +257,30 @@
         background: none;
         color: var(--color-text-muted);
         font: var(--font-ui-sm);
-        cursor: default;
+        transition: all var(--transition-base);
+
+        &:not(:disabled) {
+            color: var(--color-text);
+            cursor: pointer;
+
+            .telegramIcon {
+                opacity: 1;
+                color: var(--color-telegram);
+            }
+        }
+
+        @include states.hover(":not(:disabled)") {
+            background: var(--color-surface-dim);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-accent-shadow);
+        }
+
+        @include states.active(":not(:disabled)") {
+            transform: scale(0.97);
+        }
 
         @include media.wide {
             padding-block: 9px;

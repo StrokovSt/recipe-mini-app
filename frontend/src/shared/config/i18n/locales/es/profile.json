@@ -23,8 +23,14 @@
         "unlink": "Desvincular",
         "onSite": "Puede vincularlo en el sitio web",
         "soon": "Pronto",
-        "taken": "Esta cuenta de Google ya está vinculada a otra cuenta",
-        "failed": "No se pudo. Inténtelo de nuevo"
+        "taken": "Esta cuenta de {{provider}} ya está vinculada a otra cuenta",
+        "failed": "No se pudo. Inténtelo de nuevo",
+        "merge": {
+            "title": "¿Unir las cuentas?",
+            "text": "La cuenta de este Telegram ya tiene recetas: {{recipes}}, borradores: {{drafts}}. Pasarán a esta cuenta y la anterior se eliminará. Las categorías y etiquetas iguales se unirán.",
+            "confirm": "Unir",
+            "done": "Cuentas unidas"
+        }
     },
     "manage": "Gestión de la cuenta",
     "signOut": "Cerrar sesión",

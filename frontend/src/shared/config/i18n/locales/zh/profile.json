@@ -19,8 +19,14 @@
         "unlink": "解除关联",
         "onSite": "您可以在网站上关联",
         "soon": "即将推出",
-        "taken": "此 Google 账号已关联到其他账号",
-        "failed": "操作失败，请您重试"
+        "taken": "此 {{provider}} 账号已关联到其他账号",
+        "failed": "操作失败，请您重试",
+        "merge": {
+            "title": "合并账号？",
+            "text": "此 Telegram 的账号中已有食谱 {{recipes}} 个、草稿 {{drafts}} 个。它们将移到当前账号，原账号会被删除。同名的分类和标签会合并。",
+            "confirm": "合并",
+            "done": "账号已合并"
+        }
     },
     "manage": "账号管理",
     "signOut": "退出登录",
