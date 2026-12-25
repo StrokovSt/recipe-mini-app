@@ -76,6 +76,20 @@
     .item {
         display: grid;
         min-width: 0;
+
+        // Телефон: рамка обёртки шире карточки на её тень, иначе content-visibility срезал бы тень
+        @media (width < media.$tablet) {
+            --shadow-room: 10px;
+
+            margin: calc(-1 * var(--shadow-room));
+            padding: var(--shadow-room);
+        }
+    }
+
+    // Рост карточек известен (useOffscreenCards): те, что за экраном, браузер не рисует
+    &.offscreen .item {
+        content-visibility: auto;
+        contain-intrinsic-height: var(--card-height);
     }
 }
 

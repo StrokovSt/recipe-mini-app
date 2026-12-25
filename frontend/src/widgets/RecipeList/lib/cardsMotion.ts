@@ -35,6 +35,7 @@ const fadeOut = (list: HTMLElement, card: HTMLElement, { rect, opacity }: CardPl
     card.inert = true;
     Object.assign(card.style, {
         position: "absolute",
+        margin: "0",
         gridArea: "auto",
         top: `${rect.top - top}px`,
         left: `${rect.left - left}px`,

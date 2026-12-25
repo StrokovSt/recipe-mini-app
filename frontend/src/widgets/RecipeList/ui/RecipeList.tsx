@@ -8,11 +8,12 @@ import type { Recipe } from '@recipe/common';
 import { TRANSITION_PAGE } from '@/shared/config/animation';
 import { getAnimations } from '@/shared/lib/animations';
 import { getBrushShape } from '@/shared/lib/brush';
-import { useLandscape } from '@/shared/lib/layout';
+import { useLandscape, useLayoutMode } from '@/shared/lib/layout';
 import { useAfterCat } from '@/shared/ui/Cat';
 import { Message } from '@/shared/ui/Message';
 
 import { getBentoPlacements } from '../lib/getBentoPlacements';
+import { useOffscreenCards } from '../lib/useOffscreenCards';
 import { CardsMotion } from './CardsMotion';
 import RecipeItem from './RecipeItem/RecipeItem';
 
@@ -60,6 +61,7 @@ const RecipeList = (props: RecipeListProps) => {
     const count = recipes.length;
     const contentRef = useRef<HTMLDivElement>(null);
     const isListHidden = useAfterCat(count === 0, contentRef);
+    const cardHeight = useOffscreenCards(contentRef, recipes, useLayoutMode() === 'phone');
     const bentoColumns = isBento && fitColumns > 0 ? getBentoColumns(count, fitColumns, minColumns) : 0;
     const placements = bentoColumns > 0 ? getBentoPlacements(count, bentoColumns) : [];
 
@@ -106,8 +108,9 @@ const RecipeList = (props: RecipeListProps) => {
                         key="list"
                         isHidden={isListHidden}
                         order={recipes.map(({ id }) => id).join()}
-                        className={clsx(styles.list, isBento && styles.bento)}
-                        style={isBento ? { '--bento-columns': bentoColumns || undefined } as MotionStyle : undefined}
+                        className={clsx(styles.list, isBento && styles.bento, cardHeight && styles.offscreen)}
+                        style={isBento ? { '--bento-columns': bentoColumns || undefined } as MotionStyle
+                            : { '--card-height': cardHeight && `${cardHeight}px` } as MotionStyle}
                     >
                         {recipes.map((recipe, index) => {
                             const placement = placements[index];
