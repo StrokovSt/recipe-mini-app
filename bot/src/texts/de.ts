@@ -23,6 +23,7 @@ export const de: Texts = {
     openApp: "Kokoro öffnen",
     working: "Ich erkenne das Rezept… Das dauert meist bis zu einer Minute.",
     done: "Das Rezept ist erkannt und liegt in den Entwürfen. Prüfen Sie es und speichern Sie es in Ihrer Sammlung.",
+    alreadySaved: "Dieses Rezept ist bereits in Ihrer Sammlung.",
     review: "Prüfen und speichern",
     slow: "Die Erkennung dauert länger als üblich. Danach erscheint das Rezept in Ihren Kokoro-Entwürfen.",
     openDrafts: "Entwürfe öffnen",

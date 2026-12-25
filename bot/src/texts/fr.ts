@@ -23,6 +23,7 @@ export const fr: Texts = {
     openApp: "Ouvrir Kokoro",
     working: "Je reconnais la recette… Cela prend en général moins d’une minute.",
     done: "La recette est reconnue et se trouve dans les brouillons. Vérifiez-la et enregistrez-la dans votre collection.",
+    alreadySaved: "Cette recette est déjà dans votre collection.",
     review: "Vérifier et enregistrer",
     slow: "La reconnaissance prend plus de temps que d’habitude. Une fois terminée, la recette apparaîtra dans vos brouillons Kokoro.",
     openDrafts: "Ouvrir les brouillons",

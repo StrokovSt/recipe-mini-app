@@ -1,7 +1,7 @@
 import type { User as TelegramUser } from "grammy/types";
 
 import type {
-    BotMessage, CreateImportDto, ImportDraftResponse, Language, Recipe, RecipeImport, RecipeImportSummary, Stats, User,
+    BotMessage, CreateImportDto, ImportDraftResponse, Language, Recipe, RecipeCopyResponse, RecipeImport, RecipeImportSummary, Stats, User,
 } from "@recipe/common";
 
 import { config } from "./config";
@@ -48,6 +48,11 @@ export const api = {
     // Язык хранится в аккаунте, поэтому сайт и мини-апп откроются на нём же
     setLanguage: (user: ApiUser, language: Language) =>
         request<User>("/api/me", user, { method: "PATCH", body: JSON.stringify({ language }) }),
+
+    // Рецепт, который по этой ссылке уже сохранили, или копия рецепта со страницы Telegraph.
+    // Остальные ссылки нужно распознавать: бэкенд отвечает 404
+    openLink: (user: ApiUser, url: string) =>
+        request<RecipeCopyResponse>("/api/drafts/copy", user, { method: "POST", body: JSON.stringify({ url }) }),
 
     createImport: (user: ApiUser, dto: CreateImportDto) =>
         request<RecipeImportSummary>("/api/imports", user, { method: "POST", body: JSON.stringify(dto) }),

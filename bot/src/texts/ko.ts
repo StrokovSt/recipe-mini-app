@@ -23,6 +23,7 @@ export const ko: Texts = {
     openApp: "Kokoro 열기",
     working: "레시피를 인식하고 있어요… 보통 1분 안에 끝납니다.",
     done: "레시피를 인식해 임시 저장했습니다. 확인한 뒤 컬렉션에 저장해 주세요.",
+    alreadySaved: "이 레시피는 이미 컬렉션에 있습니다.",
     review: "확인하고 저장",
     slow: "인식이 평소보다 오래 걸리고 있습니다. 끝나면 Kokoro의 임시 저장 목록에 나타납니다.",
     openDrafts: "임시 저장 열기",

@@ -23,6 +23,7 @@ export const ja: Texts = {
     openApp: "Kokoroを開く",
     working: "レシピを読み取っています… 通常は1分以内に終わります。",
     done: "レシピを読み取り、下書きに入れました。確認してコレクションに保存してください。",
+    alreadySaved: "このレシピはすでにコレクションにあります。",
     review: "確認して保存",
     slow: "読み取りにいつもより時間がかかっています。終わるとKokoroの下書きに表示されます。",
     openDrafts: "下書きを開く",

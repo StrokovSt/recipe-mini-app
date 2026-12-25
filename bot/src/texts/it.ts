@@ -23,6 +23,7 @@ export const it: Texts = {
     openApp: "Apri Kokoro",
     working: "Sto riconoscendo la ricetta… Di solito ci vuole meno di un minuto.",
     done: "La ricetta è stata riconosciuta e si trova nelle bozze. Controllala e salvala nella tua raccolta.",
+    alreadySaved: "Questa ricetta è già nella tua raccolta.",
     review: "Controlla e salva",
     slow: "Il riconoscimento richiede più tempo del solito. Al termine, la ricetta apparirà nelle bozze di Kokoro.",
     openDrafts: "Apri le bozze",

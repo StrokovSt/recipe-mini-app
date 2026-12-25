@@ -23,6 +23,7 @@ export const pt: Texts = {
     openApp: "Abrir o Kokoro",
     working: "Reconhecendo a receita… Costuma levar menos de um minuto.",
     done: "A receita foi reconhecida e está nos rascunhos. Confira e salve na sua coleção.",
+    alreadySaved: "Esta receita já está na sua coleção.",
     review: "Conferir e salvar",
     slow: "O reconhecimento está demorando mais que o normal. Quando terminar, a receita aparecerá nos seus rascunhos do Kokoro.",
     openDrafts: "Abrir rascunhos",

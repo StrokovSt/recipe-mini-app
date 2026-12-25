@@ -23,6 +23,7 @@ export const zh: Texts = {
     openApp: "打开 Kokoro",
     working: "正在识别食谱… 通常不超过一分钟。",
     done: "食谱已识别并放入草稿。请检查后保存到收藏。",
+    alreadySaved: "您的收藏中已有此食谱。",
     review: "检查并保存",
     slow: "识别时间比平时长。完成后，食谱会出现在 Kokoro 的草稿中。",
     openDrafts: "打开草稿",

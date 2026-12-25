@@ -23,6 +23,7 @@ export const tr: Texts = {
     openApp: "Kokoro’yu aç",
     working: "Tarif tanınıyor… Genellikle bir dakikadan kısa sürer.",
     done: "Tarif tanındı ve taslaklara eklendi. Kontrol edip koleksiyonunuza kaydedin.",
+    alreadySaved: "Bu tarif zaten koleksiyonunuzda.",
     review: "Kontrol et ve kaydet",
     slow: "Tanıma her zamankinden uzun sürüyor. Bitince tarif Kokoro taslaklarınızda görünecek.",
     openDrafts: "Taslakları aç",

@@ -8,6 +8,8 @@ export interface Texts {
     openApp: string;
     working: string;
     done: string;
+    // По этой ссылке рецепт уже сохраняли
+    alreadySaved: string;
     review: string;
     slow: string;
     openDrafts: string;

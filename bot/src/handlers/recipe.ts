@@ -6,7 +6,7 @@ import { type CreateImportDto, ErrorCode, IMPORT_LIMITS, type Language } from "@
 import { api, ApiError, toApiUser } from "../lib/api";
 import { appLink, config } from "../lib/config";
 import { errorText, getLanguage, getTexts } from "../lib/i18n";
-import { doneMessage, hintMessage } from "../lib/messages";
+import { alreadySavedMessage, doneMessage, hintMessage } from "../lib/messages";
 
 // Бэкенд принимает до 10 МБ JSON, base64 длиннее файла на треть
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
@@ -119,6 +119,9 @@ async function toImport(botApi: Api, message: Message): Promise<CreateImportDto 
 const reviewKeyboard = (lang: Language, draftId: string) =>
     new InlineKeyboard().webApp(getTexts(lang).review, appLink(`/add/draft/${draftId}`));
 
+const recipeKeyboard = (lang: Language, recipeId: string) =>
+    new InlineKeyboard().webApp(getTexts(lang).openInApp, appLink(`/recipe/${recipeId}`));
+
 const draftsKeyboard = (lang: Language) =>
     new InlineKeyboard().webApp(getTexts(lang).openDrafts, appLink("/add/drafts"));
 
@@ -132,6 +135,18 @@ async function finishImport(botApi: Api, message: Message, statusId: number, fro
         });
 
     try {
+        // Не удалось узнать — распознаём как обычно. У текста сверяем только адрес поста: ссылка внутри него
+        // бывает на канал или магазин, одна на много рецептов
+        const link = "url" in dto ? dto.url : getPostUrl(message);
+        const known = link ? await api.openLink(user, link).catch(() => null) : null;
+        if (known) {
+            const lang = await getLanguage(from);
+            const texts = getTexts(lang);
+            if ("recipeId" in known) await edit(alreadySavedMessage(texts, known.title), recipeKeyboard(lang, known.recipeId));
+            else await edit(doneMessage(texts, known.title), reviewKeyboard(lang, known.draftId));
+            return;
+        }
+
         const created = await api.createImport(user, dto);
         const deadline = Date.now() + MAX_WAIT_MS;
         let networkErrors = 0;

@@ -23,6 +23,7 @@ export const id: Texts = {
     openApp: "Buka Kokoro",
     working: "Mengenali resep… Biasanya kurang dari satu menit.",
     done: "Resep sudah dikenali dan ada di draf. Periksa lalu simpan ke koleksi Anda.",
+    alreadySaved: "Resep ini sudah ada di koleksi Anda.",
     review: "Periksa dan simpan",
     slow: "Pengenalan lebih lama dari biasanya. Setelah selesai, resep akan muncul di draf Kokoro Anda.",
     openDrafts: "Buka draf",
