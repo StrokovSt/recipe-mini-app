@@ -40,7 +40,7 @@ const signInitData = (id: string) => {
 };
 
 describe("сообщение бота о распознанном рецепте", () => {
-    it("рецепт сохранили: вместо «Проверить и сохранить» кнопка на рецепт, один раз", async () => {
+    it("рецепт сохранили: вместо «Проверить и сохранить» кнопки на рецепт и на статью, один раз", async () => {
         const user = newUser();
         const { draftId, categoryId } = await receive(user);
         expect((await save(user, draftId, categoryId)).status).toBe(201);
@@ -51,7 +51,12 @@ describe("сообщение бота о распознанном рецепте
             message_id: 77,
             parse_mode: "HTML",
             text: "<b>Суп &lt;с луком&gt;</b>\n\nРецепт сохранён в коллекцию.",
-            reply_markup: { inline_keyboard: [[{ text: "Открыть рецепт", web_app: { url: `${SITE}/recipe/${draftId}` } }]] },
+            reply_markup: {
+                inline_keyboard: [
+                    [{ text: "Открыть рецепт", web_app: { url: `${SITE}/recipe/${draftId}` } }],
+                    [{ text: "Читать в Telegram", callback_data: `read:${draftId}` }],
+                ],
+            },
         });
 
         // Повтор сохранения сообщение больше не трогает

@@ -7,6 +7,7 @@ import { appLink } from "../lib/config";
 import { getLanguage, getTexts, rememberLanguage } from "../lib/i18n";
 import { helpMessage, recipesMessage, startMessage } from "../lib/messages";
 import type { Texts } from "../texts";
+import { READ_LIST, registerRead } from "./read";
 
 // Сколько последних рецептов показывать в /recipes
 const RECIPES_SHOWN = 5;
@@ -48,6 +49,7 @@ async function recipes(ctx: Context) {
         const shown = all.slice(0, RECIPES_SHOWN);
         const keyboard = new InlineKeyboard();
         shown.forEach((recipe) => keyboard.webApp(truncate(recipe.title), appLink(`/recipe/${recipe.id}`)).row());
+        keyboard.text(texts.readInTelegram, READ_LIST).row();
         keyboard.webApp(texts.openCollection, appLink());
 
         await ctx.reply(recipesMessage(texts, shown.length, all.length), { parse_mode: "HTML", reply_markup: keyboard });
@@ -101,6 +103,7 @@ export function registerCommands(bot: Bot) {
     bot.command("recipes", recipes);
     bot.command("language", language);
     bot.callbackQuery(/^language:/, chooseLanguage);
+    registerRead(bot);
 }
 
 const getMenu = (code: Language) => {

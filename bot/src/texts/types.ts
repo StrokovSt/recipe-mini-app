@@ -24,6 +24,10 @@ export interface Texts {
     recipesAll: string;
     openCollection: string;
     recipesFailed: string;
+    // Рецепт статьёй Telegraph
+    readInTelegram: string;
+    articleIsPublic: string;
+    articleFailed: string;
     chooseLanguage: string;
     languageSaved: string;
     languageFailed: string;

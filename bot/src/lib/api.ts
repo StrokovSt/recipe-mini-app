@@ -66,4 +66,8 @@ export const api = {
         request<{ claimed: boolean }>(`/api/imports/${id}/claim`, user, { method: "POST" }),
 
     getRecipes: (user: ApiUser) => request<Recipe[]>("/api/recipes", user),
+
+    // Публичная страница Telegraph. Создаётся при первом запросе, дальше приходит та же ссылка
+    shareRecipe: (user: ApiUser, id: string) =>
+        request<{ telegraphUrl: string }>(`/api/recipes/${id}/share`, user, { method: "POST" }),
 };
