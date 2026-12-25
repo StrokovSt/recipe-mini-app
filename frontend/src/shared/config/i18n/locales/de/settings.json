@@ -14,6 +14,13 @@
         "available_one": "{{count}} Sprache verfügbar",
         "available_other": "{{count}} Sprachen verfügbar"
     },
+    "recipeLanguage": {
+        "title": "Rezeptsprache",
+        "description": "Neue Rezepte, Standardbereiche und Tags",
+        "asInterface": "Wie die Oberfläche",
+        "interfaceTab": "Oberfläche",
+        "recipesTab": "Rezepte"
+    },
     "motion": {
         "title": "Bewegung",
         "description": "Visuelle Übergänge steuern",

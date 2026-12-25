@@ -15,6 +15,13 @@
         "available_many": "{{count}} di lingue disponibili",
         "available_other": "{{count}} lingue disponibili"
     },
+    "recipeLanguage": {
+        "title": "Lingua delle ricette",
+        "description": "Nuove ricette, sezioni e tag di base",
+        "asInterface": "Come l'interfaccia",
+        "interfaceTab": "Interfaccia",
+        "recipesTab": "Ricette"
+    },
     "motion": {
         "title": "Movimento",
         "description": "Gestisci le transizioni visive",

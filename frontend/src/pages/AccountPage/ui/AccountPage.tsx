@@ -1,11 +1,13 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useMe } from "@/entities/user";
 import { AnimationsSwitch, ThemePicker } from "@/features/app-settings";
-import { LanguageList } from "@/features/select-language";
+import { LanguageList, RecipeLanguageList } from "@/features/select-language";
 import { getTelegram } from "@/shared/lib/telegram";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { SectionCard } from "@/shared/ui/SectionCard";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { AccountSection, UserCard } from "@/widgets/Account";
 import { BookPage } from "@/widgets/BookPage";
 
@@ -17,6 +19,8 @@ const AccountPage = () => {
     const { t } = useTranslation(["settings", "menu"]);
     const { data: me } = useMe();
     const isTelegram = Boolean(getTelegram()?.initDataUnsafe?.user);
+    // Два языка делят один список: ещё одна карточка сломала бы три колонки
+    const [languageTab, setLanguageTab] = useState<"interface" | "recipes">("interface");
     const title = t("menu:account");
 
     return (
@@ -43,9 +47,18 @@ const AccountPage = () => {
                 <SectionCard
                     className={styles.language}
                     title={t("language.title")}
-                    description={t("language.description")}
+                    description={t(languageTab === "interface" ? "language.description" : "recipeLanguage.description")}
                 >
-                    <LanguageList compact />
+                    <SegmentedControl
+                        label={t("language.title")}
+                        options={[
+                            { id: "interface", label: t("recipeLanguage.interfaceTab") },
+                            { id: "recipes", label: t("recipeLanguage.recipesTab") },
+                        ]}
+                        value={languageTab}
+                        onChange={setLanguageTab}
+                    />
+                    {languageTab === "interface" ? <LanguageList compact /> : <RecipeLanguageList compact />}
                 </SectionCard>
             </div>
         </BookPage>

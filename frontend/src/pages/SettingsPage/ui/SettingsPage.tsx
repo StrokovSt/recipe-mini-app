@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { AppRoute } from "@/app/router";
 import { AnimationsSwitch, ThemeSwitch } from "@/features/app-settings";
-import { LanguageSelect } from "@/features/select-language";
+import { LanguageSelect, RecipeLanguageSelect } from "@/features/select-language";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { IconButton } from "@/shared/ui/Buttons";
@@ -51,7 +51,10 @@ const SettingsPage = () => {
             <SectionCard mark="二" title={t("language.title")} description={t("language.description")}>
                 <LanguageSelect />
             </SectionCard>
-            <SectionCard mark="三" title={t("motion.title")} description={t("motion.description")}>
+            <SectionCard mark="三" title={t("recipeLanguage.title")} description={t("recipeLanguage.description")}>
+                <RecipeLanguageSelect />
+            </SectionCard>
+            <SectionCard mark="四" title={t("motion.title")} description={t("motion.description")}>
                 <AnimationsSwitch />
             </SectionCard>
         </BookPage>

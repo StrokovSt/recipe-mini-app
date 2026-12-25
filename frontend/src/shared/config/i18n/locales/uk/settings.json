@@ -16,6 +16,13 @@
         "available_many": "Доступно {{count}} мов",
         "available_other": "Доступно {{count}} мови"
     },
+    "recipeLanguage": {
+        "title": "Мова рецептів",
+        "description": "Нові рецепти, базові розділи й теги",
+        "asInterface": "Як в інтерфейсі",
+        "interfaceTab": "Інтерфейс",
+        "recipesTab": "Рецепти"
+    },
     "motion": {
         "title": "Рух",
         "description": "Керування візуальними переходами",

@@ -28,8 +28,12 @@ export function useUpdateSettings() {
 
     return useMutation({
         mutationFn: userApi.updateSettings,
-        onSuccess: (user) => {
+        onSuccess: (user, settings) => {
             queryClient.setQueryData(USER_KEYS.me, user);
+            // Базовые разделы и теги переименованы, а их названия есть и в рецептах
+            if ("language" in settings || "recipeLanguage" in settings) {
+                void queryClient.invalidateQueries({ predicate: ({ queryKey }) => queryKey[0] !== USER_KEYS.me[0] });
+            }
         },
     });
 }

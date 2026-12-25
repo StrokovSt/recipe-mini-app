@@ -14,6 +14,13 @@
         "available_one": "{{count}} language available",
         "available_other": "{{count}} languages available"
     },
+    "recipeLanguage": {
+        "title": "Recipe language",
+        "description": "New recipes, built-in sections and tags",
+        "asInterface": "Same as interface",
+        "interfaceTab": "Interface",
+        "recipesTab": "Recipes"
+    },
     "motion": {
         "title": "Motion",
         "description": "Control visual transitions",

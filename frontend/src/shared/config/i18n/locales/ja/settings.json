@@ -13,6 +13,13 @@
         "sheetTitle": "言語を選択",
         "available_other": "{{count}}言語に対応"
     },
+    "recipeLanguage": {
+        "title": "レシピの言語",
+        "description": "新しいレシピ、標準のセクションとタグ",
+        "asInterface": "表示言語と同じ",
+        "interfaceTab": "表示",
+        "recipesTab": "レシピ"
+    },
     "motion": {
         "title": "モーション",
         "description": "画面の切り替え効果を管理",

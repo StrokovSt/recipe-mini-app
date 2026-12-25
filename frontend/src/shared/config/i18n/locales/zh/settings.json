@@ -13,6 +13,13 @@
         "sheetTitle": "选择语言",
         "available_other": "{{count}} 种语言可选"
     },
+    "recipeLanguage": {
+        "title": "食谱语言",
+        "description": "新食谱、基础分类和标签",
+        "asInterface": "与界面相同",
+        "interfaceTab": "界面",
+        "recipesTab": "食谱"
+    },
     "motion": {
         "title": "动效",
         "description": "管理视觉过渡效果",

@@ -1,5 +1,6 @@
 import type { AppError } from "@recipe/common";
 
+import { detectLanguage } from "@/shared/lib/i18n";
 import { getTelegram } from "@/shared/lib/telegram";
 
 // Ответ с ошибкой: код ответа всегда, code и текст — если бэкенд их прислал
@@ -38,6 +39,9 @@ const getAuthHeaders = (): Record<string, string> => {
     const telegram = getTelegram();
     const headers: Record<string, string> = {};
     if (telegram?.initData) headers["x-init-data"] = telegram.initData;
+    // Язык интерфейса, а не браузера: пока человек не выбрал язык, на нём создаются рецепты, базовые разделы и теги.
+    // Определяем сами, а не берём из i18next: первые запросы уходят раньше, чем загрузятся словари
+    headers["Accept-Language"] = detectLanguage();
 
     return headers;
 };

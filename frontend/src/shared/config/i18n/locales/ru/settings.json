@@ -16,6 +16,13 @@
         "available_many": "Доступно {{count}} языков",
         "available_other": "Доступно {{count}} языка"
     },
+    "recipeLanguage": {
+        "title": "Язык рецептов",
+        "description": "Новые рецепты, базовые разделы и теги",
+        "asInterface": "Как в интерфейсе",
+        "interfaceTab": "Интерфейс",
+        "recipesTab": "Рецепты"
+    },
     "motion": {
         "title": "Движение",
         "description": "Управление визуальными переходами",

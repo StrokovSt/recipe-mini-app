@@ -13,6 +13,13 @@
         "sheetTitle": "언어 선택",
         "available_other": "{{count}}개 언어 지원"
     },
+    "recipeLanguage": {
+        "title": "레시피 언어",
+        "description": "새 레시피, 기본 섹션과 태그",
+        "asInterface": "인터페이스와 동일",
+        "interfaceTab": "인터페이스",
+        "recipesTab": "레시피"
+    },
     "motion": {
         "title": "모션",
         "description": "화면 전환 효과 관리",

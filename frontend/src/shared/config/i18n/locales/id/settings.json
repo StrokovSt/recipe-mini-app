@@ -13,6 +13,13 @@
         "sheetTitle": "Pilih bahasa",
         "available_other": "{{count}} bahasa tersedia"
     },
+    "recipeLanguage": {
+        "title": "Bahasa resep",
+        "description": "Resep baru, bagian dan tag bawaan",
+        "asInterface": "Sama dengan antarmuka",
+        "interfaceTab": "Antarmuka",
+        "recipesTab": "Resep"
+    },
     "motion": {
         "title": "Gerakan",
         "description": "Atur transisi visual",

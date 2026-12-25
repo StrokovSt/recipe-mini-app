@@ -14,6 +14,13 @@
         "available_one": "{{count}} dil mevcut",
         "available_other": "{{count}} dil mevcut"
     },
+    "recipeLanguage": {
+        "title": "Tarif dili",
+        "description": "Yeni tarifler, temel bölümler ve etiketler",
+        "asInterface": "Arayüzle aynı",
+        "interfaceTab": "Arayüz",
+        "recipesTab": "Tarifler"
+    },
     "motion": {
         "title": "Hareket",
         "description": "Görsel geçişleri yönet",
