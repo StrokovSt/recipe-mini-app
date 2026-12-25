@@ -71,7 +71,8 @@ test("На главной гость не загружает коллекцию 
     await page.goto("/");
     await expect(page.getByRole("button", { name: /Google/ })).toBeVisible();
     await expect(page.locator("#splash")).toHaveCount(0);
-    expect(requests).toEqual(["/api/me"]);
+    // Второй запрос — включён ли вход через Telegram: нужен кнопкам на экране входа
+    expect(requests.sort()).toEqual(["/api/me", "/api/providers"]);
 });
 
 test("Главная запрашивает данные один раз и не ждёт вторую обложку", async ({ page }) => {

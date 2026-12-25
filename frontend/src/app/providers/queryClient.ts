@@ -12,11 +12,14 @@ const handleUnauthorized = (error: Error) => {
     if (getStatus(error) === 401) queryClient.invalidateQueries({ queryKey: USER_KEYS.me });
 };
 
+// Ответ 401 на них сессию не проверяет. Профиль перезапрашивал бы себя по кругу, а способы входа спрашивает
+// сама страница входа: перезапрос профиля открывал бы её заново, и она моргала бы без остановки
+const GUEST_KEYS: readonly unknown[] = [USER_KEYS.me[0], USER_KEYS.providers[0]];
+
 export const queryClient = new QueryClient({
     queryCache: new QueryCache({
-        // Кроме самого профиля: иначе он перезапрашивал бы себя по кругу
         onError: (error, query) => {
-            if (query.queryKey[0] !== USER_KEYS.me[0]) handleUnauthorized(error);
+            if (!GUEST_KEYS.includes(query.queryKey[0])) handleUnauthorized(error);
         },
     }),
     mutationCache: new MutationCache({ onError: handleUnauthorized }),
