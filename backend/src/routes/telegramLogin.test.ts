@@ -7,8 +7,8 @@ import { approveLogin, lastTokenRequest } from "../test/telegramLogin";
 const PAGE = "http://localhost:5173/profile";
 
 // Путь человека: кнопка на сайте → страница Telegram → назад на сайт. Возвращает адрес, куда попал в конце
-async function goThroughTelegram(browser: Browser, id: string, path = "/api/auth/sign-in/social", approvedCode?: string) {
-    const { body } = await browser.post(path, { provider: "telegram", callbackURL: PAGE, errorCallbackURL: PAGE });
+async function goThroughTelegram(browser: Browser, id: string, path = "/api/auth/sign-in/social", approvedCode?: string, page = PAGE) {
+    const { body } = await browser.post(path, { provider: "telegram", callbackURL: page, errorCallbackURL: page });
     const auth = new URL(body.url);
     const code = approvedCode ?? approveLogin({ id: Number(id), name: "Аня" });
     const { location } = await browser.get(`/api/auth/callback/telegram?code=${code}&state=${auth.searchParams.get("state")}`);
@@ -59,6 +59,12 @@ describe("вход через Telegram на сайте", () => {
         const me = (await browser.get("/api/me")).body;
         expect(me).toMatchObject({ name: "Аня", providers: ["telegram"] });
         expect((await bot.get("/api/me")).body.id).toBe(me.id);
+    });
+
+    it("после входа возвращает на ссылку «Сохранить себе», адрес рецепта в ней не теряется", async () => {
+        const page = `http://localhost:5173/add/import?url=${encodeURIComponent("https://telegra.ph/Borshch-12-25")}`;
+        const { location } = await goThroughTelegram(newBrowser(), newUser().telegramId, undefined, undefined, page);
+        expect(location).toBe(page);
     });
 
     it("тот, кто начал с бота, попадает на сайте в свой аккаунт", async () => {

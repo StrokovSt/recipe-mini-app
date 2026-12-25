@@ -3,7 +3,6 @@ import { matchPath } from "react-router-dom";
 import { getLayoutMode, type LayoutMode } from "@/shared/lib/layout";
 import { lazyWithPreload } from "@/shared/lib/lazy";
 
-import { ImportRedirect } from "./ImportRedirect";
 import { AppRoute, type RouteConfig } from "./routes";
 
 // Экран входа: не адрес, его вместо страниц показывает AuthGate
@@ -14,6 +13,7 @@ const PAGES = {
     RecipePage: lazyWithPreload(() => import("@/pages/RecipePage").then(m => ({ default: m.RecipePage }))),
     AddRecipePage: lazyWithPreload(() => import("@/pages/AddRecipePage").then(m => ({ default: m.AddRecipePage }))),
     CreateRecipePage: lazyWithPreload(() => import("@/pages/CreateRecipePage").then(m => ({ default: m.CreateRecipePage }))),
+    ImportPage: lazyWithPreload(() => import("@/pages/ImportPage").then(m => ({ default: m.ImportPage }))),
     DraftsPage: lazyWithPreload(() => import("@/pages/DraftsPage").then(m => ({ default: m.DraftsPage }))),
     SectionsPage: lazyWithPreload(() => import("@/pages/SectionsPage").then(m => ({ default: m.SectionsPage }))),
     EditRecipePage: lazyWithPreload(() => import("@/pages/EditRecipePage").then(m => ({ default: m.EditRecipePage }))),
@@ -48,7 +48,7 @@ export const routeConfig: RouteConfig[] = [
     },
     {
         path: AppRoute.ImportRecipe,
-        page: { Component: ImportRedirect, preload: () => Promise.resolve() },
+        page: PAGES.ImportPage,
     },
     {
         path: AppRoute.CreateRecipe,

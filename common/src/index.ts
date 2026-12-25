@@ -1,4 +1,4 @@
-export type { CreateDraftDto, Draft, DraftOrigin, DraftSummary, UpdateDraftDto } from "./draft";
+export type { CreateDraftDto, Draft, DraftOrigin, DraftSummary, RecipeCopyResponse, UpdateDraftDto } from "./draft";
 export { EMPTY_DRAFT_VALUES, getCover, getVideo, parsedToDraftData, parsedToDraftValues } from "./draftData";
 export type { RecipeDraftData, RecipeDraftValues } from "./draftData";
 export { createError, ErrorCode } from "./errors";

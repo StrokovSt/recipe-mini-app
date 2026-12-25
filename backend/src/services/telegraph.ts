@@ -80,7 +80,7 @@ const getAuthor = (): TelegraphAuthor => {
     return { author_name: "Kokoro", ...(site && { author_url: site }) };
 };
 
-// «Сохранить себе»: страница импорта приложения с уже подставленной ссылкой. Без адреса сайта ссылки нет
+// «Сохранить себе»: приложение по адресу этой страницы найдёт рецепт и скопирует его. Без адреса сайта ссылки нет
 const getSaveUrl = (url: string) => {
     const site = getSite();
     return site ? `${site}/add/import?url=${encodeURIComponent(url)}` : null;
@@ -179,11 +179,13 @@ function buildContent(recipe: RecipePageData, language: LabelLanguage, pageUrl?:
         content.push({ tag: "hr" }, { tag: "h3", children: [labels.steps] }, ...buildSteps(recipe.steps, labels));
     }
 
-    // Источник и «Сохранить себе»: получатель открывает импорт в Kokoro с исходной ссылкой, а без неё — с этой страницей
-    const saveUrl = getSaveUrl(recipe.sourceUrl || pageUrl || "");
+    // Источник и «Сохранить себе». Адрес страницы известен только после её создания: до второй правки ссылка ведёт
+    // на импорт источника, чтобы страница не осталась совсем без неё
+    const target = pageUrl || recipe.sourceUrl;
+    const saveUrl = target ? getSaveUrl(target) : null;
     const links = [
         recipe.sourceUrl ? { tag: "a", attrs: { href: recipe.sourceUrl }, children: [labels.source] } : null,
-        saveUrl && (recipe.sourceUrl || pageUrl) ? { tag: "a", attrs: { href: saveUrl }, children: [`📥 ${labels.save}`] } : null,
+        saveUrl ? { tag: "a", attrs: { href: saveUrl }, children: [`📥 ${labels.save}`] } : null,
     ].filter((link) => link !== null);
 
     if (links.length > 0) {
@@ -234,9 +236,8 @@ export async function publishRecipeToTelegraph(recipe: RecipePageData, language:
     const content = buildContent(recipe, labelLanguage);
     const page = await createPage(accessToken, recipe.title, hasText(content) ? content : [...content, { tag: "p", children: [recipe.title] }], author);
 
-    // Рецепт без источника: адрес страницы известен только после создания, а «Сохранить себе» ведёт на неё саму —
-    // дописываем ссылку второй правкой. Не вышло — страница остаётся без этой ссылки
-    if (!recipe.sourceUrl && getSaveUrl(page.url)) {
+    // «Сохранить себе» ведёт на саму страницу, а её адрес известен только сейчас: дописываем ссылку второй правкой
+    if (getSaveUrl(page.url)) {
         await edit(page.url).catch((error) => console.warn("Не удалось добавить ссылку «Сохранить себе»:", error instanceof Error ? error.message : error));
     }
 
@@ -281,6 +282,19 @@ export function eraseRecipePages(pageUrls: (string | null)[], language: string) 
 
 // Рецепты, страницы которых создаются прямо сейчас: второе нажатие «Поделиться» ждёт первое, а не создаёт ещё одну страницу
 const publishing = new Map<string, Promise<string>>();
+
+const refreshed = new Set<string>();
+
+// На страницах, созданных раньше, «Сохранить себе» вело на распознавание источника. Обновляем такую страницу в фоне,
+// когда ею делятся снова. Какие уже новые, не храним, поэтому раз за запуск сервера на рецепт
+export function refreshRecipePage(recipeId: string, recipe: RecipePageData, language: string, pageUrl: string) {
+    if (refreshed.has(recipeId)) return;
+    refreshed.add(recipeId);
+    publishRecipeToTelegraph(recipe, language, pageUrl).catch((error) => {
+        refreshed.delete(recipeId);
+        console.warn("Не удалось обновить страницу Telegraph:", error instanceof Error ? error.message : error);
+    });
+}
 
 // Публичная страница рецепта для «Поделиться». Создаётся при первом нажатии, дальше отдаётся та же ссылка.
 // Рецепт сам по себе нигде не публикуется: им делятся, только если автор этого захотел

@@ -21,6 +21,8 @@ export const createDraftSchema = z.object({
     data: dataSchema,
 });
 
+export const copyRecipeSchema = z.object({ url: z.string().url().max(RECIPE_LIMITS.url) });
+
 export const updateDraftSchema = z.object({
     title: titleSchema.optional(),
     data: dataSchema.optional(),

@@ -1,4 +1,4 @@
-import type { CreateDraftDto, Draft, DraftSummary, UpdateDraftDto } from "@recipe/common";
+import type { CreateDraftDto, Draft, DraftSummary, RecipeCopyResponse, UpdateDraftDto } from "@recipe/common";
 
 import { api } from "@/shared/api";
 
@@ -16,6 +16,11 @@ export const draftApi = {
 
     create: async <T>(dto: CreateDraftDto<T>): Promise<Draft<T>> => {
         return api.post<Draft<T>>("/api/drafts", dto, lastChance());
+    },
+
+    // Копия рецепта, которым поделились, по адресу его страницы Telegraph
+    copyShared: async (url: string): Promise<RecipeCopyResponse> => {
+        return api.post<RecipeCopyResponse>("/api/drafts/copy", { url });
     },
 
     update: async <T>(id: string, dto: UpdateDraftDto<T>): Promise<DraftSummary> => {

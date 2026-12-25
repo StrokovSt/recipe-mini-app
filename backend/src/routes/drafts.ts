@@ -8,7 +8,8 @@ import prisma from "../lib/prisma";
 import { validateId } from "../middleware/validate";
 import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
-import { createDraftSchema, updateDraftSchema } from "../validation/draft";
+import { copySharedRecipe } from "../services/recipeCopy";
+import { copyRecipeSchema, createDraftSchema, updateDraftSchema } from "../validation/draft";
 
 const router = Router();
 
@@ -102,6 +103,24 @@ router.post("/", async (req: Request, res: Response, next: NextFunction) => {
         const { status, draft } = await retryOnConflict(save);
 
         res.status(status).json(draft);
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/drafts/copy { url } — «Сохранить себе» на странице Telegraph: копия рецепта в черновики
+router.post("/copy", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const parsed = copyRecipeSchema.safeParse(req.body);
+        const copy = parsed.success ? await copySharedRecipe(parsed.data.url, req.userId as string) : null;
+
+        if (!copy) {
+            res.status(404).json({ error: "Рецепт не найден" });
+            return;
+        }
+
+        res.json(copy);
     }
     catch (error) {
         next(error);

@@ -9,7 +9,7 @@ import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
 import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
-import { createRecipePage, eraseRecipePages, publishRecipeToTelegraph } from "../services/telegraph";
+import { createRecipePage, eraseRecipePages, publishRecipeToTelegraph, refreshRecipePage } from "../services/telegraph";
 import { getRecipeLanguage } from "../services/user";
 import { getFallbackCategory } from "../services/userDefaults";
 import { createRecipeSchema, updateRecipeSchema } from "../validation/recipe";
@@ -338,12 +338,13 @@ router.post("/:id/share", validateId, async (req: Request, res: Response, next: 
             return;
         }
 
+        const language = await getRecipeLanguage(userId, req.get("accept-language"));
         if (recipe.telegraphUrl) {
             res.json({ telegraphUrl: recipe.telegraphUrl });
+            refreshRecipePage(recipe.id, parseRecipe(recipe), language, recipe.telegraphUrl);
             return;
         }
 
-        const language = await getRecipeLanguage(userId, req.get("accept-language"));
         const telegraphUrl = await createRecipePage(recipe.id, parseRecipe(recipe), language);
 
         res.json({ telegraphUrl });

@@ -39,7 +39,8 @@ const DraftItem = (props: DraftItemProps) => {
     const time = day
         ? updatedAt.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" })
         : updatedAt.toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
-    const manual = draft.origin === "manual";
+    // Копия чужого рецепта не распознана ИИ, но и не заполнена вручную: у неё есть importKind
+    const manual = draft.origin === "manual" && !draft.importKind;
     const kind = manual ? "manual" : draft.importKind ?? (draft.source === "other" ? "ai" : "url");
     const Icon = manual ? EditIcon : kind === "url" ? LinkIcon : ImageIcon;
     const filled = draft.filledSections;
