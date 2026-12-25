@@ -24,8 +24,9 @@ import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
 import { cleanUpFiles } from "./media";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
-import { extractPost, getPostWidgetUrl } from "./telegram";
+import { downloadBotFile, extractPost, getPostWidgetUrl } from "./telegram";
 import { getFallbackCategory } from "./userDefaults";
+import { hasRoomForVideo, storeVideo, storeVideoFrame } from "./videoStorage";
 import { fetchYoutubeVideo, getYoutubeId, youtubeToText } from "./youtube";
 
 // Видео длиннее ~3 минут (720p) в Gemini не отправляем
@@ -361,17 +362,41 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
     }
 }
 
+// Ролик из поста, который переслали боту. Не вышло или место кончается — рецепт остаётся без него
+async function storeTelegramVideo(fileId: string) {
+    try {
+        if (!(await hasRoomForVideo())) {
+            console.warn("Ролик не сохранён: лимит Cloudinary почти израсходован");
+            return null;
+        }
+        return await storeVideo(await downloadBotFile(fileId));
+    } catch (error) {
+        console.warn("Не удалось сохранить ролик из Telegram:", error instanceof Error ? error.message : error);
+        return null;
+    }
+}
+
+interface PostMedia {
+    image?: { base64: string; mimeType: string };
+    videoFileId?: string;
+}
+
 // Текст поста. Фото к посту (если есть) становится обложкой, распознаём только текст.
-// Рецепта в тексте нет — фото не нужно
-export async function parseRecipeFromText(text: string, userId: string, language: string, image?: { base64: string; mimeType: string }) {
+// Рецепта в тексте нет — фото и видео не нужны
+export async function parseRecipeFromText(text: string, userId: string, language: string, { image, videoFileId }: PostMedia = {}) {
     const cover = image ? storeUploadedImage(image) : null;
+    let video: Promise<string | null> | null = null;
 
     try {
         const lists = await getUserLists(userId);
-        const recipe = await complete(await recognizeText(text, toPromptContext(lists, language), lists));
-        return { ...recipe, media: toMediaList(await cover, null) };
+        const found = await recognizeText(text, toPromptContext(lists, language), lists);
+        // Ролик тяжёлый: качаем, только когда рецепт нашёлся
+        video = videoFileId ? storeTelegramVideo(videoFileId) : null;
+        const [recipe, videoUrl, imageUrl] = await Promise.all([complete(found), video, cover]);
+        const coverUrl = imageUrl ?? (videoUrl && (await storeVideoFrame(videoUrl)));
+        return { ...recipe, media: toMediaList(coverUrl, videoUrl) };
     } catch (error) {
-        void cover?.then((url) => url && cleanUpFiles([url]));
+        for (const file of [cover, video]) void file?.then((url) => url && cleanUpFiles([url]));
         throw error;
     }
 }

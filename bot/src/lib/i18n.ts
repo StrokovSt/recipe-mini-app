@@ -25,6 +25,8 @@ interface Texts {
     openDrafts: string;
     hint: string;
     videoUnsupported: string;
+    videoTooBig: string;
+    videoLost: string;
     fileTooBig: string;
     tooManyRequests: string;
     errors: ErrorTexts;
@@ -65,6 +67,8 @@ const TEXTS: Record<Lang, Texts> = {
         hint: `Пришлите мне рецепт, и я подготовлю черновик:\n${WHAT_TO_SEND_RU}`,
         videoUnsupported:
             "Видео из Telegram я пока не распознаю. Пришлите ссылку на него (YouTube, Pinterest) или пост с текстом рецепта.",
+        videoTooBig: "Видео в рецепт не попало: оно больше 20 МБ, такие файлы Telegram ботам не отдаёт.",
+        videoLost: "Видео в рецепт не попало: сохранить его сейчас не получилось.",
         fileTooBig: "Файл слишком большой. Пришлите картинку как фото, а не файлом.",
         tooManyRequests: "Слишком много рецептов подряд. Попробуйте через несколько минут.",
         errors: {
@@ -105,6 +109,8 @@ const TEXTS: Record<Lang, Texts> = {
         hint: `Send me a recipe and I'll prepare a draft:\n${WHAT_TO_SEND_EN}`,
         videoUnsupported:
             "I can't recognize Telegram videos yet. Send a link to the video (YouTube, Pinterest) or a post with the recipe text.",
+        videoTooBig: "The video is not in the recipe: it is over 20 MB, and Telegram does not give bots files that large.",
+        videoLost: "The video is not in the recipe: it could not be saved this time.",
         fileTooBig: "The file is too large. Send the picture as a photo, not as a file.",
         tooManyRequests: "Too many recipes in a row. Please try again in a few minutes.",
         errors: {

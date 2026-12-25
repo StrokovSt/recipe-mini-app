@@ -29,11 +29,12 @@ interface ImportImage {
     mimeType: string;
 }
 
-// POST /api/imports. Текст — пост целиком; sourceUrl — ссылка на пост, image — фото к нему, станет обложкой
+// POST /api/imports. Текст — пост целиком; sourceUrl — ссылка на пост, image — фото к нему, станет обложкой,
+// videoFileId — ролик, присланный боту: по этому номеру бэкенд сам скачает его из Telegram
 export type CreateImportDto =
     | { url: string }
     | ImportImage
-    | { text: string; sourceUrl?: string; image?: ImportImage };
+    | { text: string; sourceUrl?: string; image?: ImportImage; videoFileId?: string };
 
 // POST /api/imports/:id/draft. claimed — черновик создал этот запрос; draftId есть, если черновик уже создан
 export interface ImportDraftResponse {

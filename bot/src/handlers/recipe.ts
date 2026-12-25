@@ -9,6 +9,8 @@ import { errorText, getLang, getTexts, type Lang, t } from "../lib/i18n";
 
 // Бэкенд принимает до 10 МБ JSON, base64 длиннее файла на треть
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
+// Файлы больше Telegram ботам не отдаёт
+const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 // Сколько ждать распознавания, прежде чем сказать «рецепт появится в черновиках»
 const MAX_WAIT_MS = 6 * 60 * 1000;
 const WAIT_SECONDS = 25;
@@ -66,6 +68,14 @@ function getImage(message: Message): TelegramImage | undefined {
     return undefined;
 }
 
+// Ролик к посту. GIF в Telegram — тоже видео, только без звука
+function getVideo(message: Message) {
+    const { document } = message;
+    return message.video ?? message.animation ?? (document?.mime_type?.startsWith("video/") ? document : undefined);
+}
+
+const isTooBig = (video: { file_size?: number }) => (video.file_size ?? 0) > MAX_VIDEO_BYTES;
+
 class FileTooBigError extends Error {}
 
 async function downloadImage(botApi: Api, image: TelegramImage) {
@@ -83,11 +93,12 @@ async function downloadImage(botApi: Api, image: TelegramImage) {
     return { base64: buffer.toString("base64"), mimeType: image.mimeType };
 }
 
-// Что распознавать: длинный текст — как пост (фото к нему станет обложкой), иначе ссылку, иначе фото
+// Что распознавать: длинный текст — как пост (фото к нему станет обложкой, ролик сохранится в рецепте), иначе ссылку, иначе фото
 async function toImport(botApi: Api, message: Message): Promise<CreateImportDto | null> {
     const text = message.text ?? message.caption ?? "";
     const { url, rest } = findLinks(text, message.entities ?? message.caption_entities ?? []);
     const image = getImage(message);
+    const video = getVideo(message);
 
     if (rest.length >= IMPORT_LIMITS.textNearLink) {
         const sourceUrl = getPostUrl(message) ?? url;
@@ -95,6 +106,8 @@ async function toImport(botApi: Api, message: Message): Promise<CreateImportDto 
             text,
             ...(sourceUrl ? { sourceUrl } : {}),
             ...(image ? { image: await downloadImage(botApi, image) } : {}),
+            // Сам ролик не передаём: бэкенд скачает его по номеру
+            ...(video && !isTooBig(video) ? { videoFileId: video.file_id } : {}),
         };
     }
     if (url) return { url };
@@ -109,7 +122,8 @@ const draftsKeyboard = (lang: Lang) =>
     new InlineKeyboard().webApp(getTexts(lang).openDrafts, appLink("/add/drafts"));
 
 // Распознавание идёт в фоне: обновление от Telegram отвечаем сразу, а сообщение «Распознаю…» меняем на итог
-async function finishImport(botApi: Api, chatId: number, statusId: number, user: ApiUser, lang: Lang, dto: CreateImportDto) {
+async function finishImport(botApi: Api, message: Message, statusId: number, user: ApiUser, lang: Lang, dto: CreateImportDto) {
+    const chatId = message.chat.id;
     const texts = getTexts(lang);
     const edit = (text: string, reply_markup?: InlineKeyboard) =>
         botApi.editMessageText(chatId, statusId, text, { parse_mode: "HTML", reply_markup }).catch((error: unknown) => {
@@ -147,7 +161,11 @@ async function finishImport(botApi: Api, chatId: number, statusId: number, user:
 
         const { draftId } = await api.importToDraft(user, created.id);
         const title = current.result?.title ?? "";
-        await edit(texts.done(title), draftId ? reviewKeyboard(lang, draftId) : draftsKeyboard(lang));
+        // Ролик в посте был, а в рецепте его нет: говорим сразу, иначе человек узнает об этом, когда откроет карточку
+        const video = "text" in dto ? getVideo(message) : undefined;
+        const isVideoLost = video && !current.result?.media.some(({ type }) => type === "video");
+        const note = !isVideoLost ? "" : `\n\n${isTooBig(video) ? texts.videoTooBig : texts.videoLost}`;
+        await edit(texts.done(title) + note, draftId ? reviewKeyboard(lang, draftId) : draftsKeyboard(lang));
     }
     catch (error) {
         console.error("Импорт из бота не удался:", error instanceof Error ? error.message : error);
@@ -178,7 +196,7 @@ export async function handleRecipeMessage(ctx: Context) {
     }
 
     if (!dto) {
-        await ctx.reply(message.video || message.video_note || message.animation ? texts.videoUnsupported : texts.hint, replyTo);
+        await ctx.reply(getVideo(message) || message.video_note ? texts.videoUnsupported : texts.hint, replyTo);
         return;
     }
 
@@ -186,5 +204,5 @@ export async function handleRecipeMessage(ctx: Context) {
     const user = { id: ctx.from.id, language: ctx.from.language_code };
 
     // Не ждём: Telegram повторит обновление, если вебхук не ответит за несколько секунд
-    void finishImport(ctx.api, ctx.chat.id, status.message_id, user, lang, dto);
+    void finishImport(ctx.api, message, status.message_id, user, lang, dto);
 }

@@ -21,7 +21,7 @@ export async function recognize(input: ImportInput, userId: string, language: st
 
     if ("text" in input) {
         const sourceUrl = input.sourceUrl ?? "";
-        const recipe = await parseRecipeFromText(input.text, userId, language, input.image);
+        const recipe = await parseRecipeFromText(input.text, userId, language, input);
         return { ...recipe, source: sourceUrl ? detectSource(sourceUrl) : "other", sourceUrl };
     }
 

@@ -19,9 +19,14 @@ export const importUrlSchema = z.string().trim().max(RECIPE_LIMITS.url).refine(i
 
 const imageSchema = z.object({ base64: z.string().min(1), mimeType: z.string().regex(/^image\/[\w.+-]+$/) });
 
-// POST /api/imports: ссылка, фото или текст поста (с фото и ссылкой на пост, если есть)
+// POST /api/imports: ссылка, фото или текст поста (с фото, роликом и ссылкой на пост, если есть)
 export const createImportSchema = z.union([
     z.object({ url: importUrlSchema }),
     imageSchema,
-    z.object({ text: z.string().trim().min(IMPORT_LIMITS.textMin).max(IMPORT_LIMITS.textMax), sourceUrl: importUrlSchema.optional(), image: imageSchema.optional() }),
+    z.object({
+        text: z.string().trim().min(IMPORT_LIMITS.textMin).max(IMPORT_LIMITS.textMax),
+        sourceUrl: importUrlSchema.optional(),
+        image: imageSchema.optional(),
+        videoFileId: z.string().regex(/^[\w-]{1,300}$/).optional(),
+    }),
 ]);
