@@ -109,6 +109,7 @@ export function RecipeContent(props: RecipeContentProps) {
 
     const showTabs = !props.continuous && totalIngredients > 0 && steps.length > 0;
     const showIngredients = totalIngredients > 0 && (!showTabs || tab === "ingredients");
+    const hasApprox = ingredients.some(({ items }) => items.some(({ amount, approx }) => approx && amount !== null));
     const showSteps = steps.length > 0 && (!showTabs || tab === "steps");
 
     const stepList = showSteps && (
@@ -197,6 +198,8 @@ export function RecipeContent(props: RecipeContentProps) {
                         </div>
                     ))
                 )}
+
+                {showIngredients && hasApprox && <p className={styles.approxNote}>{t("approxNote")}</p>}
 
                 {stepList}
             </div>

@@ -99,6 +99,13 @@
     }
 }
 
+// Что значит «~» у количества
+.approxNote {
+    margin: 0;
+    color: var(--color-text-muted);
+    font: var(--font-ui-xs);
+}
+
 // Выполненный шаг: бледный и зачёркнутый, как отмеченный ингредиент
 .crossed {
     opacity: var(--opacity-crossed);

@@ -13,6 +13,7 @@
         "steps": "Préparation"
     },
     "noContent": "Ingrédients et étapes non indiqués",
+    "approxNote": "~ quantité estimée par l'IA : la source n'en donnait pas",
     "playVideo": "Voir la vidéo",
     "openPhoto": "Ouvrir la photo",
     "share": "Partager",

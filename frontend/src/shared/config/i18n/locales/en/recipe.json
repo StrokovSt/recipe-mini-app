@@ -13,6 +13,7 @@
         "steps": "Method"
     },
     "noContent": "No ingredients or steps listed",
+    "approxNote": "~ amount estimated by AI: the source didn't give one",
     "playVideo": "Watch video",
     "openPhoto": "Open photo",
     "share": "Share",

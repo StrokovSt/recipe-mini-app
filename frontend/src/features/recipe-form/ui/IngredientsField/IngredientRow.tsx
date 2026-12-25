@@ -29,7 +29,7 @@ interface IngredientRowProps {
 const IngredientRow = (props: IngredientRowProps) => {
     const { groupIndex, index, onRemove, count, reorder } = props;
     const { t } = useTranslation(["recipeForm", "common"]);
-    const { control, register, setFocus, formState: { errors } } = useFormContext<RecipeFormValues>();
+    const { control, register, setFocus, setValue, formState: { errors } } = useFormContext<RecipeFormValues>();
     const rowRef = useRef<HTMLLIElement>(null);
     const name = `ingredients.${groupIndex}.items.${index}` as const;
 
@@ -38,6 +38,10 @@ const IngredientRow = (props: IngredientRowProps) => {
     const drag = useDragControls();
     const [editing, setEditing] = useState(() => !item.name.trim());
     const invalid = errors.ingredients?.[groupIndex]?.items?.[index];
+    // Количество поправил человек: это больше не оценка ИИ
+    const confirmAmount = () => {
+        if (item.approx) setValue(`${name}.approx`, false);
+    };
     const done = () => {
         if (!item.name.trim() || (item.amount !== null && item.amount <= 0)) return;
         setEditing(false);
@@ -90,7 +94,10 @@ const IngredientRow = (props: IngredientRowProps) => {
                         render={({ field: amount, fieldState }) => (
                             <AmountInput
                                 value={amount.value}
-                                onChange={amount.onChange}
+                                onChange={(value) => {
+                                    amount.onChange(value);
+                                    confirmAmount();
+                                }}
                                 onBlur={amount.onBlur}
                                 label={t("ingredients.amount")}
                                 className={styles.amount}
@@ -102,7 +109,14 @@ const IngredientRow = (props: IngredientRowProps) => {
                         control={control}
                         name={`${name}.unit`}
                         render={({ field: unit }) => (
-                            <UnitSelect value={unit.value} onChange={unit.onChange} className={styles.unit} />
+                            <UnitSelect
+                                value={unit.value}
+                                onChange={(value) => {
+                                    unit.onChange(value);
+                                    confirmAmount();
+                                }}
+                                className={styles.unit}
+                            />
                         )}
                     />
                     <button type="button" className={styles.done} disabled={!item.name.trim() || (item.amount !== null && item.amount <= 0)}

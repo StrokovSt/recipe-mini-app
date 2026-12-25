@@ -13,6 +13,7 @@
         "steps": "做法"
     },
     "noContent": "未列出食材和步骤",
+    "approxNote": "~ 用量由 AI 估算：来源中没有注明",
     "playVideo": "观看视频",
     "openPhoto": "打开照片",
     "share": "分享",
