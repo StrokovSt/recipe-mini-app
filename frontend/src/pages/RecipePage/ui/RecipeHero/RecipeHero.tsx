@@ -16,6 +16,7 @@ interface RecipeHeroProps {
     placeholder?: string;
     imageUrl?: string;
     videoUrl?: string;
+    onVideoError?: () => void;
     // Ролик YouTube, вместо видеофайла
     youtubeId?: string;
     shorts?: boolean;
@@ -43,7 +44,14 @@ export function RecipeHero(props: RecipeHeroProps) {
             style={placeholder ? { backgroundImage: `url("${placeholder}")` } : undefined}
         >
             {videoUrl || youtubeId ? (
-                <RecipeVideo url={videoUrl} youtubeId={youtubeId} shorts={props.shorts} poster={cover} className={styles.media} />
+                <RecipeVideo
+                    url={videoUrl}
+                    youtubeId={youtubeId}
+                    shorts={props.shorts}
+                    poster={cover}
+                    className={styles.media}
+                    onError={props.onVideoError}
+                />
             ) : (
                 <button type="button" className={styles.media} aria-label={t("openPhoto")} onClick={(event) => onImageClick(event.currentTarget)}>
                     <img src={cover} alt={title} className={styles.image} />

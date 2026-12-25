@@ -39,6 +39,10 @@ const uploadThroughServer = async (file: File): Promise<UploadedMedia> => {
 };
 
 export const recipeApi = {
+    // Видеофайл поста Telegram. null — ролика в посте нет
+    getTelegramVideo: async (url: string): Promise<string | null> =>
+        (await api.get<{ url: string | null }>("/api/videos/telegram", { url })).url,
+
     getAll: async (params: GetRecipesProps): Promise<Recipe[]> => {
         const queryParams = {
             categoryId: params.categoryId,

@@ -4,6 +4,7 @@ import type { CreateRecipeDto, Recipe } from "@recipe/common";
 
 import { recipeApi } from "./api";
 import { filterRecipes } from "./lib/filterRecipes";
+import { isTelegramPost } from "./lib/video";
 import type { GetRecipesProps } from "./types";
 
 export const RECIPE_KEYS = {
@@ -91,6 +92,22 @@ export function useRecipe(id: string) {
         initialData: () => findInLists(queryClient, id)?.recipe,
         initialDataUpdatedAt: () => findInLists(queryClient, id)?.updatedAt,
     });
+}
+
+// Ролик поста Telegram, из которого взят рецепт. Адрес файла временный, в рецепте его не храним.
+// Сам он не обновляется: новый адрес посреди просмотра начал бы видео сначала. refresh — если старый перестал открываться
+export function useTelegramVideo(sourceUrl?: string, isNeeded = true) {
+    const enabled = isNeeded && isTelegramPost(sourceUrl);
+    const { data, refetch } = useQuery({
+        queryKey: ["telegram-video", sourceUrl],
+        queryFn: () => recipeApi.getTelegramVideo(sourceUrl!),
+        enabled,
+        staleTime: 1000 * 60 * 10,
+        refetchOnReconnect: false,
+    });
+
+    // Выключенный запрос помнит прошлый ответ: ролик, который убрали из рецепта, не показываем
+    return { url: (enabled && data) || undefined, refresh: refetch };
 }
 
 export function useCreateRecipe() {

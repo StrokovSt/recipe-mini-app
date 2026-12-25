@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isVideoLink, resolveVideo } from "./video";
+import { isTelegramPost, isVideoLink, resolveVideo } from "./video";
 
 const shorts = "https://www.youtube.com/shorts/M7lc1UVf-VE";
 const file = "https://example.org/movie.MP4?download=1";
@@ -24,6 +24,15 @@ describe("Видео рецепта", () => {
         }
         for (const url of ["", "https://example.org/recipe", "https://youtu.be/short", "file:///recipe.mp4"]) {
             expect(isVideoLink(url)).toBe(false);
+        }
+    });
+
+    it("узнаёт пост открытого канала Telegram", () => {
+        for (const url of ["https://t.me/cook/12", "https://t.me/s/cook/12?single", "https://telegram.me/cook_chat/3/12"]) {
+            expect(isTelegramPost(url)).toBe(true);
+        }
+        for (const url of ["https://t.me/cook", "https://t.me/c/123456/12", "https://smart.menu/cook/12", "", null]) {
+            expect(isTelegramPost(url)).toBe(false);
         }
     });
 });

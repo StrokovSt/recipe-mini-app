@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { m, type TargetAndTransition } from "motion/react";
-import { useContext, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import PlayIcon from "@/shared/assets/icons/icon-play.svg?react";
@@ -22,6 +22,8 @@ interface RecipeVideoProps {
     // Заставка; без неё в превью первый кадр видео (у YouTube — его превью)
     poster?: string;
     className?: string;
+    // Файл не открылся: у роликов из Telegram адрес временный, родитель передаст новый url
+    onError?: () => void;
 }
 
 // preview — превью в обложке, open — видео поверх всей страницы, closing — гаснет перед возвратом в превью
@@ -51,6 +53,20 @@ export function RecipeVideo(props: RecipeVideoProps) {
         setPlaying(true);
         return () => setPlaying(false);
     }, [isOpen, setPlaying]);
+
+    // Новый адрес вместо устаревшего: видео уже открыто, продолжаем без второго нажатия
+    const hasFailedRef = useRef(false);
+    useEffect(() => {
+        if (hasFailedRef.current && isOpen) void videoRef.current?.play().catch(() => undefined);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- только при смене адреса
+    }, [url]);
+
+    // Просим новый адрес один раз: если не открылся и он, дело не в сроке
+    const errorHandler = () => {
+        if (hasFailedRef.current) return;
+        hasFailedRef.current = true;
+        props.onError?.();
+    };
 
     const close = useCloseOnBack(phase === "open", () => setPhase(youtubeId ? "preview" : "closing"));
 
@@ -95,6 +111,7 @@ export function RecipeVideo(props: RecipeVideoProps) {
                         controls={isOpen}
                         controlsList="nofullscreen"
                         playsInline
+                        onError={errorHandler}
                         onClick={isOpen ? undefined : open}
                     />
                     {isOpen && (

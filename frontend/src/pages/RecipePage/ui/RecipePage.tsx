@@ -6,7 +6,7 @@ import type { Recipe } from "@recipe/common";
 
 import { AppRoute, buildRoute } from "@/app/router/routes";
 import { getCategoryIcon, getCategoryIconName } from "@/entities/category";
-import { getCardCover, getRecipeSource, getYoutubeId, resolveVideo, useRecipe } from "@/entities/recipe";
+import { getCardCover, getRecipeSource, getYoutubeId, resolveVideo, useRecipe, useTelegramVideo } from "@/entities/recipe";
 import { ApiError } from "@/shared/api";
 import { useIsHiddenBehind, useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
@@ -123,6 +123,8 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     // Ролик YouTube: из поля видео или из ссылки на оригинал (импорт с YouTube сохраняет только обложку)
     const youtubeUrl = resolveVideo(video?.url, recipe.sourceUrl, recipe.hideSourceVideo);
     const youtubeId = getYoutubeId(youtubeUrl) ?? undefined;
+    const telegram = useTelegramVideo(recipe.sourceUrl, !youtubeUrl && !recipe.hideSourceVideo);
+    const videoUrl = youtubeId ? undefined : video?.url ?? telegram.url;
     const cover = images[0];
     const source = getRecipeSource(recipe);
     const CategoryIcon = getCategoryIcon(recipe.category.iconName);
@@ -154,7 +156,8 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                         title={recipe.title}
                         placeholder={cover && getCardCover(cover.url)}
                         imageUrl={cover?.url}
-                        videoUrl={youtubeId ? undefined : video?.url}
+                        videoUrl={videoUrl}
+                        onVideoError={video ? undefined : telegram.refresh}
                         youtubeId={youtubeId}
                         shorts={youtubeUrl?.includes("/shorts/")}
                         source={source}
@@ -166,7 +169,7 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                     {isWide && <div className={styles.columnHeader} onWheel={scrollNextOnWheel}>{categoryLink}</div>}
                     <div className={styles.scroll}>
                         {/* Без обложки плашке источника негде лежать — ставим её над названием */}
-                        {!cover && !video && !youtubeId && source && <SourceBadge source={source} />}
+                        {!cover && !videoUrl && !youtubeId && source && <SourceBadge source={source} />}
 
                         <RecipeInfo
                             // На компьютере и планшете название над карточкой

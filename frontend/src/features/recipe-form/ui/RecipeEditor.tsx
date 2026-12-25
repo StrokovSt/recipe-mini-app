@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useCategories } from "@/entities/category";
-import { getYoutubeId, resolveVideo, useFormatDuration } from "@/entities/recipe";
+import { getYoutubeId, isTelegramPost, resolveVideo, useFormatDuration, useTelegramVideo } from "@/entities/recipe";
 import mushrooms from "@/shared/assets/icons/category/mushrooms.svg";
 import ramen from "@/shared/assets/icons/category/ramen.svg";
 import stew from "@/shared/assets/icons/category/stew.svg";
@@ -74,7 +74,10 @@ export function RecipeEditor(props: Props) {
         ingredients: products ? t("editor.products", { count: products }) : t("editor.ingredientsHint"),
         steps: steps ? [t("editor.stepCount", { count: steps }), photos ? t("editor.photos", { count: photos }) : ""].filter(Boolean).join(" · ") : t("editor.stepsHint"),
     };
-    const video = resolveVideo(explicitVideo, sourceUrl, hidden);
+    const ownVideo = resolveVideo(explicitVideo, sourceUrl, hidden);
+    // Ролик из поста Telegram только показываем: его адрес временный, в форму он не попадает
+    const { url: telegramVideo } = useTelegramVideo(sourceUrl, !ownVideo && !hidden);
+    const video = ownVideo ?? telegramVideo ?? null;
     const duration = (prepTime ?? 0) + (cookTime ?? 0);
     const details = [
         categories?.find(c => c.id === categoryId)?.name,
@@ -243,7 +246,7 @@ export function RecipeEditor(props: Props) {
                 <MediaEditor key={media.id} kind={media.kind} current={media.kind === "cover" ? cover : video}
                     onApply={url => {
                         setValue(media.kind, url, { shouldDirty: true });
-                        if (media.kind === "video" && getYoutubeId(sourceUrl)) {
+                        if (media.kind === "video" && (getYoutubeId(sourceUrl) || isTelegramPost(sourceUrl))) {
                             setValue("hideSourceVideo", !url, { shouldDirty: true });
                         }
                     }} />

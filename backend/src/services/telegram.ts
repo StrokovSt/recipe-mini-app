@@ -1,5 +1,7 @@
 import * as cheerio from "cheerio";
 
+import { fetchPage } from "../utils/scraper";
+
 // Пост открытого канала: текст и первая картинка
 export interface TelegramPost {
     text: string;
@@ -40,4 +42,16 @@ export function extractPost(html: string): TelegramPost {
     const videoCover = getBackground($(".tgme_widget_message_video_thumb").first().attr("style"));
 
     return { text: body.text().trim(), image: photo ?? videoCover };
+}
+
+// Ролик поста. Адрес временный: сохранять его нельзя, перед просмотром берём новый.
+// null — видео в посте нет или оно слишком большое и играет только в самом Telegram
+export function extractPostVideo(html: string): string | null {
+    const url = cheerio.load(html)("video[src]").first().attr("src");
+    return url?.startsWith("https://") ? url : null;
+}
+
+export async function findPostVideo(url: string): Promise<string | null> {
+    const widgetUrl = getPostWidgetUrl(url);
+    return widgetUrl ? extractPostVideo(await fetchPage(widgetUrl)) : null;
 }

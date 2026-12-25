@@ -17,6 +17,7 @@ import meRouter from "./routes/me";
 import recipesRouter from "./routes/recipes";
 import tagsRouter from "./routes/tags";
 import uploadRouter from "./routes/upload";
+import videosRouter from "./routes/videos";
 
 // Приложение без запуска: порт открывает index.ts, а тесты поднимают его сами
 const app = express();
@@ -60,6 +61,7 @@ app.use("/api/categories", categoriesRouter);
 app.use("/api/drafts", draftsRouter);
 app.use("/api/tags", tagsRouter);
 app.use("/api/upload", uploadLimiter, uploadRouter);
+app.use("/api/videos", videosRouter);
 
 app.use(errorHandler);
 
