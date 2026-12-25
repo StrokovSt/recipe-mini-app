@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, QueryObserver, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { DraftSummary } from "@recipe/common";
 
@@ -11,6 +11,8 @@ export const DRAFT_KEYS = {
     detail: (id: string) => [...DRAFT_KEYS.all, "detail", id] as const,
 };
 
+const HOLD_MS = 2000;
+
 export function useDrafts() {
     return useQuery({
         queryKey: DRAFT_KEYS.lists(),
@@ -19,16 +21,28 @@ export function useDrafts() {
 }
 
 // Черновик меняется автосохранением, поэтому в кэше его не держим: при открытии всегда свежий
+const getDraftQuery = <T>(id: string) => ({
+    queryKey: DRAFT_KEYS.detail(id),
+    queryFn: async () => {
+        await flushPendingSave(id);
+        return draftApi.getById<T>(id);
+    },
+    gcTime: 0,
+    retry: false,
+});
+
 export function useDraft<T>(id: string | undefined) {
-    return useQuery({
-        queryKey: DRAFT_KEYS.detail(id ?? ""),
-        queryFn: async () => {
-            await flushPendingSave(id!);
-            return draftApi.getById<T>(id!);
-        },
-        enabled: !!id,
-        gcTime: 0,
-        retry: false,
+    return useQuery({ ...getDraftQuery<T>(id ?? ""), enabled: !!id });
+}
+
+// Загружает черновик до перехода к нему и держит, пока страница его не подхватит. Не вышло — она загрузит сама
+export function holdDraft(queryClient: QueryClient, id: string): Promise<void> {
+    return new Promise((resolve) => {
+        const release = new QueryObserver(queryClient, getDraftQuery(id)).subscribe(({ isPending }) => {
+            if (isPending) return;
+            resolve();
+            setTimeout(() => release(), HOLD_MS);
+        });
     });
 }
 

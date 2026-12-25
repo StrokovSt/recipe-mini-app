@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { IMPORT_LIMITS } from "@recipe/common";
 
+import { holdDraft } from "@/entities/draft";
 import { ApiError } from "@/shared/api";
 import { getErrorMessage } from "@/shared/lib/errors";
+import { sayGoodbye } from "@/shared/ui/Cat";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 
 import { getImportRoute, type ImportSource, useImportRecipe } from "./useImportRecipe";
@@ -20,6 +23,16 @@ export function useImportDraft({ inline = false } = {}) {
     const { mutate, isPending, error, reset } = useImportRecipe(setImportId);
     const isParsing = isPending || opening;
     useLoader(isParsing && !inline, { label: t("import.loading"), delay: 0, handOff: true });
+
+    const queryClient = useQueryClient();
+    const [isLeaving, setIsLeaving] = useState(false);
+    const isOpenRef = useRef(true);
+    useEffect(() => {
+        isOpenRef.current = true;
+        return () => {
+            isOpenRef.current = false;
+        };
+    }, []);
 
     const resetErrors = () => {
         setInputError("");
@@ -44,9 +57,16 @@ export function useImportDraft({ inline = false } = {}) {
 
         setImportId(undefined);
         mutate(source, {
-            onSuccess(result) {
+            async onSuccess(result) {
                 const { to, state } = getImportRoute(result);
                 setOpening(true);
+                // Котик захлопывает книжку на своём месте, и от хлопка сразу открывается готовый черновик
+                if (inline) {
+                    if ("draftId" in result) await holdDraft(queryClient, result.draftId);
+                    setIsLeaving(true);
+                    await sayGoodbye();
+                    if (!isOpenRef.current) return;
+                }
                 navigate(to, { state: "file" in source && state ? { ...state, sourceImage: source.file } : state });
             },
         });
@@ -56,5 +76,5 @@ export function useImportDraft({ inline = false } = {}) {
         ? getErrorMessage(error instanceof ApiError ? error.code : undefined, error.message)
         : null;
 
-    return { startImport, isParsing, inputError, errorMessage, resetErrors, activeId: isParsing ? importId : undefined };
+    return { startImport, isParsing, isLeaving, inputError, errorMessage, resetErrors, activeId: isParsing ? importId : undefined };
 }
