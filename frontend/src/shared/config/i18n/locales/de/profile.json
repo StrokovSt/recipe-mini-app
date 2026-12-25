@@ -25,7 +25,7 @@
         "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut",
         "merge": {
             "title": "Konten zusammenführen?",
-            "text": "Im Konto dieses Telegram gibt es bereits Rezepte: {{recipes}}, Entwürfe: {{drafts}}. Sie werden in dieses Konto übernommen, das alte wird gelöscht. Gleiche Kategorien und Tags werden zusammengelegt.",
+            "text": "In Telegram haben Sie bereits Rezepte: {{recipes}}, Entwürfe: {{drafts}}. Alle werden hierher übernommen, und aus zwei Konten wird eines. Gleiche Kategorien und Tags werden zusammengelegt.",
             "confirm": "Zusammenführen",
             "done": "Konten zusammengeführt"
         }

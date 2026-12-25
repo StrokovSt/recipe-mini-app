@@ -27,7 +27,7 @@
         "failed": "Non è riuscito. Riprovi",
         "merge": {
             "title": "Unire gli account?",
-            "text": "L'account di questo Telegram contiene già ricette: {{recipes}}, bozze: {{drafts}}. Passeranno a questo account e quello precedente verrà eliminato. Le categorie e i tag uguali verranno uniti.",
+            "text": "In Telegram ci sono già ricette: {{recipes}}, bozze: {{drafts}}. Verranno tutte trasferite qui e, invece di due account, ce ne sarà uno solo. Le categorie e i tag uguali verranno uniti.",
             "confirm": "Unisci",
             "done": "Account uniti"
         }

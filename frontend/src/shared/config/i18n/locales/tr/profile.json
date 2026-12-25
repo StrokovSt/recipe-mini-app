@@ -25,7 +25,7 @@
         "failed": "Olmadı. Lütfen tekrar deneyin",
         "merge": {
             "title": "Hesaplar birleştirilsin mi?",
-            "text": "Bu Telegram hesabında zaten tarifler: {{recipes}}, taslaklar: {{drafts}} var. Bunlar bu hesaba taşınacak ve eski hesap silinecek. Aynı kategoriler ve etiketler birleştirilecek.",
+            "text": "Telegram'da zaten tarifleriniz: {{recipes}}, taslaklarınız: {{drafts}} var. Hepsi buraya taşınacak ve iki hesap yerine tek hesap olacak. Aynı kategoriler ve etiketler birleştirilecek.",
             "confirm": "Birleştir",
             "done": "Hesaplar birleştirildi"
         }

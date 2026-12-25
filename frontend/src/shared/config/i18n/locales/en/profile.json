@@ -25,7 +25,7 @@
         "failed": "Something went wrong. Please try again",
         "merge": {
             "title": "Merge accounts?",
-            "text": "The account of this Telegram already has recipes: {{recipes}}, drafts: {{drafts}}. They will move to this account, and the old one will be deleted. Matching categories and tags will be merged.",
+            "text": "You already have recipes in Telegram: {{recipes}}, drafts: {{drafts}}. All of them will move here, and you'll have one account instead of two. Matching categories and tags will be merged.",
             "confirm": "Merge",
             "done": "Accounts merged"
         }

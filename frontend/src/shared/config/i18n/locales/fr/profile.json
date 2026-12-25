@@ -27,7 +27,7 @@
         "failed": "Une erreur s'est produite. Veuillez réessayer",
         "merge": {
             "title": "Fusionner les comptes ?",
-            "text": "Le compte de ce Telegram contient déjà des recettes : {{recipes}}, des brouillons : {{drafts}}. Ils passeront dans ce compte et l'ancien sera supprimé. Les catégories et tags identiques seront fusionnés.",
+            "text": "Vous avez déjà dans Telegram des recettes : {{recipes}}, des brouillons : {{drafts}}. Tout sera transféré ici, et vous aurez un seul compte au lieu de deux. Les catégories et tags identiques seront fusionnés.",
             "confirm": "Fusionner",
             "done": "Comptes fusionnés"
         }

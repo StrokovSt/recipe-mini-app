@@ -23,7 +23,7 @@
         "failed": "Gagal. Silakan coba lagi",
         "merge": {
             "title": "Gabungkan akun?",
-            "text": "Akun Telegram ini sudah berisi resep: {{recipes}}, draf: {{drafts}}. Semuanya akan dipindahkan ke akun ini, dan akun lama akan dihapus. Kategori dan tag yang sama akan digabungkan.",
+            "text": "Di Telegram Anda sudah ada resep: {{recipes}}, draf: {{drafts}}. Semuanya akan dipindahkan ke sini, dan dua akun akan menjadi satu. Kategori dan tag yang sama akan digabungkan.",
             "confirm": "Gabungkan",
             "done": "Akun digabungkan"
         }

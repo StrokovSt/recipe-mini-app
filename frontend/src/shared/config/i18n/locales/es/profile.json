@@ -27,7 +27,7 @@
         "failed": "No se pudo. Inténtelo de nuevo",
         "merge": {
             "title": "¿Unir las cuentas?",
-            "text": "La cuenta de este Telegram ya tiene recetas: {{recipes}}, borradores: {{drafts}}. Pasarán a esta cuenta y la anterior se eliminará. Las categorías y etiquetas iguales se unirán.",
+            "text": "En Telegram ya tiene recetas: {{recipes}}, borradores: {{drafts}}. Todo pasará aquí y, en lugar de dos cuentas, habrá una. Las categorías y etiquetas iguales se unirán.",
             "confirm": "Unir",
             "done": "Cuentas unidas"
         }
