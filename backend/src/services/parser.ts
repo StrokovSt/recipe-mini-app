@@ -24,6 +24,7 @@ import { formatIngredient } from "../utils/formatIngredient";
 import { extractMedia, extractText, fetchPage } from "../utils/scraper";
 import { cleanUpFiles } from "./media";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
+import { extractPost, getPostWidgetUrl } from "./telegram";
 import { getFallbackCategory } from "./userDefaults";
 import { fetchYoutubeVideo, getYoutubeId, youtubeToText } from "./youtube";
 
@@ -63,6 +64,9 @@ interface UserLists {
 export async function parseRecipeFromUrl(url: string, userId: string, language: string) {
     const youtubeId = getYoutubeId(url);
     if (youtubeId) return parseYoutube(youtubeId, userId, language);
+
+    const postWidgetUrl = getPostWidgetUrl(url);
+    if (postWidgetUrl) return parseTelegramPost(postWidgetUrl, userId, language);
 
     // Страница не открылась: закрыта, удалена, сайт не отвечает или не пускает
     const html = await fetchPage(url).catch(toSourceError);
@@ -124,6 +128,16 @@ async function parseYoutube(id: string, userId: string, language: string) {
     return { ...recipe, title: recipe.title || clipText(video.title, RECIPE_LIMITS.title), media: toMediaList(cover, null) };
 }
 
+// Пост Telegram: рецепт в тексте, а если его там нет — на картинке. Картинка становится обложкой
+async function parseTelegramPost(widgetUrl: string, userId: string, language: string) {
+    const { text, image } = extractPost(await fetchPage(widgetUrl).catch(toSourceError));
+    const lists = await getUserLists(userId);
+    const found = await recognizePost(text, image, toPromptContext(lists, language), lists);
+    const [recipe, cover] = await Promise.all([complete(found), storeImage(image)]);
+
+    return { ...recipe, media: toMediaList(cover, null) };
+}
+
 // Пин: название, описание и субтитры видео → ИИ. Если рецепт из текста неполный или количества в нём «на глаз» —
 // ИИ смотрит само видео вместе с этим текстом.
 // Видео и превью берём всегда: пин с видео без рецепта сохраняется как рецепт-видео с пустыми ингредиентами и шагами
@@ -137,7 +151,7 @@ async function parsePin(html: string, userId: string, language: string) {
     const lists = await getUserLists(userId);
     const context = toPromptContext(lists, language);
 
-    const fromText = await recognizePin(text, video ? null : pin.cover, context, lists).catch((error) => {
+    const fromText = await recognizePost(text, video ? null : pin.cover, context, lists).catch((error) => {
         if (video && isNotFound(error)) return null;
         throw error;
     });
@@ -250,8 +264,8 @@ async function generateFromVideoPart(video: Part, text: string, context: PromptC
     }
 }
 
-// Сначала текст пина. Если рецепта в нём нет — картинка пина: часто рецепт написан прямо на ней
-async function recognizePin(text: string, image: string | null, context: PromptContext, lists: UserLists) {
+// Сначала текст пина или поста. Если рецепта в нём нет — картинка: часто рецепт написан прямо на ней
+async function recognizePost(text: string, image: string | null, context: PromptContext, lists: UserLists) {
     if (text.length >= MIN_TEXT_LENGTH) {
         try {
             return await recognizeText(text, context, lists);

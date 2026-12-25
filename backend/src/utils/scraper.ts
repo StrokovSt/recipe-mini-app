@@ -187,7 +187,16 @@ export function extractText(html: string): string {
         .map((node) => asArray(node.articleBody).filter((body) => typeof body === "string").join("\n").trim())
         .find((body) => body.length > page.length);
 
-    return article ?? page;
+    const text = article ?? page;
+    // Соцсети и сайты на скриптах отдают пустую страницу, а подпись к посту кладут в описание для предпросмотра ссылок
+    const description = extractDescription(html);
+
+    return description.length > text.length ? `${description}\n${text}`.trim() : text;
+}
+
+function extractDescription(html: string): string {
+    const $ = cheerio.load(html);
+    return ($("meta[property='og:description']").attr("content") ?? $("meta[name='description']").attr("content") ?? "").trim();
 }
 
 // Узлы разметки schema.org: верхний уровень, массивы и @graph (WordPress)

@@ -33,6 +33,13 @@ describe("текст страницы", () => {
     it("без разметки берёт текст статьи, а не меню и комментарии", () => {
         expect(extractText("<body><nav>меню</nav><article><li>мука 200 г</li><li>яйцо</li></article><div class='comments'>вкусно</div></body>")).toBe("мука 200 г\nяйцо");
     });
+
+    it("на странице пусто: берёт описание для предпросмотра, а при полном тексте его не добавляет", () => {
+        const head = "<head><meta property='og:description' content='Борщ: свёкла 2 шт'></head>";
+
+        expect(extractText(`${head}<body>Войти</body>`)).toBe("Борщ: свёкла 2 шт\nВойти");
+        expect(extractText(`${head}<body><p>Борщ: свёкла 2 шт, капуста 300 г</p></body>`)).toBe("Борщ: свёкла 2 шт, капуста 300 г");
+    });
 });
 
 describe("обложка и видео страницы", () => {

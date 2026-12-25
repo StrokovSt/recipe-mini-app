@@ -7,6 +7,7 @@ import { toErrorCode } from "../lib/importError";
 import prisma from "../lib/prisma";
 import { parseRecipeFromImage, parseRecipeFromText, parseRecipeFromUrl } from "./parser";
 import { isPinterestUrl } from "./pinterest";
+import { isTelegramUrl } from "./telegram";
 
 export type ImportInput = CreateImportDto;
 
@@ -28,7 +29,7 @@ export const IMPORT_SELECT = { ...IMPORT_SUMMARY_SELECT, result: true } as const
 
 export function detectSource(url: string): RecipeSource {
     if (isPinterestUrl(url)) return "pinterest";
-    if (url.includes("t.me") || url.includes("telegram.me")) return "telegram";
+    if (isTelegramUrl(url)) return "telegram";
     return "other";
 }
 
