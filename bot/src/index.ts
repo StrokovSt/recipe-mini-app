@@ -7,9 +7,11 @@ import { Bot, webhookCallback } from "grammy";
 import { registerCommands, setCommandsMenu } from "./commands";
 import { handleRecipeMessage } from "./handlers/recipe";
 import { config } from "./lib/config";
+import { skipRepeats } from "./lib/repeats";
 
 const bot = new Bot(config.token, { client: { apiRoot: config.telegramApiRoot } });
 
+bot.use(skipRepeats);
 registerCommands(bot);
 bot.on("message", handleRecipeMessage);
 
