@@ -5,6 +5,7 @@ import express from "express";
 
 import { auth } from "./lib/auth";
 import { dropNul } from "./lib/json";
+import { isTelegramLoginEnabled } from "./lib/telegramLogin";
 import { authMiddleware } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
 import { generalLimiter, uploadLimiter } from "./middleware/rateLimit";
@@ -39,6 +40,11 @@ if (process.env.NODE_ENV === "development") app.use(requestTiming);
 
 // Вход, выход, Google. Better Auth сам читает тело запроса, поэтому до express.json
 app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// Через что можно войти на сайте. Нужно ещё до входа
+app.get("/api/providers", (_req, res) => {
+    res.json(isTelegramLoginEnabled ? ["google", "telegram"] : ["google"]);
+});
 
 // Авторизация до разбора тела: чужой запрос на 10 МБ незачем читать
 app.use(authMiddleware);

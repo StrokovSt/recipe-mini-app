@@ -5,6 +5,7 @@ import type { AuthProvider, Theme, User } from "@recipe/common";
 
 import { PLAN_LIMITS } from "../config/limits";
 import prisma from "../lib/prisma";
+import { getMergeOffer, mergeTelegramAccount } from "../services/accountMerge";
 import { deleteUserData, getUser, unlinkProvider } from "../services/user";
 
 const router = Router();
@@ -28,7 +29,7 @@ async function buildUser(userId: string): Promise<User> {
         id: user.id,
         name: user.name,
         image: user.image,
-        providers: accounts.map(({ providerId }) => providerId as AuthProvider),
+        providers: [...new Set(accounts.map(({ providerId }) => providerId as AuthProvider))],
         plan: user.plan,
         recipeLimit: Number.isFinite(limit) ? limit : null,
         recipeCount,
@@ -80,6 +81,32 @@ router.delete("/providers/:provider", async (req: Request, res: Response, next: 
 
         if (!provider.success || !(await unlinkProvider(userId, provider.data))) {
             res.status(400).json({ error: "Этот способ входа нельзя отвязать" });
+            return;
+        }
+
+        res.json(await buildUser(userId));
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// GET /api/me/telegram-merge — у привязываемого Telegram уже есть аккаунт: что из него перенесётся. null — предложения нет
+router.get("/telegram-merge", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        res.json(await getMergeOffer(req.userId as string));
+    }
+    catch (error) {
+        next(error);
+    }
+});
+
+// POST /api/me/telegram-merge — перенести всё из аккаунта Telegram в этот и привязать Telegram
+router.post("/telegram-merge", async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const userId = req.userId as string;
+        if (!(await mergeTelegramAccount(userId))) {
+            res.status(404).json({ error: "Предложение устарело, привяжите Telegram ещё раз" });
             return;
         }
 

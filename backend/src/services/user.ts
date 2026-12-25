@@ -6,6 +6,7 @@ import type { AuthProvider } from "@recipe/common";
 import { SESSION_CACHE_SECONDS } from "../lib/auth";
 import { HttpError } from "../lib/httpError";
 import prisma from "../lib/prisma";
+import { toTelegramEmail } from "../lib/telegramLogin";
 import { cleanUpFiles, findUserFileUrls } from "./media";
 import { eraseRecipePages } from "./telegraph";
 
@@ -71,7 +72,7 @@ export async function getTelegramUserId(telegramUser: TelegramUser): Promise<str
             data: {
                 id: randomUUID(),
                 name,
-                email: `${accountId}@telegram.invalid`,
+                email: toTelegramEmail(accountId),
                 image: telegramUser.photo_url,
                 accounts: { create: { id: randomUUID(), providerId: "telegram", accountId } },
             },
@@ -92,11 +93,25 @@ export async function getTelegramUserId(telegramUser: TelegramUser): Promise<str
 export async function unlinkProvider(userId: string, provider: AuthProvider): Promise<boolean> {
     const accounts = await prisma.account.findMany({ where: { userId }, select: { providerId: true, accountId: true } });
     const account = accounts.find(({ providerId }) => providerId === provider);
-    if (!account || accounts.length < 2) return false;
+    // После объединения у аккаунта бывает два Google: последним считается способ, а не запись
+    if (!account || accounts.every(({ providerId }) => providerId === provider)) return false;
 
     await prisma.account.deleteMany({ where: { userId, providerId: provider } });
-    if (provider === "telegram") telegramUserIds.delete(account.accountId);
+
+    if (provider === "telegram") {
+        telegramUserIds.delete(account.accountId);
+        // Освобождаем служебную почту: иначе с этим Telegram было бы не завести новый аккаунт
+        await prisma.user.updateMany({ where: { id: userId, email: toTelegramEmail(account.accountId) }, data: { email: toTelegramEmail(userId) } });
+    }
     return true;
+}
+
+// Аккаунт присоединили к другому: Telegram теперь ведёт в новый, а старая кука больше не действует
+export function forgetMergedUser(fromId: string, toId: string) {
+    telegramUserIds.forEach((id, telegramId) => {
+        if (id === fromId) telegramUserIds.set(telegramId, toId);
+    });
+    rememberDeletedUser(fromId);
 }
 
 // Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа, а потом и фото в Cloudinary,

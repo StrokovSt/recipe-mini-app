@@ -5,7 +5,7 @@ import app from "../app";
 const server = app.listen(0, "127.0.0.1");
 await new Promise((resolve) => server.once("listening", resolve));
 server.unref();
-const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+export const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
 let lastId = Date.now();
 
@@ -36,3 +36,37 @@ export function newUser() {
 }
 
 export type TestUser = ReturnType<typeof newUser>;
+
+// Человек в браузере: куки сохраняются между запросами, переадресации не выполняются
+export function newBrowser() {
+    const cookies = new Map<string, string>();
+
+    const send = async (method: string, path: string, body?: unknown) => {
+        const response = await fetch(`${base}${path}`, {
+            method,
+            redirect: "manual",
+            headers: {
+                Origin: "http://localhost:5173",
+                Cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+                ...(body !== undefined && { "Content-Type": "application/json" }),
+            },
+            ...(body !== undefined && { body: JSON.stringify(body) }),
+        });
+        response.headers.getSetCookie().forEach((cookie) => {
+            const [, name, value] = cookie.match(/^([^=]+)=([^;]*)/) ?? [];
+            if (/max-age=0/i.test(cookie)) cookies.delete(name);
+            else cookies.set(name, value);
+        });
+        const text = await response.text();
+        const isJson = response.headers.get("content-type")?.includes("json");
+        return { status: response.status, location: response.headers.get("location") ?? "", body: isJson && text ? JSON.parse(text) : null };
+    };
+
+    return {
+        get: (path: string) => send("GET", path),
+        post: (path: string, body: unknown = {}) => send("POST", path, body),
+        delete: (path: string) => send("DELETE", path),
+    };
+}
+
+export type Browser = ReturnType<typeof newBrowser>;

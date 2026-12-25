@@ -26,5 +26,11 @@ export interface User extends UserSettings {
     aiEnabled: boolean;
 }
 
+// GET /api/me/telegram-merge: сколько всего перенесётся из аккаунта Telegram
+export interface AccountMergeOffer {
+    recipes: number;
+    drafts: number;
+}
+
 // PATCH /api/me: меняются только настройки
 export type UpdateUserSettingsDto = Partial<UserSettings>;

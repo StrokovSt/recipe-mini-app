@@ -1,6 +1,7 @@
 import { beforeEach, inject } from "vitest";
 
 import { gemini, startGemini } from "./gemini";
+import { startTelegramLogin } from "./telegramLogin";
 
 // Тесты не должны достучаться до настоящих сервисов: .env не читаем, а ключи подменяем до загрузки кода бэкенда.
 // Prisma ищет .env сама, но уже заданные переменные не меняет
@@ -17,6 +18,9 @@ Object.assign(process.env, {
     FRONTEND_URL: "http://localhost:5173",
     GOOGLE_CLIENT_ID: "test",
     GOOGLE_CLIENT_SECRET: "test",
+    TELEGRAM_CLIENT_ID: "100",
+    TELEGRAM_CLIENT_SECRET: "test-client-secret",
+    TELEGRAM_LOGIN_URL: await startTelegramLogin(),
     GEMINI_API_KEY: "test",
     GEMINI_MODEL: "test-lite",
     GEMINI_STRONG_MODEL: "test-strong",
