@@ -9,11 +9,18 @@ export const lazyWithPreload = <P extends object>(load: () => Promise<ComponentM
     let loaded: ComponentModule<P> | undefined;
     const listeners = new Set<() => void>();
 
-    const preload = () => load().then((module) => {
-        loaded = module;
-        listeners.forEach((listener) => listener());
-        return module;
-    });
+    let request: Promise<ComponentModule<P>> | undefined;
+    const preload = () => {
+        request ??= load().then((module) => {
+            loaded = module;
+            listeners.forEach((listener) => listener());
+            return module;
+        }, (error) => {
+            request = undefined;
+            throw error;
+        });
+        return request;
+    };
     const syncModule = (module: ComponentModule<P>) => ({ then: (resolve: (value: ComponentModule<P>) => void) => resolve(module) });
     const Component = lazy(() => (loaded ? syncModule(loaded) : preload()) as Promise<ComponentModule<P>>);
 
