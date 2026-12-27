@@ -23,6 +23,7 @@ import { PageFooter } from "@/shared/ui/PageFooter";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { useIsPageCovered } from "@/shared/ui/PageWrapper";
+import { showToast } from "@/shared/ui/Toast";
 
 import { toMedia } from "../model/cover";
 import { flushPending, type PendingInput, PendingInputContext } from "../model/pendingInput";
@@ -226,8 +227,15 @@ const RecipeForm = (props: RecipeFormProps) => {
             {
                 onSuccess: (recipe) => {
                     if (draftId) queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
+                    // На главную, а не в рецепт: его страница похожа на форму, и казалось бы, что ничего не произошло.
                     // Вместо формы в истории: её черновика уже нет
-                    finish(() => navigate(buildRoute.recipe(recipe.id), { replace: true }));
+                    finish(() => {
+                        navigate(AppRoute.Home, { replace: true });
+                        showToast({
+                            text: t("added", { title: recipe.title }),
+                            action: { label: t("import.open"), to: buildRoute.recipe(recipe.id) },
+                        });
+                    });
                 },
                 onError: (error) => {
                     isLeavingRef.current = false;

@@ -38,6 +38,7 @@
         "steps": "作り方"
     },
     "submitAdd": "コレクションに追加",
+    "added": "レシピ「{{title}}」を追加しました",
     "submitEdit": "変更を保存",
     "recipe": {
         "title": "タイトル",

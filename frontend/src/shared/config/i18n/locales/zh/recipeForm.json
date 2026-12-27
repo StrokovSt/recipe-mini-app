@@ -38,6 +38,7 @@
         "steps": "做法"
     },
     "submitAdd": "添加到收藏",
+    "added": "已添加食谱“{{title}}”",
     "submitEdit": "保存更改",
     "recipe": {
         "title": "标题",

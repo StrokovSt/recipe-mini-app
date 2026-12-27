@@ -38,6 +38,7 @@
         "steps": "Zubereitung"
     },
     "submitAdd": "Zur Sammlung hinzufügen",
+    "added": "Rezept „{{title}}“ hinzugefügt",
     "submitEdit": "Änderungen speichern",
     "recipe": {
         "title": "Titel",

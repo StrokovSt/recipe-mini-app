@@ -38,6 +38,7 @@
         "steps": "Cara membuat"
     },
     "submitAdd": "Tambahkan ke koleksi",
+    "added": "Resep “{{title}}” ditambahkan",
     "submitEdit": "Simpan perubahan",
     "recipe": {
         "title": "Judul",

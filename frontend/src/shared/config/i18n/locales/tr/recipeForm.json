@@ -38,6 +38,7 @@
         "steps": "Hazırlanışı"
     },
     "submitAdd": "Koleksiyona ekle",
+    "added": "“{{title}}” tarifi eklendi",
     "submitEdit": "Değişiklikleri kaydet",
     "recipe": {
         "title": "Başlık",

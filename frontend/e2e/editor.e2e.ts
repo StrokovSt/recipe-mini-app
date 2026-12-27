@@ -90,6 +90,10 @@ for (const [width, height] of [[390, 844], [900, 1120], [1600, 1000]]) {
             await expect(btn(page, "Открыть фото")).toHaveCount(2);
             await expect.poll(() => drafts.at(-1)).toMatchObject({ data: { values: { title: "Рамен", video: youtube } } });
             await save(page).click();
+            // После добавления открывается главная, рецепт — по кнопке в уведомлении
+            await expect(page).toHaveURL(/:\d+\/$/);
+            await expect(page.getByText("Рецепт «Рамен» добавлен")).toBeVisible();
+            await page.getByRole("link", { name: "Открыть", exact: true }).click();
             await expect(page).toHaveURL(/\/recipe\/r1$/);
             await expect(page.locator("main form")).toHaveCount(0);
             await expect(page.getByRole("checkbox", { name: /Яйцо/ })).toBeVisible();
@@ -378,7 +382,9 @@ test("Обложка и ролик меняются независимо, отм
     await btn(page, "Отмена").click();
     await expect(btn(page, "Смотреть видео").locator("img")).toHaveAttribute("src", photo);
     await save(page).click();
-    await expect(page).toHaveURL(/\/recipe\/new$/);
+    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page.locator("[data-card]").first()).toContainText("Суп");
+    await expect(page.getByText("Рецепт «Суп» добавлен")).toBeVisible();
     expect(committed).toEqual([expect.objectContaining({
         title: "Суп", media: [{ type: "image", url: photo }, { type: "video", url: youtube }],
     })]);

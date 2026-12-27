@@ -38,6 +38,7 @@
         "steps": "Method"
     },
     "submitAdd": "Add to collection",
+    "added": "Recipe “{{title}}” added",
     "submitEdit": "Save changes",
     "recipe": {
         "title": "Title",
