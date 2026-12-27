@@ -5,10 +5,12 @@ import express from "express";
 
 import { auth } from "./lib/auth";
 import { dropNul } from "./lib/json";
+import prisma from "./lib/prisma";
 import { isTelegramLoginEnabled } from "./lib/telegramLogin";
 import { authMiddleware } from "./middleware/auth";
 import { errorHandler } from "./middleware/errorHandler";
 import { generalLimiter, uploadLimiter } from "./middleware/rateLimit";
+import { securityHeaders } from "./middleware/securityHeaders";
 import { requestTiming } from "./middleware/timing";
 import categoriesRouter from "./routes/categories";
 import draftsRouter from "./routes/drafts";
@@ -24,6 +26,8 @@ import videosRouter from "./routes/videos";
 const app = express();
 
 app.set('trust proxy', 1);
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
 const corsOptions = {
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
@@ -36,6 +40,18 @@ app.use(cors(corsOptions));
 
 app.get("/health", (_req, res) => {
     res.json({ ok: true });
+});
+
+// Вместе с базой, для проверки по расписанию. Отдельно от /health: его часто спрашивает Render, и база не засыпала бы
+app.get("/health/db", async (_req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.json({ ok: true });
+    }
+    catch (error) {
+        console.error("Проверка базы:", error instanceof Error ? error.message : error);
+        res.status(503).json({ ok: false });
+    }
 });
 
 if (process.env.NODE_ENV === "development") app.use(requestTiming);
