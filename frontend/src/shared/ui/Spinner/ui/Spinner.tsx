@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { LOADER_DELAY, TRANSITION_BASE } from "@/shared/config/animation";
-import { isCatShown } from "@/shared/ui/Cat";
+import { isCatReplaced, isCatShown } from "@/shared/ui/Cat";
 import { Message } from "@/shared/ui/Message";
 
 import styles from "./Spinner.module.scss";
@@ -32,6 +32,8 @@ export function Spinner({ label, description, delay = LOADER_DELAY, inline = fal
     // Котик уже на экране, например с ошибкой, и нажали «Повторить»: он берётся за книжку сразу
     const [isVisible, setIsVisible] = useState(() => delay === 0 || isCatShown());
 
+    const [isInstant] = useState(isCatReplaced);
+
     useEffect(() => {
         if (isVisible) return;
         const timer = setTimeout(() => setIsVisible(true), delay);
@@ -43,7 +45,7 @@ export function Spinner({ label, description, delay = LOADER_DELAY, inline = fal
     const content = (
         <m.div
             className={inline ? styles.inline : styles.overlay}
-            initial={HIDDEN}
+            initial={isInstant ? false : HIDDEN}
             animate={VISIBLE}
             exit={LEAVING}
             transition={TRANSITION_BASE}

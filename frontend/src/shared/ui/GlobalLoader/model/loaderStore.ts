@@ -1,7 +1,7 @@
 // Загрузка поверх страницы: одна на всё приложение. Загрузки регистрируются задачами
-import { LOADER_DELAY } from "@/shared/config/animation";
+import { LOADER_DELAY, SWAP_DELAY } from "@/shared/config/animation";
 import { isSplashShown, splashHidden } from "@/shared/lib/splash";
-import { isCatShown } from "@/shared/ui/Cat";
+import { fitLoaderToMessage, isCatShown } from "@/shared/ui/Cat";
 
 // Загрузка видна, пока есть хоть одна задача, дождавшаяся своей задержки
 export interface LoaderOptions {
@@ -16,6 +16,9 @@ export interface LoaderState {
     isVisible: boolean;
     // Подпись уже гаснет: контент страницы ждёт, чтобы не просвечивать сквозь неё
     isLeaving: boolean;
+    // Карточку загрузки сменяет такая же с сообщением: страница проявляется под ней, и только потом загрузка гаснет.
+    // Иначе на миг не было бы ни одной и карточка моргала бы
+    isSwapping: boolean;
     label?: string;
     description?: string;
 }
@@ -33,12 +36,14 @@ const HANDOFF_TIMEOUT_MS = 15000;
 const tasks = new Map<number, Task>();
 const listeners = new Set<() => void>();
 let nextId = 1;
-let state: LoaderState = { isVisible: false, isLeaving: false };
+let state: LoaderState = { isVisible: false, isLeaving: false, isSwapping: false };
+let swapTimer: ReturnType<typeof setTimeout> | undefined;
 
 function setState(next: LoaderState) {
     if (
         next.isVisible === state.isVisible
         && next.isLeaving === state.isLeaving
+        && next.isSwapping === state.isSwapping
         && next.label === state.label
         && next.description === state.description
     ) return;
@@ -50,14 +55,20 @@ function update() {
     const due = [...tasks.values()].filter((task) => task.isDue);
 
     if (due.length > 0) {
+        clearTimeout(swapTimer);
         // Подпись последней задачи, у которой она есть
         const { label, description } = due.reverse().find((task) => task.label) ?? {};
-        setState({ isVisible: true, isLeaving: false, label, description });
+        setState({ isVisible: true, isLeaving: false, isSwapping: false, label, description });
         return;
     }
 
+    if (!state.isVisible || state.isSwapping) return;
+
     // Подпись не сбрасываем, чтобы гасла та же
-    if (state.isVisible) setState({ ...state, isVisible: false, isLeaving: true });
+    if (!fitLoaderToMessage(SWAP_DELAY * 0.7)) return setState({ ...state, isVisible: false, isLeaving: true });
+
+    setState({ ...state, isSwapping: true });
+    swapTimer = setTimeout(() => setState({ ...state, isVisible: false }), SWAP_DELAY);
 }
 
 export function startLoading({ label, description, delay = LOADER_DELAY }: LoaderOptions = {}): number {
@@ -111,7 +122,7 @@ export function finishHandedOffLoading() {
 // Подпись догасла (onExitComplete в GlobalLoader)
 export function finishLeaving() {
     if (state.isVisible) return;
-    setState({ ...state, isLeaving: false });
+    setState({ ...state, isLeaving: false, isSwapping: false });
 }
 
 export function subscribeLoader(listener: () => void) {

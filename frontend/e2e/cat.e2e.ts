@@ -108,6 +108,41 @@ test("Карточка исчезает вместе с котиком, отде
     expect(empty).toBeLessThanOrEqual(2);
 });
 
+// Насколько видна самая заметная карточка с котиком: наименьшее за полторы секунды
+const watchFaintest = (page: Page) => page.evaluate(() => new Promise<number>(resolve => {
+    const start = performance.now();
+    let faintest = 1;
+    const getOpacity = (node: Element | null): number => node ? Number(getComputedStyle(node).opacity) * getOpacity(node.parentElement) : 1;
+    const check = () => {
+        faintest = Math.min(faintest, Math.max(0, ...[...document.querySelectorAll("[data-cat]")].map(getOpacity)));
+        if (performance.now() - start < 1500) requestAnimationFrame(check);
+        else resolve(faintest);
+    };
+    check();
+}));
+
+test("Загрузка, ошибка, «Повторить» и сообщение сменяют друг друга: карточка ни на кадр не пропадает", async ({ page }) => {
+    await open(page, "/settings");
+    const answer = await holdDrafts(page);
+    await go(page, "/add/drafts");
+    await expect(page.locator('[data-cat="read"] canvas')).toBeVisible();
+    await page.waitForTimeout(500);
+
+    let faintest = watchFaintest(page);
+    answer({ status: 404, json: {} });
+    await expect(page.locator('[data-cat="read"]')).toHaveCount(0);
+    expect(await faintest).toBeGreaterThan(0.95);
+
+    faintest = watchFaintest(page);
+    await page.getByRole("button", { name: "Повторить" }).click();
+    expect(await faintest).toBeGreaterThan(0.95);
+
+    faintest = watchFaintest(page);
+    answer({ json: [] });
+    await expect(page.locator('[data-cat="read"]')).toHaveCount(0);
+    expect(await faintest).toBeGreaterThan(0.95);
+});
+
 test("Быстрая загрузка проходит без котика", async ({ page }) => {
     await open(page, "/settings");
     await page.evaluate(() => {

@@ -1,6 +1,7 @@
 // Живой котик один на всё приложение: второй холст WebGL слабому устройству не потянуть. Загрузка и сообщения держат
 // для него место (Cat) и просят позу. Холст лежит прямо в этом месте, поэтому появляется, двигается и исчезает
 // вместе с карточкой. Понадобился в другой — переезжает в неё, а в прежней остаётся картинка
+import { EASING_BASE } from "@/shared/config/animation";
 import { getAnimations } from "@/shared/lib/animations";
 
 import { STILLS } from "../config/stills";
@@ -17,6 +18,7 @@ interface CatRequest {
     isClosing: boolean;
     // Показать на этом месте неподвижную картинку или убрать её
     onStill: (isStill: boolean) => void;
+    isStill?: boolean;
 }
 
 // Поле котика чуть больше его места: у рисунка прозрачные края
@@ -25,6 +27,8 @@ const FIELD = 1.07;
 // NEAR — в размерах котика
 const NEAR = 1.2;
 const SAME_CAT_MS = 500;
+const SAME_SPOT_PX = 4;
+const REPLACE_MS = 50;
 const MAX_FRAME_S = 0.05;
 // Экран на 120 Гц не заставляет рисовать вдвое чаще, а котик, замерший в позе, только дышит: ему хватает 30 кадров
 const FRAME_MS = 10;
@@ -39,6 +43,8 @@ let live: LiveCat | null = null;
 let home: CatRequest | null = null;
 // Где и когда он сидел до этого
 let last: { spot: Spot; time: number } | null = null;
+// Когда со страницы убрали сообщение, например нажали «Повторить»
+let removedAt = -Infinity;
 let poseSeconds = 0;
 let lastFrame = 0;
 let frameId = 0;
@@ -54,6 +60,11 @@ function getWanted() {
 
     const open = visible.filter(({ isClosing }) => !isClosing);
     return open.filter(({ isMain }) => isMain).pop() ?? open.pop();
+}
+
+function setStill(request: CatRequest, isStill: boolean) {
+    request.isStill = isStill;
+    request.onStill(isStill);
 }
 
 function rememberSpot() {
@@ -87,8 +98,8 @@ function sit({ cat, stage }: LiveCat, wanted: CatRequest) {
         const { x, y, size } = measurePlace(place);
         const isSame = last && performance.now() - last.time < SAME_CAT_MS
             && Math.hypot(last.spot.x - x, last.spot.y - y) < NEAR * size;
-        // Плавный переход начинается с прежней позы, поэтому её не трогаем
-        if (!isSame) cat.show(scene);
+        // Плавный переход начинается с прежней позы, поэтому её не трогаем. Но если здесь уже видна картинка, позу берём с неё
+        if (!isSame || wanted.isStill) cat.show(scene);
         place.append(stage.canvas);
     }
     if (cat.state !== scene) {
@@ -108,7 +119,7 @@ function step(current: LiveCat, seconds: number) {
     // Размер без учёта сдвигов карточки: холст сдвигается вместе с ней
     fitCanvas(current.stage, wanted.place.offsetWidth);
     current.cat.draw();
-    wanted.onStill(false);
+    setStill(wanted, false);
 }
 
 function handleFrame(now: number) {
@@ -139,7 +150,7 @@ function update() {
     if (home && !wanted) leave();
 
     requests.forEach((request) => {
-        if (request !== wanted) request.onStill(true);
+        if (request !== wanted) setStill(request, true);
     });
     if (!frameId && wanted) frameId = requestAnimationFrame(handleFrame);
 }
@@ -154,7 +165,7 @@ function dropLive() {
     frameId = 0;
     live = null;
     forgetCat();
-    requests.forEach(({ onStill }) => onStill(true));
+    requests.forEach((request) => setStill(request, true));
 }
 
 async function wakeUp(isUrgent: boolean) {
@@ -176,16 +187,33 @@ export async function preloadCat() {
 export function requestCat(request: CatRequest) {
     requests.push(request);
 
-    if (!isCatLive()) request.onStill(true);
+    if (!isCatLive()) setStill(request, true);
     if (!live && getAnimations()) void wakeUp(true);
     queueMicrotask(update);
 
     return () => {
         // Карточка сейчас исчезнет вместе с котиком: запоминаем, откуда он уйдёт
         if (home === request) rememberSpot();
+        if (!request.isMain && !request.isClosing && isOnScreen(request)) removedAt = performance.now();
         requests.splice(requests.indexOf(request), 1);
         queueMicrotask(update);
     };
+}
+
+// Под загрузкой на том же месте уже лежит сообщение страницы, например «Черновиков нет»: true и карточка загрузки дорастает до него
+export function fitLoaderToMessage(duration: number) {
+    const visible = requests.filter(isOnScreen);
+    const loader = visible.filter(({ isMain }) => isMain).pop()?.place;
+    const message = visible.filter(({ isMain }) => !isMain).pop()?.place;
+    if (!loader?.parentElement || !message?.parentElement) return false;
+
+    const above = measurePlace(loader);
+    const below = measurePlace(message);
+    if (Math.hypot(above.x - below.x, above.y - below.y) > SAME_SPOT_PX || Math.abs(above.size - below.size) > SAME_SPOT_PX) return false;
+
+    const [from, to] = [loader, message].map(({ parentElement }) => `${parentElement?.offsetHeight}px`);
+    if (getAnimations()) loader.parentElement.animate([{ minHeight: from }, { minHeight: to }], { duration, easing: EASING_BASE, fill: "forwards" });
+    return true;
 }
 
 export function setCatPoint(element: HTMLElement | null) {
@@ -203,4 +231,7 @@ export function getCatOffset(message: HTMLElement) {
 export const isCatLive = () => live !== null && getAnimations();
 
 // Котик уже на экране, живой или на картинке: новой загрузке незачем выжидать, он сразу берётся за книжку
-export const isCatShown = () => requests.some(isOnScreen);
+export const isCatShown = () => requests.some(isOnScreen) || isCatReplaced();
+
+// Сообщение только что убрали, и загрузка встаёт на его место: сразу, иначе карточка моргнула бы
+export const isCatReplaced = () => performance.now() - removedAt < REPLACE_MS;

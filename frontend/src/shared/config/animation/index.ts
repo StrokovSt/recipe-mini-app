@@ -16,6 +16,9 @@ export const TRANSITION_PAGE: Transition = {
 // Через сколько мс показывать загрузку. То, что пришло быстрее, проходит без неё
 export const LOADER_DELAY = 400;
 
+// Страница успевает проявиться под карточкой загрузки: чуть дольше TRANSITION_PAGE
+export const SWAP_DELAY = 300;
+
 // Смена вкладки как переход между страницами: старая гаснет, новая проявляется
 export const TAB_HIDDEN = { opacity: 0, transform: "translateY(8px)" };
 export const TAB_VISIBLE = { opacity: 1, transform: "translateY(0px)", transitionEnd: { transform: "none" } };
