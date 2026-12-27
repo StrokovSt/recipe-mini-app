@@ -1,0 +1,8 @@
+{
+  "appId": "app.kokoro.recipes",
+  "appName": "Kokoro",
+  "webDir": "dist",
+  "android": {
+    "path": "native"
+  }
+}

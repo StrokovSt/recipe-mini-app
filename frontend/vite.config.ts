@@ -35,7 +35,8 @@ const MONTH = 60 * 60 * 24 * 30;
 
 // Service worker: код приложения хранится на устройстве (повторный запуск без сети и почти мгновенно),
 // рецепты и фото, которые уже открывали, видны офлайн. Регистрация в shared/lib/pwa
-const pwa = () => VitePWA({
+const pwa = (disable: boolean) => VitePWA({
+  disable,
   injectRegister: false,
   registerType: "autoUpdate",
   // Манифест свой, в public/manifest.webmanifest
@@ -96,7 +97,7 @@ const pwa = () => VitePWA({
   },
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
@@ -117,7 +118,7 @@ export default defineConfig({
       plugins: ["@svgr/plugin-svgo", "@svgr/plugin-jsx"],
       svgoConfig: { plugins: [{ name: "preset-default", params: { overrides: { removeViewBox: false } } }, "prefixIds"] },
     },
-  }), react(), inlineEntryCss(), pwa()],
+  }), react(), inlineEntryCss(), pwa(mode === "android")],
   css: {
     devSourcemap: true,
     // В проекте нет внешнего конфига PostCSS. Пропускаем его поиск при первом запросе HTML.
@@ -140,4 +141,4 @@ export default defineConfig({
       "@": resolve(__dirname, "./src"),
     },
   },
-});
+}));

@@ -20,7 +20,7 @@ const isInTelegram = () => /tgWebApp/.test(location.hash + getSavedParams());
 // SDK Telegram (~13 КБ gzip) нужен только внутри Telegram, на сайте его не качаем.
 // Вызывается в main.tsx до отрисовки, поэтому дальше getTelegram отвечает сразу
 export const loadTelegram = async () => {
-    if (!isInTelegram()) return;
+    if (import.meta.env.MODE === "android" || !isInTelegram()) return;
     telegram = (await import("@twa-dev/sdk")).default;
 };
 

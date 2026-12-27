@@ -26,8 +26,10 @@ import './app/styles/index.scss'
 
 initAnimations()
 initScrollbarWidth()
-initInstallPrompt()
-initAppUpdate()
+if (import.meta.env.MODE !== 'android') {
+  initInstallPrompt()
+  initAppUpdate()
+}
 
 firstPageShown.then(preloadOnFirstAction)
 firstPageShown.then(warmUpNumberFormat)

@@ -1,0 +1,19 @@
+{
+  "name": "kokoro-android",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:web": "cd ../frontend && vite build --mode android --outDir ../android/dist --emptyOutDir",
+    "sync": "npm run build:web && cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
