@@ -35,7 +35,7 @@ export const en: Texts = {
     tooManyRequests: "Too many recipes in a row. Please try again in a few minutes.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "I couldn't find a recipe here. Try another link or photo.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "I couldn't open the page. Check the link or try again later.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "I couldn't open the page. Check the link, try again later, or send the recipe text.",
         [ErrorCode.INVALID_URL]: "I can't open this link. Send a link to a page with a recipe.",
         [ErrorCode.VIDEO_TOO_LONG]: "The video is too long and its description has no recipe.",
         [ErrorCode.AI_UNAVAILABLE]: "Recognition is unavailable right now. Please try again in a couple of minutes.",

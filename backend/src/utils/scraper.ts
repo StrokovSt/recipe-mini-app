@@ -227,7 +227,7 @@ export function extractText(html: string): string {
     return description.length > text.length ? `${description}\n${text}`.trim() : text;
 }
 
-function extractDescription(html: string): string {
+export function extractDescription(html: string): string {
     const $ = cheerio.load(html);
     return ($("meta[property='og:description']").attr("content") ?? $("meta[name='description']").attr("content") ?? "").trim();
 }

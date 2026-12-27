@@ -35,7 +35,7 @@ export const ja: Texts = {
     tooManyRequests: "レシピが続けて送られすぎています。数分後にもう一度お試しください。",
     errors: {
         [ErrorCode.PARSE_FAILED]: "レシピが見つかりませんでした。別のリンクか写真をお試しください。",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "ページを開けませんでした。リンクを確認するか、後でもう一度お試しください。",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "ページを開けませんでした。リンクを確認するか、後でもう一度試すか、レシピの文章を送ってください。",
         [ErrorCode.INVALID_URL]: "このリンクは開けません。レシピのあるページのリンクを送ってください。",
         [ErrorCode.VIDEO_TOO_LONG]: "動画が長すぎます。説明欄にもレシピがありません。",
         [ErrorCode.AI_UNAVAILABLE]: "現在、読み取りを利用できません。数分後にもう一度お試しください。",

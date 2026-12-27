@@ -35,7 +35,7 @@ export const id: Texts = {
     tooManyRequests: "Terlalu banyak resep berturut-turut. Coba lagi beberapa menit lagi.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "Saya tidak menemukan resep di sini. Coba tautan lain atau foto.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "Halaman tidak bisa dibuka. Periksa tautannya atau coba lagi nanti.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Halaman tidak bisa dibuka. Periksa tautannya, coba lagi nanti, atau kirim teks resepnya.",
         [ErrorCode.INVALID_URL]: "Saya tidak bisa membuka tautan ini. Kirim tautan ke halaman berisi resep.",
         [ErrorCode.VIDEO_TOO_LONG]: "Videonya terlalu panjang dan deskripsinya tidak berisi resep.",
         [ErrorCode.AI_UNAVAILABLE]: "Pengenalan sedang tidak tersedia. Coba lagi beberapa menit lagi.",

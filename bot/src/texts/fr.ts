@@ -35,7 +35,7 @@ export const fr: Texts = {
     tooManyRequests: "Trop de recettes à la suite. Réessayez dans quelques minutes.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "Je n’ai pas trouvé de recette ici. Essayez un autre lien ou une photo.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "Impossible d’ouvrir la page. Vérifiez le lien ou réessayez plus tard.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Impossible d’ouvrir la page. Vérifiez le lien, réessayez plus tard ou envoyez le texte de la recette.",
         [ErrorCode.INVALID_URL]: "Je ne peux pas ouvrir ce lien. Envoyez un lien vers une page avec une recette.",
         [ErrorCode.VIDEO_TOO_LONG]: "La vidéo est trop longue et sa description ne contient pas de recette.",
         [ErrorCode.AI_UNAVAILABLE]: "La reconnaissance est indisponible pour le moment. Réessayez dans quelques minutes.",

@@ -54,7 +54,7 @@
         "VALIDATION_ERROR": "Invalid data.",
         "LIMIT_REACHED": "Recipe limit reached. Delete recipes you don't need to add new ones.",
         "AI_DISABLED": "AI recognition isn't available for this account.",
-        "SOURCE_UNAVAILABLE": "Couldn't open the page. Check the link or try again later.",
+        "SOURCE_UNAVAILABLE": "Couldn't open the page. Check the link, try again later, or paste the recipe text.",
         "VIDEO_TOO_LONG": "The video is too long, and there is no recipe in its description.",
         "IMPORT_INTERRUPTED": "Recognition was interrupted. Please try again.",
         "TOO_MANY_REQUESTS": "Too many requests in a row. Please try again in a few minutes.",

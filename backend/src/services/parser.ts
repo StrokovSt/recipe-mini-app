@@ -21,11 +21,13 @@ import {
 import { MediaItem, ParsedRecipeAI } from "../types/pinterest";
 import { clipText, splitText } from "../utils/fitText";
 import { formatIngredient } from "../utils/formatIngredient";
-import { extractMedia, extractText, fetchPage } from "../utils/scraper";
+import { extractDescription, extractMedia, extractText, fetchPage } from "../utils/scraper";
+import { alertAdmin } from "./alerts";
 import { downloadBotFile } from "./botApi";
 import { cleanUpFiles } from "./media";
 import { type Nutrition, weighDish } from "./nutrition";
 import { extractPin, fetchCaptions, isPinterestUrl, pinToText, toPlayableVideo } from "./pinterest";
+import { downloadSocialVideo, fetchSocialPost, getSocialVideoUrl, type SocialPost } from "./socialVideo";
 import { extractPost, getPostWidgetUrl } from "./telegram";
 import { getFallbackCategory } from "./userDefaults";
 import { hasRoomForVideo, storeVideo, storeVideoFrame } from "./videoStorage";
@@ -36,6 +38,8 @@ const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 // Ролики YouTube длиннее часа ИИ не смотрит: рецепт берём только из описания
 const MAX_YOUTUBE_SECONDS = 60 * 60;
+// Ролики TikTok и Instagram длиннее десяти минут не качаем: рецепт берём только из подписи
+const MAX_SOCIAL_SECONDS = 10 * 60;
 // Короче этого в тексте рецепта быть не может
 const MIN_TEXT_LENGTH = 50;
 // Больше такой доли ингредиентов без количества или с количеством «на глаз» — результат слабый
@@ -84,6 +88,9 @@ interface Recognized extends ParsedRecipeAI {
 export async function parseRecipeFromUrl(url: string, userId: string, language: string) {
     const youtubeId = getYoutubeId(url);
     if (youtubeId) return parseYoutube(youtubeId, userId, language);
+
+    const socialUrl = getSocialVideoUrl(url);
+    if (socialUrl) return parseSocialVideo(socialUrl, userId, language);
 
     const postWidgetUrl = getPostWidgetUrl(url);
     if (postWidgetUrl) return parseTelegramPost(postWidgetUrl, userId, language);
@@ -146,6 +153,75 @@ async function parseYoutube(id: string, userId: string, language: string) {
     const [recipe, cover] = await Promise.all([complete(found, lists), storeImage(video.cover)]);
 
     return { ...recipe, title: recipe.title || clipText(video.title, RECIPE_LIMITS.title), media: toMediaList(cover, null) };
+}
+
+// TikTok и Instagram: сначала подпись. Если рецепта в ней нет, он неполный или количества «на глаз» — ИИ смотрит ролик
+// вместе с подписью. Видео в рецепт не кладём: ссылка остаётся в источнике
+async function parseSocialVideo(url: string, userId: string, language: string) {
+    let post: SocialPost;
+    try {
+        post = await fetchSocialPost(url);
+    } catch (error) {
+        console.warn("yt-dlp не открыл ролик:", error instanceof Error ? error.message : error);
+        // Соцсеть могла закрыть доступ всему серверу: сам человек с этим ничего не сделает
+        alertAdmin("yt-dlp", "Ролик TikTok или Instagram не открылся", error);
+        return parseCaption(url, userId, language);
+    }
+
+    const { description, cover, video } = post;
+    const lists = await getUserLists(userId, language);
+    const context = toPromptContext(lists, language);
+    const isTooLong = post.duration > MAX_SOCIAL_SECONDS;
+
+    const fromText = await recognizePost(description, video ? null : cover, context, lists).catch((error) => {
+        if (video && isNotFound(error)) return null;
+        throw error;
+    });
+    const fromVideo =
+        video && !isTooLong && isWeak(fromText)
+            ? await recognizeSocialVideo(video, description, context, lists).catch((error) => {
+                  // Рецепт из подписи уже есть — ошибка видео импорт не ломает
+                  if (!fromText) throw error;
+                  console.warn("Не удалось распознать ролик:", error instanceof Error ? error.message : error);
+                  return null;
+              })
+            : null;
+
+    const found = pickBetter(fromText, fromVideo);
+    if (!found && isTooLong) throw new ImportError(ErrorCode.VIDEO_TOO_LONG);
+    if (!found) throw notFound();
+
+    const [recipe, image] = await Promise.all([complete(found, lists), storeImage(cover)]);
+    return { ...recipe, media: toMediaList(image, null) };
+}
+
+async function recognizeSocialVideo(video: object, text: string, context: PromptContext, lists: UserLists) {
+    const { data, mimeType } = await downloadSocialVideo(video, MAX_VIDEO_BYTES).catch(toSourceError);
+    const { part, remove } = await toVideoPart(data, mimeType);
+
+    try {
+        return normalizeRecipe(await generateFromVideoPart(part, text, context), lists);
+    } finally {
+        await remove();
+    }
+}
+
+// Запасной путь без yt-dlp: Instagram кладёт подпись в описание для предпросмотра ссылок.
+// Рецепта в ней нет — это не значит, что его нет в ролике, поэтому говорим, что не открылась ссылка
+async function parseCaption(url: string, userId: string, language: string) {
+    const html = await fetchPage(url).catch(toSourceError);
+    const text = extractDescription(html);
+    if (text.length < MIN_TEXT_LENGTH) throw new ImportError(ErrorCode.SOURCE_UNAVAILABLE, "Ролик не открылся, подписи нет");
+
+    const lists = await getUserLists(userId, language);
+    const found = await recognizeText(text, toPromptContext(lists, language), lists).catch((error) => {
+        if (isNotFound(error)) throw new ImportError(ErrorCode.SOURCE_UNAVAILABLE, "Ролик не открылся, в подписи нет рецепта");
+        throw error;
+    });
+    const image = extractMedia(html, url).find((item) => item.type === "image")?.url ?? null;
+    const [recipe, cover] = await Promise.all([complete(found, lists), storeImage(image)]);
+
+    return { ...recipe, media: toMediaList(cover, null) };
 }
 
 // Пост Telegram: рецепт в тексте, а если его там нет — на картинке. Картинка становится обложкой

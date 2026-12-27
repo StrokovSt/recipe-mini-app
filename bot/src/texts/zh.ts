@@ -35,7 +35,7 @@ export const zh: Texts = {
     tooManyRequests: "连续发送的食谱太多。请几分钟后再试。",
     errors: {
         [ErrorCode.PARSE_FAILED]: "这里没有找到食谱。请换一个链接或照片试试。",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "无法打开页面。请检查链接或稍后再试。",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "无法打开页面。请检查链接、稍后再试，或发送食谱文字。",
         [ErrorCode.INVALID_URL]: "我无法打开此链接。请发送含有食谱的页面链接。",
         [ErrorCode.VIDEO_TOO_LONG]: "视频太长，而且简介中没有食谱。",
         [ErrorCode.AI_UNAVAILABLE]: "识别功能暂时不可用。请几分钟后再试。",

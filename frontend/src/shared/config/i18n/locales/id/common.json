@@ -54,7 +54,7 @@
         "VALIDATION_ERROR": "Data tidak valid.",
         "LIMIT_REACHED": "Batas resep tercapai. Hapus resep yang tidak diperlukan untuk menambah yang baru.",
         "AI_DISABLED": "Pengenalan dengan AI tidak tersedia untuk akun ini.",
-        "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan atau coba lagi nanti.",
+        "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan, coba lagi nanti, atau tempel teks resep.",
         "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",
         "IMPORT_INTERRUPTED": "Pengenalan terhenti. Silakan coba lagi.",
         "TOO_MANY_REQUESTS": "Terlalu banyak permintaan berturut-turut. Coba lagi dalam beberapa menit.",

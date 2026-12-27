@@ -35,7 +35,7 @@ export const de: Texts = {
     tooManyRequests: "Zu viele Rezepte hintereinander. Versuchen Sie es in ein paar Minuten erneut.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "Hier habe ich kein Rezept gefunden. Versuchen Sie einen anderen Link oder ein Foto.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "Die Seite ließ sich nicht öffnen. Prüfen Sie den Link oder versuchen Sie es später.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Die Seite ließ sich nicht öffnen. Prüfen Sie den Link, versuchen Sie es später oder senden Sie den Rezepttext.",
         [ErrorCode.INVALID_URL]: "Diesen Link kann ich nicht öffnen. Senden Sie einen Link zu einer Seite mit einem Rezept.",
         [ErrorCode.VIDEO_TOO_LONG]: "Das Video ist zu lang, und die Beschreibung enthält kein Rezept.",
         [ErrorCode.AI_UNAVAILABLE]: "Die Erkennung ist gerade nicht verfügbar. Versuchen Sie es in ein paar Minuten erneut.",

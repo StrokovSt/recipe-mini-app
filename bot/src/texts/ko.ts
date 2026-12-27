@@ -35,7 +35,7 @@ export const ko: Texts = {
     tooManyRequests: "레시피를 너무 많이 연달아 보냈습니다. 몇 분 뒤에 다시 시도해 주세요.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "여기에서 레시피를 찾지 못했습니다. 다른 링크나 사진을 보내 주세요.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "페이지를 열지 못했습니다. 링크를 확인하거나 나중에 다시 시도해 주세요.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "페이지를 열지 못했습니다. 링크를 확인하거나 나중에 다시 시도하거나 레시피 글을 보내 주세요.",
         [ErrorCode.INVALID_URL]: "이 링크는 열 수 없습니다. 레시피가 있는 페이지의 링크를 보내 주세요.",
         [ErrorCode.VIDEO_TOO_LONG]: "동영상이 너무 길고 설명에도 레시피가 없습니다.",
         [ErrorCode.AI_UNAVAILABLE]: "지금은 인식을 사용할 수 없습니다. 몇 분 뒤에 다시 시도해 주세요.",

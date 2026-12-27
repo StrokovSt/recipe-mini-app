@@ -54,7 +54,7 @@
         "VALIDATION_ERROR": "Données non valides.",
         "LIMIT_REACHED": "Limite de recettes atteinte. Supprimez des recettes inutiles pour en ajouter de nouvelles.",
         "AI_DISABLED": "La reconnaissance par IA n'est pas disponible pour ce compte.",
-        "SOURCE_UNAVAILABLE": "Impossible d'ouvrir la page. Vérifiez le lien ou réessayez plus tard.",
+        "SOURCE_UNAVAILABLE": "Impossible d'ouvrir la page. Vérifiez le lien, réessayez plus tard ou collez le texte de la recette.",
         "VIDEO_TOO_LONG": "La vidéo est trop longue et sa description ne contient pas de recette.",
         "IMPORT_INTERRUPTED": "La reconnaissance a été interrompue. Veuillez réessayer.",
         "TOO_MANY_REQUESTS": "Trop de requêtes à la suite. Réessayez dans quelques minutes.",

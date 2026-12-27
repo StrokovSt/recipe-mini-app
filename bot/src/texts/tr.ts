@@ -35,7 +35,7 @@ export const tr: Texts = {
     tooManyRequests: "Arka arkaya çok fazla tarif geldi. Birkaç dakika sonra tekrar deneyin.",
     errors: {
         [ErrorCode.PARSE_FAILED]: "Burada bir tarif bulamadım. Başka bir bağlantı veya fotoğraf deneyin.",
-        [ErrorCode.SOURCE_UNAVAILABLE]: "Sayfa açılamadı. Bağlantıyı kontrol edin veya daha sonra deneyin.",
+        [ErrorCode.SOURCE_UNAVAILABLE]: "Sayfa açılamadı. Bağlantıyı kontrol edin, daha sonra deneyin veya tarif metnini gönderin.",
         [ErrorCode.INVALID_URL]: "Bu bağlantıyı açamıyorum. Tarif içeren bir sayfanın bağlantısını gönderin.",
         [ErrorCode.VIDEO_TOO_LONG]: "Video çok uzun ve açıklamasında tarif yok.",
         [ErrorCode.AI_UNAVAILABLE]: "Tanıma şu anda kullanılamıyor. Birkaç dakika sonra tekrar deneyin.",

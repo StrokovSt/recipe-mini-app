@@ -54,7 +54,7 @@
         "VALIDATION_ERROR": "Ungültige Daten.",
         "LIMIT_REACHED": "Rezeptlimit erreicht. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen.",
         "AI_DISABLED": "KI-Erkennung ist für dieses Konto nicht verfügbar.",
-        "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link oder versuchen Sie es später erneut.",
+        "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link, versuchen Sie es später erneut oder fügen Sie den Rezepttext ein.",
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",
         "IMPORT_INTERRUPTED": "Die Erkennung wurde unterbrochen. Bitte versuchen Sie es erneut.",
         "TOO_MANY_REQUESTS": "Zu viele Anfragen hintereinander. Bitte versuchen Sie es in ein paar Minuten erneut.",

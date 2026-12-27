@@ -54,7 +54,7 @@
         "VALIDATION_ERROR": "Geçersiz veri.",
         "LIMIT_REACHED": "Tarif sınırına ulaşıldı. Yeni tarif eklemek için gereksiz olanları silin.",
         "AI_DISABLED": "Yapay zekâ ile tanıma bu hesap için kullanılamıyor.",
-        "SOURCE_UNAVAILABLE": "Sayfa açılamadı. Bağlantıyı kontrol edin veya daha sonra tekrar deneyin.",
+        "SOURCE_UNAVAILABLE": "Sayfa açılamadı. Bağlantıyı kontrol edin, daha sonra tekrar deneyin veya tarif metnini yapıştırın.",
         "VIDEO_TOO_LONG": "Video çok uzun ve açıklamasında tarif yok.",
         "IMPORT_INTERRUPTED": "Tanıma işlemi yarıda kesildi. Lütfen tekrar deneyin.",
         "TOO_MANY_REQUESTS": "Art arda çok fazla istek gönderildi. Birkaç dakika sonra tekrar deneyin.",
