@@ -77,7 +77,7 @@ export async function fetchSocialPost(url: string): Promise<SocialPost> {
     };
 }
 
-// Файл нужен, только пока его смотрит ИИ: в рецепте чужой ролик не храним
+// Файл на диске нужен, только пока мы его читаем
 export async function downloadSocialVideo(video: object, maxBytes: number): Promise<{ data: Buffer; mimeType: string }> {
     const folder = await fs.mkdtemp(path.join(os.tmpdir(), "kokoro-video-"));
 

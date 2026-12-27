@@ -158,7 +158,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
 }
 
 // TikTok и Instagram: сначала подпись. Если рецепта в ней нет, он неполный или количества «на глаз» — ИИ смотрит ролик
-// вместе с подписью. Видео в рецепт не кладём: ссылка остаётся в источнике
+// вместе с подписью. Ролик сохраняем в рецепте: встроить его по ссылке в статью Telegraph нельзя
 async function parseSocialVideo(url: string, userId: string, language: string) {
     let post: SocialPost;
     try {
@@ -174,14 +174,17 @@ async function parseSocialVideo(url: string, userId: string, language: string) {
     const lists = await getUserLists(userId, language);
     const context = toPromptContext(lists, language);
     const isTooLong = post.duration > MAX_SOCIAL_SECONDS;
+    // Качаем один раз: и для ИИ, и для рецепта
+    let file: ReturnType<typeof downloadSocialVideo> | null = null;
+    const download = video && !isTooLong ? () => (file ??= downloadSocialVideo(video, MAX_VIDEO_BYTES)) : null;
 
     const fromText = await recognizePost(description, video ? null : cover, context, lists).catch((error) => {
         if (video && isNotFound(error)) return null;
         throw error;
     });
     const fromVideo =
-        video && !isTooLong && isWeak(fromText) && (fromText || (await mayShowCooking(description, cover)))
-            ? await recognizeSocialVideo(video, description, context, lists).catch((error) => {
+        download && isWeak(fromText) && (fromText || (await mayShowCooking(description, cover)))
+            ? await recognizeSocialVideo(download, description, context, lists).catch((error) => {
                   // Рецепт из подписи уже есть — ошибка видео импорт не ломает
                   if (!fromText) throw error;
                   console.warn("Не удалось распознать ролик:", error instanceof Error ? error.message : error);
@@ -193,12 +196,17 @@ async function parseSocialVideo(url: string, userId: string, language: string) {
     if (!found && isTooLong) throw new ImportError(ErrorCode.VIDEO_TOO_LONG);
     if (!found) throw notFound();
 
-    const [recipe, image] = await Promise.all([complete(found, lists), storeImage(cover)]);
-    return { ...recipe, media: toMediaList(image, null) };
+    const [recipe, image, videoUrl] = await Promise.all([
+        complete(found, lists),
+        storeImage(cover),
+        download ? saveVideo(async () => (await download()).data) : null,
+    ]);
+    const coverUrl = image ?? (videoUrl && (await storeVideoFrame(videoUrl)));
+    return { ...recipe, media: toMediaList(coverUrl, videoUrl) };
 }
 
-async function recognizeSocialVideo(video: object, text: string, context: PromptContext, lists: UserLists) {
-    const { data, mimeType } = await downloadSocialVideo(video, MAX_VIDEO_BYTES).catch(toSourceError);
+async function recognizeSocialVideo(download: () => ReturnType<typeof downloadSocialVideo>, text: string, context: PromptContext, lists: UserLists) {
+    const { data, mimeType } = await download().catch(toSourceError);
     const { part, remove } = await toVideoPart(data, mimeType);
 
     try {
@@ -480,16 +488,16 @@ export async function parseRecipeFromImage(base64: string, mimeType: string, use
     }
 }
 
-// Ролик из поста, который переслали боту. Не вышло или место кончается — рецепт остаётся без него
-async function storeTelegramVideo(fileId: string) {
+// Ролик из соцсети или из поста, который переслали боту. Не вышло или место кончается — рецепт остаётся без него
+async function saveVideo(download: () => Promise<Buffer>) {
     try {
         if (!(await hasRoomForVideo())) {
             console.warn("Ролик не сохранён: лимит Cloudinary почти израсходован");
             return null;
         }
-        return await storeVideo(await downloadBotFile(fileId));
+        return await storeVideo(await download());
     } catch (error) {
-        console.warn("Не удалось сохранить ролик из Telegram:", error instanceof Error ? error.message : error);
+        console.warn("Не удалось сохранить ролик:", error instanceof Error ? error.message : error);
         return null;
     }
 }
@@ -509,7 +517,7 @@ export async function parseRecipeFromText(text: string, userId: string, language
         const lists = await getUserLists(userId, language);
         const found = await recognizeText(text, toPromptContext(lists, language), lists);
         // Ролик тяжёлый: качаем, только когда рецепт нашёлся
-        video = videoFileId ? storeTelegramVideo(videoFileId) : null;
+        video = videoFileId ? saveVideo(() => downloadBotFile(videoFileId)) : null;
         const [recipe, videoUrl, imageUrl] = await Promise.all([complete(found, lists), video, cover]);
         const coverUrl = imageUrl ?? (videoUrl && (await storeVideoFrame(videoUrl)));
         return { ...recipe, media: toMediaList(coverUrl, videoUrl) };

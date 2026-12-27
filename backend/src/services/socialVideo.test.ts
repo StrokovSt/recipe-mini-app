@@ -8,6 +8,26 @@ import { getSocialVideoUrl } from "./socialVideo";
 
 // Вместо настоящего yt-dlp: ответ про ролик и «скачанный» файл выбирает тест
 const ytDlp = vi.hoisted(() => ({ calls: [] as string[][], info: {} as object | Error, file: "ролик" as string | null }));
+const CLOUD = "https://res.cloudinary.com/test/video/upload/v1/recipes/clip.mp4";
+const cloud = vi.hoisted(() => ({ percent: 10, saved: [] as string[] }));
+
+vi.mock("../api/cloudinary", async (original) => ({
+    ...(await original<object>()),
+    default: {
+        config: () => ({ cloud_name: "test" }),
+        api: { usage: async () => ({ credits: { used_percent: cloud.percent } }), delete_resources: async () => ({}) },
+        uploader: {
+            upload: async () => ({ secure_url: "https://res.cloudinary.com/test/image/upload/v1/recipes/frame.jpg" }),
+            upload_stream: (_options: object, done: (error: unknown, result: object) => void) => ({
+                end: (file: Buffer) => {
+                    cloud.saved.push(file.toString());
+                    done(undefined, { secure_url: CLOUD });
+                },
+            }),
+        },
+    },
+}));
+
 const page = vi.hoisted(() => ({ html: "" }));
 
 vi.mock("../lib/ytDlp", () => ({
@@ -38,9 +58,17 @@ const send = async (url = LINK) => {
     return (await user.get(`/api/imports/${body.id}?wait=20`)).body;
 };
 
+let hours = 0;
 beforeEach(() => {
+    // Долю лимита сервер помнит 10 минут: каждый тест начинается позже
+    hours += 1;
+    vi.setSystemTime(Date.now() + hours * 60 * 60 * 1000);
+    Object.assign(cloud, { percent: 10, saved: [] });
     Object.assign(ytDlp, { calls: [], info: VIDEO, file: "ролик" });
     page.html = "<html></html>";
+    return () => {
+        vi.useRealTimers();
+    };
 });
 
 describe("ссылка на ролик TikTok и Instagram", () => {
@@ -60,18 +88,23 @@ describe("ссылка на ролик TikTok и Instagram", () => {
 });
 
 describe("рецепт из ролика TikTok и Instagram", () => {
-    it("рецепт целиком в подписи: ролик не качаем", async () => {
-        expect(await send()).toMatchObject({ status: "done", result: { title: SOUP.title, sourceUrl: LINK, media: [] } });
-        expect(downloads()).toEqual([]);
+    it("рецепт целиком в подписи: ИИ ролик не смотрит, но в рецепте он есть", async () => {
+        const done = await send();
+        expect(done).toMatchObject({ status: "done", result: { title: SOUP.title, sourceUrl: LINK } });
+        expect(done.result.media.map(({ type }: { type: string }) => type)).toEqual(["image", "video"]);
+        expect(done.result.media[1].url).toBe(CLOUD);
+        expect(gemini.requests.some(hasVideo)).toBe(false);
         expect(ytDlp.calls[0].slice(-2)).toEqual(["--", "https://www.tiktok.com/@/video/7490693071550631199"]);
     });
 
-    it("в подписи рецепта нет: ИИ смотрит ролик вместе с ней, файл удаляется", async () => {
+    it("в подписи рецепта нет: ИИ смотрит ролик вместе с ней, качаем его один раз", async () => {
         gemini.reply((request) => (hasVideo(request) ? SOUP : EMPTY));
         const done = await send();
 
-        expect(done).toMatchObject({ status: "done", result: { title: SOUP.title, media: [] } });
+        expect(done).toMatchObject({ status: "done", result: { title: SOUP.title } });
         expect(gemini.requests.find(hasVideo)?.body).toContain(CAPTION);
+        expect(cloud.saved).toEqual(["ролик"]);
+        expect(downloads()).toHaveLength(1);
         const [args] = downloads();
         expect(fs.existsSync(path.dirname(args[args.indexOf("--load-info-json") + 1]))).toBe(false);
     });
@@ -106,6 +139,17 @@ describe("рецепт из ролика TikTok и Instagram", () => {
         expect(downloads()).toEqual([]);
     });
 
+    it("место для роликов кончается: рецепт без видео, ролик не качаем", async () => {
+        cloud.percent = 70;
+        expect(await send()).toMatchObject({ status: "done", result: { title: SOUP.title, media: [] } });
+        expect(downloads()).toEqual([]);
+    });
+
+    it("файл не скачался: рецепт из подписи остаётся", async () => {
+        ytDlp.file = null;
+        expect(await send()).toMatchObject({ status: "done", result: { title: SOUP.title, media: [] } });
+    });
+
     it("ролик длиннее десяти минут не качаем", async () => {
         gemini.reply(() => EMPTY);
         ytDlp.info = { ...VIDEO, duration: 601 };
@@ -122,6 +166,7 @@ describe("рецепт из ролика TikTok и Instagram", () => {
     it("в ролике нет рецепта", async () => {
         gemini.reply(() => EMPTY);
         expect(await send()).toMatchObject({ status: "failed", errorCode: "PARSE_FAILED" });
+        expect(cloud.saved).toEqual([]);
     });
 
     it("yt-dlp не открыл ролик: берём подпись со страницы", async () => {
