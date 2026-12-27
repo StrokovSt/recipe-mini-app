@@ -3,7 +3,7 @@ import type { CatScene } from "../engine";
 
 import styles from "./Cat.module.scss";
 
-// Просто картинка котика: в окнах поверх приложения он не оживает и не рассыпается
+// Просто картинка котика: в окнах поверх приложения он не оживает
 export function CatStill({ scene }: { scene: CatScene }) {
     return (
         <span className={styles.place} data-cat={scene}>

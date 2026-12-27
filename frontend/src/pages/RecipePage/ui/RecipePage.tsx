@@ -12,7 +12,6 @@ import { useIsHiddenBehind, useWakeLock } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { IconButton } from "@/shared/ui/Buttons";
-import { AfterCat } from "@/shared/ui/Cat";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { useLoader } from "@/shared/ui/GlobalLoader";
 import { MediaLightbox } from "@/shared/ui/MediaLightbox";
@@ -224,7 +223,7 @@ export function TabletRecipe({ id }: { id: string }) {
             <div className={styles.bar}>
                 <PageTitle title={recipe?.title} onBack={back} />
             </div>
-            {recipe ? <AfterCat><RecipeBody recipe={recipe} isDesktop={false} tablet /></AfterCat>
+            {recipe ? <RecipeBody recipe={recipe} isDesktop={false} tablet />
                 : isLoading ? <Spinner inline />
                     : error instanceof ApiError && error.status === 404
                         ? <BookNotFound kind="recipe" />

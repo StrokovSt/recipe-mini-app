@@ -13,26 +13,25 @@ interface CatProps {
     isMain?: boolean;
     // Родитель — открытка: картинка за котиком и бумага под текстом. Без неё за котиком облака
     hasCard?: boolean;
-    // Сидит на странице просто так, ничего не загружая: с неё уходят — тает вместе с ней, и следующая его не ждёт
-    isQuiet?: boolean;
 }
 
-// Место для котика. Сам он один на всё приложение и приходит сюда, пока место на экране.
-// Когда живого котика нет (анимации выключены, нет WebGL2, модель ещё качается), здесь его картинка
-export function Cat({ scene, isMain = false, hasCard = false, isQuiet = false }: CatProps) {
+// Место для котика. Он сидит прямо в нём и появляется, двигается и исчезает вместе со своей карточкой.
+// Живой котик один на всё приложение: когда он занят в другом месте или его нет (анимации выключены, нет WebGL2,
+// модель ещё качается), здесь его картинка
+export function Cat({ scene, isMain = false, hasCard = false }: CatProps) {
     const placeRef = useRef<HTMLSpanElement>(null);
-    // Страница или сообщение уже гаснет: котик здесь больше не нужен
+    // Карточка уже гаснет: котик остаётся в ней до конца, но нового места не займёт
     const isPresent = useIsPresent();
     const [isStill, setIsStill] = useState(() => !isCatLive());
 
     useLayoutEffect(() => {
-        if (!isPresent || !placeRef.current) return;
-        return requestCat({ place: placeRef.current, scene, isMain, hasCard, isQuiet, onStill: setIsStill });
-    }, [isPresent, scene, isMain, hasCard, isQuiet]);
+        if (!placeRef.current) return;
+        return requestCat({ place: placeRef.current, scene, isMain, isClosing: !isPresent, onStill: setIsStill });
+    }, [isPresent, scene, isMain]);
 
     return (
         <>
-            {hasCard && isStill && <span data-card-paper />}
+            {hasCard && <span className={styles.card} aria-hidden />}
             <span ref={placeRef} className={styles.place} data-cat={scene}>
                 {!hasCard && <span className={styles.wind} aria-hidden />}
                 {isStill && <img alt="" src={STILLS[scene]} />}

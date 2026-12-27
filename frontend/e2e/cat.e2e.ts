@@ -40,6 +40,11 @@ const catBox = (page: Page) => canvas(page).evaluate(el => {
     return [x, y, width].map(value => Math.round(value * 10) / 10);
 });
 
+const settledBox = async (page: Page) => {
+    await page.waitForTimeout(500);
+    return catBox(page);
+};
+
 test("Загрузка, ошибка, «Повторить» и сообщение: один котик на одном и том же месте", async ({ page }) => {
     await open(page, "/settings");
     const answer = await holdDrafts(page);
@@ -48,107 +53,59 @@ test("Загрузка, ошибка, «Повторить» и сообщени
     await expect(canvas(page)).toBeVisible();
     // Живой котик заменил картинку, а не встал рядом
     await expect(page.locator("[data-cat] img")).toHaveCount(0);
-    const place = await catBox(page);
+    // Карточка проявляется со сдвигом в несколько пикселей, котик вместе с ней
+    const place = await settledBox(page);
 
     answer({ status: 404, json: {} });
     await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
     await expect(page.locator('[data-cat="read"]')).toHaveCount(0);
-    expect(await catBox(page)).toEqual(place);
+    await expect.poll(() => catBox(page)).toEqual(place);
 
     await page.getByRole("button", { name: "Повторить" }).click();
     await expect(page.locator('[data-cat="read"]')).toBeVisible();
-    expect(await catBox(page)).toEqual(place);
+    await expect.poll(() => catBox(page)).toEqual(place);
 
     answer({ json: [] });
     await expect(page.getByText("Черновиков нет")).toBeVisible();
     await expect(canvas(page)).toHaveCount(1);
-    expect(await catBox(page)).toEqual(place);
+    await expect.poll(() => catBox(page)).toEqual(place);
 
-    // Дальше котик никому не нужен: он уходит, а страница его не ждёт
+    // Дальше котик никому не нужен: он исчезает вместе с карточкой
     await page.getByRole("link", { name: "Коллекция" }).click();
     await expect(page.locator("[data-card]").first()).toBeVisible();
     await expect(canvas(page)).toHaveCount(0);
 });
 
-for (const [width, height] of [[390, 844], [1440, 900]]) {
-    test(`Волна от захлопнутой книжки открывает страницу, внутри ничего не сдвигается: ${width}×${height}`, async ({ page }) => {
-        await page.setViewportSize({ width, height });
-        await open(page, "/settings");
-        let release = () => {};
-        const pending = new Promise<void>(resolve => { release = resolve; });
-        await page.route("**/api/recipes/r2", async route => {
-            await pending;
-            await route.fallback();
-        });
-        await go(page, "/recipe/r2");
-        await expect(canvas(page)).toBeVisible();
-        const content = page.locator("main > div").last();
-        // На телефоне и планшете волна открывает всю страницу вместе с краями обложки, на компьютере — содержимое
-        const revealed = width < 1200 ? page.locator("main").last() : content;
-        // Останавливаем волну на середине
-        const wave = revealed.evaluate(el => new Promise<boolean>(resolve => {
-            const wait = () => {
-                const [found] = el.getAnimations().filter(({ effect }) =>
-                    effect instanceof KeyframeEffect && effect.getKeyframes().some(frame => "maskSize" in frame));
-                if (!found) return requestAnimationFrame(wait);
-                found.pause();
-                found.currentTime = 300;
-                Object.assign(window, { wave: found });
-                resolve(getComputedStyle(el).maskImage.includes("radial-gradient"));
-            };
-            wait();
-        }));
-        release();
-        expect(await wave).toBe(true);
-        // Котик уже рассыпается, но частицы ещё летят
-        await expect(canvas(page).last()).toBeVisible();
-        await expect(content).toHaveCSS("opacity", "1");
-        const places = () => content.evaluate(el => [...el.querySelectorAll("*")].map(item => {
-            const { x, y, width: itemWidth } = item.getBoundingClientRect();
-            return [x, y, itemWidth].map(Math.round);
-        }));
-        const during = await places();
-        await page.evaluate(() => (Reflect.get(window, "wave") as Animation).finish());
-        await expect(revealed).toHaveCSS("mask-image", "none");
-        expect(await places()).toEqual(during);
-    });
-}
-
-test("Открытка не гаснет и не дёргается, когда загрузка сменяется ошибкой, и уходит вместе с котиком", async ({ page }) => {
+test("Карточка исчезает вместе с котиком, отдельно от неё он не живёт", async ({ page }) => {
     await open(page, "/settings");
     const answer = await holdDrafts(page);
     await go(page, "/add/drafts");
-    const card = page.locator("[data-card-paper]");
-    await expect(canvas(page)).toBeVisible();
-    await expect(card).toHaveCSS("opacity", "1");
+    await expect(page.locator("[data-cat] canvas")).toBeVisible();
 
-    // Самая бледная открытка за всё время (0 — в каком-то кадре её не было совсем) и насколько сдвигался её верх
-    const watch = page.evaluate(() => new Promise<{ palest: number; shift: number }>(resolve => {
+    // В каждом кадре холст либо внутри места в карточке, либо его нет
+    const watch = page.evaluate(() => new Promise<{ alone: number; empty: number }>(resolve => {
         const start = performance.now();
-        const tops: number[] = [];
-        let palest = 1;
+        let alone = 0;
+        let empty = 0;
         const check = () => {
-            const el = document.querySelector("[data-card-paper]");
-            palest = Math.min(palest, el ? Number(getComputedStyle(el).opacity) : 0);
-            if (el) tops.push(el.getBoundingClientRect().y);
+            if (document.querySelector("canvas") && !document.querySelector("[data-cat] canvas")) alone++;
+            document.querySelectorAll<HTMLElement>("[data-cat]").forEach(place => {
+                if (place.offsetWidth && !place.querySelector("canvas, img")) empty++;
+            });
             if (performance.now() - start < 1500) requestAnimationFrame(check);
-            else resolve({ palest, shift: Math.max(...tops) - Math.min(...tops) });
+            else resolve({ alone, empty });
         };
         check();
     }));
     answer({ status: 404, json: {} });
     await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
-    const { palest, shift } = await watch;
-    expect(palest).toBe(1);
-    expect(shift).toBeLessThan(1);
-    await expect(card).toHaveCount(1);
-
-    // От хлопка вместо бумаги летят её частицы: второй холст живёт, пока их не унесёт
     await page.getByRole("link", { name: "Коллекция" }).click();
-    await expect(canvas(page)).toHaveCount(2);
-    await expect(card).toHaveCSS("opacity", "0");
+    await expect(page.locator("[data-card]").first()).toBeVisible();
     await expect(canvas(page)).toHaveCount(0);
-    await expect(card).toHaveCount(0);
+    const { alone, empty } = await watch;
+    expect(alone).toBe(0);
+    // Кадр, в котором место только появилось, а холст в него ещё не переехал
+    expect(empty).toBeLessThanOrEqual(2);
 });
 
 test("Быстрая загрузка проходит без котика", async ({ page }) => {

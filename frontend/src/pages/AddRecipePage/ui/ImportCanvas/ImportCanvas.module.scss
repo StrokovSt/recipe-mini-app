@@ -63,7 +63,6 @@
 
 .status {
     grid-area: 2 / 1;
-    transition: opacity var(--duration-slow);
 
     p {
         max-width: 27em;
@@ -75,8 +74,6 @@
 
     h2, p { animation: appear var(--transition-base) backwards; }
 }
-
-.leaving .status { opacity: 0; }
 
 @keyframes appear {
     from { opacity: 0; }

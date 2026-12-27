@@ -6,7 +6,6 @@ import { useLocation } from "react-router-dom";
 import { TRANSITION_PAGE } from "@/shared/config/animation";
 import { focusPage, rememberLink } from "@/shared/lib/focus";
 import { getSavedScroll, saveScroll } from "@/shared/lib/scroll";
-import { useAfterCat } from "@/shared/ui/Cat";
 import { finishHandedOffLoading, useIsLoaderShown } from "@/shared/ui/GlobalLoader";
 
 import { markFirstPageShown } from "../model/firstPageShown";
@@ -55,20 +54,18 @@ const VARIANTS = {
 };
 
 // Анимируется только контент: шапка при переходах стоит на месте, как footer.
-// Пока идёт загрузка, контент ждёт скрытым. Открывает его волна от хлопка книжки: от неё же рассыпается котик
+// Пока идёт загрузка, контент ждёт скрытым
 export function PageWrapper(props: PageWrapperProps) {
     const { children, title, header, className, width } = props;
     const pageRef = useRef<HTMLElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    // На телефоне обложка рецепта шире контента, до краёв экрана: волна открывает всю страницу, иначе края показались бы раньше
-    const revealRef = props.book ? contentRef : pageRef;
-    const isHidden = useAfterCat(useIsLoaderShown(), revealRef);
+    const isHidden = useIsLoaderShown();
     const { key } = useLocation();
     // initial: false — страница показана сразу, без анимации, и о её конце motion не сообщит
     const presence = useContext(PresenceContext);
     const [isShown, setIsShown] = useState(presence?.initial === false && !isHidden);
 
-    // Под котиком страница не едет: её откроет волна от хлопка
+    // После загрузки страница не едет, а просто проявляется
     const direction = useContext(PageDirectionContext);
     const [arrival] = useState(isHidden || isShown ? null : direction);
     const [visible] = useState(arrival ? getArrived(arrival) : VISIBLE);
@@ -131,10 +128,7 @@ export function PageWrapper(props: PageWrapperProps) {
                     exit="leaving"
                     transition={arrival && !isShown ? TRANSITION_ARRIVE : TRANSITION_PAGE}
                     onAnimationComplete={(target) => {
-                        if (target !== visible) return;
-                        // Контент ещё открывает волна от котика: ждём и её
-                        const waves = revealRef.current?.getAnimations() ?? [];
-                        Promise.allSettled(waves.map(({ finished }) => finished)).then(() => setIsShown(true));
+                        if (target === visible) setIsShown(true);
                     }}
                 >
                     <PageCoveredContext value={isShown && isHidden}>{children}</PageCoveredContext>

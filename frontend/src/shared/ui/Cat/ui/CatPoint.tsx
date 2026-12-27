@@ -1,21 +1,13 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { addCatLayer } from "../model/catStore";
+import { setCatPoint } from "../model/catStore";
 
 import styles from "./Cat.module.scss";
 
-// Здесь живёт котик. Слой один, в корне приложения, поэтому при смене экранов котик не прерывается
-export function CatLayer() {
-    const layerRef = useRef<HTMLDivElement>(null);
-    const paperRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => layerRef.current ? addCatLayer(layerRef.current, paperRef.current) : undefined, []);
+// Невидимая метка в корне приложения: по ней загрузка и сообщения разных страниц ставят котика на одну высоту
+export function CatPoint() {
+    const pointRef = useRef<HTMLSpanElement>(null);
+    useLayoutEffect(() => setCatPoint(pointRef.current), []);
 
-    return (
-        <>
-            <div ref={paperRef} className={styles.paper} aria-hidden />
-            <div ref={layerRef} className={styles.layer} aria-hidden>
-                <span className={styles.point} />
-            </div>
-        </>
-    );
+    return <span ref={pointRef} className={styles.point} aria-hidden />;
 }

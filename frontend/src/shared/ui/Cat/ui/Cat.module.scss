@@ -18,12 +18,13 @@
         scale: 1.07;
     }
 
-    // Живой котик, пока страницу прокручивают
+    // Живой котик. Размер и место холста ставит model/catStore.ts
     > canvas {
         position: absolute;
-        top: 0;
-        left: 0;
         max-width: none;
+
+        // Без видеокарты Chrome срезает низ холста, если его верх закрыла шапка. С рамкой, даже невидимой, рисует целиком
+        outline: 1px solid transparent;
     }
 }
 
@@ -42,20 +43,11 @@
 .point {
     position: absolute;
     top: calc(50% + (var(--size-header) - var(--size-page-footer)) / 2 - var(--size-message-lift));
-}
-
-// Под страницами, но над пейзажем: здесь бумага открытки
-.paper {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: clip;
     pointer-events: none;
 }
 
 // Бумага открытки занимает всё сообщение. Сверху закат над волнами, котик сидит у нижнего края картинки.
-// Когда котик уходит, lib/drawCard.ts перерисовывает её на холст: новые слои нужно добавить и туда
-[data-card-paper] {
+.card {
     --sky: linear-gradient(#f0c6a4, #f7e0ba);
     --sun: #e79a7b;
     --sea: linear-gradient(#edc793, #ecc48f);
@@ -118,24 +110,5 @@
             height: calc(var(--wave) - 7px);
             border-radius: 0 0 5px 17px;
         }
-    }
-}
-
-// Над страницей, но под шапкой, меню и окнами
-.layer {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    overflow: clip;
-    pointer-events: none;
-
-    > canvas {
-        position: absolute;
-        top: 0;
-        left: 0;
-        max-width: none;
-
-        // Без видеокарты Chrome срезает низ холста, если его верх закрыла шапка. С рамкой, даже невидимой, рисует целиком
-        outline: 1px solid transparent;
     }
 }

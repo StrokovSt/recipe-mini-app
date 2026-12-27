@@ -26,7 +26,7 @@ interface ImportCanvasProps {
 export function ImportCanvas({ importer, value, onChange, disabled, locked, onManual }: ImportCanvasProps) {
     const { t } = useTranslation("recipeForm");
     const [photo, setPhoto] = useState<Photo | null>(null);
-    const { startImport, isParsing, isLeaving, inputError, errorMessage, resetErrors } = importer;
+    const { startImport, isParsing, inputError, errorMessage, resetErrors } = importer;
     const found = useMemo(() => parseImportInput(value), [value]);
     const source = photo ? { file: photo.file } : found;
 
@@ -36,12 +36,12 @@ export function ImportCanvas({ importer, value, onChange, disabled, locked, onMa
     };
 
     return (
-        <form className={clsx(styles.canvas, isParsing && styles.parsing, isLeaving && styles.leaving)} noValidate onSubmit={event => {
+        <form className={clsx(styles.canvas, isParsing && styles.parsing)} noValidate onSubmit={event => {
             event.preventDefault();
             if (source && !disabled && !isParsing) startImport(source);
         }}>
             <div className={styles.work}>
-                <Cat scene={getScene()} isMain isQuiet />
+                <Cat scene={getScene()} isMain />
 
                 <div className={styles.status} role="status">
                     {isParsing && (

@@ -1,7 +1,5 @@
 export type { CatScene } from "./engine";
-export { getCatPoint, isCatLeaving, isCatShown, preloadCat, sayGoodbye } from "./model/catStore";
-export { useAfterCat } from "./model/useAfterCat";
-export { AfterCat } from "./ui/AfterCat";
+export { getCatOffset, isCatShown, preloadCat } from "./model/catStore";
 export { Cat } from "./ui/Cat";
-export { CatLayer } from "./ui/CatLayer";
+export { CatPoint } from "./ui/CatPoint";
 export { CatStill } from "./ui/CatStill";
