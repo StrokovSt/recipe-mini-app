@@ -11,6 +11,7 @@ import { validateId } from "../middleware/validate";
 import { rememberBotMessage } from "../services/botMessage";
 import { resumeImports, waitForImport } from "../services/importQueue";
 import { IMPORT_SELECT, IMPORT_SUMMARY_SELECT, importToDraft, startImport } from "../services/imports";
+import { isSocialPageWithoutVideo } from "../services/socialVideo";
 import { getRecipeLanguage } from "../services/user";
 import { botMessageSchema, createImportSchema } from "../validation/import";
 
@@ -42,6 +43,12 @@ router.post("/", parseLimiter, requireAi, checkImportLimit, async (req: Request,
         const parsed = createImportSchema.safeParse(req.body);
         if (!parsed.success) {
             res.status(400).json(createError(ErrorCode.INVALID_URL, "Нужна ссылка на страницу, фото или текст рецепта"));
+            return;
+        }
+
+        // Отвечаем сразу и попытку не засчитываем: распознавать тут нечего
+        if ("url" in parsed.data && isSocialPageWithoutVideo(parsed.data.url)) {
+            res.status(422).json(createError(ErrorCode.PARSE_FAILED, "Ссылка TikTok или Instagram ведёт не на ролик"));
             return;
         }
 

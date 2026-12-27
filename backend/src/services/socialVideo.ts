@@ -49,6 +49,13 @@ export function getSocialVideoUrl(link: string): string | null {
     return null;
 }
 
+// Страница TikTok или Instagram, на которой ролика нет: главная, профиль, реклама приложения. Рецепта там не бывает,
+// а открывается она долго. Ссылки /share/ ведут на ролик, но узнать какой можно, только открыв их
+export function isSocialPageWithoutVideo(link: string): boolean {
+    const { hostname, pathname } = new URL(link);
+    return /(^|\.)(tiktok|instagram)\.com$/i.test(hostname) && !pathname.startsWith("/share/") && getSocialVideoUrl(link) === null;
+}
+
 interface Info {
     description?: string | null;
     duration?: number | null;

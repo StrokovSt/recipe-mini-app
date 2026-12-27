@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { newUser } from "../test/client";
 import { gemini, SOUP } from "../test/gemini";
 import { getSourceKey } from "../utils/sourceKey";
-import { getSocialVideoUrl } from "./socialVideo";
+import { getSocialVideoUrl, isSocialPageWithoutVideo } from "./socialVideo";
 
 // Вместо настоящего yt-dlp: ответ про ролик и «скачанный» файл выбирает тест
 const ytDlp = vi.hoisted(() => ({ calls: [] as string[][], info: {} as object | Error, file: "ролик" as string | null }));
@@ -85,6 +85,23 @@ describe("ссылка на ролик TikTok и Instagram", () => {
     it.each(["https://www.tiktok.com/@cook", "https://www.instagram.com/cook/", "https://tiktok.com.evil.ru/@a/video/1", "https://a.ru/video/1", "не ссылка"])(
         "не ролик: %s",
         (link) => expect(getSocialVideoUrl(link)).toBeNull(),
+    );
+});
+
+describe("страница TikTok или Instagram без ролика", () => {
+    it("отказ сразу: страницу не открываем, попытку не записываем", async () => {
+        const user = newUser();
+        for (const url of ["https://www.tiktok.com/tiktoklite", "https://www.instagram.com/cook/"]) {
+            expect(await user.post("/api/imports", { url })).toMatchObject({ status: 422, body: { code: "PARSE_FAILED" } });
+        }
+        expect((await user.get("/api/imports")).body).toEqual([]);
+        expect(ytDlp.calls).toEqual([]);
+        expect(gemini.requests).toEqual([]);
+    });
+
+    it.each(["https://www.instagram.com/share/BAx1/", "https://vm.tiktok.com/ZMabc/", "https://tiktok.com.evil.ru/", "https://a.ru/tiktok.com"])(
+        "распознаём как обычно: %s",
+        (link) => expect(isSocialPageWithoutVideo(link)).toBe(false),
     );
 });
 
