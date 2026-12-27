@@ -42,6 +42,7 @@ export const tr: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "Tanıma şu anda çok yoğun. Biraz sonra tekrar deneyin.",
         [ErrorCode.AI_DISABLED]: "Tarif tanıma hesabınız için kapalı.",
         [ErrorCode.IMPORT_INTERRUPTED]: "Tanıma yarıda kaldı. Tarifi tekrar gönderin.",
+        [ErrorCode.IMPORT_PAUSED]: "Art arda birkaç kez tarif bulamadım. Bir saat sonra deneyin veya tarifi Kokoro’da elle ekleyin.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Bugünkü tanıma hakkınız bitti. Yarın deneyin veya tarifi Kokoro’da elle ekleyin.",
         default: "Tarif tanınamadı. Tekrar deneyin.",
     },

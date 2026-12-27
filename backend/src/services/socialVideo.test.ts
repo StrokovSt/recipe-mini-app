@@ -76,6 +76,17 @@ describe("рецепт из ролика TikTok и Instagram", () => {
         expect(fs.existsSync(path.dirname(args[args.indexOf("--load-info-json") + 1]))).toBe(false);
     });
 
+    it("ролик явно не про еду: целиком его не смотрим", async () => {
+        gemini.reply(({ body }) => (body.includes("recipe app") ? { cooking: "no" } : hasVideo({ body }) ? SOUP : EMPTY));
+        expect(await send()).toMatchObject({ status: "failed", errorCode: "PARSE_FAILED" });
+        expect(downloads()).toEqual([]);
+    });
+
+    it("непонятно, про еду ли ролик: смотрим", async () => {
+        gemini.reply(({ body }) => (body.includes("recipe app") ? { cooking: "unsure" } : hasVideo({ body }) ? SOUP : EMPTY));
+        expect(await send()).toMatchObject({ status: "done", result: { title: SOUP.title } });
+    });
+
     it("подписи нет: рецепт из ролика", async () => {
         ytDlp.info = { ...VIDEO, description: null };
         expect(await send()).toMatchObject({ status: "done", result: { title: SOUP.title } });

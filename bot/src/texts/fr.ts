@@ -42,6 +42,7 @@ export const fr: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "La reconnaissance est surchargée pour le moment. Réessayez un peu plus tard.",
         [ErrorCode.AI_DISABLED]: "La reconnaissance de recettes est désactivée pour votre compte.",
         [ErrorCode.IMPORT_INTERRUPTED]: "La reconnaissance a été interrompue. Envoyez la recette encore une fois.",
+        [ErrorCode.IMPORT_PAUSED]: "Je n’ai trouvé aucune recette plusieurs fois de suite. Réessayez dans une heure ou ajoutez la recette à la main dans Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Vous avez utilisé toutes les reconnaissances du jour. Réessayez demain ou ajoutez la recette à la main dans Kokoro.",
         default: "Impossible de reconnaître la recette. Réessayez.",
     },

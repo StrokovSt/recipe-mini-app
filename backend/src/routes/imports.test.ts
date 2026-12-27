@@ -71,6 +71,41 @@ describe("импорт", () => {
         expect((await newUser().post("/api/imports", { text: TEXT })).status).toBe(202);
     });
 
+    it("пять раз подряд не рецепт: пауза на час, один рецепт её снимает", async () => {
+        const user = newUser();
+        const userId = (await user.get("/api/me")).body.id as string;
+        const add = (minutesAgo: number, data: object) =>
+            prisma.recipeImport.create({ data: { userId, kind: "url", language: "ru", createdAt: new Date(Date.now() - minutesAgo * 60_000), ...data } });
+        const miss = { status: "failed", errorCode: "PARSE_FAILED" };
+
+        for (const minutes of [50, 40, 30, 20]) await add(minutes, miss);
+        // Сбой не на стороне человека счёт не прерывает и не увеличивает
+        await add(15, { status: "failed", errorCode: "SOURCE_UNAVAILABLE" });
+        expect((await user.post("/api/imports", { url: "нет" })).status).toBe(400);
+
+        const last = await add(10, miss);
+        const paused = await user.post("/api/imports", { text: TEXT });
+        expect(paused).toMatchObject({ status: 429, body: { code: "IMPORT_PAUSED" } });
+        expect((await newUser().post("/api/imports", { text: TEXT })).status).toBe(202);
+
+        await prisma.recipeImport.update({ where: { id: last.id }, data: { createdAt: new Date(Date.now() - 61 * 60_000) } });
+        await prisma.recipeImport.updateMany({ where: { userId, id: { not: last.id } }, data: { createdAt: new Date(Date.now() - 90 * 60_000) } });
+        expect((await user.post("/api/imports", { text: TEXT })).status).toBe(202);
+    });
+
+    it("общий лимит на всех", async () => {
+        const total = await prisma.recipeImport.count();
+        process.env.IMPORTS_PER_DAY_TOTAL = "1";
+        try {
+            await newUser().post("/api/imports", { text: TEXT });
+            expect(await newUser().post("/api/imports", { text: TEXT })).toMatchObject({ status: 429, body: { code: "AI_QUOTA_EXCEEDED" } });
+        } finally {
+            delete process.env.IMPORTS_PER_DAY_TOTAL;
+        }
+        expect(await prisma.recipeImport.count()).toBeLessThanOrEqual(total + 1);
+        expect((await newUser().post("/api/imports", { text: TEXT })).status).toBe(202);
+    });
+
     it("чужой импорт не виден", async () => {
         const { id } = (await newUser().post("/api/imports", { text: TEXT })).body;
         expect((await newUser().get(`/api/imports/${id}`)).status).toBe(404);

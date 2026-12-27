@@ -42,6 +42,7 @@ export const en: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "Recognition is overloaded right now. Please try again a bit later.",
         [ErrorCode.AI_DISABLED]: "Recipe recognition is turned off for your account.",
         [ErrorCode.IMPORT_INTERRUPTED]: "Recognition was interrupted. Please send the recipe again.",
+        [ErrorCode.IMPORT_PAUSED]: "I found no recipe several times in a row. Try again in an hour or add the recipe manually in Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "You have used up today's recognitions. Try again tomorrow or add the recipe manually in Kokoro.",
         default: "I couldn't recognize the recipe. Please try again.",
     },

@@ -42,6 +42,7 @@ export const ko: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "지금은 인식 요청이 많습니다. 잠시 후 다시 시도해 주세요.",
         [ErrorCode.AI_DISABLED]: "이 계정에서는 레시피 인식이 꺼져 있습니다.",
         [ErrorCode.IMPORT_INTERRUPTED]: "인식이 중단되었습니다. 레시피를 다시 보내 주세요.",
+        [ErrorCode.IMPORT_PAUSED]: "여러 번 연속으로 레시피를 찾지 못했습니다. 한 시간 뒤에 다시 시도하거나 Kokoro에서 직접 추가해 주세요.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "오늘 사용할 수 있는 인식 횟수를 모두 썼습니다. 내일 다시 시도하거나 Kokoro에서 직접 추가해 주세요.",
         default: "레시피를 인식하지 못했습니다. 다시 시도해 주세요.",
     },

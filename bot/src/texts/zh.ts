@@ -42,6 +42,7 @@ export const zh: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "识别功能现在很繁忙。请稍后再试。",
         [ErrorCode.AI_DISABLED]: "您的账号已关闭食谱识别。",
         [ErrorCode.IMPORT_INTERRUPTED]: "识别中断。请重新发送食谱。",
+        [ErrorCode.IMPORT_PAUSED]: "连续多次没有找到食谱。请一小时后再试，或在 Kokoro 中手动添加食谱。",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "今天的识别次数已用完。请明天再试，或在 Kokoro 中手动添加食谱。",
         default: "未能识别食谱。请再试一次。",
     },

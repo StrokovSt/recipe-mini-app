@@ -42,6 +42,7 @@ export const es: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "El reconocimiento está saturado ahora. Inténtalo un poco más tarde.",
         [ErrorCode.AI_DISABLED]: "El reconocimiento de recetas está desactivado para tu cuenta.",
         [ErrorCode.IMPORT_INTERRUPTED]: "El reconocimiento se interrumpió. Envía la receta otra vez.",
+        [ErrorCode.IMPORT_PAUSED]: "No encontré ninguna receta varias veces seguidas. Inténtalo dentro de una hora o añade la receta a mano en Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Has agotado los reconocimientos de hoy. Inténtalo mañana o añade la receta a mano en Kokoro.",
         default: "No se pudo reconocer la receta. Inténtalo de nuevo.",
     },

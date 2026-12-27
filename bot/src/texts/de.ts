@@ -42,6 +42,7 @@ export const de: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "Die Erkennung ist gerade überlastet. Versuchen Sie es etwas später.",
         [ErrorCode.AI_DISABLED]: "Die Rezepterkennung ist für Ihr Konto ausgeschaltet.",
         [ErrorCode.IMPORT_INTERRUPTED]: "Die Erkennung wurde unterbrochen. Senden Sie das Rezept noch einmal.",
+        [ErrorCode.IMPORT_PAUSED]: "Mehrmals hintereinander habe ich kein Rezept gefunden. Versuchen Sie es in einer Stunde oder fügen Sie das Rezept in Kokoro von Hand hinzu.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Die Erkennungen für heute sind aufgebraucht. Versuchen Sie es morgen oder fügen Sie das Rezept in Kokoro von Hand hinzu.",
         default: "Das Rezept konnte nicht erkannt werden. Versuchen Sie es noch einmal.",
     },

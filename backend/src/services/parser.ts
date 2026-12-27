@@ -11,6 +11,8 @@ import { safeHttp } from "../lib/safeHttp";
 import {
     amountsPrompt,
     amountsSchema,
+    cookingCheckPrompt,
+    cookingCheckSchema,
     NUTRITION_BASES,
     type PromptContext,
     recipeImagePrompt,
@@ -134,7 +136,7 @@ async function parseYoutube(id: string, userId: string, language: string) {
 
     // Длительность неизвестна (0) — ролик не отправляем: можно случайно оплатить разбор часового видео
     const fromVideo =
-        isWeak(fromText) && video.duration > 0 && video.duration <= MAX_YOUTUBE_SECONDS
+        isWeak(fromText) && video.duration > 0 && video.duration <= MAX_YOUTUBE_SECONDS && (fromText || (await mayShowCooking(text, video.cover)))
             ? await generateFromVideoPart({ fileData: { fileUri: video.url } }, text, context)
                   .then((raw) => normalizeRecipe(raw, lists))
                   .catch((error) => {
@@ -178,7 +180,7 @@ async function parseSocialVideo(url: string, userId: string, language: string) {
         throw error;
     });
     const fromVideo =
-        video && !isTooLong && isWeak(fromText)
+        video && !isTooLong && isWeak(fromText) && (fromText || (await mayShowCooking(description, cover)))
             ? await recognizeSocialVideo(video, description, context, lists).catch((error) => {
                   // Рецепт из подписи уже есть — ошибка видео импорт не ломает
                   if (!fromText) throw error;
@@ -252,7 +254,7 @@ async function parsePin(html: string, userId: string, language: string) {
         throw error;
     });
 
-    const fromVideo = video && isWeak(fromText) ? await recognizeVideo(video, text, context, lists) : null;
+    const fromVideo = video && isWeak(fromText) && (fromText || (await mayShowCooking(text, pin.cover))) ? await recognizeVideo(video, text, context, lists) : null;
     const found = pickBetter(fromText, fromVideo);
     // Обложку заливаем только после распознавания, чтобы при ошибке не оставлять файлы в Cloudinary.
     // Досчёт количеств и КБЖУ не падает, поэтому заливаем параллельно с ним
@@ -317,6 +319,22 @@ async function recognizeText(text: string, context: PromptContext, lists: UserLi
 export async function checkText(text: string, lists: UserLists, language: string) {
     const recognized = await recognizeText(text, toPromptContext(lists, language), lists);
     return { recognized, completed: await complete(recognized, lists) };
+}
+
+// Рецепта в подписи нет: прежде чем смотреть ролик, быстрая модель решает по подписи и обложке, может ли он быть про еду.
+// Отказываем, только когда она уверена. Проверка не удалась — смотрим: терять рецепт хуже, чем заплатить за лишний ролик
+async function mayShowCooking(text: string, cover: string | null) {
+    try {
+        const image = cover ? await downloadFile(cover).catch(() => null) : null;
+        if (!image && !text) return true;
+
+        const parts: Part[] = [{ text: cookingCheckPrompt(text) }, ...(image ? [{ inlineData: { mimeType: image.mimeType, data: image.base64 } }] : [])];
+        const { cooking } = await generateJson<{ cooking?: unknown }>({ parts, schema: cookingCheckSchema, step: "check" });
+        return cooking !== "no";
+    } catch (error) {
+        console.warn("Не удалось проверить, про еду ли ролик:", error instanceof Error ? error.message : error);
+        return true;
+    }
 }
 
 // Видео → рецепт. Любая ошибка импорт не ломает: остаётся то, что нашлось в тексте

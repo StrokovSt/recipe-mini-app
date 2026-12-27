@@ -42,6 +42,7 @@ export const ja: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "現在、読み取りが混み合っています。少し後でもう一度お試しください。",
         [ErrorCode.AI_DISABLED]: "このアカウントではレシピの読み取りがオフになっています。",
         [ErrorCode.IMPORT_INTERRUPTED]: "読み取りが中断されました。レシピをもう一度送ってください。",
+        [ErrorCode.IMPORT_PAUSED]: "続けて何度もレシピが見つかりませんでした。1時間後にもう一度試すか、Kokoroで手動で追加してください。",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "本日の読み取り回数を使い切りました。明日もう一度試すか、Kokoroで手動で追加してください。",
         default: "レシピを読み取れませんでした。もう一度お試しください。",
     },

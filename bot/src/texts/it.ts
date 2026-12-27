@@ -42,6 +42,7 @@ export const it: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "Il riconoscimento è sovraccarico al momento. Riprova un po’ più tardi.",
         [ErrorCode.AI_DISABLED]: "Il riconoscimento delle ricette è disattivato per il tuo account.",
         [ErrorCode.IMPORT_INTERRUPTED]: "Il riconoscimento si è interrotto. Invia di nuovo la ricetta.",
+        [ErrorCode.IMPORT_PAUSED]: "Per più volte di seguito non ho trovato ricette. Riprova tra un’ora o aggiungi la ricetta a mano in Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Hai esaurito i riconoscimenti di oggi. Riprova domani o aggiungi la ricetta a mano in Kokoro.",
         default: "Impossibile riconoscere la ricetta. Riprova.",
     },

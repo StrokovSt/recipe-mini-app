@@ -42,6 +42,7 @@ export const id: Texts = {
         [ErrorCode.AI_QUOTA_EXCEEDED]: "Pengenalan sedang sangat sibuk. Coba lagi sebentar lagi.",
         [ErrorCode.AI_DISABLED]: "Pengenalan resep dinonaktifkan untuk akun Anda.",
         [ErrorCode.IMPORT_INTERRUPTED]: "Pengenalan terputus. Kirim resepnya sekali lagi.",
+        [ErrorCode.IMPORT_PAUSED]: "Resep tidak ditemukan beberapa kali berturut-turut. Coba satu jam lagi atau tambahkan resep secara manual di Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Jatah pengenalan hari ini sudah habis. Coba besok atau tambahkan resep secara manual di Kokoro.",
         default: "Resep tidak berhasil dikenali. Coba lagi.",
     },
