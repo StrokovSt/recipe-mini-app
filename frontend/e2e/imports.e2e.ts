@@ -285,6 +285,8 @@ for (const [width, height] of [[1280, 680], [1440, 900], [2549, 1279]]) {
                 scroll: main.scrollHeight - main.clientHeight,
             };
         });
+        const cat = canvas.locator("[data-cat]");
+        await expect(cat).toHaveAttribute("data-cat", "empty");
         const idle = await measure();
         expect(idle.scroll).toBe(0);
 
@@ -306,6 +308,7 @@ for (const [width, height] of [[1280, 680], [1440, 900], [2549, 1279]]) {
         await field.fill(PARSED.sourceUrl);
         await page.getByRole("button", { name: "Распознать рецепт" }).click();
         await expect(canvas.getByText("Распознаём рецепт…")).toBeVisible();
+        await expect(cat).toHaveAttribute("data-cat", "parse");
         const parsing = await measure();
         // Слова о загрузке начинаются там же, где заголовок
         expect(parsing.places.filter((place) => place.length === 1)).toEqual([idle.places[4], idle.places[4]]);

@@ -126,7 +126,7 @@ function handleFrame(now: number) {
     frameId = 0;
     if (!live) return;
 
-    const isCalm = home && live.cat.state !== "read" && poseSeconds > CALM_AFTER_S;
+    const isCalm = home && !["read", "parse"].includes(live.cat.state) && poseSeconds > CALM_AFTER_S;
     const passed = now - lastFrame;
     // Новое место ждать не должно: без котика карточка на миг была бы пустой
     if (passed >= (isCalm ? CALM_FRAME_MS : FRAME_MS) || getWanted() !== home) {

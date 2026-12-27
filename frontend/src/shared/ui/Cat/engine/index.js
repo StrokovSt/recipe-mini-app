@@ -2,5 +2,5 @@
 // board.js рисует кадр по позе, motion.js превращает ключевые кадры в движение, paper.js считает лист бумаги,
 // states.js хранит позы и эмоции, cat.js решает, как перейти из одного состояния в другое, dust.js рассыпает на ветру открытку под котиком
 export { createStage } from "./board.js";
-export { createCat, createReading } from "./cat.js";
+export { createCat, createLoops } from "./cat.js";
 export { createDust } from "./dust.js";

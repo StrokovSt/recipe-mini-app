@@ -21,7 +21,7 @@ export function useImportDraft({ inline = false } = {}) {
     const [importId, setImportId] = useState<string>();
     const { mutate, isPending, error, reset } = useImportRecipe(setImportId);
     const isParsing = isPending || opening;
-    useLoader(isParsing && !inline, { label: t("import.loading"), delay: 0, handOff: true });
+    useLoader(isParsing && !inline, { scene: "parse", label: t("import.loading"), delay: 0, handOff: true });
 
     const queryClient = useQueryClient();
     const isOpenRef = useRef(true);

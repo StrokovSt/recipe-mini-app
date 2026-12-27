@@ -36,7 +36,7 @@ export function ImportPanel({ importer, value, onChange, disabled }: Props) {
             <h2 className={styles.heading}>{t("import.submit")}</h2>
             <div className={clsx(styles.body, isParsing && styles.parsing)}>
                 {isParsing && (
-                    <Spinner inline isInCard delay={0} label={t("import.loading")} description={t("editor.background")} />
+                    <Spinner inline isInCard scene="parse" delay={0} label={t("import.loading")} description={t("editor.background")} />
                 )}
                 <fieldset disabled={disabled || isParsing}>
                     <ImportField

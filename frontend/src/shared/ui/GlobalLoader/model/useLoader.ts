@@ -16,7 +16,7 @@ export function useIsLoaderShown() {
 
 // Показывает глобального котика, пока isLoading
 export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
-    const { label, description, delay, handOff = false } = options;
+    const { scene, label, description, delay, handOff = false } = options;
     const idRef = useRef<number | null>(null);
 
     // До отрисовки: иначе на кадр не было бы ни сообщения, ни загрузки, которая встаёт на его место
@@ -26,8 +26,8 @@ export function useLoader(isLoading: boolean, options: UseLoaderOptions = {}) {
             idRef.current = null;
         }
 
-        if (isLoading) idRef.current = startLoading({ label, description, delay });
-    }, [isLoading, label, description, delay]);
+        if (isLoading) idRef.current = startLoading({ scene, label, description, delay });
+    }, [isLoading, scene, label, description, delay]);
 
     useLayoutEffect(() => () => {
         const id = idRef.current;

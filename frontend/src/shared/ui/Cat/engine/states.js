@@ -1,6 +1,8 @@
 // Состояния котика: чтение по кругу и семь реакций. Чтение задано ключами во времени, реакция одной позой.
-// Эмоция у каждого состояния своя: чтение увлечённость, error испуг, lost растерянность, warning грусть, search недоумение, empty мечты, drafts раздумья, idea радость, ready ожидание.
+// Эмоция у каждого состояния своя: чтение увлечённость, error испуг, lost растерянность, warning грусть, search недоумение, empty мечты, drafts раздумья, idea радость, parse сосредоточенность.
 // Каждый ключ чтения меняет только то, что в нём названо. Лист считает физика: hold и phi ведут его лапой (phi в градусах, 0 справа, 180 слева).
+
+import { CHECK, NOTE_FROM, NOTE_TO, NOTES, sheetPoint, TICK } from "./board.js";
 
 export const L_OUT = { lx: 384, ly: 463, la: 146 };
 export const L_LIFT = { lx: 292, ly: 424, la: 150 }; // над дальним краем книжки: отсюда лапа уходит за обложку
@@ -56,6 +58,77 @@ export const READING = {
     ],
 };
 
+// ── Разбор рецепта ──
+// Ведёт левой лапкой по строчкам, правой записывает найденное на чистую страницу, задумывается, догадывается, отмечает всё галочками и переворачивает лист
+
+/** Кисть, чей кончик стоит на странице в точке u, v. side: 1 правая страница и правая лапа, -1 левые */
+function touch(side, u, v, lift = 0) {
+    const [x, y] = sheetPoint(side * u, 0, v), [sx, sy] = side > 0 ? [655, 420] : [482, 380], a = Math.atan2(y - sy, x - sx), tip = side > 0 ? 46 : 40;
+    const hand = [x - Math.cos(a) * tip, y - Math.sin(a) * tip - lift], deg = a * 180 / Math.PI;
+    return side > 0 ? { rx: hand[0], ry: hand[1], ra: deg } : { lx: hand[0], ly: hand[1], la: deg };
+}
+const TO_LEFT = { gx: -3, gy: 7, headX: -15, headY: 20, headR: 4.5, yaw: -0.6, pitch: 1.08, eye: 1.06 };
+const FAR_LEFT = { gx: -11, gy: 6, headX: -23, headY: 21, headR: 1, yaw: -1.05, pitch: 1.05, eye: 1.06 };
+const TO_RIGHT = { gx: 9, gy: 7, headX: 7, headY: 24, headR: 11, yaw: 0.4, pitch: 1.08, eye: 1.04 };
+const NEAR_RIGHT = { gx: 2, gy: 7, headX: -3, headY: 23, headR: 7.5, yaw: -0.1, pitch: 1.08, eye: 1.04 };
+const BUSY = { ...KEEN, joy: 0.35, browLy: 0, browRy: 0, browLa: -0.12, browRa: -0.12, pout: 0.2 }; // сосредоточен
+const FOUND = { ...KEEN, brow: 1, browLy: -9, browRy: -9, joy: 0.6, spark: 1 }; // нашёл в тексте
+const PONDER = { ...KEEN, brow: 1, browLy: -10, browRy: 1, browLa: 0.1, browRa: -0.35, hoodR: 0.14, aside: 0.9, joy: 0, blush: 0.3 };
+const PROUD = { ...KEEN, brow: 1, browLy: -6, browRy: -6, joy: 1, blush: 1, spark: 1 };
+
+const parsing = [{ t: 0, gv: 1 / 6, note: 0, done: 0, ...CALM, ...R_DOWN, ...L_DOWN, T: T_REST }];
+const at = (t, k) => parsing.push({ t, only: true, ...k });
+/** Прочитал строчку: лапка едет вдоль неё, глаза и голова следом */
+function readLine(t, v, long) {
+    at(t, { ...L_DOWN }); at(t + 0.15, { ...BUSY });
+    at(t + 0.34, { ...touch(-1, 0.2, v), ...TO_LEFT });
+    at(t + 0.34 + long * 0.5, { ...touch(-1, 0.37, v) });
+    at(t + 0.34 + long, { ...touch(-1, 0.55, v), ...FAR_LEFT });
+    at(t + 0.5 + long, { ...FAR_LEFT, ...BUSY });
+    at(t + 0.72 + long, { ...L_DOWN, ...FOUND, eye: 1.2, headY: 17, sway: 0, rise: 2 });
+}
+/** Записал строку номер row: кончик лапки ведёт линию */
+function writeLine(t, row, long) {
+    const { v } = NOTES[row], end = t + 0.5 + long;
+    at(t, { ...R_DOWN, note: row }); at(t + 0.22, { ...touch(1, 0.72, v, 26), sway: 0.8, rise: 0 });
+    at(t + 0.4, { ...touch(1, NOTE_FROM + 0.06, v), ...TO_RIGHT, ...BUSY, sway: 1.8 - row * 0.5, rise: -3, T: T_IN });
+    at(t + 0.5, { ...touch(1, NOTE_FROM, v), note: row });
+    for (const k of [0.25, 0.5, 0.75]) at(t + 0.5 + long * k, { ...touch(1, NOTE_FROM + (NOTE_TO - NOTE_FROM) * k, v), note: row + k });
+    at(end, { ...touch(1, NOTE_TO, v), ...NEAR_RIGHT, ...BUSY, note: row + 1, sway: 0.4, rise: -1 });
+    at(end + 0.22, { ...touch(1, NOTE_TO + 0.05, v, 24) }); at(end + 0.45, { ...R_DOWN, sway: 0, rise: 0, T: T_REST });
+}
+readLine(0.2, 0.36, 1.15);
+writeLine(2.15, 0, 1.2);
+readLine(4.05, 0.21, 0.95);
+writeLine(5.8, 1, 1.05);
+// Задумался: лапка у щеки, взгляд уходит вверх, ухо дрогнуло
+at(7.35, { cR: 0, headS: 0.93, earR: 0, earL: 0, lid: 0 });
+at(7.6, { rx: 555, ry: 492, ra: 165, cR: 0.1 }); at(7.78, { rx: 560, ry: 446, ra: 214, cR: 0.6 });
+at(7.98, { rx: 611, ry: 426, ra: 258, cR: 1, headS: 0.95, headX: -4, headY: 4, headR: 9, yaw: -0.1, pitch: 0.4, gx: -7, gy: -8, eye: 1.08, ...PONDER, T: T_OUT });
+at(8.5, { gx: -7, gy: -8, earR: 0, headR: 9 }); at(8.58, { earR: 0.16 }); at(8.68, { earR: -0.03 }); at(8.8, { earR: 0 }); at(8.72, { gx: 7, gy: -9, headR: 7, yaw: 0.1 });
+at(9.3, { gx: 7, gy: -9, headR: 7, yaw: 0.1, lid: 0, ...PONDER }); at(9.36, { lid: 1 }); at(9.44, { lid: 0 });
+// Догадался
+at(9.5, { rx: 611, ry: 426, ra: 258, cR: 1, headX: -4, headY: 5, earL: 0 });
+at(9.66, { headX: -4, headY: -9, headR: 2, headS: 0.95, yaw: 0, pitch: 0.2, gx: 0, gy: 0, eye: 1.4, rise: 9, earL: 0.1, earR: -0.1, ...PROUD, browLy: -13, browRy: -13 });
+at(9.72, { rx: 560, ry: 450, ra: 212, cR: 0.6 }); at(9.9, { rx: 556, ry: 508, ra: 158, cR: 0.1 }); at(10.05, { cR: 0, headS: 0.93, rise: 0, earL: 0, earR: 0 });
+writeLine(10.05, 2, 0.8);
+// Отметил всё по порядку
+for (const row of [0, 1, 2]) {
+    const t = 12.0 + row * 0.42, { v } = NOTES[row];
+    at(t - 0.14, { ...touch(1, TICK - 0.02, v, 28), headY: 19, done: row });
+    at(t, { ...touch(1, TICK + CHECK[0][0], v + CHECK[0][1]), ...TO_RIGHT, ...PROUD, joy: 0.6, headY: 26, done: row }); at(t + 0.07, { ...touch(1, TICK + CHECK[1][0], v + CHECK[1][1]), done: row + 0.4 }); at(t + 0.18, { ...touch(1, TICK + CHECK[2][0], v + CHECK[2][1]), done: row + 1 });
+}
+// Полюбовался
+at(13.05, { ...touch(1, TICK, 0.26, 30) }); at(13.3, { ...R_DOWN, sway: 0, rise: 3, headX: -8, headY: 12, headR: 9, yaw: 0.1, pitch: 0.8, gx: 5, gy: 5, eye: 1.1, ...PROUD, T: T_OUT });
+at(13.42, { lid: 0 }); at(13.54, { lid: 1 }); at(13.95, { lid: 1, headR: 3.5 }); at(14.08, { lid: 0 });
+at(14.35, { ...CALM, ...R_DOWN, ...L_DOWN, T: T_REST });
+const TURN_AT = 14.35;
+export const PARSING = {
+    length: TURN_AT + READING.length,
+    keys: [...parsing.sort((a, b) => a.t - b.t), ...READING.keys.slice(1).map((k) => ({ ...k, t: k.t + TURN_AT }))],
+};
+export const NOTE_PAGES = ["notes", "notes2"];
+
 // Лапы реакций: плечо и кисть сняты с картинок приложения
 const CHEEK = { cR: 1, rx: 611, ry: 426, ra: 258, headS: 0.95 };
 const CHIN = { cL: 1, lx: 398, ly: 416, la: 272, headS: 0.94 };
@@ -69,5 +142,5 @@ export const STATES = {
     empty: { art: "empty", pose: { ...CHIN, headX: -4, headY: 22, headR: 4, yaw: 0.1, pitch: 0.95, gx: 2, gy: -5, eye: 1.2, brow: 0.9, browLy: -5, browRy: -5, browLa: 0.45, browRa: 0.45, spark: 1, blush: 0.8, joy: 0.8 } },
     drafts: { art: "drafts", pose: { ...CHIN, headX: -8, headY: 20, headR: 7, yaw: -0.3, pitch: 0.7, gx: 10, gy: -9, eye: 1.1, brow: 1, browLy: -2, browRy: -10, browLa: -0.2, browRa: 0.15, hoodL: 0.12, aside: 0.9, earL: -0.1, earR: -0.08 } },
     idea: { art: "idea", pose: { up: 1, wL: 1, headX: 0, headY: -2, headR: 2, headS: 0.98, yaw: 0, pitch: 0.05, eye: 1.25, smile: 1, brow: 1, browLy: -8, browRy: -8, browLa: 0.1, browRa: 0.1, spark: 1, blush: 1, joy: 1, grin: 1, lx: 240, ly: 336, la: 236, gx: 0, gy: 0, swish: 1, T: T_OUT } },
-    ready: { pose: { headX: -5, headY: 5, headR: 3.5, headS: 0.98, yaw: -0.05, pitch: 0.42, gx: 0, gy: 1, eye: 1.12, brow: 0.9, browLy: -5, browRy: -5, browLa: 0.15, browRa: 0.15, spark: 0.9, blush: 0.7, joy: 0.75, earL: 0.03, earR: -0.03 } },
+    parse: { art: "notes", pose: { ...CALM } },
 };

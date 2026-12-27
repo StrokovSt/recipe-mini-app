@@ -1,24 +1,26 @@
 import { expect, test } from "vitest";
 
 import type { CatScene, Stage } from "./index";
-import { createCat, createReading } from "./index";
+import { createCat, createLoops } from "./index";
 
 const FRAME_S = 1 / 60;
 // С запасом: любой переход и ветер к этому времени закончились
 const CALM_S = 5;
 
-interface Mist {
+interface Pose {
     poof: number;
     haze: number;
+    // Сколько строк записано на странице
+    note: number;
 }
 
 const createFilm = async (first: CatScene | "away") => {
-    let pose: Mist = { poof: 0, haze: 0 };
+    let pose: Pose = { poof: 0, haze: 0, note: 0 };
     // Холста в тестах нет: вместо рисования запоминаем позу
-    const stage = { render: (next: Mist) => { pose = next; } } as unknown as Stage;
-    const cat = createCat(stage, await createReading(() => Promise.resolve()), first);
+    const stage = { render: (next: Pose) => { pose = next; } } as unknown as Stage;
+    const cat = createCat(stage, await createLoops(() => Promise.resolve()), first);
     const play = (seconds: number) => {
-        const film: Mist[] = [];
+        const film: Pose[] = [];
         for (let time = 0; time < seconds; time += FRAME_S) {
             cat.update(FRAME_S);
             cat.draw();
@@ -57,13 +59,29 @@ test("Котика позвали обратно и сменили состоя�
     expect(film[film.length - 1].haze).toBe(1);
 });
 
-test("Котик ждёт рецепт с раскрытой книжкой и из ожидания берётся за чтение без тумана и ветра", async () => {
-    const { cat, play } = await createFilm("ready");
+test("Котик мечтает над новым рецептом и берётся за разбор без тумана и ветра", async () => {
+    const { cat, play } = await createFilm("empty");
     play(CALM_S);
-    cat.set("read");
+    cat.set("parse");
     const film = play(CALM_S);
 
-    expect(cat.state).toBe("read");
+    expect(cat.state).toBe("parse");
     expect(cat.closing).toBe(false);
     expect(film.every(({ poof, haze }) => poof === film[0].poof && haze === film[0].haze)).toBe(true);
+});
+
+test("Разбор прервала ошибка: записи улетают вместе со страницей, и новый разбор начинается с чистой", async () => {
+    const { cat, play } = await createFilm("parse");
+    // К этому времени он записал две строки
+    const written = play(8).pop()?.note;
+    cat.set("error");
+    const [flying] = play(0.5).slice(-1);
+    const landed = play(CALM_S).pop()?.note;
+    cat.set("parse");
+    const again = play(2).map(({ note }) => note);
+
+    expect(written).toBeCloseTo(2);
+    expect(flying.note).toBeCloseTo(2);
+    expect(landed).toBe(0);
+    expect(again.every((note) => note === 0)).toBe(true);
 });

@@ -24,7 +24,7 @@ const rest = () => new Promise<void>((resolve) => {
 async function load(): Promise<LiveCat | null> {
     // Заставку и первую страницу не задерживаем
     await splashHidden;
-    const { createCat, createReading, createStage } = await import("../engine");
+    const { createCat, createLoops, createStage } = await import("../engine");
     await rest();
     const stage = await createStage(atlas, 360);
     if (!stage) {
@@ -33,7 +33,7 @@ async function load(): Promise<LiveCat | null> {
     }
 
     await rest();
-    const cat = createCat(stage, await createReading(rest), "away");
+    const cat = createCat(stage, await createLoops(rest), "away");
     for (const rehearse of cat.rehearsal) {
         await rest();
         rehearse();

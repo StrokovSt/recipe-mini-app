@@ -21,7 +21,7 @@ interface ImportCanvasProps {
     onManual: () => void;
 }
 
-// Компьютер: рабочая область нового рецепта. Котик сидит здесь с самого начала и берётся за книжку, когда рецепт распознаётся.
+// Компьютер: рабочая область нового рецепта. Котик мечтает здесь с самого начала, а когда рецепт распознаётся, записывает его в книжку.
 // У котика, заголовка, поля и кнопок постоянные места: ожидание, загрузка и ошибка меняют только то, что в них написано
 export function ImportCanvas({ importer, value, onChange, disabled, locked, onManual }: ImportCanvasProps) {
     const { t } = useTranslation("recipeForm");
@@ -31,8 +31,8 @@ export function ImportCanvas({ importer, value, onChange, disabled, locked, onMa
     const source = photo ? { file: photo.file } : found;
 
     const getScene = (): CatScene => {
-        if (isParsing) return "read";
-        return errorMessage ? "error" : "ready";
+        if (isParsing) return "parse";
+        return errorMessage ? "error" : "empty";
     };
 
     return (

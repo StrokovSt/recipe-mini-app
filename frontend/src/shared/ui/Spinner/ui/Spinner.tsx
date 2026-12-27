@@ -4,12 +4,14 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { LOADER_DELAY, TRANSITION_BASE } from "@/shared/config/animation";
-import { isCatReplaced, isCatShown } from "@/shared/ui/Cat";
+import { type CatScene, isCatReplaced, isCatShown } from "@/shared/ui/Cat";
 import { Message } from "@/shared/ui/Message";
 
 import styles from "./Spinner.module.scss";
 
 interface SpinnerProps {
+    // Чем занят котик. По умолчанию читает
+    scene?: CatScene;
     // Подпись под котиком, например «Распознаём рецепт…»
     label?: string;
     description?: string;
@@ -27,7 +29,7 @@ const VISIBLE = { opacity: 1, transform: "translateY(0)" };
 // Быстро: место загрузки сразу займёт страница или новый текст
 const LEAVING = { opacity: 0, transition: { duration: 0.09, ease: "easeIn" as const } };
 
-export function Spinner({ label, description, delay = LOADER_DELAY, inline = false, isInCard }: SpinnerProps) {
+export function Spinner({ scene = "read", label, description, delay = LOADER_DELAY, inline = false, isInCard }: SpinnerProps) {
     const { t } = useTranslation();
     // Котик уже на экране, например с ошибкой, и нажали «Повторить»: он берётся за книжку сразу
     const [isVisible, setIsVisible] = useState(() => delay === 0 || isCatShown());
@@ -50,7 +52,7 @@ export function Spinner({ label, description, delay = LOADER_DELAY, inline = fal
             exit={LEAVING}
             transition={TRANSITION_BASE}
         >
-            <Message illustration="read" title={label ?? t("loading")} text={description} isOverlay={!inline} isInCard={isInCard} />
+            <Message illustration={scene} title={label ?? t("loading")} text={description} isOverlay={!inline} isInCard={isInCard} />
         </m.div>
     );
 

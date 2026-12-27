@@ -1,4 +1,4 @@
-export type CatScene = "read" | "error" | "lost" | "warning" | "search" | "empty" | "drafts" | "idea" | "ready";
+export type CatScene = "read" | "error" | "lost" | "warning" | "search" | "empty" | "drafts" | "idea" | "parse";
 
 export interface Stage {
     canvas: HTMLCanvasElement;
@@ -8,8 +8,10 @@ export interface Stage {
     resize: (fieldWidth: number) => void;
 }
 
-export interface Reading {
-    length: number;
+// Движения по кругу, посчитанные заранее
+export interface Loops {
+    read: { length: number };
+    parse: { length: number };
 }
 
 export interface Cat {
@@ -45,6 +47,6 @@ export interface Dust {
 
 // null, если браузер не умеет WebGL2
 export function createStage(atlasUrl: string, fieldWidth: number): Promise<Stage | null>;
-export function createReading(rest: () => Promise<void>): Promise<Reading>;
-export function createCat(stage: Stage, reading: Reading, first?: CatScene | "away"): Cat;
+export function createLoops(rest: () => Promise<void>): Promise<Loops>;
+export function createCat(stage: Stage, loops: Loops, first?: CatScene | "away"): Cat;
 export function createDust(): Dust | null;

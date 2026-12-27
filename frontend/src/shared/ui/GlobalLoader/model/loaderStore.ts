@@ -1,10 +1,12 @@
 // Загрузка поверх страницы: одна на всё приложение. Загрузки регистрируются задачами
 import { LOADER_DELAY, SWAP_DELAY } from "@/shared/config/animation";
 import { isSplashShown, splashHidden } from "@/shared/lib/splash";
-import { fitLoaderToMessage, isCatShown } from "@/shared/ui/Cat";
+import { type CatScene, fitLoaderToMessage, isCatShown } from "@/shared/ui/Cat";
 
 // Загрузка видна, пока есть хоть одна задача, дождавшаяся своей задержки
 export interface LoaderOptions {
+    // Чем занят котик. По умолчанию читает
+    scene?: CatScene;
     // Подпись под котиком, например «Распознаём рецепт…»
     label?: string;
     description?: string;
@@ -19,11 +21,13 @@ export interface LoaderState {
     // Карточку загрузки сменяет такая же с сообщением: страница проявляется под ней, и только потом загрузка гаснет.
     // Иначе на миг не было бы ни одной и карточка моргала бы
     isSwapping: boolean;
+    scene?: CatScene;
     label?: string;
     description?: string;
 }
 
 interface Task {
+    scene?: CatScene;
     label?: string;
     description?: string;
     isDue: boolean;
@@ -44,6 +48,7 @@ function setState(next: LoaderState) {
         next.isVisible === state.isVisible
         && next.isLeaving === state.isLeaving
         && next.isSwapping === state.isSwapping
+        && next.scene === state.scene
         && next.label === state.label
         && next.description === state.description
     ) return;
@@ -56,9 +61,9 @@ function update() {
 
     if (due.length > 0) {
         clearTimeout(swapTimer);
-        // Подпись последней задачи, у которой она есть
-        const { label, description } = due.reverse().find((task) => task.label) ?? {};
-        setState({ isVisible: true, isLeaving: false, isSwapping: false, label, description });
+        // Подпись и котик последней задачи, у которой она есть
+        const { scene, label, description } = due.reverse().find((task) => task.label) ?? {};
+        setState({ isVisible: true, isLeaving: false, isSwapping: false, scene, label, description });
         return;
     }
 
@@ -71,9 +76,9 @@ function update() {
     swapTimer = setTimeout(() => setState({ ...state, isVisible: false }), SWAP_DELAY);
 }
 
-export function startLoading({ label, description, delay = LOADER_DELAY }: LoaderOptions = {}): number {
+export function startLoading({ scene, label, description, delay = LOADER_DELAY }: LoaderOptions = {}): number {
     const id = nextId++;
-    const task: Task = { label, description, isDue: false, isHandedOff: false };
+    const task: Task = { scene, label, description, isDue: false, isHandedOff: false };
 
     const markDue = () => {
         if (!tasks.has(id)) return;

@@ -8,7 +8,8 @@ const ROOM = { top: 0.2, right: 0.4 };
 const RAD = Math.PI / 180;
 const PX = 0.625; // пикселей атласа на единицу поля
 const ATLAS = {
-    size: [1024, 2048],
+    size: [1024, 2336],
+    notes: [-21, 1754], notes2: [491, 1754], // справа чисто: туда котик записывает рецепт
     pizza: [-21, -14], ramen: [491, -298], cake: [-21, 524], fruit: [491, 524],
     error: [-21, -298], lost: [-21, 801], warning: [491, 801], search: [-21, 1078], empty: [491, 1078], drafts: [-21, 1355], idea: [491, 1355],
     head: [351, 283], body: [-184, 384], tail: [-154, 278],
@@ -327,6 +328,15 @@ function boardL(x, d, v, wing) {
     const flat = at(0), art = edgeArtL(x, d, v);
     return add(q, [art[0] - flat[0], art[1] - flat[1]], own);
 }
+// Строки рецепта в долях страницы: u от корешка к краю, v от котика к нам
+export const NOTE_FROM = 0.74, NOTE_TO = 0.2, TICK = 0.83;
+/** Галочка вокруг своего кружка. Стоит прямо для того, кто смотрит на экран: перевёрнутую не узнать */
+export const CHECK = [[-0.04, -0.02], [0, 0.04], [0.05, -0.085]];
+export const NOTES = [
+    { v: 0.52, words: [[0.74, 0.56], [0.52, 0.42], [0.37, 0.2]] },
+    { v: 0.36, words: [[0.74, 0.62], [0.58, 0.38], [0.33, 0.24]] },
+    { v: 0.2, words: [[0.74, 0.5], [0.45, 0.33]] },
+];
 const DEPTH = 560; // на сколько опускается котик, чтобы скрыться целиком
 const RISE = 136; // высота листа, поставленного торчком
 
@@ -413,6 +423,7 @@ export const BASE = {
     ...READ, gx: -4, gy: 0, lid: 0, smile: 0, hair: 0, T: REST,
     hold: 0, lead: 0, phi: 0, gv: 0.06, breeze: 0, follow: 1, under: 0, limp: 0,
     cR: 0, cL: 0, wL: 0, ask: 0, askX: 0, swish: 0,
+    note: 0, done: 0, // сколько строк рецепта записано и сколько отмечено галочкой
     fold: 0, wing: 0, clasp: 0, slip: 0.8, press: 0, tuck: 0, grip: 0, bump: 0, // fold: насколько закрыта правая половина книги, wing: насколько поднята левая, clasp: правая лапа толкает свою обложку снаружи, slip: в каком месте, press: то же для левой, tuck и grip: левая и правая лапа за книгой (меняются, только пока лапа над её краем), bump: книга подпрыгнула
     hide: 0, wall: 0, seen: 1, size: 1, // hide: насколько котик опустился за книгу, wall: лапы уже за её краем, seen и size: видны ли котик с книгой и какого они размера
     poof: 0, wind: 0, haze: 0, // poof: ход тумана, из которого проступает книжка, wind: ход ветра, который уносит котика, haze: прежний ветер, который ещё не утих. Все от 0 до 1
@@ -673,11 +684,32 @@ export async function createStage(src, size) {
     // Свет сверху слева: по нему видно, как выгнут лист
     const light = (a, front) => { const k = (0.45 * Math.sin(a) + 0.9 * Math.cos(a)) * (front ? 1 : -1); return 1 - (front ? 0.13 : 0.15) * (1 - clamp(k / 0.9, -0.1, 1.05)); };
 
+    // Рецепт, который котик записывает на чистой странице. Он сидит за книгой, поэтому строки идут от нас справа налево, а первая дальше от него
+    function drawNotes(layers, at) {
+        const k = layers.reduce((sum, [name, k]) => (name.startsWith("notes") ? Math.max(sum, k) : sum * (1 - k)), 0);
+        if (k < 0.01 || p.note < 0.01) return;
+        // Сторона листа, повёрнутая от нас, рисунка не показывает
+        const seen = (u, v) => { const o = at(u, v), a = at(u + 0.02, v), b = at(u, v + 0.02); return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) > 0; };
+        const line = (pts, width, options) => { if (pts.length > 1 && pts.every(([u, v]) => seen(u, v))) painter.ink(pts.map(([u, v]) => at(u, v)), width, { alpha: k, taper: 0.5, fade: [5, 5], ...options }); };
+        NOTES.forEach(({ v, words }, row) => {
+            const part = clamp(p.note - row), pen = lerp(NOTE_FROM + 0.02, NOTE_TO, part);
+            if (part < 0.01) return;
+            line(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI * 2; return [TICK + 0.036 * Math.cos(a), v + 0.056 * Math.sin(a)]; }), 3.4, { alpha: k * smooth(0, 0.12, part), fade: [0, 0], seed: row });
+            words.forEach(([from, to], n) => {
+                const end = Math.max(to, pen), steps = Math.max(2, Math.round((from - end) / 0.012));
+                if (end < from) line(Array.from({ length: steps + 1 }, (_, i) => { const u = lerp(from, end, i / steps); return [u, v + 0.02 * Math.sin((from - u) * 170 + n * 2) * (0.6 + 0.4 * Math.sin(u * 41 + row))]; }), 3.5, { seed: row * 3 + n });
+            });
+            const check = clamp(p.done - row), mark = CHECK.map(([u, dv]) => [TICK + u, v + dv]);
+            if (check > 0.02) line(check < 0.4 ? [mark[0], mix(mark[0], mark[1], check / 0.4)] : [mark[0], mark[1], mix(mark[1], mark[2], (check - 0.4) / 0.6)], 6.4, { taper: 0.25, fade: [0, 0], seed: 8, tone: [2.1, 0.95, 0.85] });
+        });
+    }
+
     function drawBook() {
         const st = sheetState(p.paper, p.at), S = p.spreads;
         if (p.fold > 0.0005 || p.wing > 0.0005) return drawFolding(S[st.side || st.lift >= 0.004 ? 1 : 0], S[st.lift < 0.004 && st.side ? 1 : 0]);
         for (const [name, k] of S[st.lift < 0.004 && st.side ? 1 : 0]) box(name, 40, 484, 848, 920, k);
         if (st.lift >= 0.004) for (const [name, k] of S[1]) painter.mesh(name, 14, 4, (u, v) => { const q = pageR(u, v); return [q, q, [1, 1, 1, k]]; });
+        if (st.lift < 0.004 && !st.side) drawNotes(S[0], pageR);
         resting(pageL);
         resting(pageR);
         contact();
@@ -771,6 +803,9 @@ export async function createStage(src, size) {
             const tone = q.pop();
             for (const [name, k] of layers) painter.quad(name, ...q, k < 1 ? tone.map((c) => [c[0], c[1], c[2], k]) : tone);
         }
+        // Записанное поднимается вместе с листом
+        const bends = Array.from({ length: 21 }, (_, j) => profile(p.paper, p.at, j / 20));
+        drawNotes(now, (u, v) => { const j = Math.round(clamp(v) * 20), [x, h] = sample(bends[j], u); return sheetPoint(x, Math.max(0, h), v); });
         // Пока лист низко, на нём лежит та же тень кота, что и на странице
         const strip = [0.012, 0.17].map((v) => spline(profile(p.paper, p.at, v).map(([x, h]) => [x, Math.max(0, h)]), 2).map(([x, h]) => [sheetPoint(x, h, v), x, h]));
         for (let i = 0; i < NX; i++) {

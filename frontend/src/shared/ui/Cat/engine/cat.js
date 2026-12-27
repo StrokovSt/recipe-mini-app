@@ -2,7 +2,7 @@
 import { BASE, PLAIN } from "./board.js";
 import { createClip, createClipGently } from "./motion.js";
 import { FPS } from "./paper.js";
-import { READING, STATES, PAGES, CALM, R_DOWN, R_CORNER, R_LIFT, L_DOWN, L_OUT, L_LIFT, T_IN, T_REST, T_TUCK } from "./states.js";
+import { READING, PARSING, STATES, PAGES, NOTE_PAGES, CALM, R_DOWN, R_CORNER, R_LIFT, L_DOWN, L_OUT, L_LIFT, T_IN, T_REST, T_TUCK } from "./states.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -121,6 +121,8 @@ function planPose(p, name, plan, land, haste) {
         add(0.14, { [n]: 0 });
         if (to[n]) { add(top - 0.12 + d, { [n]: 0 }); add(top + 0.02 + d, { [n]: n === "swish" ? 1 : 1.14 }); add(top + 0.16 + d, { [n]: 1 }); }
     }
+    // Записи улетают вместе со своей страницей, следующая должна быть чистой
+    if (plan.flying && p.note > 0) { add(land, { note: p.note, done: p.done }); add(land + 0.02, { note: 0, done: 0 }); }
     add(0.16, { askX: p.askX });
     add(0.18, { askX: to.askX });
     // Сменил состояние посреди появления: туман и прежний ветер тают дальше, а не замирают на книжке
@@ -215,7 +217,7 @@ function glance(t, period, stops) {
     return [x, y];
 }
 function alive(name, p, t, force) {
-    if (name === "read" || name === "away" || force <= 0) return p;
+    if (name === "read" || name === "parse" || name === "away" || force <= 0) return p;
     const q = { ...p }, k = force, dx = wave(t, 5.4) * 2.2 * k, dy = wave(t, 4.1, 0.2) * 1.4 * k, turn = wave(t, 6.3, 0.1) * 0.9 * k;
     q.headX += dx; q.headY += dy; q.headR += turn; q.sway += wave(t, 5.4) * 0.25 * k;
     for (const at of [1.7, 4.9, 5.25, 8.6]) q.lid = Math.max(q.lid, k * (1 - smooth(0, 0.09, Math.abs(t % 10 - at) - 0.01)));
@@ -238,10 +240,6 @@ function alive(name, p, t, force) {
         look = glance(t, 6.5, name === "drafts" ? [[1.6, -10, 13], [3.2, -17, 1], [4.8, 0, 0]] : [[3.3, 5, -2], [5.2, 0, 0]]);
         // Мечтает: прикрывает глаза и улыбается шире
         if (name === "empty") { const dream = smooth(1.2, 1.35, t % 6.5) * (1 - smooth(2.6, 2.75, t % 6.5)) * k; q.lid = Math.max(q.lid, dream); q.joy += smooth(1, 1.4, t % 6.5) * (1 - smooth(2.6, 3.2, t % 6.5)) * 0.2 * k; }
-    } else if (name === "ready") {
-        // Ждёт рецепт: поглядывает вниз на поле и снова на человека
-        look = glance(t, 8, [[2.4, 1, 11], [4.1, 0, 0]]);
-        q.pitch += look[1] * 0.02 * k;
     } else if (name === "idea") {
         // Помахал три раза, передохнул
         const s = t % 4.2, on = smooth(0.1, 0.4, s) * (1 - smooth(1.9, 2.4, s)) * k, a = Math.sin(s * 2 * Math.PI * 1.55) * on;
@@ -257,12 +255,12 @@ function alive(name, p, t, force) {
 const mapPose = (a, f) => Object.fromEntries(Object.keys(a).map((n) => [n, n === "T" ? a.T.map((q, i) => q.map((v, j) => f(v, n, i, j))) : f(a[n], n)]));
 const pick = (p, n, i, j) => (i === undefined ? p[n] : p.T[i][j]);
 
-/** Чтение по кругу: самое долгое движение, его готовят заранее */
-export const createReading = (rest) => createClipGently(READING, rest);
+/** Чтение и разбор рецепта по кругу: самые долгие движения, их готовят заранее */
+export const createLoops = async (rest) => ({ read: await createClipGently(READING, rest), parse: await createClipGently(PARSING, rest) });
 
 /** first: с чего начать. "away" значит, что котика ещё нет и он появится с первым set() */
-export function createCat(stage, reading, first = "read") {
-    let state = first, aim = first, queue = null, clip = reading, loop = true, t = 0, life = 0, join = null; // state: что котик делает, aim: что попросили
+export function createCat(stage, loops, first = "read") {
+    let state = first, aim = first, queue = null, clip = loops.read, loop = true, t = 0, life = 0, join = null; // state: что котик делает, aim: что попросили
     let now = [{ name: PAGES[0], born: -9 }], next = [{ name: PAGES[1], born: -9 }]; // рисунки разворотов стопкой: верхний проступает поверх прежнего
 
     const going = (p) => p.seen > 0.02; // прежний котик ещё не исчез
@@ -286,7 +284,9 @@ export function createCat(stage, reading, first = "read") {
             speed: mapPose(p, (v, n, i, j) => !MISTY.includes(n) && clamp((v - pick(was, n, i, j) - pick(soon, n, i, j) + pick(first, n, i, j)) / 0.01, -900, 900)),
         };
     }
-    const after = (stack) => [{ name: PAGES[(PAGES.indexOf(stack.at(-1).name) + 1) % PAGES.length], born: -9 }];
+    const after = (stack, pages = state === "parse" ? NOTE_PAGES : PAGES) => [{ name: pages[(pages.indexOf(stack.at(-1).name) + 1) % pages.length], born: -9 }];
+    /** Рисунок для состояния. После разбора читать по записям нельзя, поэтому котик переворачивает страницу */
+    const artOf = (name) => STATES[name]?.art ?? (name === "read" && NOTE_PAGES.includes((clip.state(t).side ? next : now).at(-1).name) ? PAGES[0] : null);
     /** Последние кадры листа в воздухе */
     const lately = () => { const frame = Math.round(t * FPS); return clip.paper.slice(Math.max(0, frame - 7), frame + 1); };
     /** Перейти к состоянию прямо сейчас. Лист в воздухе продолжает лететь с того же места */
@@ -303,7 +303,7 @@ export function createCat(stage, reading, first = "read") {
             join = null; state = name; loop = false; t = 0;
             return;
         }
-        const sheet = clip.state(t), flying = sheet.lift >= 0.004, ajar = name !== "away" && from.fold > 0.02, art = ajar ? null : STATES[name]?.art;
+        const sheet = clip.state(t), flying = sheet.lift >= 0.004, ajar = name !== "away" && from.fold > 0.02, art = ajar ? null : artOf(name);
         start((p) => {
             if (ajar) p = { ...p, hold: 0 }; // лапки заняты обложками, лист ложится сам
             const held = flying && p.hold > 0.3 && p.phi < 100, fits = !art || next.at(-1).name === art;
@@ -330,28 +330,29 @@ export function createCat(stage, reading, first = "read") {
         if (queue && state === "away") { t += dt * 0.7; if (!going(poseAt(t))) go(queue); } // уже снова зовут, исчезает быстрее
         else if (queue && clip.state(t).lift < 0.004 && poseAt(t).hide < 0.01 && poseAt(t).fold < 0.01) go(queue);
         else if (loop && t >= clip.length) { t -= clip.length; join = null; now = next; next = after(now); }
-        else if (!loop && state === "read" && t >= clip.length) {
+        else if (!loop && loops[state] && t >= clip.length) {
             if (clip.state(t).side) { now = next; next = after(now); }
-            start(() => { clip = reading; loop = true; t = 0; });
+            start(() => { clip = loops[state]; loop = true; t = 0; });
         }
         now = prune(now); next = prune(next);
     }
     /** Встать в позу name сразу, без перехода: котик заменяет такую же неподвижную картинку. "away": сразу никого */
     function show(name) {
-        if (name === "read") { clip = reading; loop = true; }
+        if (loops[name]) { clip = loops[name]; loop = true; }
         else if (name === "away") { clip = createClip({ length: 0.1, keys: [{ ...REST, ...HIDDEN, t: 0 }], sheet: null }); loop = false; }
         else { clip = createClip({ length: 0.1, keys: [{ ...target(name), t: 0 }], sheet: null }); loop = false; }
         const art = STATES[name]?.art;
+        state = aim = name;
         now = [{ name: art ?? PAGES[0], born: -9 }]; next = after(now);
-        state = aim = name; queue = join = null; t = loop ? 0 : clip.length;
+        queue = join = null; t = loop ? 0 : clip.length;
     }
     // Два перехода вхолостую, в новую позу и уход посреди страницы: браузер разогревает код, и первый настоящий начнётся без заминки
     const rehearsal = [() => {
-        const p = reading.pose(0), plan = planSheet(p, { lift: 0 }, true);
+        const p = loops.read.pose(0), plan = planSheet(p, { lift: 0 }, true);
         createClip({ length: plan.length, keys: (land) => planPose(p, "error", plan, land), sheet: plan.keys });
     }, () => {
-        const at = 2 * FPS, p = reading.pose(2), plan = planSheet(p, reading.state(2), false, true);
-        createClip({ length: plan.length, keys: () => planLeave(p), sheet: plan.keys, past: reading.paper.slice(at - 7, at + 1), paw: false });
+        const at = 2 * FPS, p = loops.read.pose(2), plan = planSheet(p, loops.read.state(2), false, true);
+        createClip({ length: plan.length, keys: () => planLeave(p), sheet: plan.keys, past: loops.read.paper.slice(at - 7, at + 1), paw: false });
     }];
     const draw = () => stage.render(poseAt(t), [layers(now), layers(next)], clip.paper, t, life);
     if (first !== "read") show(first);
