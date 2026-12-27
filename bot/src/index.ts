@@ -7,6 +7,7 @@ import { Bot, webhookCallback } from "grammy";
 import { registerCommands, setCommandsMenu } from "./commands";
 import { handleRecipeMessage } from "./handlers/recipe";
 import { config } from "./lib/config";
+import { syncProfile } from "./lib/profile";
 import { skipRepeats } from "./lib/repeats";
 
 const bot = new Bot(config.token, { client: { apiRoot: config.telegramApiRoot } });
@@ -55,6 +56,9 @@ app.listen(config.port, async () => {
         // Меню — четырнадцать запросов и для работы не нужно, поэтому последним
         await setCommandsMenu(bot).catch((error: unknown) => {
             console.error("Меню команд не обновилось:", error instanceof Error ? error.message : error);
+        });
+        await syncProfile(bot).catch((error: unknown) => {
+            console.error("Профиль не обновился:", error instanceof Error ? error.message : error);
         });
     }
     catch (error) {
