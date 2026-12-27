@@ -6,7 +6,7 @@
     "features": {
         "title": "Apa yang bisa dilakukan",
         "description": "Intinya",
-        "import": "Mengenali resep dari tautan atau foto dengan AI",
+        "import": "Mengenali resep dari tautan atau foto secara otomatis",
         "sources": "Menyimpan resep dari Pinterest dan Telegram beserta videonya",
         "nutrition": "Menampilkan kalori dan nutrisi per porsi",
         "search": "Menemukan resep berdasarkan judul dan bahan"

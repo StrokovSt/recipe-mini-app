@@ -6,7 +6,7 @@
     "features": {
         "title": "What it can do",
         "description": "The essentials",
-        "import": "Recognizes a recipe from a link or photo with AI",
+        "import": "Recognizes a recipe from a link or photo automatically",
         "sources": "Saves recipes from Pinterest and Telegram, video included",
         "nutrition": "Shows calories and macros per serving",
         "search": "Finds recipes by title and ingredients"

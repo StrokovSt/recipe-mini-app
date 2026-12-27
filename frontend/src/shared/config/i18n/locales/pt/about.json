@@ -6,7 +6,7 @@
     "features": {
         "title": "O que faz",
         "description": "O essencial",
-        "import": "Reconhece uma receita a partir de um link ou foto com IA",
+        "import": "Reconhece automaticamente uma receita a partir de um link ou foto",
         "sources": "Salva receitas do Pinterest e do Telegram, com vídeo",
         "nutrition": "Mostra calorias e macros por porção",
         "search": "Encontra receitas por título e ingredientes"

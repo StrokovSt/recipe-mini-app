@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const uk: Texts = {
     whatToSend: [
-        "посилання на рецепт: сайт, Pinterest, YouTube;",
+        "посилання на рецепт: сайт, TikTok, Instagram, YouTube, Pinterest;",
         "фото або знімок екрана з рецептом;",
         "допис із рецептом, можна просто переслати.",
     ],

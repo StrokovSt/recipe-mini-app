@@ -89,7 +89,7 @@ for (const width of [390, 820, 1440]) {
         await page.goto("/recipe/r0");
         await page.waitForSelector("#splash", { state: "hidden" });
 
-        const note = page.getByText("~ количество прикинул ИИ: в источнике его не было");
+        const note = page.getByText("~ примерное количество: в источнике его не было");
         await expect(page.getByText(/^~200/)).toBeVisible();
         await expect(page.getByText(/^300/)).toBeVisible();
         await expect(page.getByText(/^~.*вкусу/)).toHaveCount(0);

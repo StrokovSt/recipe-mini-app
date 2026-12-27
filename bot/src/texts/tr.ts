@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const tr: Texts = {
     whatToSend: [
-        "bir tarif bağlantısı: web sitesi, Pinterest, YouTube;",
+        "bir tarif bağlantısı: web sitesi, TikTok, Instagram, YouTube, Pinterest;",
         "bir tarifin fotoğrafı veya ekran görüntüsü;",
         "tarif içeren bir gönderi, iletmeniz yeterli.",
     ],

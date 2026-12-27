@@ -113,7 +113,7 @@ test("ошибка распознавания видна после переза
     await mockServer(page, state);
 
     await page.goto("/add");
-    await expect(page.getByText("Не удалось открыть страницу. Проверьте ссылку или попробуйте позже.")).toBeVisible();
+    await expect(page.getByText("Не удалось открыть страницу. Проверьте ссылку, попробуйте позже или вставьте текст рецепта.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Повторить" })).toBeVisible();
 
     await page.getByRole("button", { name: "Закрыть" }).click();

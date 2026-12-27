@@ -9,7 +9,7 @@
     "importLink": "取り込む",
     "empty": {
         "title": "まだレシピがありません",
-        "text": "どのサイトやPinterestのレシピのリンクでも貼り付けてください。AIが材料と手順に分けます。",
+        "text": "どのサイトやTikTok、Instagram、Pinterestのレシピのリンクでも貼り付けてください。Kokoroが材料と手順に分けます。",
         "import": "リンクから追加",
         "manual": "手入力で作成"
     },

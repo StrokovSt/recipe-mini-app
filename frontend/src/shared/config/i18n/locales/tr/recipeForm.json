@@ -8,7 +8,7 @@
             "title": "Elle oluştur"
         },
         "import": {
-            "short": "Yapay zekâ taslak hazırlayacak",
+            "short": "Kokoro taslak hazırlayacak",
             "title": "Bağlantı, fotoğraf veya metinden"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "Yeni tarif",
         "newSubtitle": "Koleksiyonunuza kaydedilir",
         "editTitle": "Tarifi düzenle",
-        "aiSubtitle": "Yapay zekâ tanıdı, kontrol edin"
+        "aiSubtitle": "Otomatik tanındı, kontrol edin"
     },
     "sections": {
         "cover": "Kapak",
@@ -99,12 +99,12 @@
         "amountInvalid": "0'dan büyük olmalı"
     },
     "import": {
-        "subtitle": "Yapay zekâ ile tanıma",
+        "subtitle": "Otomatik tanıma",
         "or": "veya",
         "submit": "Tarifi tanı",
         "field": "Bağlantıyı veya tarif metnini yapıştırın",
         "canvasTitle": "Tarifin bağlantısını, metnini veya fotoğrafını yapıştırın",
-        "sources": "Web sitesi, YouTube, Pinterest, Telegram veya tarif metni",
+        "sources": "Web sitesi, TikTok, Instagram, YouTube, Pinterest, Telegram veya tarif metni",
         "photoButton": "Fotoğraf veya ekran görüntüsü",
         "photoCheck": "Tarif metninin okunabildiğinden emin olun",
         "photoReplace": "Değiştir",
@@ -113,7 +113,7 @@
         "clear": "Alanı temizle",
         "clipboardEmpty": "Panoda metin yok",
         "tooShort": "Bağlantı veya tarifin tamamını ekleyin: malzemeler ve adımlar",
-        "note": "Yapay zekâ düzenleyebileceğiniz bir taslak hazırlayacak",
+        "note": "Kokoro düzenleyebileceğiniz bir taslak hazırlayacak",
         "done": "Tarif tanındı",
         "failed": "Tarif tanınamadı",
         "open": "Aç",

@@ -8,7 +8,7 @@
             "title": "Crear manualmente"
         },
         "import": {
-            "short": "La IA creará un borrador",
+            "short": "Kokoro creará un borrador",
             "title": "Desde un enlace, una foto o un texto"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "Nueva receta",
         "newSubtitle": "Se guardará en su colección",
         "editTitle": "Editar receta",
-        "aiSubtitle": "Reconocida por IA, revísela"
+        "aiSubtitle": "Reconocida automáticamente, revísela"
     },
     "sections": {
         "cover": "Portada",
@@ -100,12 +100,12 @@
         "amountInvalid": "Mayor que 0"
     },
     "import": {
-        "subtitle": "Reconocimiento con IA",
+        "subtitle": "Reconocimiento automático",
         "or": "o",
         "submit": "Reconocer receta",
         "field": "Pegue un enlace o el texto de la receta",
         "canvasTitle": "Pegue un enlace, un texto o una foto de la receta",
-        "sources": "Sitio web, YouTube, Pinterest, Telegram o texto de la receta",
+        "sources": "Sitio web, TikTok, Instagram, YouTube, Pinterest, Telegram o texto de la receta",
         "photoButton": "Foto o captura",
         "photoCheck": "Compruebe que el texto de la receta se lee bien",
         "photoReplace": "Cambiar",
@@ -114,7 +114,7 @@
         "clear": "Borrar el campo",
         "clipboardEmpty": "No hay texto en el portapapeles",
         "tooShort": "Añada un enlace o la receta completa: ingredientes y pasos",
-        "note": "La IA preparará un borrador que podrá editar",
+        "note": "Kokoro preparará un borrador que podrá editar",
         "done": "Receta reconocida",
         "failed": "No se pudo reconocer la receta",
         "open": "Abrir",

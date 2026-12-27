@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const es: Texts = {
     whatToSend: [
-        "un enlace a una receta: sitio web, Pinterest, YouTube;",
+        "un enlace a una receta: sitio web, TikTok, Instagram, YouTube, Pinterest;",
         "una foto o captura de pantalla de una receta;",
         "una publicación con una receta, basta con reenviarla.",
     ],

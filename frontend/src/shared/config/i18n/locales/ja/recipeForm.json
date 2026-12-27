@@ -8,7 +8,7 @@
             "title": "手動で作成"
         },
         "import": {
-            "short": "AIが下書きを作成します",
+            "short": "Kokoroが下書きを作成します",
             "title": "リンク・写真・文章から"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "新しいレシピ",
         "newSubtitle": "コレクションに保存されます",
         "editTitle": "レシピを編集",
-        "aiSubtitle": "AIが認識、内容を確認"
+        "aiSubtitle": "自動で認識、内容を確認"
     },
     "sections": {
         "cover": "カバー写真",
@@ -98,12 +98,12 @@
         "amountInvalid": "0より大きい数"
     },
     "import": {
-        "subtitle": "AI認識",
+        "subtitle": "自動認識",
         "or": "または",
         "submit": "レシピを認識",
         "field": "リンクまたはレシピの文章を貼り付け",
         "canvasTitle": "レシピのリンク・文章・写真を貼り付け",
-        "sources": "ウェブサイト、YouTube、Pinterest、Telegram、またはレシピの文章",
+        "sources": "ウェブサイト、TikTok、Instagram、YouTube、Pinterest、Telegram、レシピの文章",
         "photoButton": "写真・スクリーンショット",
         "photoCheck": "レシピの文字が読めるか確認してください",
         "photoReplace": "差し替える",
@@ -112,7 +112,7 @@
         "clear": "入力を消去",
         "clipboardEmpty": "クリップボードにテキストがありません",
         "tooShort": "リンク、または材料と手順を含むレシピ全文を入力してください",
-        "note": "AIが編集できる下書きを作成します",
+        "note": "Kokoroが編集できる下書きを作成します",
         "done": "レシピを読み取りました",
         "failed": "レシピを読み取れませんでした",
         "open": "開く",

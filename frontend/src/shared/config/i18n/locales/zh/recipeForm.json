@@ -8,7 +8,7 @@
             "title": "手动创建"
         },
         "import": {
-            "short": "AI 将生成草稿",
+            "short": "Kokoro 将生成草稿",
             "title": "通过链接、照片或文字"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "新食谱",
         "newSubtitle": "将保存到您的收藏",
         "editTitle": "编辑食谱",
-        "aiSubtitle": "AI 已识别，请检查"
+        "aiSubtitle": "已自动识别，请检查"
     },
     "sections": {
         "cover": "封面",
@@ -98,12 +98,12 @@
         "amountInvalid": "须大于 0"
     },
     "import": {
-        "subtitle": "AI 识别",
+        "subtitle": "自动识别",
         "or": "或",
         "submit": "识别食谱",
         "field": "粘贴链接或食谱文字",
         "canvasTitle": "粘贴食谱的链接、文字或照片",
-        "sources": "网站、YouTube、Pinterest、Telegram 或食谱文字",
+        "sources": "网站、TikTok、Instagram、YouTube、Pinterest、Telegram 或食谱文字",
         "photoButton": "照片或截图",
         "photoCheck": "请确认食谱文字清晰可读",
         "photoReplace": "更换",
@@ -112,7 +112,7 @@
         "clear": "清空输入框",
         "clipboardEmpty": "剪贴板中没有文字",
         "tooShort": "请添加链接或完整食谱：食材和步骤",
-        "note": "AI 会生成一份可编辑的草稿",
+        "note": "Kokoro 会生成一份可编辑的草稿",
         "done": "食谱已识别",
         "failed": "无法识别食谱",
         "open": "打开",

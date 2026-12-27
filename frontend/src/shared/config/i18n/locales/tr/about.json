@@ -6,7 +6,7 @@
     "features": {
         "title": "Neler yapabilir",
         "description": "Kısaca",
-        "import": "Yapay zekâ ile bağlantıdan veya fotoğraftan tarifi tanır",
+        "import": "Bağlantıdan veya fotoğraftan tarifi otomatik tanır",
         "sources": "Pinterest ve Telegram tariflerini videosuyla kaydeder",
         "nutrition": "Porsiyon başına kalori ve besin değerlerini gösterir",
         "search": "Tarifleri başlığa ve malzemelere göre bulur"

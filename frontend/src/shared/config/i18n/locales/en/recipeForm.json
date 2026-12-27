@@ -8,7 +8,7 @@
             "title": "Create manually"
         },
         "import": {
-            "short": "AI will prepare a draft",
+            "short": "Kokoro will prepare a draft",
             "title": "From a link, photo or text"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "New recipe",
         "newSubtitle": "Saved to your collection",
         "editTitle": "Edit recipe",
-        "aiSubtitle": "Recognized by AI, please check"
+        "aiSubtitle": "Recognized automatically, please check"
     },
     "sections": {
         "cover": "Cover",
@@ -99,12 +99,12 @@
         "amountInvalid": "Must be above 0"
     },
     "import": {
-        "subtitle": "AI recognition",
+        "subtitle": "Automatic recognition",
         "or": "or",
         "submit": "Recognize recipe",
         "field": "Paste a link or the recipe text",
         "canvasTitle": "Paste a link, text or photo of a recipe",
-        "sources": "Website, YouTube, Pinterest, Telegram or recipe text",
+        "sources": "Website, TikTok, Instagram, YouTube, Pinterest, Telegram or recipe text",
         "photoButton": "Photo or screenshot",
         "photoCheck": "Make sure the recipe text is readable",
         "photoReplace": "Replace",
@@ -113,7 +113,7 @@
         "clear": "Clear the field",
         "clipboardEmpty": "There is no text on the clipboard",
         "tooShort": "Add a link or the whole recipe: ingredients and steps",
-        "note": "AI will prepare a draft you can edit",
+        "note": "Kokoro will prepare a draft you can edit",
         "done": "Recipe recognized",
         "failed": "Couldn't recognize the recipe",
         "open": "Open",

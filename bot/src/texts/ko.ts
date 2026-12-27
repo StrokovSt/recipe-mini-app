@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const ko: Texts = {
     whatToSend: [
-        "레시피 링크: 웹사이트, Pinterest, YouTube",
+        "레시피 링크: 웹사이트, TikTok, Instagram, YouTube, Pinterest",
         "레시피 사진이나 스크린샷",
         "레시피가 담긴 게시물(그대로 전달하면 됩니다)",
     ],

@@ -9,7 +9,7 @@
     "importLink": "导入",
     "empty": {
         "title": "还没有食谱",
-        "text": "粘贴任意网站或 Pinterest 上的食谱链接，AI 会为您整理出食材和步骤。",
+        "text": "粘贴任意网站、TikTok、Instagram 或 Pinterest 上的食谱链接，Kokoro 会为您整理出食材和步骤。",
         "import": "通过链接添加",
         "manual": "手动填写"
     },

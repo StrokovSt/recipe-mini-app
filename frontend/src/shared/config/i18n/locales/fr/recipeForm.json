@@ -8,7 +8,7 @@
             "title": "Créer manuellement"
         },
         "import": {
-            "short": "L’IA préparera un brouillon",
+            "short": "Kokoro préparera un brouillon",
             "title": "Depuis un lien, une photo ou un texte"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "Nouvelle recette",
         "newSubtitle": "Enregistrée dans votre collection",
         "editTitle": "Modifier la recette",
-        "aiSubtitle": "Reconnue par l’IA, à vérifier"
+        "aiSubtitle": "Reconnue automatiquement, à vérifier"
     },
     "sections": {
         "cover": "Couverture",
@@ -100,12 +100,12 @@
         "amountInvalid": "Supérieur à 0"
     },
     "import": {
-        "subtitle": "Reconnaissance par IA",
+        "subtitle": "Reconnaissance automatique",
         "or": "ou",
         "submit": "Reconnaître la recette",
         "field": "Collez un lien ou le texte de la recette",
         "canvasTitle": "Collez un lien, un texte ou une photo de la recette",
-        "sources": "Site web, YouTube, Pinterest, Telegram ou texte de la recette",
+        "sources": "Site web, TikTok, Instagram, YouTube, Pinterest, Telegram ou texte de la recette",
         "photoButton": "Photo ou capture d’écran",
         "photoCheck": "Vérifiez que le texte de la recette est lisible",
         "photoReplace": "Remplacer",
@@ -114,7 +114,7 @@
         "clear": "Effacer le champ",
         "clipboardEmpty": "Le presse-papiers ne contient pas de texte",
         "tooShort": "Ajoutez un lien ou la recette entière : ingrédients et étapes",
-        "note": "L’IA préparera un brouillon modifiable",
+        "note": "Kokoro préparera un brouillon modifiable",
         "done": "Recette reconnue",
         "failed": "Impossible de reconnaître la recette",
         "open": "Ouvrir",

@@ -42,6 +42,7 @@ const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_YOUTUBE_SECONDS = 60 * 60;
 // Ролики TikTok и Instagram длиннее десяти минут не качаем: рецепт берём только из подписи
 const MAX_SOCIAL_SECONDS = 10 * 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
 // Короче этого в тексте рецепта быть не может
 const MIN_TEXT_LENGTH = 50;
 // Больше такой доли ингредиентов без количества или с количеством «на глаз» — результат слабый
@@ -493,6 +494,7 @@ async function saveVideo(download: () => Promise<Buffer>) {
     try {
         if (!(await hasRoomForVideo())) {
             console.warn("Ролик не сохранён: лимит Cloudinary почти израсходован");
+            alertAdmin("video-room", "Место для видео в Cloudinary кончается: новые рецепты сохраняются без роликов", undefined, DAY_MS);
             return null;
         }
         return await storeVideo(await download());

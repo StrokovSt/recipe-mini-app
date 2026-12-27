@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { newUser } from "../test/client";
 import { gemini, SOUP } from "../test/gemini";
+import { getSourceKey } from "../utils/sourceKey";
 import { getSocialVideoUrl } from "./socialVideo";
 
 // Вместо настоящего yt-dlp: ответ про ролик и «скачанный» файл выбирает тест
@@ -85,6 +86,13 @@ describe("ссылка на ролик TikTok и Instagram", () => {
         "не ролик: %s",
         (link) => expect(getSocialVideoUrl(link)).toBeNull(),
     );
+});
+
+describe("один ролик по разным ссылкам", () => {
+    it.each([
+        ["https://www.instagram.com/reels/DWwShFKChOh/", "https://instagram.com/cook/p/DWwShFKChOh/?igsh=1"],
+        ["https://www.tiktok.com/@cook/video/123?_t=1&_r=1", "https://m.tiktok.com/@cook/video/123?is_from_webapp=1"],
+    ])("%s", (first, second) => expect(getSourceKey(first)).toBe(getSourceKey(second)));
 });
 
 describe("рецепт из ролика TikTok и Instagram", () => {

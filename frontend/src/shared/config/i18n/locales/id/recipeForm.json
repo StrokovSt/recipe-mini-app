@@ -8,7 +8,7 @@
             "title": "Buat manual"
         },
         "import": {
-            "short": "AI akan membuat draf",
+            "short": "Kokoro akan membuat draf",
             "title": "Dari tautan, foto, atau teks"
         },
         "aiLocked": {
@@ -29,7 +29,7 @@
         "newTitle": "Resep baru",
         "newSubtitle": "Akan disimpan di koleksi Anda",
         "editTitle": "Edit resep",
-        "aiSubtitle": "Dikenali AI, periksa dulu"
+        "aiSubtitle": "Dikenali otomatis, periksa dulu"
     },
     "sections": {
         "cover": "Sampul",
@@ -98,12 +98,12 @@
         "amountInvalid": "Lebih dari 0"
     },
     "import": {
-        "subtitle": "Pengenalan AI",
+        "subtitle": "Pengenalan otomatis",
         "or": "atau",
         "submit": "Kenali resep",
         "field": "Tempel tautan atau teks resep",
         "canvasTitle": "Tempel tautan, teks, atau foto resep",
-        "sources": "Situs web, YouTube, Pinterest, Telegram, atau teks resep",
+        "sources": "Situs web, TikTok, Instagram, YouTube, Pinterest, Telegram, atau teks resep",
         "photoButton": "Foto atau tangkapan layar",
         "photoCheck": "Pastikan teks resep terbaca jelas",
         "photoReplace": "Ganti",
@@ -112,7 +112,7 @@
         "clear": "Kosongkan kolom",
         "clipboardEmpty": "Tidak ada teks di papan klip",
         "tooShort": "Tambahkan tautan atau resep lengkap: bahan dan langkah",
-        "note": "AI akan menyiapkan draf yang bisa Anda ubah",
+        "note": "Kokoro akan menyiapkan draf yang bisa Anda ubah",
         "done": "Resep dikenali",
         "failed": "Resep tidak dapat dikenali",
         "open": "Buka",

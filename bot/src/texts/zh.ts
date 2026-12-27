@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const zh: Texts = {
     whatToSend: [
-        "食谱链接：网站、Pinterest、YouTube；",
+        "食谱链接：网站、TikTok、Instagram、YouTube、Pinterest；",
         "食谱的照片或截图；",
         "含有食谱的帖子，直接转发即可。",
     ],

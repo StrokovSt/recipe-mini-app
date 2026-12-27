@@ -9,7 +9,7 @@
     "importLink": "Import",
     "empty": {
         "title": "No recipes yet",
-        "text": "Paste a link to a recipe from any website or Pinterest, and AI will break it down into ingredients and steps.",
+        "text": "Paste a link to a recipe from any website, TikTok, Instagram or Pinterest, and Kokoro will break it down into ingredients and steps.",
         "import": "Add from a link",
         "manual": "Write manually"
     },

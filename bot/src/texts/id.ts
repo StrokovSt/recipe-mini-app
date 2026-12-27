@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const id: Texts = {
     whatToSend: [
-        "tautan resep: situs web, Pinterest, YouTube;",
+        "tautan resep: situs web, TikTok, Instagram, YouTube, Pinterest;",
         "foto atau tangkapan layar resep;",
         "postingan berisi resep, cukup teruskan.",
     ],

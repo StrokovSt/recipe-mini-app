@@ -4,7 +4,7 @@ import type { Texts } from "./types";
 
 export const ja: Texts = {
     whatToSend: [
-        "レシピのリンク（ウェブサイト、Pinterest、YouTube）",
+        "レシピのリンク（ウェブサイト、TikTok、Instagram、YouTube、Pinterest）",
         "レシピの写真やスクリーンショット",
         "レシピが書かれた投稿（転送するだけでOK）",
     ],

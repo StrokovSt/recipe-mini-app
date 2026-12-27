@@ -6,7 +6,7 @@
     "features": {
         "title": "Ce qu’elle sait faire",
         "description": "L’essentiel",
-        "import": "Reconnaît une recette à partir d’un lien ou d’une photo grâce à l’IA",
+        "import": "Reconnaît automatiquement une recette à partir d’un lien ou d’une photo",
         "sources": "Enregistre les recettes de Pinterest et Telegram, vidéo comprise",
         "nutrition": "Affiche les calories et macros par portion",
         "search": "Trouve les recettes par titre et ingrédients"
