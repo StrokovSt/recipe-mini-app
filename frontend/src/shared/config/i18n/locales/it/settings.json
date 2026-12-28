@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Lingua",
-        "description": "Lingua della navigazione e dell'interfaccia",
+        "description": "La lingua in cui parla Kokoro",
         "sheetTitle": "Scelga la lingua",
         "available_one": "{{count}} lingua disponibile",
         "available_many": "{{count}} di lingue disponibili",
@@ -24,7 +24,7 @@
     },
     "motion": {
         "title": "Movimento",
-        "description": "Gestisci le transizioni visive",
+        "description": "Transizioni morbide e un gatto animato",
         "animations": "Animazioni dell'interfaccia",
         "on": "Attive",
         "off": "Disattivate"

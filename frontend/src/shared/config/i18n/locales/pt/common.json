@@ -38,7 +38,7 @@
     "loadError": {
         "title": "Não foi possível carregar",
         "text": "Verifique sua conexão e tente novamente.",
-        "server": "O serviço está temporariamente indisponível. Tente novamente em um minuto.",
+        "server": "O Kokoro não está respondendo agora. Tente novamente em um minuto.",
         "retry": "Tentar novamente"
     },
     "errorBoundary": {
@@ -50,9 +50,9 @@
         "RECIPE_NOT_FOUND": "Receita não encontrada.",
         "INVALID_URL": "Link inválido.",
         "AI_UNAVAILABLE": "O reconhecimento está temporariamente indisponível. Tente mais tarde.",
-        "AI_QUOTA_EXCEEDED": "Limite diário de solicitações atingido. Tente amanhã.",
+        "AI_QUOTA_EXCEEDED": "Hoje já foram receitas demais. Tente amanhã.",
         "VALIDATION_ERROR": "Dados inválidos.",
-        "LIMIT_REACHED": "Limite de receitas atingido. Exclua receitas que não precisa para adicionar novas.",
+        "LIMIT_REACHED": "Sua coleção está cheia. Exclua receitas de que não precisa para adicionar novas.",
         "AI_DISABLED": "O reconhecimento não está disponível para esta conta.",
         "SOURCE_UNAVAILABLE": "Não foi possível abrir a página. Verifique o link, tente novamente mais tarde ou cole o texto da receita.",
         "VIDEO_TOO_LONG": "O vídeo é longo demais e não há receita na descrição.",

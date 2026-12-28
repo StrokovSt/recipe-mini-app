@@ -38,7 +38,7 @@
     "loadError": {
         "title": "Impossibile caricare",
         "text": "Controlli la connessione e riprovi.",
-        "server": "Il servizio è temporaneamente non disponibile. Riprova tra un minuto.",
+        "server": "Kokoro non risponde al momento. Riprova tra un minuto.",
         "retry": "Riprova"
     },
     "errorBoundary": {
@@ -50,9 +50,9 @@
         "RECIPE_NOT_FOUND": "Ricetta non trovata.",
         "INVALID_URL": "Link non valido.",
         "AI_UNAVAILABLE": "Il riconoscimento non è al momento disponibile. Riprovi più tardi.",
-        "AI_QUOTA_EXCEEDED": "Limite giornaliero di richieste raggiunto. Riprovi domani.",
+        "AI_QUOTA_EXCEEDED": "Per oggi le ricette sono già troppe. Riprovi domani.",
         "VALIDATION_ERROR": "Dati non validi.",
-        "LIMIT_REACHED": "Limite di ricette raggiunto. Elimini le ricette che non le servono per aggiungerne di nuove.",
+        "LIMIT_REACHED": "La raccolta è piena. Elimini le ricette che non le servono per aggiungerne di nuove.",
         "AI_DISABLED": "Il riconoscimento non è disponibile per questo account.",
         "SOURCE_UNAVAILABLE": "Impossibile aprire la pagina. Controlli il link, riprovi più tardi o incolli il testo della ricetta.",
         "VIDEO_TOO_LONG": "Il video è troppo lungo e nella descrizione non c'è la ricetta.",

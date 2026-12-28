@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Language",
-        "description": "Language of navigation and interface elements",
+        "description": "The language Kokoro speaks",
         "sheetTitle": "Choose language",
         "available_one": "{{count}} language available",
         "available_other": "{{count}} languages available"
@@ -23,7 +23,7 @@
     },
     "motion": {
         "title": "Motion",
-        "description": "Control visual transitions",
+        "description": "Smooth transitions and a lively cat",
         "animations": "Interface animations",
         "on": "Enabled",
         "off": "Disabled"

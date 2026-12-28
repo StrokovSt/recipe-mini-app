@@ -17,11 +17,11 @@
             "action": "Buat manual"
         },
         "limit": {
-            "title": "Batas resep tercapai",
+            "title": "Koleksi Anda sudah penuh",
             "text": "{{current}} dari {{limit}} tersimpan. Hapus resep yang tidak diperlukan untuk menambah yang baru."
         },
         "limitNear": {
-            "title": "Batas resep hampir tercapai",
+            "title": "Koleksi Anda hampir penuh",
             "text": "{{current}} dari {{limit}} tersimpan."
         }
     },

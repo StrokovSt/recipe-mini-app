@@ -17,11 +17,11 @@
             "action": "Manuell erstellen"
         },
         "limit": {
-            "title": "Rezeptlimit erreicht",
+            "title": "Ihre Sammlung ist voll",
             "text": "{{current}} von {{limit}} gespeichert. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen."
         },
         "limitNear": {
-            "title": "Rezeptlimit fast erreicht",
+            "title": "Ihre Sammlung ist fast voll",
             "text": "{{current}} von {{limit}} gespeichert."
         }
     },

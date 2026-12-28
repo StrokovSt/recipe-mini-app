@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Sprache",
-        "description": "Sprache der Navigation und Bedienelemente",
+        "description": "In dieser Sprache spricht Kokoro",
         "sheetTitle": "Sprache wählen",
         "available_one": "{{count}} Sprache verfügbar",
         "available_other": "{{count}} Sprachen verfügbar"
@@ -23,7 +23,7 @@
     },
     "motion": {
         "title": "Bewegung",
-        "description": "Visuelle Übergänge steuern",
+        "description": "Sanfte Übergänge und eine lebendige Katze",
         "animations": "Animationen der Oberfläche",
         "on": "Aktiviert",
         "off": "Deaktiviert"

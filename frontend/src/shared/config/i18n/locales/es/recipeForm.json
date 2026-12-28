@@ -17,11 +17,11 @@
             "action": "Crear manualmente"
         },
         "limit": {
-            "title": "Límite de recetas alcanzado",
+            "title": "La colección está llena",
             "text": "{{current}} de {{limit}} guardadas. Elimine las recetas que no necesite para añadir nuevas."
         },
         "limitNear": {
-            "title": "Casi en el límite de recetas",
+            "title": "La colección está casi llena",
             "text": "{{current}} de {{limit}} guardadas."
         }
     },

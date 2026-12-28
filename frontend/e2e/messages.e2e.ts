@@ -40,7 +40,7 @@ for (const [width, height] of [[390, 844], [820, 1080], [1600, 1000], [667, 375]
         release();
         const error = page.locator('[data-cat="error"]');
         await expect(error).toBeVisible();
-        await expect(page.getByText(/Сервис временно недоступен/)).toBeVisible();
+        await expect(page.getByText(/Kokoro сейчас не отвечает/)).toBeVisible();
         await expect(page.getByText("Черновиков нет")).toHaveCount(0);
         await expect(page.locator("main").getByText("0", { exact: true })).toHaveCount(0);
         expect(await place(error)).toEqual(size);

@@ -38,7 +38,7 @@
     "loadError": {
         "title": "加载失败",
         "text": "请检查您的网络连接后重试。",
-        "server": "服务暂时不可用，请稍后再试。",
+        "server": "Kokoro 暂时没有响应，请稍后再试。",
         "retry": "重试"
     },
     "errorBoundary": {
@@ -50,9 +50,9 @@
         "RECIPE_NOT_FOUND": "未找到该食谱。",
         "INVALID_URL": "链接无效。",
         "AI_UNAVAILABLE": "识别功能暂时不可用，请稍后再试。",
-        "AI_QUOTA_EXCEEDED": "已达到每日请求上限，请明天再试。",
+        "AI_QUOTA_EXCEEDED": "今天的食谱已经太多了，请明天再试。",
         "VALIDATION_ERROR": "数据校验失败。",
-        "LIMIT_REACHED": "已达到食谱数量上限。删除不需要的食谱后才能添加新的。",
+        "LIMIT_REACHED": "收藏已满。删除不需要的食谱后才能添加新的。",
         "AI_DISABLED": "此账户无法使用识别功能。",
         "SOURCE_UNAVAILABLE": "无法打开页面。请检查链接、稍后重试，或粘贴食谱文字。",
         "VIDEO_TOO_LONG": "视频太长，且简介中没有食谱。",

@@ -17,11 +17,11 @@
             "action": "Elle oluştur"
         },
         "limit": {
-            "title": "Tarif sınırına ulaşıldı",
+            "title": "Koleksiyonunuzda yer kalmadı",
             "text": "{{limit}} tariften {{current}} tanesi kaydedildi. Yeni tarif eklemek için gereksiz olanları silin."
         },
         "limitNear": {
-            "title": "Tarif sınırına az kaldı",
+            "title": "Koleksiyonunuz neredeyse doldu",
             "text": "{{limit}} tariften {{current}} tanesi kayıtlı."
         }
     },

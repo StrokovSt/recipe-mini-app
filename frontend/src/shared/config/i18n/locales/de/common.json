@@ -38,7 +38,7 @@
     "loadError": {
         "title": "Laden fehlgeschlagen",
         "text": "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-        "server": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einer Minute erneut.",
+        "server": "Kokoro antwortet gerade nicht. Versuche es in einer Minute erneut.",
         "retry": "Erneut versuchen"
     },
     "errorBoundary": {
@@ -50,9 +50,9 @@
         "RECIPE_NOT_FOUND": "Rezept nicht gefunden.",
         "INVALID_URL": "Ungültiger Link.",
         "AI_UNAVAILABLE": "Die Erkennung ist vorübergehend nicht verfügbar. Versuchen Sie es später noch einmal.",
-        "AI_QUOTA_EXCEEDED": "Das Tageslimit für Anfragen ist erreicht. Versuchen Sie es morgen wieder.",
+        "AI_QUOTA_EXCEEDED": "Heute waren es schon zu viele Rezepte. Versuchen Sie es morgen wieder.",
         "VALIDATION_ERROR": "Ungültige Daten.",
-        "LIMIT_REACHED": "Rezeptlimit erreicht. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen.",
+        "LIMIT_REACHED": "Ihre Sammlung ist voll. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen.",
         "AI_DISABLED": "Die Erkennung ist für dieses Konto nicht verfügbar.",
         "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link, versuchen Sie es später erneut oder fügen Sie den Rezepttext ein.",
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",

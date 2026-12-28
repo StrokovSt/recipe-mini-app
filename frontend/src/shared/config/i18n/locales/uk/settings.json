@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Мова",
-        "description": "Мова навігації та системних елементів",
+        "description": "Якою мовою говорить Kokoro",
         "sheetTitle": "Оберіть мову",
         "available_one": "Доступна {{count}} мова",
         "available_few": "Доступно {{count}} мови",
@@ -25,7 +25,7 @@
     },
     "motion": {
         "title": "Рух",
-        "description": "Керування візуальними переходами",
+        "description": "Плавні переходи та живий котик",
         "animations": "Анімації інтерфейсу",
         "on": "Увімкнено",
         "off": "Вимкнено"

@@ -17,11 +17,11 @@
             "action": "Criar manualmente"
         },
         "limit": {
-            "title": "Limite de receitas atingido",
+            "title": "Sua coleção está cheia",
             "text": "{{current}} de {{limit}} salvas. Exclua receitas que não precisa para adicionar novas."
         },
         "limitNear": {
-            "title": "Limite de receitas quase atingido",
+            "title": "Sua coleção está quase cheia",
             "text": "{{current}} de {{limit}} salvas."
         }
     },

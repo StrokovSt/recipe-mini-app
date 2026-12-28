@@ -17,11 +17,11 @@
             "action": "Create manually"
         },
         "limit": {
-            "title": "Recipe limit reached",
+            "title": "Your collection is full",
             "text": "{{current}} of {{limit}} saved. Delete recipes you don't need to add new ones."
         },
         "limitNear": {
-            "title": "Almost at the recipe limit",
+            "title": "Your collection is almost full",
             "text": "{{current}} of {{limit}} saved."
         }
     },

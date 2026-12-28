@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Dil",
-        "description": "Gezinme ve arayüz dili",
+        "description": "Kokoro’nun konuştuğu dil",
         "sheetTitle": "Dil seç",
         "available_one": "{{count}} dil mevcut",
         "available_other": "{{count}} dil mevcut"
@@ -23,7 +23,7 @@
     },
     "motion": {
         "title": "Hareket",
-        "description": "Görsel geçişleri yönet",
+        "description": "Yumuşak geçişler ve canlı kedi",
         "animations": "Arayüz animasyonları",
         "on": "Açık",
         "off": "Kapalı"

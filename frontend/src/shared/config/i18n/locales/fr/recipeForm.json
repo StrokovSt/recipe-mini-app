@@ -17,11 +17,11 @@
             "action": "Créer manuellement"
         },
         "limit": {
-            "title": "Limite de recettes atteinte",
+            "title": "Votre collection est pleine",
             "text": "{{current}} sur {{limit}} enregistrées. Supprimez des recettes inutiles pour en ajouter de nouvelles."
         },
         "limitNear": {
-            "title": "Limite de recettes presque atteinte",
+            "title": "Votre collection est presque pleine",
             "text": "{{current}} sur {{limit}} enregistrées."
         }
     },

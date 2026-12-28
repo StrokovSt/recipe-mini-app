@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "言語",
-        "description": "ナビゲーションと画面表示の言語",
+        "description": "Kokoroが話す言語",
         "sheetTitle": "言語を選択",
         "available_other": "{{count}}言語に対応"
     },
@@ -22,7 +22,7 @@
     },
     "motion": {
         "title": "モーション",
-        "description": "画面の切り替え効果を管理",
+        "description": "なめらかな切り替えと動くねこ",
         "animations": "インターフェースのアニメーション",
         "on": "オン",
         "off": "オフ"

@@ -9,7 +9,7 @@
     },
     "language": {
         "title": "Bahasa",
-        "description": "Bahasa navigasi dan antarmuka",
+        "description": "Bahasa yang dipakai Kokoro",
         "sheetTitle": "Pilih bahasa",
         "available_other": "{{count}} bahasa tersedia"
     },
@@ -22,7 +22,7 @@
     },
     "motion": {
         "title": "Gerakan",
-        "description": "Atur transisi visual",
+        "description": "Transisi halus dan kucing yang hidup",
         "animations": "Animasi antarmuka",
         "on": "Aktif",
         "off": "Nonaktif"
