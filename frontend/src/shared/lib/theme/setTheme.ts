@@ -1,5 +1,6 @@
 import { getAnimations } from "@/shared/lib/animations";
 import { storage } from "@/shared/lib/storage";
+import { getTelegram } from "@/shared/lib/telegram";
 
 export type Theme = "light" | "dark";
 
@@ -15,10 +16,22 @@ export function getSavedTheme(): Theme | null {
     return saved === "light" || saved === "dark" ? saved : null;
 }
 
-// Цвет строки состояния в установленном приложении (PWA) под фон текущей темы
+// Шапка Telegram, фон под приложением и нижняя панель. Старые версии не принимают свои цвета, и SDK бросает исключение
+function syncTelegramColors(color: string) {
+    const telegram = getTelegram();
+    if (telegram?.isVersionAtLeast("6.9")) {
+        telegram.setHeaderColor(color as `#${string}`);
+        telegram.setBackgroundColor(color as `#${string}`);
+    }
+    if (telegram?.isVersionAtLeast("7.10")) telegram.setBottomBarColor(color as `#${string}`);
+}
+
+// Системные панели вокруг приложения под фон текущей темы: строка состояния на сайте и в PWA, панели Telegram.
+// Нижняя панель PWA берёт цвет из манифеста, его выбирает скрипт в index.html
 export function syncThemeColor() {
     const color = getComputedStyle(document.documentElement).getPropertyValue("--color-app-bg").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    syncTelegramColors(color);
 }
 
 export function setTheme(theme: Theme) {

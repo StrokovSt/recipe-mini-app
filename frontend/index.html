@@ -30,6 +30,9 @@
       if (savedTheme === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
         document.querySelector('meta[name="theme-color"]').content = "#1D1814";
+        // Нижнюю панель Android в установленном приложении Chrome красит в theme_color манифеста, а он там один на обе темы.
+        // У тёмного манифеста те же start_url и id, поэтому приложение остаётся тем же и само обновляет цвет
+        document.querySelector('link[rel="manifest"]').href = "/manifest-dark.webmanifest";
       }
       if (savedBackdrop === "bright") document.documentElement.setAttribute("data-bright-backdrop", "");
       const isMotionOff = savedAnimations ? savedAnimations === "off" : matchMedia("(prefers-reduced-motion: reduce)").matches;
