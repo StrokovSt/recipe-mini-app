@@ -114,7 +114,7 @@ test("После создания рецепта «Назад» ведёт ту�
     await btn(page, "Предпросмотр").click();
     await btn(page, "Добавить в коллекцию").click();
 
-    await expect(page).toHaveURL(/\/recipe\/r2/);
+    await expect(page).toHaveURL(url => url.pathname === "/");
     await page.goBack();
     await expect(page).toHaveURL(/\/add$/);
 });

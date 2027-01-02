@@ -361,10 +361,15 @@ test("Импорт по фото при заполненной ссылке, о�
 });
 test("Обложка и ролик меняются независимо, отмена не стирает видео", async ({ page }) => {
     const committed: unknown[] = [];
-    await page.route("**/api/recipes", route => {
-        if (route.request().method() !== "POST") return route.fallback();
-        committed.push(route.request().postDataJSON());
-        return route.fulfill({ json: { ...route.request().postDataJSON(), id: "new", category: { id: "c0", name: "Разное" }, tags: [] } });
+    // Список отдаём как сервер: после сохранения новый рецепт в нём есть
+    let recipes: unknown[] = [];
+    await page.route(url => url.pathname === "/api/recipes", route => {
+        if (route.request().method() !== "POST") return route.fulfill({ json: recipes });
+        const body = route.request().postDataJSON();
+        committed.push(body);
+        const recipe = { ...body, id: "new", category: { id: "c0", name: "Разное" }, tags: [] };
+        recipes = [recipe];
+        return route.fulfill({ json: recipe });
     });
     await page.route("**/api/drafts", route => route.fulfill({ json: { id: "temp" } }));
     await page.goto("/add/form");
