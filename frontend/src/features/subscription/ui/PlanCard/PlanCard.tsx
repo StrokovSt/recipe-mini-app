@@ -30,11 +30,15 @@ const PlusPlan = ({ subscription }: Pick<User, "subscription">) => {
     });
 
     return (
-        <SectionCard className={styles.plan} title={t("plus")} description={t(subscription?.isCancelled ? "plan.cancelled" : "plan.thanks")}>
+        <SectionCard
+            className={styles.plus}
+            title={t("plus")}
+            description={t(subscription?.isCancelled ? "plan.cancelled" : "plan.thanks")}
+        >
             {/* Подаренный Плюс: ни срока, ни оплаты */}
             {subscription && (
-                <>
-                    <dl className={styles.lines}>
+                <div className={styles.details}>
+                    <dl className={styles.period}>
                         <div>
                             <dt>{t("plan.period")}</dt>
                             <dd>{t(`plan.${subscription.period}`)}</dd>
@@ -54,7 +58,7 @@ const PlusPlan = ({ subscription }: Pick<User, "subscription">) => {
                         disabled={portal.isPending}
                         onClick={() => portal.mutate()}
                     />
-                </>
+                </div>
             )}
         </SectionCard>
     );
