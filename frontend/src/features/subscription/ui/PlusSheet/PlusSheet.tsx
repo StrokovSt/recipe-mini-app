@@ -96,14 +96,17 @@ export const PlusSheet = ({ isOpen, onClose }: Props) => {
                             role="radio"
                             aria-checked={item === period}
                             tabIndex={item === period ? 0 : -1}
-                            className={clsx(styles.price, styles[item], item === period && styles.selected)}
+                            className={clsx(styles.price, item === period && styles.selected)}
                             onClick={() => setPeriod(item)}
                             onKeyDown={keyDownHandler}
                         >
-                            <span className={styles.period}>{t(`plan.${item}`)}</span>
+                            <span>{t(`plan.${item}`)}</span>
                             <strong>{formatPrice(PLUS_PRICES[item])}</strong>
-                            <small>{item === "year" ? t("sheet.perMonth", { price: formatPrice(YEAR_BY_MONTH) }) : t("sheet.monthly")}</small>
-                            {item === "year" && <span className={styles.saving}>−{SAVING_PERCENT}%</span>}
+                            <small>
+                                {item === "year"
+                                    ? t("sheet.saving", { price: formatPrice(YEAR_BY_MONTH), percent: SAVING_PERCENT })
+                                    : t("sheet.monthly")}
+                            </small>
                         </button>
                     ))}
                 </div>

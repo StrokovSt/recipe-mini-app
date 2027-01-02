@@ -30,7 +30,7 @@
             }
         },
         "monthly": "毎月",
-        "perMonth": "月あたり{{price}}",
+        "saving": "月あたり{{price}}、{{percent}}%お得",
         "buyMonth": "月額{{price}}で登録",
         "buyYear": "年額{{price}}で登録",
         "note": "カード、Google Pay、Apple Payに対応。自動で更新され、いつでも解約できます。最初の14日間は全額返金します。",

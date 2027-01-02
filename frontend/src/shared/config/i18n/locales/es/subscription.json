@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Cada mes",
-        "perMonth": "{{price}} al mes",
+        "saving": "{{price}} al mes, ahorre un {{percent}} %",
         "buyMonth": "Suscribirse por {{price}} al mes",
         "buyYear": "Suscribirse por {{price}} al año",
         "note": "Tarjeta, Google Pay o Apple Pay. La suscripción se renueva automáticamente y puede cancelarla en cualquier momento. Reembolso completo durante los primeros 14 días.",

@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Setiap bulan",
-        "perMonth": "{{price}} per bulan",
+        "saving": "{{price}} per bulan, hemat {{percent}}%",
         "buyMonth": "Berlangganan {{price}} per bulan",
         "buyYear": "Berlangganan {{price}} per tahun",
         "note": "Kartu, Google Pay, atau Apple Pay. Langganan diperpanjang otomatis dan dapat dibatalkan kapan saja. Uang kembali penuh dalam 14 hari pertama.",

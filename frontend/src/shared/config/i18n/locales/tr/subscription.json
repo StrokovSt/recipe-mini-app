@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Her ay",
-        "perMonth": "Ayda {{price}}",
+        "saving": "Ayda {{price}}, %{{percent}} tasarruf",
         "buyMonth": "Ayda {{price}} ile abone ol",
         "buyYear": "Yılda {{price}} ile abone ol",
         "note": "Kart, Google Pay veya Apple Pay. Abonelik kendiliğinden yenilenir, istediğiniz zaman iptal edebilirsiniz. İlk 14 gün içinde tam iade yapılır.",
