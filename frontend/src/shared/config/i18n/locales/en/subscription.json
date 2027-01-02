@@ -1,0 +1,53 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "Free plan",
+        "used": "Recognized this month",
+        "usedOf": "{{used}} of {{limit}}",
+        "renews": "{{limit}} more on {{date}}",
+        "more": "See what Kokoro Plus gives you",
+        "thanks": "Thank you for supporting Kokoro",
+        "period": "Subscription",
+        "month": "Monthly",
+        "year": "Yearly",
+        "renewsOn": "Renews on",
+        "endsOn": "Active until",
+        "pastDue": "The payment didn't go through. Check your card to keep Plus.",
+        "manage": "Manage subscription",
+        "manageFailed": "The subscription page didn't open. Please try again",
+        "deleteNote": "Your Kokoro Plus subscription will be cancelled too."
+    },
+    "sheet": {
+        "subtitle": "Your whole kitchen in one book",
+        "gifts": {
+            "imports": {
+                "title": "Recognize as much as you need",
+                "text": "Up to 30 recipes a day instead of 10 a month"
+            },
+            "book": {
+                "title": "The book stays yours",
+                "text": "Keeping recipes and writing them down by hand is unlimited, even without a subscription"
+            }
+        },
+        "monthly": "Every month",
+        "saving": "{{price}} a month, save {{percent}}%",
+        "buyMonth": "Subscribe for {{price}} a month",
+        "buyYear": "Subscribe for {{price}} a year",
+        "note": "Card, Google Pay or Apple Pay. The subscription renews automatically, and you can cancel at any time. Full refund within the first 14 days.",
+        "terms": "Terms",
+        "refund": "Refunds"
+    },
+    "limit": {
+        "canvas": "The cat has turned the last page",
+        "title": "You have used all {{limit}} recognitions this month",
+        "text": "{{limit}} more arrive on {{date}}. You can write a recipe down by hand right now.",
+        "buy": "Don't wait, get Plus",
+        "left_one": "{{count}} recognition left this month",
+        "left_other": "{{count}} recognitions left this month"
+    },
+    "checkout": {
+        "done": "Kokoro Plus is on. Thank you!",
+        "wait": "Payment received. Plus will turn on in a couple of minutes",
+        "failed": "The payment window didn't open. Please try again"
+    }
+}

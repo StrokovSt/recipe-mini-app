@@ -58,6 +58,7 @@
         "IMPORT_INTERRUPTED": "Il riconoscimento è stato interrotto. Riprovi.",
         "TOO_MANY_REQUESTS": "Troppe richieste di seguito. Riprovi tra qualche minuto.",
         "IMPORT_PAUSED": "Per più volte di seguito non è stata trovata alcuna ricetta. Riprovi tra un'ora o aggiunga la ricetta manualmente.",
+        "IMPORT_MONTH_LIMIT": "Ha esaurito i riconoscimenti di questo mese. I nuovi arrivano il primo del mese e può aggiungere la ricetta manualmente.",
         "IMPORT_LIMIT_REACHED": "Ha esaurito i riconoscimenti di oggi. Riprovi domani o aggiunga la ricetta manualmente.",
         "INTERNAL_ERROR": "Qualcosa è andato storto. Riprovi.",
         "unknown": "Qualcosa è andato storto."

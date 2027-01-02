@@ -1,0 +1,53 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "Kostenloser Plan",
+        "used": "Diesen Monat erkannt",
+        "usedOf": "{{used}} von {{limit}}",
+        "renews": "Am {{date}} kommen {{limit}} dazu",
+        "more": "Das bietet Kokoro Plus",
+        "thanks": "Danke, dass Sie Kokoro unterstützen",
+        "period": "Abo",
+        "month": "Monatlich",
+        "year": "Jährlich",
+        "renewsOn": "Verlängert sich am",
+        "endsOn": "Gültig bis",
+        "pastDue": "Die Zahlung ist fehlgeschlagen. Prüfen Sie Ihre Karte, damit Plus aktiv bleibt.",
+        "manage": "Abo verwalten",
+        "manageFailed": "Die Abo-Seite konnte nicht geöffnet werden. Versuchen Sie es erneut",
+        "deleteNote": "Ihr Abo Kokoro Plus wird ebenfalls gekündigt."
+    },
+    "sheet": {
+        "subtitle": "Ihre ganze Küche in einem Buch",
+        "gifts": {
+            "imports": {
+                "title": "So viel erkennen, wie Sie brauchen",
+                "text": "Bis zu 30 Rezepte am Tag statt 10 im Monat"
+            },
+            "book": {
+                "title": "Das Buch bleibt Ihres",
+                "text": "Rezepte aufbewahren und von Hand eintragen geht unbegrenzt, auch ohne Abo"
+            }
+        },
+        "monthly": "Jeden Monat",
+        "saving": "{{price}} im Monat, {{percent}} % günstiger",
+        "buyMonth": "Für {{price}} im Monat abonnieren",
+        "buyYear": "Für {{price}} im Jahr abonnieren",
+        "note": "Karte, Google Pay oder Apple Pay. Das Abo verlängert sich automatisch und ist jederzeit kündbar. In den ersten 14 Tagen erstatten wir den vollen Betrag.",
+        "terms": "Bedingungen",
+        "refund": "Erstattung"
+    },
+    "limit": {
+        "canvas": "Die Katze hat die letzte Seite umgeblättert",
+        "title": "Sie haben diesen Monat alle {{limit}} Erkennungen verwendet",
+        "text": "Am {{date}} kommen {{limit}} dazu. Von Hand können Sie ein Rezept schon jetzt eintragen.",
+        "buy": "Nicht warten, Plus holen",
+        "left_one": "Diesen Monat noch {{count}} Erkennung übrig",
+        "left_other": "Diesen Monat noch {{count}} Erkennungen übrig"
+    },
+    "checkout": {
+        "done": "Kokoro Plus ist aktiv. Danke!",
+        "wait": "Zahlung eingegangen. Plus wird in wenigen Minuten aktiv",
+        "failed": "Das Zahlungsfenster konnte nicht geöffnet werden. Versuchen Sie es erneut"
+    }
+}

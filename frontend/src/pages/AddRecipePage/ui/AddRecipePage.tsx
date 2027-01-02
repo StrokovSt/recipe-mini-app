@@ -59,6 +59,8 @@ const AddRecipePage = () => {
     const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
 
     const isAiLocked = user?.aiEnabled === false;
+    const monthlyImports = user?.monthlyImports ?? null;
+    const isLimitReached = !!monthlyImports && monthlyImports.used >= monthlyImports.limit;
 
     // Ошибку убираем из списка сразу, сервер узнаёт о ней в фоне
     const dismissImport = (id: string) => {
@@ -67,7 +69,7 @@ const AddRecipePage = () => {
     };
 
     const retryImport = (id: string, url: string) => {
-        if (importer.isParsing) return;
+        if (isLimitReached || importer.isParsing) return;
         if (isAiLocked) return setIsAiSheetOpen(true);
         dismissImport(id);
         importer.startImport({ url });
@@ -88,7 +90,7 @@ const AddRecipePage = () => {
                     key={item.id}
                     item={item}
                     onRetry={(url) => retryImport(item.id, url)}
-                    retryDisabled={importer.isParsing}
+                    retryDisabled={isLimitReached || importer.isParsing}
                     onDismiss={dismissImport}
                 />
             ))}
@@ -130,6 +132,7 @@ const AddRecipePage = () => {
                         importer={importer}
                         value={value}
                         onChange={setValue}
+                        monthlyImports={monthlyImports}
                         locked={isAiLocked}
                         onManual={createManually}
                     />
@@ -149,7 +152,7 @@ const AddRecipePage = () => {
                                 onClick={() => setIsAiSheetOpen(true)}
                             />
                         ) : (
-                            <ImportPanel importer={importer} value={value} onChange={setValue} />
+                            <ImportPanel importer={importer} value={value} onChange={setValue} monthlyImports={monthlyImports} />
                         )}
                         <OptionCard
                             title={t("choose.manual.title")}

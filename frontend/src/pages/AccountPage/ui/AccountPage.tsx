@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMe } from "@/entities/user";
 import { AnimationsSwitch, ThemePicker } from "@/features/app-settings";
 import { LanguageList, RecipeLanguageList } from "@/features/select-language";
+import { PlanCard } from "@/features/subscription";
 import { getTelegram } from "@/shared/lib/telegram";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { SectionCard } from "@/shared/ui/SectionCard";
@@ -34,6 +35,7 @@ const AccountPage = () => {
                 </div>
 
                 <div className={styles.column}>
+                    {me && <PlanCard user={me} />}
                     <SectionCard
                         className={styles.appearance}
                         title={t("appearance.title")}

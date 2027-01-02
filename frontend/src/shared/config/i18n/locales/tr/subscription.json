@@ -1,0 +1,53 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "Ücretsiz plan",
+        "used": "Bu ay tanınan",
+        "usedOf": "{{used}} / {{limit}}",
+        "renews": "{{date}} tarihinde {{limit}} hak daha",
+        "more": "Kokoro Plus neler sunuyor",
+        "thanks": "Kokoro’yu desteklediğiniz için teşekkürler",
+        "period": "Abonelik",
+        "month": "Aylık",
+        "year": "Yıllık",
+        "renewsOn": "Yenilenme tarihi",
+        "endsOn": "Bitiş tarihi",
+        "pastDue": "Ödeme alınamadı. Plus’ın kapanmaması için kartınızı kontrol edin.",
+        "manage": "Aboneliği yönet",
+        "manageFailed": "Abonelik sayfası açılmadı. Tekrar deneyin",
+        "deleteNote": "Kokoro Plus aboneliğiniz de iptal edilecek."
+    },
+    "sheet": {
+        "subtitle": "Tüm mutfağınız tek bir kitapta",
+        "gifts": {
+            "imports": {
+                "title": "İhtiyacınız kadar tarif tanıtın",
+                "text": "Ayda 10 yerine günde 30 tarife kadar"
+            },
+            "book": {
+                "title": "Kitap sizin kalır",
+                "text": "Tarif saklamak ve elle yazmak abonelik olmadan da sınırsızdır"
+            }
+        },
+        "monthly": "Her ay",
+        "saving": "Ayda {{price}}, %{{percent}} tasarruf",
+        "buyMonth": "Ayda {{price}} ile abone ol",
+        "buyYear": "Yılda {{price}} ile abone ol",
+        "note": "Kart, Google Pay veya Apple Pay. Abonelik kendiliğinden yenilenir, istediğiniz zaman iptal edebilirsiniz. İlk 14 gün içinde tam iade yapılır.",
+        "terms": "Koşullar",
+        "refund": "İade"
+    },
+    "limit": {
+        "canvas": "Kedi son sayfayı çevirdi",
+        "title": "Bu ayki {{limit}} tanıma hakkının tamamını kullandınız",
+        "text": "{{date}} tarihinde {{limit}} hak daha gelecek. Tarifi hemen şimdi elle yazabilirsiniz.",
+        "buy": "Beklemeden Plus’a geç",
+        "left_one": "Bu ay {{count}} tanıma hakkı kaldı",
+        "left_other": "Bu ay {{count}} tanıma hakkı kaldı"
+    },
+    "checkout": {
+        "done": "Kokoro Plus açıldı. Teşekkürler!",
+        "wait": "Ödeme alındı. Plus birkaç dakika içinde açılacak",
+        "failed": "Ödeme penceresi açılmadı. Tekrar deneyin"
+    }
+}

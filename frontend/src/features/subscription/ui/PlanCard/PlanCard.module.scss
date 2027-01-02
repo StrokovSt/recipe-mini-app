@@ -1,0 +1,62 @@
+section.plan {
+    border-radius: 16px;
+
+    header { margin: 0; }
+}
+
+.lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    font: var(--font-ui-sm);
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-3);
+    }
+
+    dt { color: var(--color-text-soft); }
+
+    dd {
+        margin: 0;
+        font-weight: 700;
+        text-align: end;
+    }
+}
+
+.bar {
+    height: 8px;
+    margin: var(--space-2) 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-active) 14%, var(--color-surface));
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--color-active);
+    }
+}
+
+.hint {
+    margin: 0;
+    color: var(--color-text-muted);
+    font: var(--font-ui-xs);
+}
+
+.warning {
+    margin: 0;
+    color: var(--color-active);
+    font: var(--font-ui-sm);
+}
+
+.more {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+}
+
+.manage { align-self: flex-start; }

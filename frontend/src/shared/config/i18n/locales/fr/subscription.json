@@ -1,0 +1,54 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "Forfait gratuit",
+        "used": "Reconnues ce mois-ci",
+        "usedOf": "{{used}} sur {{limit}}",
+        "renews": "{{limit}} de plus le {{date}}",
+        "more": "Découvrir Kokoro Plus",
+        "thanks": "Merci de soutenir Kokoro",
+        "period": "Abonnement",
+        "month": "Mensuel",
+        "year": "Annuel",
+        "renewsOn": "Renouvellement le",
+        "endsOn": "Actif jusqu’au",
+        "pastDue": "Le paiement n’a pas abouti. Vérifiez votre carte pour garder Plus.",
+        "manage": "Gérer l’abonnement",
+        "manageFailed": "La page de l’abonnement ne s’est pas ouverte. Réessayez",
+        "deleteNote": "Votre abonnement Kokoro Plus sera aussi annulé."
+    },
+    "sheet": {
+        "subtitle": "Toute votre cuisine dans un seul livre",
+        "gifts": {
+            "imports": {
+                "title": "Reconnaissez autant de recettes que nécessaire",
+                "text": "Jusqu’à 30 recettes par jour au lieu de 10 par mois"
+            },
+            "book": {
+                "title": "Le livre reste à vous",
+                "text": "Garder des recettes et les écrire à la main reste illimité, même sans abonnement"
+            }
+        },
+        "monthly": "Chaque mois",
+        "saving": "{{price}} par mois, {{percent}} % d’économie",
+        "buyMonth": "S’abonner pour {{price}} par mois",
+        "buyYear": "S’abonner pour {{price}} par an",
+        "note": "Carte, Google Pay ou Apple Pay. L’abonnement se renouvelle automatiquement et peut être annulé à tout moment. Remboursement intégral pendant les 14 premiers jours.",
+        "terms": "Conditions",
+        "refund": "Remboursement"
+    },
+    "limit": {
+        "canvas": "Le chat a tourné la dernière page",
+        "title": "Vous avez utilisé les {{limit}} reconnaissances de ce mois-ci",
+        "text": "{{limit}} de plus le {{date}}. Vous pouvez écrire une recette à la main dès maintenant.",
+        "buy": "Ne pas attendre, passer à Plus",
+        "left_one": "Il reste {{count}} reconnaissance ce mois-ci",
+        "left_many": "Il reste {{count}} reconnaissances ce mois-ci",
+        "left_other": "Il reste {{count}} reconnaissances ce mois-ci"
+    },
+    "checkout": {
+        "done": "Kokoro Plus est activé. Merci !",
+        "wait": "Paiement reçu. Plus sera activé dans quelques minutes",
+        "failed": "La fenêtre de paiement ne s’est pas ouverte. Réessayez"
+    }
+}

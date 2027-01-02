@@ -35,7 +35,7 @@ interface Props {
 
 // Способы входа в аккаунт, выход и удаление аккаунта
 export const AccountSection = ({ user, isTelegram }: Props) => {
-    const { t } = useTranslation(["profile", "common"]);
+    const { t } = useTranslation(["profile", "common", "subscription"]);
     // Сервис вернул с ошибкой (?error=...): чаще всего он уже привязан к другому аккаунту
     const [searchParams, setSearchParams] = useSearchParams();
     const linkError = searchParams.get("error");
@@ -168,7 +168,7 @@ export const AccountSection = ({ user, isTelegram }: Props) => {
                     remove.mutate();
                 }}
                 title={t("deleteConfirm.title")}
-                text={t("deleteConfirm.text")}
+                text={[t("deleteConfirm.text"), user.subscription && t("subscription:plan.deleteNote")].filter(Boolean).join(" ")}
                 confirmLabel={t("deleteConfirm.confirm")}
             />
         </>

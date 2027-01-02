@@ -1,6 +1,5 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
-@use "@/shared/styles/states";
 
 .card {
     @include card.card;
@@ -29,9 +28,6 @@
         margin: 0;
         padding: 0;
         border: 0;
-
-        // Лимит рецептов: поле и кнопки гаснут вместе, как соседняя карточка «Создать вручную»
-        &:disabled { @include states.disabled; }
     }
 
     small {
@@ -79,6 +75,8 @@
 
 .footer {
     justify-content: space-between;
+
+    span { display: block; }
 
     button {
         flex: none;

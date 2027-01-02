@@ -39,7 +39,12 @@ section.language {
     @include media.wide { padding: var(--space-6); }
 }
 
-.appearance { flex-grow: 1; }
+.appearance {
+    // Над карточкой стоит план подписки: превью ниже, чтобы страница помещалась на экран
+    --size-theme-preview: 96px;
+
+    flex-grow: 1;
+}
 
 // Узор проступает у правого края, где у строк языков пусто
 .language::after {

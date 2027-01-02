@@ -8,6 +8,7 @@ import { AppRoute } from "@/app/router";
 import { buildRoute } from "@/app/router/routes";
 import { DRAFT_KEYS, draftApi } from "@/entities/draft";
 import { IMPORT_KEYS, IMPORT_WAIT_SECONDS, importApi } from "@/entities/import";
+import { USER_KEYS } from "@/entities/user";
 import { ApiError } from "@/shared/api";
 import { fileToBase64 } from "@/shared/lib/file";
 import { resizeImage } from "@/shared/lib/image";
@@ -79,6 +80,8 @@ async function claimImport(item: RecipeImport): Promise<{ result: ImportResult; 
 }
 
 const refreshLists = (queryClient: QueryClient) => {
+    // Вместе со списками меняется остаток распознаваний на месяц
+    queryClient.invalidateQueries({ queryKey: USER_KEYS.me });
     queryClient.invalidateQueries({ queryKey: DRAFT_KEYS.lists() });
     queryClient.invalidateQueries({ queryKey: IMPORT_KEYS.lists() });
 };
@@ -153,6 +156,8 @@ export function useImportRecipe(onCreated?: (id: string) => void) {
             if (!isPageOpenRef.current) showDoneToast(result);
         },
         onError: () => {
+            // Последнее распознавание могли потратить в боте или на другом устройстве
+            queryClient.invalidateQueries({ queryKey: USER_KEYS.me });
             if (!isPageOpenRef.current) showToast({ text: i18next.t("recipeForm:import.failed") });
         },
     });

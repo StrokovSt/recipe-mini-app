@@ -1,0 +1,52 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "無料プラン",
+        "used": "今月の認識",
+        "usedOf": "{{used}} / {{limit}}",
+        "renews": "{{date}}に{{limit}}回追加されます",
+        "more": "Kokoro Plusの内容を見る",
+        "thanks": "Kokoroを応援いただきありがとうございます",
+        "period": "サブスクリプション",
+        "month": "月額",
+        "year": "年額",
+        "renewsOn": "次回更新日",
+        "endsOn": "有効期限",
+        "pastDue": "お支払いができませんでした。Plusを続けるにはカードをご確認ください。",
+        "manage": "サブスクリプションを管理",
+        "manageFailed": "サブスクリプションのページを開けませんでした。もう一度お試しください",
+        "deleteNote": "Kokoro Plusのサブスクリプションも解約されます。"
+    },
+    "sheet": {
+        "subtitle": "あなたの台所を一冊の本に",
+        "gifts": {
+            "imports": {
+                "title": "必要なだけ認識",
+                "text": "月10回ではなく、1日30件まで"
+            },
+            "book": {
+                "title": "本はずっとあなたのもの",
+                "text": "レシピの保存と手動での記録は、登録なしでも無制限です"
+            }
+        },
+        "monthly": "毎月",
+        "saving": "月あたり{{price}}、{{percent}}%お得",
+        "buyMonth": "月額{{price}}で登録",
+        "buyYear": "年額{{price}}で登録",
+        "note": "カード、Google Pay、Apple Payに対応。自動で更新され、いつでも解約できます。最初の14日間は全額返金します。",
+        "terms": "利用規約",
+        "refund": "返金"
+    },
+    "limit": {
+        "canvas": "ねこが最後のページをめくりました",
+        "title": "今月の認識回数{{limit}}回をすべて使いました",
+        "text": "{{date}}に{{limit}}回追加されます。レシピは今すぐ手動で書けます。",
+        "buy": "待たずにPlusにする",
+        "left_other": "今月の認識はあと{{count}}回"
+    },
+    "checkout": {
+        "done": "Kokoro Plusが有効になりました。ありがとうございます！",
+        "wait": "お支払いを確認しました。数分でPlusが有効になります",
+        "failed": "お支払い画面を開けませんでした。もう一度お試しください"
+    }
+}

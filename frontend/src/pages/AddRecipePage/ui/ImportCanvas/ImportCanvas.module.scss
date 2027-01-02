@@ -134,6 +134,8 @@
     color: var(--color-text-muted);
     font: var(--font-ui-sm);
     text-wrap: balance;
+
+    span { display: block; }
 }
 
 .or {

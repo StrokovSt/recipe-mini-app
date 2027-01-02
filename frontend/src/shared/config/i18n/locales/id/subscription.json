@@ -1,0 +1,52 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "Paket gratis",
+        "used": "Dikenali bulan ini",
+        "usedOf": "{{used}} dari {{limit}}",
+        "renews": "{{limit}} lagi pada {{date}}",
+        "more": "Keuntungan Kokoro Plus",
+        "thanks": "Terima kasih telah mendukung Kokoro",
+        "period": "Langganan",
+        "month": "Bulanan",
+        "year": "Tahunan",
+        "renewsOn": "Diperpanjang pada",
+        "endsOn": "Aktif sampai",
+        "pastDue": "Pembayaran gagal. Periksa kartu Anda agar Plus tetap aktif.",
+        "manage": "Kelola langganan",
+        "manageFailed": "Halaman langganan tidak terbuka. Coba lagi",
+        "deleteNote": "Langganan Kokoro Plus Anda juga akan dibatalkan."
+    },
+    "sheet": {
+        "subtitle": "Seluruh dapur Anda dalam satu buku",
+        "gifts": {
+            "imports": {
+                "title": "Kenali resep sebanyak yang Anda perlukan",
+                "text": "Hingga 30 resep per hari, bukan 10 per bulan"
+            },
+            "book": {
+                "title": "Buku tetap milik Anda",
+                "text": "Menyimpan resep dan menulisnya sendiri tidak dibatasi, bahkan tanpa langganan"
+            }
+        },
+        "monthly": "Setiap bulan",
+        "saving": "{{price}} per bulan, hemat {{percent}}%",
+        "buyMonth": "Berlangganan {{price}} per bulan",
+        "buyYear": "Berlangganan {{price}} per tahun",
+        "note": "Kartu, Google Pay, atau Apple Pay. Langganan diperpanjang otomatis dan dapat dibatalkan kapan saja. Uang kembali penuh dalam 14 hari pertama.",
+        "terms": "Ketentuan",
+        "refund": "Pengembalian dana"
+    },
+    "limit": {
+        "canvas": "Si kucing sudah membalik halaman terakhir",
+        "title": "Anda telah memakai semua {{limit}} pengenalan bulan ini",
+        "text": "{{limit}} lagi tersedia pada {{date}}. Resep bisa ditulis manual sekarang juga.",
+        "buy": "Tak perlu menunggu, ambil Plus",
+        "left_other": "Sisa {{count}} pengenalan bulan ini"
+    },
+    "checkout": {
+        "done": "Kokoro Plus aktif. Terima kasih!",
+        "wait": "Pembayaran diterima. Plus akan aktif dalam beberapa menit",
+        "failed": "Jendela pembayaran tidak terbuka. Coba lagi"
+    }
+}

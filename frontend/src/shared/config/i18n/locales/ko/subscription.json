@@ -1,0 +1,52 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "무료 요금제",
+        "used": "이번 달 인식",
+        "usedOf": "{{limit}}회 중 {{used}}회",
+        "renews": "{{date}}에 {{limit}}회가 추가돼요",
+        "more": "Kokoro Plus 혜택 보기",
+        "thanks": "Kokoro를 응원해 주셔서 감사합니다",
+        "period": "구독",
+        "month": "월간",
+        "year": "연간",
+        "renewsOn": "갱신일",
+        "endsOn": "이용 종료일",
+        "pastDue": "결제가 되지 않았어요. Plus를 유지하려면 카드를 확인해 주세요.",
+        "manage": "구독 관리",
+        "manageFailed": "구독 페이지가 열리지 않았어요. 다시 시도해 주세요",
+        "deleteNote": "Kokoro Plus 구독도 해지돼요."
+    },
+    "sheet": {
+        "subtitle": "우리 집 주방을 책 한 권에",
+        "gifts": {
+            "imports": {
+                "title": "필요한 만큼 인식하세요",
+                "text": "한 달 10개 대신 하루 최대 30개"
+            },
+            "book": {
+                "title": "책은 언제나 내 것",
+                "text": "레시피 보관과 직접 쓰기는 구독 없이도 무제한이에요"
+            }
+        },
+        "monthly": "매달",
+        "saving": "월 {{price}}, {{percent}}% 절약",
+        "buyMonth": "월 {{price}}에 구독하기",
+        "buyYear": "연 {{price}}에 구독하기",
+        "note": "카드, Google Pay, Apple Pay로 결제할 수 있어요. 구독은 자동으로 갱신되며 언제든 해지할 수 있어요. 처음 14일 안에는 전액 환불해 드려요.",
+        "terms": "이용약관",
+        "refund": "환불"
+    },
+    "limit": {
+        "canvas": "고양이가 마지막 장을 넘겼어요",
+        "title": "이번 달 인식 {{limit}}회를 모두 사용했어요",
+        "text": "{{date}}에 {{limit}}회가 추가돼요. 레시피는 지금 바로 직접 쓸 수 있어요.",
+        "buy": "기다리지 않고 Plus 이용하기",
+        "left_other": "이번 달 인식 {{count}}회 남음"
+    },
+    "checkout": {
+        "done": "Kokoro Plus가 켜졌어요. 감사합니다!",
+        "wait": "결제가 완료됐어요. 몇 분 안에 Plus가 켜져요",
+        "failed": "결제 창이 열리지 않았어요. 다시 시도해 주세요"
+    }
+}

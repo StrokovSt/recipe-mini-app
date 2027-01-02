@@ -1,0 +1,106 @@
+@use "@/shared/styles/selected";
+@use "@/shared/styles/states";
+
+.sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cat {
+    --size-cat: 104px;
+
+    display: flex;
+    justify-content: center;
+}
+
+.gifts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: var(--space-3);
+        color: var(--color-text-muted);
+        font: var(--font-ui-sm);
+    }
+
+    svg {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--color-active);
+    }
+
+    strong {
+        display: block;
+        color: var(--color-text);
+        font: 700 16px / 22px var(--font-family-header);
+    }
+}
+
+.prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: var(--space-3) 14px;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: start;
+    cursor: pointer;
+
+    span { font: 600 14px / 20px var(--font-family-ui); }
+    strong { font: 700 24px / 30px var(--font-family-header); }
+
+    small {
+        color: var(--color-text-muted);
+        font: var(--font-ui-xs);
+    }
+
+    @include states.hover { border-color: var(--color-active); }
+
+    &.selected { @include selected.selected; }
+}
+
+.footer {
+    width: 100%;
+
+    p {
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-muted);
+        font: var(--font-ui-xs);
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 18px;
+    }
+
+    a {
+        color: var(--color-active);
+        text-decoration: underline;
+    }
+}
+
+.buy {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+}

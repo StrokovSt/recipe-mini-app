@@ -1,0 +1,52 @@
+{
+    "plus": "Kokoro Plus",
+    "plan": {
+        "free": "免费方案",
+        "used": "本月已识别",
+        "usedOf": "{{used}} / {{limit}}",
+        "renews": "{{date}}将增加 {{limit}} 次",
+        "more": "了解 Kokoro Plus",
+        "thanks": "感谢您支持 Kokoro",
+        "period": "订阅",
+        "month": "按月",
+        "year": "按年",
+        "renewsOn": "续订日期",
+        "endsOn": "有效期至",
+        "pastDue": "付款未成功。请检查您的银行卡，以免 Plus 停用。",
+        "manage": "管理订阅",
+        "manageFailed": "订阅页面未能打开，请重试",
+        "deleteNote": "您的 Kokoro Plus 订阅也会取消。"
+    },
+    "sheet": {
+        "subtitle": "整个厨房，尽在一本书",
+        "gifts": {
+            "imports": {
+                "title": "想识别多少就识别多少",
+                "text": "每天最多 30 个食谱，而不是每月 10 个"
+            },
+            "book": {
+                "title": "这本书始终属于您",
+                "text": "保存和手动记录食谱没有数量限制，无需订阅"
+            }
+        },
+        "monthly": "每月",
+        "saving": "每月 {{price}}，节省 {{percent}}%",
+        "buyMonth": "以每月 {{price}} 订阅",
+        "buyYear": "以每年 {{price}} 订阅",
+        "note": "支持银行卡、Google Pay 或 Apple Pay。订阅会自动续订，可随时取消。前 14 天内可全额退款。",
+        "terms": "条款",
+        "refund": "退款"
+    },
+    "limit": {
+        "canvas": "小猫翻到了最后一页",
+        "title": "本月的 {{limit}} 次识别已全部用完",
+        "text": "{{date}}将增加 {{limit}} 次。现在就可以手动记录食谱。",
+        "buy": "不想等，开通 Plus",
+        "left_other": "本月还剩 {{count}} 次识别"
+    },
+    "checkout": {
+        "done": "Kokoro Plus 已开通，谢谢！",
+        "wait": "付款成功，Plus 将在几分钟内开通",
+        "failed": "付款窗口未能打开，请重试"
+    }
+}

@@ -11,6 +11,7 @@ import type recipe from "./locales/ru/recipe.json";
 import type recipeForm from "./locales/ru/recipeForm.json";
 import type sections from "./locales/ru/sections.json";
 import type settings from "./locales/ru/settings.json";
+import type subscription from "./locales/ru/subscription.json";
 import type units from "./locales/ru/units.json";
 
 // Русские словари — эталон: по ним TypeScript проверяет ключи t() во всех языках.
@@ -29,5 +30,6 @@ export interface Resources {
     recipeForm: typeof recipeForm;
     sections: typeof sections;
     settings: typeof settings;
+    subscription: typeof subscription;
     units: typeof units;
 }

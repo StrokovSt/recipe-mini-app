@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { AppRoute } from "@/app/router";
 import { formatTelegramId, useMe } from "@/entities/user";
+import { PlanCard } from "@/features/subscription";
 import { LANGUAGES } from "@/shared/config/i18n";
 import { useGoBack } from "@/shared/lib/hooks";
 import { useLayoutMode } from "@/shared/lib/layout";
@@ -50,6 +51,7 @@ const ProfilePage = () => {
             }
         >
             <UserCard />
+            {me && <PlanCard user={me} />}
 
             <div className={styles.info}>
                 <dl>

@@ -1,0 +1,40 @@
+@use "@/shared/styles/media";
+
+.note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid color-mix(in srgb, var(--color-active) 35%, var(--color-border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-active) 7%, var(--color-surface));
+    text-align: start;
+
+    p {
+        margin: 0;
+        color: var(--color-text-soft);
+        font: var(--font-ui-sm);
+    }
+
+    strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--color-text);
+        font: 700 16px / 22px var(--font-family-header);
+    }
+
+    button { min-height: 44px; }
+
+    @include media.desktop {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        margin-bottom: var(--space-3);
+
+        button {
+            flex-shrink: 0;
+            padding-inline: 20px;
+        }
+    }
+}
