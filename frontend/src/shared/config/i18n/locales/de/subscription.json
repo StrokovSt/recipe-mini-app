@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Jeden Monat",
-        "saving": "{{price}} im Monat, {{percent}} % günstiger",
+        "perMonth": "{{price}} im Monat",
         "buyMonth": "Für {{price}} im Monat abonnieren",
         "buyYear": "Für {{price}} im Jahr abonnieren",
         "note": "Karte, Google Pay oder Apple Pay. Das Abo verlängert sich automatisch und ist jederzeit kündbar. In den ersten 14 Tagen erstatten wir den vollen Betrag.",

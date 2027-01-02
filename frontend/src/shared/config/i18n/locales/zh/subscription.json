@@ -30,7 +30,7 @@
             }
         },
         "monthly": "每月",
-        "saving": "每月 {{price}}，节省 {{percent}}%",
+        "perMonth": "每月 {{price}}",
         "buyMonth": "以每月 {{price}} 订阅",
         "buyYear": "以每年 {{price}} 订阅",
         "note": "支持银行卡、Google Pay 或 Apple Pay。订阅会自动续订，可随时取消。前 14 天内可全额退款。",

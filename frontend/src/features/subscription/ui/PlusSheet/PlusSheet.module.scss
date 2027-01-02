@@ -1,5 +1,5 @@
-@use "@/shared/styles/selected";
 @use "@/shared/styles/states";
+@use "@/shared/styles/title-brush";
 
 .sheet {
     display: flex;
@@ -8,7 +8,8 @@
 }
 
 .cat {
-    --size-cat: 104px;
+    // На низком телефоне котик меньше: цены важнее увидеть сразу
+    --size-cat: clamp(56px, 40dvh - 234px, 104px);
 
     display: flex;
     justify-content: center;
@@ -27,6 +28,7 @@
         gap: var(--space-3);
         color: var(--color-text-muted);
         font: var(--font-ui-sm);
+        text-wrap: pretty;
     }
 
     svg {
@@ -49,30 +51,105 @@
     gap: var(--space-3);
 }
 
+// Маленькая открытка: на годовой солнце, на месячной луна. Светило стоит в правом верхнем углу, внизу волны
 .price {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    min-height: 132px;
     padding: var(--space-3) 14px;
+    overflow: hidden;
     border: 1.5px solid var(--color-border-strong);
-    border-radius: 12px;
-    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    background:
+        radial-gradient(circle var(--size-disc) at calc(100% - 33px) 33px, var(--disc) 98%, transparent),
+        radial-gradient(circle calc(var(--size-disc) * 1.6) at calc(100% - 33px) 33px, color-mix(in srgb, var(--disc) 26%, transparent) 98%, transparent),
+        var(--sky);
     color: var(--color-text);
     text-align: start;
     cursor: pointer;
+    transition: var(--transition-base);
+    isolation: isolate;
+    transition-property: border-color, box-shadow;
 
-    span { font: 600 14px / 20px var(--font-family-ui); }
-    strong { font: 700 24px / 30px var(--font-family-header); }
+    // Волны, как на открытке с котиком. К тексту бледнеют
+    &::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        z-index: -1;
+        height: 46%;
+        background: url("@/shared/assets/images/textures/waves.svg") center bottom;
+        opacity: 0.5;
+        mask-image: linear-gradient(transparent, black);
+    }
+
+    .period { font: 700 15px / 20px var(--font-family-ui); }
+
+    // Цена и подпись стоят внизу: в обеих карточках на одной высоте
+    strong {
+        position: relative;
+        margin-top: auto;
+        font: 700 28px / 32px var(--font-family-header);
+
+        &::after {
+            @include title-brush.stroke;
+
+            right: -6px;
+            bottom: -4px;
+            left: -4px;
+        }
+    }
 
     small {
-        color: var(--color-text-muted);
-        font: var(--font-ui-xs);
+        margin-top: 10px;
+        font: 600 13px / 18px var(--font-family-ui);
     }
 
     @include states.hover { border-color: var(--color-active); }
 
-    &.selected { @include selected.selected; }
+    &:focus-visible {
+        outline: var(--size-focus-ring) solid var(--color-active);
+        outline-offset: var(--space-1);
+    }
+
+    &.selected {
+        border-color: var(--color-active);
+        box-shadow: var(--interaction-ring);
+    }
+}
+
+.year {
+    --sky: linear-gradient(160deg, #f6d3ad, #f3b795);
+    --disc: #b8375a;
+    --size-disc: 27px;
+
+    [data-theme="dark"] & {
+        --sky: linear-gradient(160deg, #4a2835, #6d3a3c);
+        --disc: #c2506b;
+    }
+}
+
+.month {
+    --sky: linear-gradient(160deg, #dfe3cb, #bccbb6);
+    --disc: #fbf3dc;
+    --size-disc: 19px;
+
+    [data-theme="dark"] & {
+        --sky: linear-gradient(160deg, #2b3431, #3a4a45);
+        --disc: #d9cfae;
+    }
+}
+
+// Выгода написана на солнце
+.saving {
+    position: absolute;
+    top: 33px;
+    right: 33px;
+    color: #fff;
+    font: 700 14px / 20px var(--font-family-ui);
+    translate: 50% -50%;
 }
 
 .footer {

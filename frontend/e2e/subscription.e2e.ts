@@ -41,7 +41,7 @@ test("Бесплатный план: выбор срока, оплата, Плю
     await plan.getByRole("button", { name: "Что даёт Kokoro Плюс" }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByRole("radio", { name: /На год/ })).toBeChecked();
-    await expect(sheet.getByRole("radio", { name: /На год/ })).toContainText("выгоднее на 44%");
+    await expect(sheet.getByRole("radio", { name: /На год/ })).toContainText("−44%");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
 

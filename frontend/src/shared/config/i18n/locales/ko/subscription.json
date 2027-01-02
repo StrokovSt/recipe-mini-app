@@ -30,7 +30,7 @@
             }
         },
         "monthly": "매달",
-        "saving": "월 {{price}}, {{percent}}% 절약",
+        "perMonth": "월 {{price}}",
         "buyMonth": "월 {{price}}에 구독하기",
         "buyYear": "연 {{price}}에 구독하기",
         "note": "카드, Google Pay, Apple Pay로 결제할 수 있어요. 구독은 자동으로 갱신되며 언제든 해지할 수 있어요. 처음 14일 안에는 전액 환불해 드려요.",

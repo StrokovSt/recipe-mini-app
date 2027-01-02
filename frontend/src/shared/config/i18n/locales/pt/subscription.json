@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Todo mês",
-        "saving": "{{price}} por mês, economize {{percent}}%",
+        "perMonth": "{{price}} por mês",
         "buyMonth": "Assinar por {{price}} ao mês",
         "buyYear": "Assinar por {{price}} ao ano",
         "note": "Cartão, Google Pay ou Apple Pay. A assinatura é renovada automaticamente e pode ser cancelada a qualquer momento. Reembolso total nos primeiros 14 dias.",
