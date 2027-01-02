@@ -1,7 +1,8 @@
-import { GrammyError, type Bot } from "grammy";
 import { setTimeout as delay } from "node:timers/promises";
+import { type Bot, GrammyError } from "grammy";
 
-import { LANGUAGES, type Language } from "@recipe/common";
+import { type Language, LANGUAGES } from "@recipe/common";
+
 import { TEXTS } from "../texts";
 
 const shortDescriptions: Record<Language, string> = {
