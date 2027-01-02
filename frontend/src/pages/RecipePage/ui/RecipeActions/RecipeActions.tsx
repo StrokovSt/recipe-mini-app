@@ -21,6 +21,8 @@ import { runWithLoader } from "@/shared/ui/GlobalLoader";
 import { ConfirmModal } from "@/shared/ui/Modal";
 import { showToast } from "@/shared/ui/Toast";
 
+import { ReadButton } from "../ReadButton/ReadButton";
+
 import styles from "./RecipeActions.module.scss";
 
 // Сколько висит галочка «Ссылка скопирована» на кнопке «Поделиться»
@@ -30,11 +32,12 @@ interface RecipeActionsProps {
     recipe: Pick<Recipe, "id" | "title" | "telegraphUrl">;
     // Телефон: кнопка «⋯» на карточке, действия во всплывающем меню. Планшет и компьютер: кнопки на виду в карточке
     isMenu?: boolean;
-    className?: string;
+    // Ставит «Читать» первой
+    onRead?: () => void;
 }
 
-// Действия с рецептом: поделиться, изменить, удалить
-export function RecipeActions({ recipe, isMenu = false, className }: RecipeActionsProps) {
+// Действия с рецептом: читать, поделиться, изменить, удалить
+export function RecipeActions({ recipe, isMenu = false, onRead }: RecipeActionsProps) {
     const { t } = useTranslation(["recipe", "common"]);
     const navigate = useNavigate();
     const { mutateAsync: deleteRecipe } = useDeleteRecipe();
@@ -112,22 +115,24 @@ export function RecipeActions({ recipe, isMenu = false, className }: RecipeActio
         ];
 
         return (
-            <>
+            <div className={styles.menu}>
+                {onRead && <ReadButton onClick={onRead} />}
                 <Dropdown
                     trigger={
-                        <IconButton icon="more" round type="button" className={className} aria-label={t("actions")} aria-busy={isSharing}>
+                        <IconButton icon="more" round type="button" className={styles.trigger} aria-label={t("actions")} aria-busy={isSharing}>
                             {isSharing ? <SpinnerIcon aria-hidden /> : undefined}
                         </IconButton>
                     }
                     items={items}
                 />
                 {confirmModal}
-            </>
+            </div>
         );
     }
 
     return (
         <div className={styles.actions}>
+            {onRead && <ReadButton onClick={onRead} />}
             <OutlineButton
                 type="button"
                 label={t("share")}

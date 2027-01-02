@@ -26,14 +26,6 @@
                 box-shadow: var(--interaction-ring);
             }
         }
-
-        > button {
-            --icon-button-bg: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
-
-            flex-shrink: 0;
-            width: 40px;
-            height: 40px;
-        }
     }
 
     display: flex;

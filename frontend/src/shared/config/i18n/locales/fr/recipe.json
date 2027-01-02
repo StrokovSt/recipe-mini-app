@@ -7,6 +7,9 @@
     "deleteTitle": "Supprimer la recette « {{title}} » ?",
     "deleteText": "Cette action est irréversible.",
     "servings": "Portions",
+    "servingsCount_one": "{{count}} portion",
+    "servingsCount_many": "{{count}} de portions",
+    "servingsCount_other": "{{count}} portions",
     "source": "Ouvrir l'original",
     "tabs": {
         "ingredients": "Ingrédients",
@@ -19,6 +22,14 @@
     "share": "Partager",
     "shareCopied": "Lien copié",
     "shareReady": "Le lien est prêt",
+    "read": "Lire",
+    "textSize": {
+        "title": "Taille du texte",
+        "small": "Petit",
+        "normal": "Normal",
+        "large": "Grand",
+        "huge": "Très grand"
+    },
     "actions": "Actions sur la recette",
     "more": "Plus",
     "nutrition": {

@@ -1,0 +1,32 @@
+@use "@/shared/styles/popup";
+
+.trigger {
+    font: var(--font-header-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.panel {
+    @include popup.popup;
+
+    width: var(--size-text-size-panel);
+    padding: var(--space-2);
+
+    // Буквы разного роста стоят на одной линии
+    button {
+        align-items: baseline;
+        height: var(--size-tap-area);
+        font-family: var(--font-family-header);
+        line-height: var(--font-line-sm);
+    }
+}
+
+.small { font-size: var(--font-size-sm); }
+.normal { font-size: var(--font-size-lg); }
+.large { font-size: var(--font-size-xl); }
+.huge { font-size: var(--font-size-reader-huge); }
+
+// Название размера читает экранный диктор, на глаз хватает буквы
+.name {
+    position: absolute;
+    clip-path: inset(50%);
+}

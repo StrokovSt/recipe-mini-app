@@ -238,6 +238,14 @@
     // Страница рецепта: фото шага
     --size-recipe-step-photo-width: 140px;
     --size-recipe-step-photo-height: 96px;
+
+    // Режим чтения рецепта: колонка текста, на компьютере слева от неё ещё и ингредиенты
+    --size-reader-text: 680px;
+    --size-reader-ingredients: 364px;
+    --size-reader-servings: 84px; /* «10 порций» между кнопками счётчика */
+    --size-text-size-panel: 248px;
+    --font-size-reader-large: 21px; /* крупнее обычного текста приложения: рецепт читают со стола */
+    --font-size-reader-huge: 24px;
     --size-list-max-columns: 4;
     --size-scrollbar: 6px;
     --size-scrollbar-gutter: 0px; /* место под полосу прокрутки, ставит initScrollbarWidth */

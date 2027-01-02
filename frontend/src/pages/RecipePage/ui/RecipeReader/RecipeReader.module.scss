@@ -1,0 +1,340 @@
+@use "@/shared/styles/collection-header";
+@use "@/shared/styles/header-action";
+@use "@/shared/styles/media";
+@use "@/shared/styles/paper";
+@use "@/shared/styles/stable-scroll";
+@use "@/shared/styles/states";
+@use "@/shared/styles/title-brush";
+
+// Размер текста статьи. Остальное в ней считается от него
+.small { font-size: var(--font-size-md); }
+.normal { font-size: var(--font-size-lg); }
+.large { font-size: var(--font-size-reader-large); }
+.huge { font-size: var(--font-size-reader-huge); }
+
+.root {
+    position: relative;
+    z-index: var(--z-modal);
+}
+
+// Лист бумаги на весь экран. Приходит и уходит плавно, как окна приложения
+.reader {
+    @include paper.texture;
+
+    position: fixed;
+    inset: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-family-main);
+    line-height: 1.6;
+
+    // Ссылка в описании или длинное слово переносятся, а не уезжают за край
+    overflow-wrap: anywhere;
+    transition: var(--transition-overlay);
+    transition-property: opacity, transform;
+
+    &[data-closed] {
+        opacity: 0;
+        transform: translateY(var(--space-3));
+    }
+
+    @include media.tablet {
+        --size-page-header: calc(var(--size-menu-button) + 2 * var(--space-3) + var(--safe-top));
+    }
+
+    // Видео открыто на весь экран: шапка не лежит поверх него
+    &:has([data-video-open]) :is(.bar, .pill) { visibility: hidden; }
+}
+
+// Шапка как у страниц: на телефоне стекло, под которым просвечивает текст, «Назад» справа. Шире «Назад» слева
+.bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: var(--z-above);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--size-page-header);
+    padding: var(--safe-top) min(var(--space-page), var(--space-4)) 0;
+    border-bottom: 1px solid var(--color-header-border);
+    background: var(--color-header-bg);
+
+    button {
+        flex-shrink: 0;
+        width: var(--size-menu-button);
+        height: var(--size-menu-button);
+
+        @media (width < media.$desktop) {
+            @include header-action.circle(color-mix(in srgb, var(--color-text) 6%, transparent));
+        }
+    }
+
+    @media (width < media.$tablet) {
+        @include collection-header.glass;
+    }
+
+    @include media.tablet {
+        padding-inline: var(--space-6);
+
+        .back { order: -1; }
+    }
+
+    @include media.desktop {
+        background: var(--color-side-nav-bg);
+    }
+}
+
+.barTitle {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    opacity: 0;
+    font: var(--font-header-lg);
+    font-weight: var(--font-weight-bold);
+    transition: opacity var(--transition-base);
+
+    span {
+        @include title-brush.line;
+
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        // Обрезка длинного названия срезала бы и мазок под ним
+        @include media.desktop { padding-bottom: var(--space-1); }
+
+        &::after { bottom: 0; }
+    }
+
+    &.shown { opacity: 1; }
+}
+
+.scroll {
+    height: 100%;
+    padding: calc(var(--size-page-header) + var(--space-page-gap)) var(--space-page) calc(3 * var(--size-action-button) + env(safe-area-inset-bottom));
+    overflow: hidden auto;
+    outline: none;
+    overscroll-behavior: contain;
+
+    @include stable-scroll.padding-right(var(--space-page));
+}
+
+.layout {
+    display: grid;
+    align-items: start;
+    justify-content: center;
+    grid-template-columns: minmax(0, var(--size-reader-text));
+    gap: calc(2 * var(--space-6));
+
+    // Компьютер: ингредиенты слева стоят на месте, пока читают шаги
+    &.withAside { grid-template-columns: var(--size-reader-ingredients) minmax(0, var(--size-reader-text)); }
+}
+
+.aside {
+    position: sticky;
+    top: 0;
+
+    // Длинный список прокручивается сам. Отрицательное поле оставляет место подсветке строк
+    max-height: calc(100dvh - var(--size-page-header) - 2 * var(--space-page-gap));
+    margin-left: calc(-1 * var(--space-3));
+    padding-left: var(--space-3);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    @include stable-scroll.padding-right(var(--space-5));
+}
+
+.article {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+
+    > * {
+        flex-shrink: 0;
+        margin: 0;
+    }
+}
+
+.reader h2 {
+    margin: 0;
+    font-family: var(--font-family-header);
+    font-size: 1.2em;
+    font-weight: var(--font-weight-bold);
+    line-height: 1.3;
+}
+
+.title {
+    @include title-brush.page;
+
+    font: var(--font-header-2xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.time {
+    align-self: flex-start;
+    margin-top: calc(-1 * var(--space-2));
+    color: var(--color-text-soft);
+    font: var(--font-ui-sm);
+
+    svg { color: var(--color-icon); }
+}
+
+.description {
+    padding-left: var(--space-4);
+    border-left: var(--size-banner-stripe) solid var(--color-active);
+    color: var(--color-text-soft);
+    font-style: italic;
+    white-space: pre-line;
+}
+
+.nutrition {
+    color: var(--color-text-muted);
+    font-size: 0.85em;
+}
+
+.ingredients,
+.sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.sheet {
+    font-family: var(--font-family-main);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.sectionHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+}
+
+// Ширина под самую длинную подпись: кнопки не прыгают, когда число растёт
+.sectionHeader .stepper,
+.sheet .stepper {
+    gap: var(--space-1);
+
+    output {
+        min-width: var(--size-reader-servings);
+        font: var(--font-header-sm);
+        font-weight: var(--font-weight-bold);
+        white-space: nowrap;
+    }
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    transition: opacity var(--transition-base);
+
+    &.done { opacity: var(--opacity-crossed); }
+
+    .stepText {
+        align-items: first baseline;
+        font: inherit;
+    }
+}
+
+// Фото шага во всю ширину текста, несколько — по два в ряд
+.photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.photo {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-dim);
+    aspect-ratio: 4 / 3;
+    cursor: zoom-in;
+
+    // Одно фото или последнее без пары
+    &:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 10;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.source {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-1);
+    color: var(--color-active);
+    font: var(--font-ui-sm);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    transition: color var(--transition-base);
+
+    @include states.hover { color: var(--color-active-hover); }
+
+    svg {
+        flex-shrink: 0;
+        width: var(--size-icon-xs);
+        height: var(--size-icon-xs);
+    }
+}
+
+// «Ингредиенты» внизу экрана: появляется, когда сам список уехал вверх
+.pill {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    left: 0;
+    z-index: var(--z-above);
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    transition: var(--transition-base);
+    transform: translateY(var(--space-4));
+    transition-property: opacity, transform;
+    pointer-events: none;
+
+    &.shown {
+        opacity: 1;
+        transform: none;
+
+        button { pointer-events: auto; }
+    }
+
+    button {
+        min-height: var(--size-action-button);
+        padding-inline: var(--space-5);
+        border-radius: var(--radius-pill);
+        background-color: var(--color-active);
+        box-shadow: var(--shadow-accent);
+    }
+
+    svg {
+        width: var(--size-icon-md);
+        height: var(--size-icon-md);
+    }
+}

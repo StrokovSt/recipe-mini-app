@@ -7,6 +7,7 @@
     "deleteTitle": "‘{{title}}’ 레시피를 삭제할까요?",
     "deleteText": "되돌릴 수 없어요.",
     "servings": "인분",
+    "servingsCount_other": "{{count}}인분",
     "source": "원본 열기",
     "tabs": {
         "ingredients": "재료",
@@ -19,6 +20,14 @@
     "share": "공유",
     "shareCopied": "링크가 복사되었습니다",
     "shareReady": "링크가 준비되었습니다",
+    "read": "읽기",
+    "textSize": {
+        "title": "글자 크기",
+        "small": "작게",
+        "normal": "보통",
+        "large": "크게",
+        "huge": "아주 크게"
+    },
     "actions": "레시피 작업",
     "more": "더 보기",
     "nutrition": {

@@ -7,6 +7,7 @@
     "deleteTitle": "レシピ「{{title}}」を削除しますか？",
     "deleteText": "元に戻すことはできません。",
     "servings": "人数",
+    "servingsCount_other": "{{count}}人分",
     "source": "元のページを開く",
     "tabs": {
         "ingredients": "材料",
@@ -19,6 +20,14 @@
     "share": "共有",
     "shareCopied": "リンクをコピーしました",
     "shareReady": "リンクの準備ができました",
+    "read": "読む",
+    "textSize": {
+        "title": "文字の大きさ",
+        "small": "小",
+        "normal": "標準",
+        "large": "大",
+        "huge": "特大"
+    },
     "actions": "レシピの操作",
     "more": "もっと見る",
     "nutrition": {

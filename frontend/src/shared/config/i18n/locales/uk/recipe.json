@@ -7,6 +7,10 @@
     "deleteTitle": "Видалити рецепт «{{title}}»?",
     "deleteText": "Повернути його не вийде.",
     "servings": "Порції",
+    "servingsCount_one": "{{count}} порція",
+    "servingsCount_few": "{{count}} порції",
+    "servingsCount_many": "{{count}} порцій",
+    "servingsCount_other": "{{count}} порції",
     "source": "Відкрити оригінал",
     "tabs": {
         "ingredients": "Інгредієнти",
@@ -19,6 +23,14 @@
     "share": "Поділитися",
     "shareCopied": "Посилання скопійовано",
     "shareReady": "Посилання готове",
+    "read": "Читати",
+    "textSize": {
+        "title": "Розмір тексту",
+        "small": "Дрібний",
+        "normal": "Звичайний",
+        "large": "Великий",
+        "huge": "Дуже великий"
+    },
     "actions": "Дії з рецептом",
     "more": "Ще",
     "nutrition": {

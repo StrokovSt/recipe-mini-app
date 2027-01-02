@@ -7,6 +7,8 @@
     "deleteTitle": "Rezept „{{title}}“ löschen?",
     "deleteText": "Das lässt sich nicht rückgängig machen.",
     "servings": "Portionen",
+    "servingsCount_one": "{{count}} Portion",
+    "servingsCount_other": "{{count}} Portionen",
     "source": "Original öffnen",
     "tabs": {
         "ingredients": "Zutaten",
@@ -19,6 +21,14 @@
     "share": "Teilen",
     "shareCopied": "Link kopiert",
     "shareReady": "Link ist bereit",
+    "read": "Lesen",
+    "textSize": {
+        "title": "Textgröße",
+        "small": "Klein",
+        "normal": "Normal",
+        "large": "Groß",
+        "huge": "Sehr groß"
+    },
     "actions": "Aktionen für das Rezept",
     "more": "Mehr",
     "nutrition": {

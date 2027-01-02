@@ -21,10 +21,13 @@ import { Spinner } from "@/shared/ui/Spinner";
 import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
 import { useCookingProgress } from "../model/useCookingProgress";
+import { useReader } from "../model/useReader";
+import { ReadButton } from "./ReadButton/ReadButton";
 import { RecipeActions } from "./RecipeActions/RecipeActions";
 import { RecipeContent } from "./RecipeContent/RecipeContent";
 import { RecipeHero } from "./RecipeHero/RecipeHero";
 import { RecipeInfo } from "./RecipeInfo/RecipeInfo";
+import { RecipeReader } from "./RecipeReader/RecipeReader";
 import { SourceBadge } from "./SourceBadge/SourceBadge";
 import { useRecipeLightbox } from "./useRecipeLightbox";
 
@@ -112,9 +115,13 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     useWakeLock();
     // Очень широкий экран: ингредиенты и шаги в своей колонке, как в редакторе
     const [contentColumn, setContentColumn] = useState<HTMLElement | null>(null);
-    const hasContentColumn = isWide && (recipe.steps.length > 0 || recipe.ingredients.some((group) => group.items.length > 0));
+    const hasText = recipe.steps.length > 0 || recipe.ingredients.some((group) => group.items.length > 0);
+    const hasContentColumn = isWide && hasText;
     const { openLightbox, lightbox } = useRecipeLightbox();
     const progress = useCookingProgress(recipe.id, recipe.servings ?? 1);
+    const reader = useReader();
+    // В рецепте «только видео» читать нечего
+    const onRead = hasText ? reader.open : undefined;
 
     const images = recipe.media.filter((m) => m.type === "image");
     const video = recipe.media.find((m) => m.type === "video");
@@ -136,6 +143,18 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     const categoryLink = <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{category}</Link>;
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
 
+    // Обложка или видео: одни и те же на странице и в режиме чтения
+    const hero = {
+        title: recipe.title,
+        placeholder: cover && getCardCover(cover.url),
+        imageUrl: cover?.url,
+        videoUrl,
+        onVideoError: video ? undefined : telegram.refresh,
+        youtubeId,
+        shorts: youtubeUrl?.includes("/shorts/"),
+    };
+    const photos = images.map((image) => image.url);
+
     return (
         <>
             {/* Компьютер: фото слева стоит на месте, прокручиваются карточки справа. На телефоне обёрток нет */}
@@ -143,15 +162,9 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                 <div className={styles.aside}>
                     <RecipeHero
                         ref={coverRef}
-                        title={recipe.title}
-                        placeholder={cover && getCardCover(cover.url)}
-                        imageUrl={cover?.url}
-                        videoUrl={videoUrl}
-                        onVideoError={video ? undefined : telegram.refresh}
-                        youtubeId={youtubeId}
-                        shorts={youtubeUrl?.includes("/shorts/")}
+                        {...hero}
                         source={source}
-                        onImageClick={(button) => openLightbox(images.map((image) => image.url), 0, button)}
+                        onImageClick={(button) => openLightbox(photos, 0, button)}
                     />
                 </div>
                 <div className={styles.main}>
@@ -169,8 +182,9 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                             time={totalTime}
                             tags={recipe.tags.map(({ tag }) => tag)}
                             nutrition={recipe}
-                            actions={(isDesktop || tablet) && <RecipeActions recipe={recipe} />}
-                            menu={!isDesktop && !tablet && <RecipeActions recipe={recipe} isMenu />}
+                            actions={(isDesktop || tablet) && <RecipeActions recipe={recipe} onRead={tablet ? undefined : onRead} />}
+                            // На планшете строка кнопок уже полная, поэтому «Читать» наверху, как на телефоне
+                            menu={tablet ? onRead && <ReadButton onClick={onRead} /> : !isDesktop && <RecipeActions recipe={recipe} onRead={onRead} isMenu />}
                         />
 
                         <RecipeContent
@@ -188,6 +202,17 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
             </div>
 
             {lightbox}
+
+            <RecipeReader
+                isOpen={reader.isOpen}
+                onClose={reader.close}
+                recipe={recipe}
+                time={totalTime}
+                source={source}
+                hero={hero}
+                photos={photos}
+                progress={progress}
+            />
         </>
     );
 }

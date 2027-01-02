@@ -1,0 +1,9 @@
+.button {
+    flex-shrink: 0;
+
+    svg {
+        flex-shrink: 0;
+        width: var(--size-icon-sm);
+        height: var(--size-icon-sm);
+    }
+}

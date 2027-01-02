@@ -11,6 +11,22 @@
     border-top: 1px solid var(--color-border);
 }
 
+// Телефон: «Читать» и «⋯» в правом верхнем углу карточки
+.menu {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2);
+    margin-left: auto;
+
+    .trigger {
+        --icon-button-bg: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+    }
+}
+
 .button,
 .danger {
     svg {

@@ -7,6 +7,9 @@
     "deleteTitle": "¿Eliminar la receta «{{title}}»?",
     "deleteText": "No se podrá recuperar.",
     "servings": "Porciones",
+    "servingsCount_one": "{{count}} porción",
+    "servingsCount_many": "{{count}} de porciones",
+    "servingsCount_other": "{{count}} porciones",
     "source": "Abrir original",
     "tabs": {
         "ingredients": "Ingredientes",
@@ -19,6 +22,14 @@
     "share": "Compartir",
     "shareCopied": "Enlace copiado",
     "shareReady": "El enlace está listo",
+    "read": "Leer",
+    "textSize": {
+        "title": "Tamaño del texto",
+        "small": "Pequeño",
+        "normal": "Normal",
+        "large": "Grande",
+        "huge": "Muy grande"
+    },
     "actions": "Acciones de la receta",
     "more": "Más",
     "nutrition": {

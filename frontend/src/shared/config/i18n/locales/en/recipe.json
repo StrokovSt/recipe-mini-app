@@ -7,6 +7,8 @@
     "deleteTitle": "Delete recipe “{{title}}”?",
     "deleteText": "This can't be undone.",
     "servings": "Servings",
+    "servingsCount_one": "{{count}} serving",
+    "servingsCount_other": "{{count}} servings",
     "source": "Open original",
     "tabs": {
         "ingredients": "Ingredients",
@@ -19,6 +21,14 @@
     "share": "Share",
     "shareCopied": "Link copied",
     "shareReady": "Link is ready",
+    "read": "Read",
+    "textSize": {
+        "title": "Text size",
+        "small": "Small",
+        "normal": "Normal",
+        "large": "Large",
+        "huge": "Extra large"
+    },
     "actions": "Recipe actions",
     "more": "More",
     "nutrition": {

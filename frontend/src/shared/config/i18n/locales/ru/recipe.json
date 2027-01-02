@@ -7,6 +7,10 @@
     "deleteTitle": "Удалить рецепт «{{title}}»?",
     "deleteText": "Вернуть его не получится.",
     "servings": "Порции",
+    "servingsCount_one": "{{count}} порция",
+    "servingsCount_few": "{{count}} порции",
+    "servingsCount_many": "{{count}} порций",
+    "servingsCount_other": "{{count}} порции",
     "source": "Открыть оригинал",
     "tabs": {
         "ingredients": "Ингредиенты",
@@ -19,6 +23,14 @@
     "share": "Поделиться",
     "shareCopied": "Ссылка скопирована",
     "shareReady": "Ссылка готова",
+    "read": "Читать",
+    "textSize": {
+        "title": "Размер текста",
+        "small": "Мелкий",
+        "normal": "Обычный",
+        "large": "Крупный",
+        "huge": "Очень крупный"
+    },
     "actions": "Действия с рецептом",
     "more": "Ещё",
     "nutrition": {

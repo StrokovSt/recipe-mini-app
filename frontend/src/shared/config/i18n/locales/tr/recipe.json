@@ -7,6 +7,8 @@
     "deleteTitle": "“{{title}}” tarifi silinsin mi?",
     "deleteText": "Bu işlem geri alınamaz.",
     "servings": "Porsiyon",
+    "servingsCount_one": "{{count}} porsiyon",
+    "servingsCount_other": "{{count}} porsiyon",
     "source": "Orijinali aç",
     "tabs": {
         "ingredients": "Malzemeler",
@@ -19,6 +21,14 @@
     "share": "Paylaş",
     "shareCopied": "Bağlantı kopyalandı",
     "shareReady": "Bağlantı hazır",
+    "read": "Oku",
+    "textSize": {
+        "title": "Yazı boyutu",
+        "small": "Küçük",
+        "normal": "Normal",
+        "large": "Büyük",
+        "huge": "Çok büyük"
+    },
     "actions": "Tarif işlemleri",
     "more": "Daha fazla",
     "nutrition": {
