@@ -9,16 +9,18 @@ interface CheckboxProps {
     aside?: ReactNode;
     checked: boolean;
     onChange: (checked: boolean) => void;
+    // bullet — точка, как в обычном списке: галочка рисуется на её месте
+    variant?: "box" | "bullet";
     className?: string;
 }
 
 // Пункт списка дел: квадрат, в котором при отметке рисуется галочка.
 // Отмеченный пункт зачёркнут и приглушён. Нажимается вся строка
 export const Checkbox = (props: CheckboxProps) => {
-    const { label, aside, checked, onChange, className } = props;
+    const { label, aside, checked, onChange, variant = "box", className } = props;
 
     return (
-        <label className={clsx(styles.checkbox, checked && styles.checked, className)}>
+        <label className={clsx(styles.checkbox, variant === "bullet" && styles.bullet, checked && styles.checked, className)}>
             <input
                 type="checkbox"
                 className={styles.input}

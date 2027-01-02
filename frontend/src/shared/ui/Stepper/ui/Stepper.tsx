@@ -12,12 +12,14 @@ interface StepperProps {
     onChange: (value: number) => void;
     min?: number;
     max?: number;
+    // Подпись вместо голого числа, например «4 порции»
+    format?: (value: number) => string;
     className?: string;
 }
 
 // Число с круглыми кнопками «−» и «+», как счётчик порций в прототипе. Кнопку можно держать
 export const Stepper = (props: StepperProps) => {
-    const { value, onChange, min = 1, max = 99, className } = props;
+    const { value, onChange, min = 1, max = 99, format, className } = props;
     const { t } = useTranslation();
     const decrease = useHoldRepeat(() => onChange(Math.max(min, value - 1)), value <= min);
     const increase = useHoldRepeat(() => onChange(Math.min(max, value + 1)), value >= max);
@@ -32,7 +34,7 @@ export const Stepper = (props: StepperProps) => {
                 disabled={value <= min}
                 {...decrease}
             />
-            <output className={styles.value} aria-live="polite"><RollingValue text={value} by={value} /></output>
+            <output className={styles.value} aria-live="polite"><RollingValue text={format ? format(value) : value} by={value} /></output>
             <IconButton
                 icon="add"
                 round

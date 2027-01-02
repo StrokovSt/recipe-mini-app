@@ -66,3 +66,31 @@ $size: var(--size-checkbox);
     font: var(--font-ui-sm);
     white-space: nowrap;
 }
+
+// Пункт статьи: вместо квадрата точка у первой строки, текст любого размера
+.bullet {
+    align-items: start;
+    font: inherit;
+
+    .input {
+        height: 1lh;
+        border-color: transparent;
+        font: inherit;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: var(--size-bullet);
+            height: var(--size-bullet);
+            margin: auto;
+            border-radius: var(--radius-full);
+            background: var(--color-active);
+            transition: transform var(--transition-base);
+        }
+
+        &::after { mask-position: center; }
+
+        &:checked::before { transform: scale(0); }
+    }
+}

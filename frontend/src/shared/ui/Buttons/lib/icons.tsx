@@ -8,6 +8,7 @@ import EditIcon from "@/shared/assets/icons/icon-edit.svg?react";
 import FilterIcon from "@/shared/assets/icons/icon-filter.svg?react";
 import ForwardIcon from "@/shared/assets/icons/icon-forward.svg?react";
 import LinkIcon from "@/shared/assets/icons/icon-link.svg?react";
+import ListIcon from "@/shared/assets/icons/icon-list.svg?react";
 import MinusIcon from "@/shared/assets/icons/icon-minus.svg?react";
 import MoreIcon from "@/shared/assets/icons/icon-more.svg?react";
 import SaveIcon from "@/shared/assets/icons/icon-save.svg?react";
@@ -59,6 +60,9 @@ export const ButtonIcons = {
     ),
     link: (
         <LinkIcon />
+    ),
+    list: (
+        <ListIcon />
     ),
 } as const;
 
