@@ -2,6 +2,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
+// Тесты изображают телефон, а браузер на Windows после быстрого свайпа крутит ленту по-своему.
+// В Chromium 153 он при этом иногда застревает между фото, на телефоне такого режима нет
+test.use({ launchOptions: { args: ["--disable-features=ExperimentalFlingAnimation"] } });
+
 const COLORS = ["#c0392b", "#27ae60", "#2980b9"];
 const PHOTOS = COLORS.map((_, index) => `/api/photo/${index}.svg`);
 // Миниатюра и большое фото — один адрес: тормозим только второй запрос, если тест просит
