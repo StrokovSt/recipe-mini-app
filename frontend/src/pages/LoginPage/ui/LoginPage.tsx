@@ -13,13 +13,16 @@ import { PageWrapper } from "@/shared/ui/PageWrapper";
 import styles from "./LoginPage.module.scss";
 
 const LoginPage = () => {
-    const { t } = useTranslation(["auth", "common", "profile"]);
+    const { t, i18n } = useTranslation(["auth", "common", "profile"]);
     // isPending держится до ухода на страницу Google: кнопку не нажать дважды, на ней — «Открываем Google…»
     const { mutate, isPending, isError, variables } = useMutation({ mutationFn: signIn });
     const canUseTelegram = useTelegramLogin();
     // Google вернул с ошибкой: ?error=<код> в адресе
     const [searchParams] = useSearchParams();
     const hasError = isError || searchParams.has("error");
+
+    // Политика есть на русском и английском: остальным языкам показываем английскую
+    const privacyUrl = i18n.language === "ru" ? "/privacy.html" : "/en/privacy.html";
 
     return (
         <PageWrapper title={t("signIn")} className={styles.page}>
@@ -65,7 +68,7 @@ const LoginPage = () => {
                             <p className={styles.note}>{t("newAccount")}</p>
                         )}
                         {/* Обычная ссылка, не роутер: политика лежит отдельной статической страницей в public */}
-                        <a className={styles.privacy} href="/privacy.html">{t("privacy")}</a>
+                        <a className={styles.privacy} href={privacyUrl}>{t("privacy")}</a>
                     </section>
                 </div>
             </div>

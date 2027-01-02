@@ -6,5 +6,8 @@
 
 ## Страницы
 
-- [Вход](https://kokoro-977n.onrender.com/): приложение открывается после входа через Google
-- [Политика конфиденциальности](https://kokoro-977n.onrender.com/privacy.html): какие данные собирает Kokoro и как их удалить
+- [Вход](https://kokorolist.com/): приложение открывается после входа через Google или Telegram
+- [Политика конфиденциальности](https://kokorolist.com/privacy.html): какие данные собирает Kokoro и как их удалить
+- [Условия использования](https://kokorolist.com/terms.html): правила сервиса
+- [Правила возврата](https://kokorolist.com/refund.html): как вернуть деньги за подписку
+- На английском: [Privacy Policy](https://kokorolist.com/en/privacy.html), [Terms of Use](https://kokorolist.com/en/terms.html), [Refund Policy](https://kokorolist.com/en/refund.html)

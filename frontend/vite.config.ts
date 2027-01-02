@@ -48,7 +48,8 @@ const pwa = (disable: boolean) => VitePWA({
     // Английский — запасной язык, русский — у большинства пользователей: их кладём сразу
     globIgnores: ["**/dict-!(en|ru)-*.js"],
     navigateFallback: "index.html",
-    navigateFallbackDenylist: [/^\/api\//, /^\/privacy\.html/],
+    // Документы из public — отдельные страницы, приложение их не открывает
+    navigateFallbackDenylist: [/^\/api\//, /^\/(en\/)?(privacy|terms|refund)\.html/],
     // Новая версия берёт управление сразу, без перезагрузки: человек увидит её при следующем запуске
     skipWaiting: true,
     clientsClaim: true,
