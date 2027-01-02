@@ -7,6 +7,7 @@
         "renews": "{{limit}} de plus le {{date}}",
         "more": "Découvrir Kokoro Plus",
         "thanks": "Merci de soutenir Kokoro",
+        "cancelled": "Abonnement annulé, plus aucun prélèvement",
         "period": "Abonnement",
         "month": "Mensuel",
         "year": "Annuel",

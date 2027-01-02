@@ -30,7 +30,7 @@ const PlusPlan = ({ subscription }: Pick<User, "subscription">) => {
     });
 
     return (
-        <SectionCard className={styles.plan} title={t("plus")} description={t("plan.thanks")}>
+        <SectionCard className={styles.plan} title={t("plus")} description={t(subscription?.isCancelled ? "plan.cancelled" : "plan.thanks")}>
             {/* Подаренный Плюс: ни срока, ни оплаты */}
             {subscription && (
                 <>

@@ -7,6 +7,7 @@
         "renews": "{{date}} tarihinde {{limit}} hak daha",
         "more": "Kokoro Plus neler sunuyor",
         "thanks": "Kokoro’yu desteklediğiniz için teşekkürler",
+        "cancelled": "Abonelik iptal edildi, bir daha ücret alınmayacak",
         "period": "Abonelik",
         "month": "Aylık",
         "year": "Yıllık",

@@ -41,7 +41,7 @@ test("Бесплатный план: выбор срока, оплата, Плю
     await plan.getByRole("button", { name: "Что даёт Kokoro Плюс" }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByRole("radio", { name: /На год/ })).toBeChecked();
-    await expect(sheet.getByRole("radio", { name: /На год/ })).toContainText("выгоднее на 44%");
+    await expect(sheet.getByRole("radio", { name: /На год/ })).toContainText("−44%");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
 
@@ -76,6 +76,7 @@ test("Окно оплаты не загрузилось: говорим об э�
 test("Управление подпиской открывает страницу Paddle", async ({ page }) => {
     await openWith(page, "/profile", { plan: "PRO", monthlyImports: null, subscription: { ...SUBSCRIPTION, isCancelled: true } });
     await expect(page.getByText("Действует до")).toBeVisible();
+    await expect(page.getByText("Подписка отменена, денег больше не спишем")).toBeVisible();
     await page.route("**/api/subscription/portal", (route) => route.fulfill({ json: { url: "/terms.html" } }));
     await page.getByRole("button", { name: "Управлять подпиской" }).click();
     await page.waitForURL("**/terms.html");
@@ -93,7 +94,7 @@ for (const [name, width, height] of [["телефон", 390, 844], ["планш�
         await expect(page.locator("main textarea")).toHaveCount(0);
         await expect(page.getByRole("button", { name: "Создать вручную" })).toBeEnabled();
         await page.getByRole("button", { name: "Не ждать, взять Плюс" }).click();
-        await expect(page.getByRole("dialog")).toContainText("До 30 рецептов в день вместо 10 в месяц");
+        await expect(page.getByRole("dialog")).toContainText("До 30 распознаваний в день");
     });
 }
 

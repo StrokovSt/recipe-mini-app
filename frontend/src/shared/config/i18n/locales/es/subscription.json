@@ -7,6 +7,7 @@
         "renews": "{{limit}} más el {{date}}",
         "more": "Qué ofrece Kokoro Plus",
         "thanks": "Gracias por apoyar a Kokoro",
+        "cancelled": "Suscripción cancelada, no habrá más cobros",
         "period": "Suscripción",
         "month": "Mensual",
         "year": "Anual",

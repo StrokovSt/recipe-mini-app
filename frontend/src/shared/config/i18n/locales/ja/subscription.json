@@ -7,6 +7,7 @@
         "renews": "{{date}}に{{limit}}回追加されます",
         "more": "Kokoro Plusの内容を見る",
         "thanks": "Kokoroを応援いただきありがとうございます",
+        "cancelled": "解約済みです。今後の請求はありません",
         "period": "サブスクリプション",
         "month": "月額",
         "year": "年額",

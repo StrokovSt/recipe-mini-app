@@ -7,6 +7,7 @@
         "renews": "{{date}}에 {{limit}}회가 추가돼요",
         "more": "Kokoro Plus 혜택 보기",
         "thanks": "Kokoro를 응원해 주셔서 감사합니다",
+        "cancelled": "구독이 취소되었어요. 더 이상 결제되지 않아요",
         "period": "구독",
         "month": "월간",
         "year": "연간",

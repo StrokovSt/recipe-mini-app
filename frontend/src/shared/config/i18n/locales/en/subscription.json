@@ -7,6 +7,7 @@
         "renews": "{{limit}} more on {{date}}",
         "more": "See what Kokoro Plus gives you",
         "thanks": "Thank you for supporting Kokoro",
+        "cancelled": "Subscription cancelled, you won’t be charged again",
         "period": "Subscription",
         "month": "Monthly",
         "year": "Yearly",

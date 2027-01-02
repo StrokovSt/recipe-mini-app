@@ -7,6 +7,7 @@
         "renews": "{{date}}将增加 {{limit}} 次",
         "more": "了解 Kokoro Plus",
         "thanks": "感谢您支持 Kokoro",
+        "cancelled": "订阅已取消，不会再扣款",
         "period": "订阅",
         "month": "按月",
         "year": "按年",
