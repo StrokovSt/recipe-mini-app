@@ -2,12 +2,14 @@ import clsx from "clsx";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Recipe, Tag } from "@recipe/common";
+import type { Tag } from "@recipe/common";
 
-import { useFormatDuration, useFormatQuantity } from "@/entities/recipe";
+import { useFormatDuration } from "@/entities/recipe";
 import ClockIcon from "@/shared/assets/icons/icon-clock.svg?react";
 import { IconLabel } from "@/shared/ui/IconLabel";
 import { TagComponent } from "@/shared/ui/Tag";
+
+import { type Nutrition, useNutritionFacts } from "../../model/useNutritionFacts";
 
 import styles from "./RecipeInfo.module.scss";
 
@@ -19,16 +21,12 @@ interface RecipeInfoProps {
     // Общее время в минутах
     time: number;
     tags: Tag[];
-    nutrition: Pick<Recipe, Nutrient>;
+    nutrition: Nutrition;
     // Кнопки рецепта внизу карточки
     actions?: ReactNode;
-    // Телефон: «⋯» с действиями в правом верхнем углу карточки, в строке категории
+    // Телефон и планшет: «Читать» и «⋯» с действиями в правом верхнем углу карточки, в строке категории
     menu?: ReactNode;
 }
-
-type Nutrient = "calories" | "protein" | "fat" | "carbs";
-
-const NUTRIENTS: Nutrient[] = ["calories", "protein", "fat", "carbs"];
 
 // Под обложкой: категория, название, описание, время, КБЖУ на порцию, теги и кнопки рецепта.
 // Длинное описание свёрнуто до трёх строк, чтобы не отодвигать ингредиенты
@@ -38,11 +36,8 @@ export function RecipeInfo(props: RecipeInfoProps) {
     const descriptionRef = useRef<HTMLParagraphElement>(null);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isClamped, setIsClamped] = useState(false);
-    const formatQuantity = useFormatQuantity();
+    const facts = useNutritionFacts(nutrition);
     const formatDuration = useFormatDuration();
-
-    // Показываем только известные значения, без них блока нет
-    const nutrients = NUTRIENTS.filter((key) => nutrition[key] !== null);
 
     // Кнопка нужна, только если текст правда обрезан
     useLayoutEffect(() => {
@@ -87,14 +82,14 @@ export function RecipeInfo(props: RecipeInfoProps) {
                 </div>
             )}
 
-            {nutrients.length > 0 && (
+            {facts.length > 0 && (
                 <div className={styles.nutrition}>
                     <span className={styles.nutritionTitle}>{t("nutrition.title")}</span>
                     <dl className={styles.facts}>
-                        {nutrients.map((key) => (
+                        {facts.map(({ key, label, value }) => (
                             <div key={key} className={styles.fact}>
-                                <dt>{t(`nutrition.${key}`)}</dt>
-                                <dd>{key === "calories" ? nutrition[key] : formatQuantity({ amount: nutrition[key], unit: "g" })}</dd>
+                                <dt>{label}</dt>
+                                <dd>{value}</dd>
                             </div>
                         ))}
                     </dl>

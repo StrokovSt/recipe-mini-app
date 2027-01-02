@@ -1,0 +1,49 @@
+@use "@/shared/styles/states";
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+
+    // Подсветка при наведении выходит за текст, отрицательный отступ сохраняет раскладку
+    margin: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: var(--font-md);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--transition-base);
+
+    @include states.hover {
+        background: var(--color-hover-bg);
+    }
+}
+
+// Номер шага в кружке, как в прототипе
+.number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-step-number);
+    height: var(--size-step-number);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-app-bg);
+    color: var(--color-active);
+    font: var(--font-header-sm);
+    font-style: italic;
+}
+
+// Линия зачёркивания прозрачная, пока шаг не отмечен: так она проявляется плавно
+.text {
+    flex: 1;
+    color: var(--color-text);
+    text-decoration: line-through transparent;
+    white-space: pre-line;
+    transition: text-decoration-color var(--transition-base);
+
+    .done & { text-decoration-color: currentcolor; }
+}

@@ -1,7 +1,6 @@
 @use "@/shared/styles/card";
 @use "@/shared/styles/media";
 @use "@/shared/styles/recipe-columns";
-@use "@/shared/styles/states";
 
 .content {
     // На компьютере карточка общая для всего рецепта (RecipePage)
@@ -70,23 +69,10 @@
     font-weight: var(--font-weight-bold);
 }
 
-.group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
 // Название вкладки видно на переключателе, заголовок остаётся для экранного диктора
 .tabTitle {
     position: absolute;
     clip-path: inset(50%);
-}
-
-.groupTitle {
-    margin: 0;
-    color: var(--color-active);
-    font: var(--font-header-md);
-    font-weight: var(--font-weight-bold);
 }
 
 .list {
@@ -99,43 +85,8 @@
     }
 }
 
-// Что значит «~» у количества
-.approxNote {
-    margin: 0;
-    color: var(--color-text-muted);
-    font: var(--font-ui-xs);
-}
-
-// Выполненный шаг: бледный и зачёркнутый, как отмеченный ингредиент
-.crossed {
-    opacity: var(--opacity-crossed);
-
-    .name {
-        text-decoration-color: currentcolor;
-    }
-}
-
-// Линия зачёркивания прозрачная, пока шаг не отмечен: так она проявляется плавно
-.name {
-    flex: 1;
-    color: var(--color-text);
-    font: var(--font-md);
-    text-decoration: line-through transparent;
-    transition: text-decoration-color var(--transition-base);
-}
-
-.ingredient {
-    // Подсветка при наведении чуть шире текста, сам текст стоит ровно по краю карточки
-    margin: 0 calc(-1 * var(--space-2));
-    padding: var(--space-3) var(--space-2);
-    border-radius: var(--radius-sm);
-    transition: var(--transition-base);
-    transition-property: all;
-
-    @include states.hover {
-        background: var(--color-hover-bg);
-    }
-}
+// Выполненный шаг бледный вместе с фото, как отмеченный ингредиент
+.crossed { opacity: var(--opacity-crossed); }
 
 .step {
     display: flex;
@@ -143,46 +94,6 @@
     gap: var(--space-3);
     padding: var(--space-3) 0;
     transition: opacity var(--transition-base);
-}
-
-.stepText {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-
-    // Подсветка при наведении выходит за текст, отрицательный отступ сохраняет раскладку
-    margin: calc(-1 * var(--space-2));
-    padding: var(--space-2);
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-    transition: background var(--transition-base);
-
-    .name {
-        white-space: pre-line;
-    }
-
-    @include states.hover {
-        background: var(--color-hover-bg);
-    }
-}
-
-// Номер шага в кружке, как в прототипе
-.number {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--size-step-number);
-    height: var(--size-step-number);
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
-    background: var(--color-app-bg);
-    color: var(--color-active);
-    font: var(--font-header-sm);
-    font-style: italic;
 }
 
 // Фото шага лентой под текстом, с отступом под номер

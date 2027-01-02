@@ -1,4 +1,4 @@
-import { type Ref, useRef, useState } from "react";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -14,18 +14,19 @@ import { scrollNextOnWheel } from "@/shared/lib/scroll";
 import { IconButton } from "@/shared/ui/Buttons";
 import { CategoryComponent } from "@/shared/ui/CategoryComponent";
 import { useLoader } from "@/shared/ui/GlobalLoader";
-import { MediaLightbox } from "@/shared/ui/MediaLightbox";
 import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageHeader, usePageHeaderBar } from "@/shared/ui/PageHeader";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { Spinner } from "@/shared/ui/Spinner";
 import { BookNotFound, BookPage } from "@/widgets/BookPage";
 
+import { useCookingProgress } from "../model/useCookingProgress";
 import { RecipeActions } from "./RecipeActions/RecipeActions";
 import { RecipeContent } from "./RecipeContent/RecipeContent";
 import { RecipeHero } from "./RecipeHero/RecipeHero";
 import { RecipeInfo } from "./RecipeInfo/RecipeInfo";
 import { SourceBadge } from "./SourceBadge/SourceBadge";
+import { useRecipeLightbox } from "./useRecipeLightbox";
 
 import styles from "./RecipePage.module.scss";
 
@@ -112,10 +113,8 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     // Очень широкий экран: ингредиенты и шаги в своей колонке, как в редакторе
     const [contentColumn, setContentColumn] = useState<HTMLElement | null>(null);
     const hasContentColumn = isWide && (recipe.steps.length > 0 || recipe.ingredients.some((group) => group.items.length > 0));
-    const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-    const [lightboxPhotos, setLightboxPhotos] = useState<string[]>([]);
-    const [lightboxIndex, setLightboxIndex] = useState(0);
-    const lightboxThumbsRef = useRef<HTMLElement | null>(null);
+    const { openLightbox, lightbox } = useRecipeLightbox();
+    const progress = useCookingProgress(recipe.id, recipe.servings ?? 1);
 
     const images = recipe.media.filter((m) => m.type === "image");
     const video = recipe.media.find((m) => m.type === "video");
@@ -136,14 +135,6 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
     );
     const categoryLink = <Link to={buildRoute.homeByCategory(recipe.categoryId)}>{category}</Link>;
     const totalTime = (recipe.prepTime ?? 0) + (recipe.cookTime ?? 0);
-
-    // Обложка или фото одного шага на весь экран
-    const openLightbox = (photos: string[], index: number, thumbs: HTMLElement | null) => {
-        lightboxThumbsRef.current = thumbs;
-        setLightboxPhotos(photos);
-        setLightboxIndex(index);
-        setIsLightboxOpen(true);
-    };
 
     return (
         <>
@@ -184,12 +175,11 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
 
                         <RecipeContent
                             key={recipe.id}
-                            recipeId={recipe.id}
                             continuous={tablet}
                             container={hasContentColumn ? contentColumn : undefined}
                             ingredients={recipe.ingredients}
                             steps={recipe.steps}
-                            servings={recipe.servings ?? 1}
+                            progress={progress}
                             onPhotoClick={openLightbox}
                         />
                     </div>
@@ -197,14 +187,7 @@ function RecipeBody({ recipe, coverRef, isDesktop, isWide, tablet }: RecipeBodyP
                 {hasContentColumn && <div ref={setContentColumn} className={styles.main} />}
             </div>
 
-            <MediaLightbox
-                isOpen={isLightboxOpen}
-                media={lightboxPhotos.map((url) => ({ url, type: "image" }))}
-                index={lightboxIndex}
-                thumbs={lightboxThumbsRef}
-                onClose={() => setIsLightboxOpen(false)}
-                onChange={setLightboxIndex}
-            />
+            {lightbox}
         </>
     );
 }

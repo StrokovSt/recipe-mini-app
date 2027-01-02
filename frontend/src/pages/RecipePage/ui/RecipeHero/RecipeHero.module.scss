@@ -22,6 +22,15 @@
         overflow: hidden;
         border-radius: var(--radius-lg);
     }
+
+    // Внутри статьи: по ширине текста на любом экране
+    &.inline {
+        height: auto;
+        margin: 0;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        aspect-ratio: 3 / 2;
+    }
 }
 
 .hero .media {

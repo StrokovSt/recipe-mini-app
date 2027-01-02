@@ -1,23 +1,22 @@
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { IngredientGroup, RecipeStep } from "@recipe/common";
 
-import { scaleAmount, useFormatQuantity } from "@/entities/recipe";
 import { animateContentChange, getAnimations } from "@/shared/lib/animations";
 import { getImageUrl } from "@/shared/lib/image";
 import { useLayoutMode } from "@/shared/lib/layout";
 import { scrollNextOnWheel } from "@/shared/lib/scroll";
-import { Checkbox } from "@/shared/ui/Checkbox";
-import { RollingValue } from "@/shared/ui/RollingValue";
 import { SectionCardHeader } from "@/shared/ui/SectionCard";
 import { SegmentedControl, type SegmentedOption } from "@/shared/ui/SegmentedControl";
 import { Stepper } from "@/shared/ui/Stepper";
 
-import { getCookingProgress, saveCookingProgress } from "../../model/cookingProgress";
+import type { RecipeProgress } from "../../model/useCookingProgress";
 import { useTabPlaces } from "../../model/useTabPlaces";
+import { IngredientList } from "../IngredientList/IngredientList";
+import { StepText } from "../StepText/StepText";
 
 import styles from "./RecipeContent.module.scss";
 
@@ -25,56 +24,29 @@ import styles from "./RecipeContent.module.scss";
 const STEP_PHOTO_WIDTH = 400;
 
 interface RecipeContentProps {
-    recipeId: string;
     continuous?: boolean;
     // Очень широкий экран: своя колонка рядом со сведениями. null, пока она не появилась на странице
     container?: HTMLElement | null;
     ingredients: IngredientGroup[];
     steps: RecipeStep[];
-    // Порции, на которые написан рецепт
-    servings: number;
+    // Отметки и порции
+    progress: RecipeProgress;
     // thumbs — блок с миниатюрами этих фото
     onPhotoClick: (images: string[], index: number, thumbs: HTMLElement | null) => void;
 }
 
 type Tab = "ingredients" | "steps";
 
-// Переключает элемент в наборе отмеченных (вычеркнутых)
-const toggle = <T,>(set: Set<T>, item: T) => {
-    const next = new Set(set);
-    if (next.has(item)) next.delete(item);
-    else next.add(item);
-    return next;
-};
-
-// Место вместе с текстом: если рецепт изменили, отметка не перейдёт на чужую строку
-const getKey = (text: string, ...place: number[]) => `${place.join("-")} ${text}`;
-
-// Ингредиенты и шаги на вкладках. Тап вычёркивает ингредиент («положил») или шаг («сделал»).
-// Отметки и порции помним сутки: из рецепта выходят в другое приложение или в соседний рецепт и возвращаются
+// Ингредиенты и шаги на вкладках. Тап вычёркивает ингредиент («положил») или шаг («сделал»)
 export function RecipeContent(props: RecipeContentProps) {
-    const { recipeId, ingredients, steps, servings: baseServings, onPhotoClick, container } = props;
+    const { ingredients, steps, progress, onPhotoClick, container } = props;
     const isColumn = container !== undefined;
     const isPhone = useLayoutMode() === "phone";
     const { t } = useTranslation("recipe");
-    const formatQuantity = useFormatQuantity();
     const [tab, setTab] = useState<Tab>("ingredients");
     const contentRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const leaveTab = useTabPlaces({ tab, contentRef, panelRef, isColumn });
-    const [saved] = useState(() => getCookingProgress(recipeId));
-    const [checkedIngredients, setCheckedIngredients] = useState(() => new Set(saved?.ingredients));
-    const [doneSteps, setDoneSteps] = useState(() => new Set(saved?.steps));
-    const [servings, setServings] = useState(saved?.servings ?? baseServings);
-    const ratio = servings / baseServings;
-
-    useEffect(() => {
-        saveCookingProgress(recipeId, {
-            ingredients: [...checkedIngredients],
-            steps: [...doneSteps],
-            servings: servings === baseServings ? null : servings,
-        });
-    }, [recipeId, checkedIngredients, doneSteps, servings, baseServings]);
 
     const totalIngredients = ingredients.reduce((acc, group) => acc + group.items.length, 0);
 
@@ -109,7 +81,6 @@ export function RecipeContent(props: RecipeContentProps) {
 
     const showTabs = !props.continuous && totalIngredients > 0 && steps.length > 0;
     const showIngredients = totalIngredients > 0 && (!showTabs || tab === "ingredients");
-    const hasApprox = ingredients.some(({ items }) => items.some(({ amount, approx }) => approx && amount !== null));
     const showSteps = steps.length > 0 && (!showTabs || tab === "steps");
 
     const stepList = showSteps && (
@@ -117,19 +88,10 @@ export function RecipeContent(props: RecipeContentProps) {
             {!showTabs && !isColumn && <h2>{t("tabs.steps")}</h2>}
             <ol className={styles.list}>
                 {steps.map((step, index) => {
-                    const key = getKey(step.text, index);
-                    const isDone = doneSteps.has(key);
+                    const { isDone, onToggle } = progress.getStep(step.text, index);
                     return (
                         <li key={index} className={clsx(styles.step, isDone && styles.crossed)}>
-                            <button
-                                type="button"
-                                className={styles.stepText}
-                                aria-pressed={isDone}
-                                onClick={() => setDoneSteps((prev) => toggle(prev, key))}
-                            >
-                                <span className={styles.number}>{index + 1}</span>
-                                <span className={styles.name}>{step.text}</span>
-                            </button>
+                            <StepText index={index} text={step.text} isDone={isDone} onToggle={onToggle} />
                             {step.images.length > 0 && (
                                 <div className={styles.photos}>
                                     {step.images.map((url, photoIndex) => (
@@ -168,38 +130,11 @@ export function RecipeContent(props: RecipeContentProps) {
                 {showIngredients && (
                     <div className={styles.servings}>
                         <span className={styles.servingsLabel}>{t("servings")}</span>
-                        <Stepper value={servings} onChange={setServings} />
+                        <Stepper value={progress.servings} onChange={progress.setServings} />
                     </div>
                 )}
 
-                {showIngredients && (
-                    ingredients.map((group, groupIndex) => (
-                        <div key={groupIndex} className={styles.group}>
-                            {group.title && <h3 className={styles.groupTitle}>{group.title}</h3>}
-                            <ul className={styles.list}>
-                                {group.items.map((ingredient, index) => {
-                                    const key = getKey(ingredient.name, groupIndex, index);
-                                    const isChecked = checkedIngredients.has(key);
-                                    const quantity = formatQuantity(scaleAmount(ingredient, ratio));
-
-                                    return (
-                                        <li key={key}>
-                                            <Checkbox
-                                                className={styles.ingredient}
-                                                label={ingredient.name}
-                                                aside={quantity && <RollingValue text={quantity} by={servings} />}
-                                                checked={isChecked}
-                                                onChange={() => setCheckedIngredients((prev) => toggle(prev, key))}
-                                            />
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    ))
-                )}
-
-                {showIngredients && hasApprox && <p className={styles.approxNote}>{t("approxNote")}</p>}
+                {showIngredients && <IngredientList groups={ingredients} progress={progress} />}
 
                 {stepList}
             </div>
