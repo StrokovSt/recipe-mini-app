@@ -11,7 +11,7 @@ interface CatProps {
     scene: CatScene;
     // Загрузка поверх страницы: важнее сообщения, которое лежит под ней
     isMain?: boolean;
-    // Родитель — открытка: картинка за котиком и бумага под текстом. Без неё за котиком облака
+    // Родитель — открытка: картинка за котиком и бумага под текстом. Без неё котик сидит прямо на фоне
     hasCard?: boolean;
 }
 
@@ -33,7 +33,6 @@ export function Cat({ scene, isMain = false, hasCard = false }: CatProps) {
         <>
             {hasCard && <span className={styles.card} data-card-paper aria-hidden />}
             <span ref={placeRef} className={styles.place} data-cat={scene}>
-                {!hasCard && <span className={styles.wind} aria-hidden />}
                 {isStill && <img alt="" src={STILLS[scene]} />}
             </span>
         </>

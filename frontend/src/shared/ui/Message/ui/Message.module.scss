@@ -223,7 +223,6 @@
 @container (width >= 400px) {
     .panel.inCard {
         --size-cat: min(var(--size-message-cat), 168px);
-        --size-wind: calc(100% + 80px); // ветер кончается перед текстом
 
         display: grid;
         grid-template: 1fr auto auto 1fr / var(--size-cat) auto;

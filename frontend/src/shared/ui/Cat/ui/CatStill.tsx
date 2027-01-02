@@ -7,7 +7,6 @@ import styles from "./Cat.module.scss";
 export function CatStill({ scene }: { scene: CatScene }) {
     return (
         <span className={styles.place} data-cat={scene}>
-            <span className={styles.wind} aria-hidden />
             <img alt="" src={STILLS[scene]} />
         </span>
     );
