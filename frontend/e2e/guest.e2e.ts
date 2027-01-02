@@ -16,7 +16,7 @@ test("Гость: со входа на «О приложении» с ценам
 
     await expect(page.getByRole("article").first()).toContainText("10 распознаваний в месяц");
     const plus = page.getByRole("article").filter({ hasText: "Kokoro Плюс" });
-    await expect(plus).toContainText(/2,99.*в месяц.*19,99.*в год, выгоднее на 44%/);
+    await expect(plus).toContainText(/2,99.*в месяц.*19,99.*в год.*−44%/);
     await expect(page.getByRole("link", { name: "Правила возврата" })).toHaveAttribute("href", "/refund.html");
 
     await page.getByRole("link", { name: "Начать бесплатно" }).click();
