@@ -7,6 +7,7 @@ const PORT = 5180;
 export default defineConfig({
     testDir: "./e2e",
     testMatch: "*.e2e.ts",
+    globalSetup: "./e2e/warmup.ts",
     snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
     fullyParallel: true,
     reporter: [["list"], ["html", { open: "never" }]],
