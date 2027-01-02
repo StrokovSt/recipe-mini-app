@@ -10,6 +10,8 @@ export default defineConfig({
     globalSetup: "./e2e/warmup.ts",
     snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
     fullyParallel: true,
+    // Некоторые тесты обходят по десятку страниц: когда заняты все процессы, обычных 30 секунд им впритык
+    timeout: 60_000,
     reporter: [["list"], ["html", { open: "never" }]],
     expect: {
         // Точка считается изменённой даже при слабой разнице цвета (бледные пилюли, рамки). До 50 таких точек — сглаживание, не поломка
