@@ -23,6 +23,8 @@
     "read": "Baca",
     "textSize": {
         "title": "Ukuran teks",
+        "smallest": "Paling kecil",
+        "smaller": "Sangat kecil",
         "small": "Kecil",
         "normal": "Normal",
         "large": "Besar",

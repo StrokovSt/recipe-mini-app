@@ -24,6 +24,8 @@
     "read": "Oku",
     "textSize": {
         "title": "Yazı boyutu",
+        "smallest": "En küçük",
+        "smaller": "Çok küçük",
         "small": "Küçük",
         "normal": "Normal",
         "large": "Büyük",

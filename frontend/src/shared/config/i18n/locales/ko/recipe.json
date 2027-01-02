@@ -23,6 +23,8 @@
     "read": "읽기",
     "textSize": {
         "title": "글자 크기",
+        "smallest": "가장 작게",
+        "smaller": "아주 작게",
         "small": "작게",
         "normal": "보통",
         "large": "크게",

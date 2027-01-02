@@ -118,6 +118,35 @@ test("Размер текста меняется сразу и запомина�
     expect(box.x + box.width).toBeLessThanOrEqual(390 - 16);
 });
 
+test("Окошко размера текста помещается целиком, без прокрутки", async ({ page }) => {
+    await open(page);
+    await read(page);
+    for (const [width, height] of [[320, 640], [390, 844], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await reader(page).getByRole("button", { name: "Размер текста" }).click();
+        const sizes = page.getByRole("radiogroup", { name: "Размер текста" });
+        await expect(sizes.getByRole("radio")).toHaveCount(6);
+        expect(await sizes.evaluate(({ parentElement: panel }) => [panel!.scrollWidth - panel!.clientWidth, panel!.scrollHeight - panel!.clientHeight])).toEqual([0, 0]);
+        await page.keyboard.press("Escape");
+        await expect(sizes).toHaveCount(0);
+    }
+});
+
+test("Конец статьи: внизу обычное поле, на компьютере ингредиенты слева стоят на месте", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const items = Array.from({ length: 40 }, (_, index) => ({ name: `Продукт ${index}`, amount: 1, unit: "pcs" }));
+    await open(page, "/recipe/r0?read=1", { ingredients: [{ title: null, items }], steps: [...STEPS, ...STEPS, ...STEPS] });
+    await expectOpen(page);
+    const top = (await reader(page).locator("aside").boundingBox())!.y;
+    await reader(page).locator("[data-autofocus]").evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    const gap = async () => {
+        const { y, height } = (await reader(page).getByRole("article").boundingBox())!;
+        return Math.round(page.viewportSize()!.height - y - height);
+    };
+    await expect.poll(gap).toBe(20);
+    expect((await reader(page).locator("aside").boundingBox())!.y).toBe(top);
+});
+
 test("Фото шага открывается поверх статьи и возвращает в неё", async ({ page }) => {
     await open(page);
     await read(page);

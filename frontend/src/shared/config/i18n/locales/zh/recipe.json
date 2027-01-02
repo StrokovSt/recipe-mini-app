@@ -23,6 +23,8 @@
     "read": "阅读",
     "textSize": {
         "title": "文字大小",
+        "smallest": "最小",
+        "smaller": "特小",
         "small": "小",
         "normal": "标准",
         "large": "大",

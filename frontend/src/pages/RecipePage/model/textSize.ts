@@ -1,7 +1,7 @@
 import { storage } from "@/shared/lib/storage";
 
 // Размер текста в режиме чтения, сами размеры — в RecipeReader.module.scss. Помним на устройстве: у телефона и компьютера он свой
-export const TEXT_SIZES = ["small", "normal", "large", "huge"] as const;
+export const TEXT_SIZES = ["smallest", "smaller", "small", "normal", "large", "huge"] as const;
 
 export type TextSize = (typeof TEXT_SIZES)[number];
 

@@ -65,6 +65,7 @@ export function ReaderArticle(props: ReaderArticleProps) {
 
     const groups = recipe.ingredients.filter(({ items }) => items.length > 0);
     const hasAside = isDesktop && groups.length > 0;
+    const hasPill = !isDesktop && groups.length > 0;
     const formatServings = (count: number) => t("servingsCount", { count });
 
     const stepper = <Stepper className={styles.stepper} value={progress.servings} format={formatServings} onChange={progress.setServings} />;
@@ -91,7 +92,7 @@ export function ReaderArticle(props: ReaderArticleProps) {
             </header>
 
             {/* Фокус сразу в тексте: его листают пробелом и стрелками */}
-            <div className={styles.scroll} tabIndex={0} data-autofocus>
+            <div className={clsx(styles.scroll, hasPill && styles.withPill)} tabIndex={0} data-autofocus>
                 <div className={clsx(styles.layout, hasAside && styles.withAside)}>
                     {hasAside && <aside className={styles.aside}>{ingredientSection}</aside>}
 
@@ -151,7 +152,7 @@ export function ReaderArticle(props: ReaderArticleProps) {
                 </div>
             </div>
 
-            {!isDesktop && groups.length > 0 && (
+            {hasPill && (
                 <>
                     <div className={clsx(styles.pill, areIngredientsHidden && styles.shown)} inert={!areIngredientsHidden}>
                         <RegularButton type="button" icon="list" label={t("tabs.ingredients")} onClick={() => setIsSheetOpen(true)} />

@@ -25,6 +25,8 @@
     "read": "Leer",
     "textSize": {
         "title": "Tamaño del texto",
+        "smallest": "El más pequeño",
+        "smaller": "Muy pequeño",
         "small": "Pequeño",
         "normal": "Normal",
         "large": "Grande",

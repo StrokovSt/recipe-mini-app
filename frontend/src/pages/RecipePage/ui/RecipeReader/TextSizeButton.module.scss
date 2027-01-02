@@ -8,11 +8,12 @@
 .panel {
     @include popup.popup;
 
-    width: var(--size-text-size-panel);
+    width: min(var(--size-text-size-panel), 100vw - 2 * var(--space-3));
     padding: var(--space-2);
 
     // Буквы разного роста стоят на одной линии
     button {
+        position: relative;
         align-items: baseline;
         height: var(--size-tap-area);
         font-family: var(--font-family-header);
@@ -20,13 +21,19 @@
     }
 }
 
-.small { font-size: var(--font-size-sm); }
+// Буква того же размера, что и текст статьи
+.smallest { font-size: var(--font-size-xs); }
+.smaller { font-size: var(--font-size-sm); }
+.small { font-size: var(--font-size-md); }
 .normal { font-size: var(--font-size-lg); }
-.large { font-size: var(--font-size-xl); }
+.large { font-size: var(--font-size-reader-large); }
 .huge { font-size: var(--font-size-reader-huge); }
 
-// Название размера читает экранный диктор, на глаз хватает буквы
+// Название размера читает экранный диктор, на глаз хватает буквы. Держим его внутри кнопки:
+// длинное выходило за край, и в окошке появлялась прокрутка
 .name {
     position: absolute;
+    inset: 0;
+    overflow: hidden;
     clip-path: inset(50%);
 }

@@ -7,6 +7,8 @@
 @use "@/shared/styles/title-brush";
 
 // Размер текста статьи. Остальное в ней считается от него
+.smallest { font-size: var(--font-size-xs); }
+.smaller { font-size: var(--font-size-sm); }
 .small { font-size: var(--font-size-md); }
 .normal { font-size: var(--font-size-lg); }
 .large { font-size: var(--font-size-reader-large); }
@@ -112,14 +114,18 @@
     &.shown { opacity: 1; }
 }
 
+// Внизу то же поле, что у страниц: с ним ингредиенты слева стоят на месте до самого конца
 .scroll {
     height: 100%;
-    padding: calc(var(--size-page-header) + var(--space-page-gap)) var(--space-page) calc(3 * var(--size-action-button) + env(safe-area-inset-bottom));
+    padding: calc(var(--size-page-header) + var(--space-page-gap)) var(--space-page) calc(var(--space-page-gap) + env(safe-area-inset-bottom));
     overflow: hidden auto;
     outline: none;
     overscroll-behavior: contain;
 
     @include stable-scroll.padding-right(var(--space-page));
+
+    // Конец статьи останавливается над кнопкой «Ингредиенты»
+    &.withPill { padding-bottom: calc(var(--space-5) + var(--size-action-button) + var(--space-page-gap) + env(safe-area-inset-bottom)); }
 }
 
 .layout {
@@ -193,7 +199,7 @@
 
 .nutrition {
     color: var(--color-text-muted);
-    font-size: 0.85em;
+    font-size: max(0.85em, var(--font-size-xs));
 }
 
 .ingredients,
