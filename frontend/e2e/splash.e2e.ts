@@ -185,3 +185,33 @@ test("Рецепт по ссылке: котик под заставкой не 
     await expect(page.getByRole("heading", { name: "Борщ с говядиной и пампушками" })).toBeVisible();
     expect(cats).toHaveLength(0);
 });
+
+for (const [name, width, height] of [["телефоне", 390, 844], ["компьютере", 1440, 900]] as const) {
+    test(`Экран входа на ${name} появляется уже со своими шрифтами`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await prepare(page, false);
+        await page.route("**/api/me", route => route.fulfill({ status: 401, json: {} }));
+        let release!: () => void;
+        const pending = new Promise<void>(resolve => { release = resolve; });
+        await page.route("**/*.woff2*", async route => {
+            await pending;
+            await route.continue();
+        });
+        const font = page.waitForRequest("**/*.woff2*");
+        await page.goto("/", { waitUntil: "domcontentloaded" });
+        await font;
+        const google = page.getByRole("button", { name: /Google/ });
+        // Всё остальное за это время готово: без ожидания шрифтов вход уже был бы на странице
+        await page.waitForTimeout(1500);
+        await expect(google).toHaveCount(0);
+
+        // С этого момента считаем шрифты, которые понадобились уже после показа
+        const late: string[] = [];
+        release();
+        await expect(google).toBeVisible();
+        page.on("request", request => { if (request.url().includes(".woff2")) late.push(request.url()); });
+        await page.evaluate(() => document.fonts.ready);
+        expect(late).toEqual([]);
+        expect(await google.evaluate(el => document.fonts.check(`16px ${getComputedStyle(el).fontFamily}`, el.textContent))).toBe(true);
+    });
+}

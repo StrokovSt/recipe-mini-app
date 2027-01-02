@@ -44,8 +44,8 @@ const settingsReady = telegramReady.then(() => {
   return initI18n()
 })
 
-const fontsReady = settingsReady.then(loadFonts)
-const appReady = Promise.all([settingsReady, pageReady, loadMotionFeatures()])
+// Рисуем первый экран сразу своими шрифтами: если они приходят позже, текст и кнопки скачут
+const appReady = Promise.all([settingsReady, pageReady, loadFonts(settingsReady), loadMotionFeatures()])
 appReady.then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
@@ -54,4 +54,4 @@ appReady.then(() => {
   )
 })
 
-hideSplashWhen(Promise.all([firstPageShown, fontsReady]))
+hideSplashWhen(firstPageShown)
