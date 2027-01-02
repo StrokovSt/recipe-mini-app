@@ -13,11 +13,13 @@ export const DRAFT_KEYS = {
 
 const HOLD_MS = 2000;
 
+export const draftsQuery = {
+    queryKey: DRAFT_KEYS.lists(),
+    queryFn: draftApi.getAll,
+};
+
 export function useDrafts() {
-    return useQuery({
-        queryKey: DRAFT_KEYS.lists(),
-        queryFn: draftApi.getAll,
-    });
+    return useQuery(draftsQuery);
 }
 
 // Черновик меняется автосохранением, поэтому в кэше его не держим: при открытии всегда свежий

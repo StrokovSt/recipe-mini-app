@@ -31,7 +31,7 @@ export function Cat({ scene, isMain = false, hasCard = false }: CatProps) {
 
     return (
         <>
-            {hasCard && <span className={styles.card} aria-hidden />}
+            {hasCard && <span className={styles.card} data-card-paper aria-hidden />}
             <span ref={placeRef} className={styles.place} data-cat={scene}>
                 {!hasCard && <span className={styles.wind} aria-hidden />}
                 {isStill && <img alt="" src={STILLS[scene]} />}

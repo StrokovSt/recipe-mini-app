@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from "react";
 import { Cat, type CatScene } from "@/shared/ui/Cat";
 
 import { useCatPoint } from "../lib/useCatPoint";
+import { useSwap } from "../lib/useSwap";
 
 import styles from "./Message.module.scss";
 
@@ -22,6 +23,7 @@ export function Message({ title, text, illustration, action, isOverlay, isInCard
     const messageRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     useCatPoint(messageRef, panelRef);
+    useSwap(panelRef);
 
     return (
         <div ref={messageRef} className={styles.message} role="status">
