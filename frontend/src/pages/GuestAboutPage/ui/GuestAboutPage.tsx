@@ -76,7 +76,8 @@ const GuestAboutPage = () => {
                         <h3>{t("subscription:plus")}</h3>
                         <p className={styles.price}><strong>{formatPrice(PLUS_PRICES.month)}</strong>{t("guest.plus.month")}</p>
                         <p className={styles.note}>
-                            {t("guest.plus.year", { price: formatPrice(PLUS_PRICES.year), percent: SAVING_PERCENT })}
+                            {t("guest.plus.year", { price: formatPrice(PLUS_PRICES.year) })}
+                            <b className={styles.discount}>−{SAVING_PERCENT}%</b>
                         </p>
                         <ul>
                             {PLUS.map((item) => <li key={item}><CheckIcon aria-hidden />{t(`guest.plus.${item}`)}</li>)}
@@ -88,8 +89,8 @@ const GuestAboutPage = () => {
 
             <footer>
                 <nav>
-                    <a href={`${documents}/terms.html`}>{t("guest.terms")}</a>
-                    <a href={`${documents}/refund.html`}>{t("guest.refund")}</a>
+                    <a href={`${documents}/terms.html`} target="_blank" rel="noreferrer">{t("guest.terms")}</a>
+                    <a href={`${documents}/refund.html`} target="_blank" rel="noreferrer">{t("guest.refund")}</a>
                     <a href={`${documents}/privacy.html`}>{t("auth:privacy")}</a>
                     <a href={`mailto:${MAIL}`}>{MAIL}</a>
                 </nav>

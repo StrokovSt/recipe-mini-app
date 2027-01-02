@@ -105,12 +105,17 @@
     padding: 0;
     list-style: none;
 
+    counter-reset: step;
+
     li {
         @include card.card;
 
         display: flex;
         align-items: center;
         gap: var(--space-4);
+        border-radius: 18px;
+
+        counter-increment: step;
     }
 
     p {
@@ -134,8 +139,20 @@
 .cat {
     --size-cat: 84px;
 
+    position: relative;
+
     flex-shrink: 0;
     width: calc(var(--size-cat) * 1.14);
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--color-active) 12%, transparent), transparent 72%);
+
+    &::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        top: -6px;
+        left: -4px;
+        color: var(--color-active);
+        font: italic 700 14px / 18px var(--font-family-header);
+    }
 
     @include media.tablet { --size-cat: 112px; }
 }
@@ -149,7 +166,14 @@
 
         padding: var(--space-5);
 
-        &:last-child { border-color: var(--color-active); }
+        border-radius: 18px;
+
+        &:last-child {
+            border-color: var(--color-active);
+            background: linear-gradient(120deg, color-mix(in srgb, var(--color-active) 11%, transparent), transparent), var(--color-surface);
+
+            h3, .price strong { color: var(--color-active); }
+        }
     }
 
     ul {
@@ -198,7 +222,20 @@
     }
 }
 
+.discount {
+    flex-shrink: 0;
+    padding: 0 9px;
+    border-radius: 20px;
+    background: var(--color-active);
+    color: var(--color-active-text);
+    font: 700 12px / 21px var(--font-family-ui);
+}
+
 .note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
     color: var(--color-text-muted);
     font: var(--font-ui-sm);
 }

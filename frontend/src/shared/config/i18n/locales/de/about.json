@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "im Monat",
-            "year": "Oder {{price}} im Jahr, {{percent}} % günstiger",
+            "year": "Oder {{price}} im Jahr",
             "imports": "Bis zu 30 Erkennungen am Tag",
             "all": "Alles aus dem kostenlosen Plan"
         },

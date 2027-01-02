@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "每月",
-            "year": "或每年 {{price}}，节省 {{percent}}%",
+            "year": "或每年 {{price}}",
             "imports": "每天最多 30 次识别",
             "all": "包含免费版的全部功能"
         },

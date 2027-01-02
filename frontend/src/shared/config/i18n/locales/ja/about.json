@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "／月",
-            "year": "または年額{{price}}、{{percent}}%お得",
+            "year": "または年額{{price}}",
             "imports": "1日30回まで認識",
             "all": "無料プランのすべて"
         },

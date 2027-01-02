@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "per bulan",
-            "year": "Atau {{price}} per tahun, hemat {{percent}}%",
+            "year": "Atau {{price}} per tahun",
             "imports": "Hingga 30 pengenalan per hari",
             "all": "Semua yang ada di paket gratis"
         },

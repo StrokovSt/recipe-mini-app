@@ -326,10 +326,27 @@
         color: var(--color-error);
     }
 
+    .about, .privacy {
+        transition: var(--transition-base);
+        transition-property: color, text-decoration-color;
+
+        &:focus-visible {
+            outline: var(--size-focus-ring) solid var(--color-active);
+            outline-offset: 3px;
+        }
+    }
+
     .about {
+
         color: var(--color-active);
         font: 600 var(--font-ui-sm);
+        text-decoration: underline transparent;
         text-underline-offset: 3px;
+
+        @include states.hover {
+            color: var(--color-active-hover);
+            text-decoration-color: currentcolor;
+        }
     }
 
     .privacy {
@@ -337,6 +354,8 @@
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 3px;
+
+        @include states.hover { color: var(--color-active); }
     }
 }
 

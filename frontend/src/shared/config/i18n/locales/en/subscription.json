@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Every month",
-        "saving": "{{price}} a month, save {{percent}}%",
+        "yearByMonth": "{{price}} a month",
         "buyMonth": "Subscribe for {{price}} a month",
         "buyYear": "Subscribe for {{price}} a year",
         "note": "Card, Google Pay or Apple Pay. The subscription renews automatically, and you can cancel at any time. Full refund within the first 14 days.",

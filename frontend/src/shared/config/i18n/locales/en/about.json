@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "a month",
-            "year": "Or {{price}} a year, save {{percent}}%",
+            "year": "Or {{price}} a year",
             "imports": "Up to 30 recognitions a day",
             "all": "Everything in the free plan"
         },

@@ -30,7 +30,7 @@
             }
         },
         "monthly": "Ogni mese",
-        "saving": "{{price}} al mese, risparmio del {{percent}}%",
+        "yearByMonth": "{{price}} al mese",
         "buyMonth": "Abbonati a {{price}} al mese",
         "buyYear": "Abbonati a {{price}} all’anno",
         "note": "Carta, Google Pay o Apple Pay. L’abbonamento si rinnova automaticamente e può annullarlo in qualsiasi momento. Rimborso completo nei primi 14 giorni.",

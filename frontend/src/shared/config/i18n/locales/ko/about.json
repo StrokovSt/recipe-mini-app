@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "/월",
-            "year": "또는 연 {{price}}, {{percent}}% 절약",
+            "year": "또는 연 {{price}}",
             "imports": "하루 최대 30회 인식",
             "all": "무료 플랜의 모든 기능"
         },

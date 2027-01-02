@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "al mese",
-            "year": "Oppure {{price}} all’anno, risparmio del {{percent}}%",
+            "year": "Oppure {{price}} all’anno",
             "imports": "Fino a 30 riconoscimenti al giorno",
             "all": "Tutto ciò che è gratis"
         },

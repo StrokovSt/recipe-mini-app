@@ -40,7 +40,7 @@
         },
         "plus": {
             "month": "ayda",
-            "year": "Ya da yılda {{price}}, %{{percent}} tasarruf",
+            "year": "Ya da yılda {{price}}",
             "imports": "Günde 30 tanımaya kadar",
             "all": "Ücretsiz plandaki her şey"
         },

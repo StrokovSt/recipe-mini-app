@@ -4,10 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { PLUS_PRICES, type SubscriptionPeriod } from "@recipe/common";
 
-import CheckIcon from "@/shared/assets/icons/icon-check.svg?react";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { RegularButton } from "@/shared/ui/Buttons";
-import { CatStill } from "@/shared/ui/Cat";
 
 import { loadPaddle } from "../../lib/paddle";
 import { useCheckout } from "../../model/useCheckout";
@@ -52,6 +50,7 @@ export const PlusSheet = ({ isOpen, onClose }: Props) => {
 
     return (
         <BottomSheet
+            className={styles.plusPanel}
             isOpen={isOpen}
             onClose={onClose}
             title={t("plus")}
@@ -77,12 +76,9 @@ export const PlusSheet = ({ isOpen, onClose }: Props) => {
             }
         >
             <div className={styles.sheet}>
-                <div className={styles.cat}><CatStill scene="read" /></div>
-
                 <ul className={styles.gifts}>
                     {GIFTS.map((gift) => (
                         <li key={gift}>
-                            <CheckIcon aria-hidden />
                             <span><strong>{t(`sheet.gifts.${gift}.title`)}</strong>{t(`sheet.gifts.${gift}.text`)}</span>
                         </li>
                     ))}
@@ -100,11 +96,12 @@ export const PlusSheet = ({ isOpen, onClose }: Props) => {
                             onClick={() => setPeriod(item)}
                             onKeyDown={keyDownHandler}
                         >
+                            {item === "year" && <b className={styles.discount}>−{SAVING_PERCENT}%</b>}
                             <span>{t(`plan.${item}`)}</span>
                             <strong>{formatPrice(PLUS_PRICES[item])}</strong>
                             <small>
                                 {item === "year"
-                                    ? t("sheet.saving", { price: formatPrice(YEAR_BY_MONTH), percent: SAVING_PERCENT })
+                                    ? t("sheet.yearByMonth", { price: formatPrice(YEAR_BY_MONTH) })
                                     : t("sheet.monthly")}
                             </small>
                         </button>
