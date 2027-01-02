@@ -15,14 +15,6 @@
             "title": "Recognition unavailable",
             "text": "Recipe recognition isn't available for your account yet. You can add the recipe manually.",
             "action": "Create manually"
-        },
-        "limit": {
-            "title": "Your collection is full",
-            "text": "{{current}} of {{limit}} saved. Delete recipes you don't need to add new ones."
-        },
-        "limitNear": {
-            "title": "Your collection is almost full",
-            "text": "{{current}} of {{limit}} saved."
         }
     },
     "form": {

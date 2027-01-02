@@ -52,7 +52,6 @@
         "AI_UNAVAILABLE": "Die Erkennung ist vorübergehend nicht verfügbar. Versuchen Sie es später noch einmal.",
         "AI_QUOTA_EXCEEDED": "Heute waren es schon zu viele Rezepte. Versuchen Sie es morgen wieder.",
         "VALIDATION_ERROR": "Ungültige Daten.",
-        "LIMIT_REACHED": "Ihre Sammlung ist voll. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen.",
         "AI_DISABLED": "Die Erkennung ist für dieses Konto nicht verfügbar.",
         "SOURCE_UNAVAILABLE": "Die Seite konnte nicht geöffnet werden. Prüfen Sie den Link, versuchen Sie es später erneut oder fügen Sie den Rezepttext ein.",
         "VIDEO_TOO_LONG": "Das Video ist zu lang, und in der Beschreibung steht kein Rezept.",

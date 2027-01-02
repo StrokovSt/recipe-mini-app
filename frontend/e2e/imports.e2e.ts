@@ -3,7 +3,7 @@ import { expect, type Page, type Route, test } from "@playwright/test";
 // Распознавание идёт на сервере: импорт виден после перезагрузки страницы и сам становится черновиком.
 // Ответы API подменяются здесь же; состояние «сервера» живёт между перезагрузками
 
-const ME = { id: "u", plan: "FREE", recipeLimit: 50, recipeCount: 0, aiEnabled: true, language: "ru", theme: null, animations: false };
+const ME = { id: "u", plan: "FREE", recipeCount: 0, aiEnabled: true, language: "ru", theme: null, animations: false };
 const NOW = "2026-12-18T10:00:00Z";
 const PARSED = {
     title: "Том ям", description: null, categoryId: "c0", ingredients: [{ title: null, items: [{ name: "Креветки", amount: 300, unit: "g" }] }],

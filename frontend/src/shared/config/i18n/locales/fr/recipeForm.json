@@ -15,14 +15,6 @@
             "title": "Reconnaissance indisponible",
             "text": "La reconnaissance de recettes n'est pas encore disponible pour votre compte. Vous pouvez ajouter la recette manuellement.",
             "action": "Créer manuellement"
-        },
-        "limit": {
-            "title": "Votre collection est pleine",
-            "text": "{{current}} sur {{limit}} enregistrées. Supprimez des recettes inutiles pour en ajouter de nouvelles."
-        },
-        "limitNear": {
-            "title": "Votre collection est presque pleine",
-            "text": "{{current}} sur {{limit}} enregistrées."
         }
     },
     "form": {

@@ -15,14 +15,6 @@
             "title": "Erkennung nicht verfügbar",
             "text": "Die Rezepterkennung ist für Ihr Konto noch nicht verfügbar. Sie können das Rezept manuell hinzufügen.",
             "action": "Manuell erstellen"
-        },
-        "limit": {
-            "title": "Ihre Sammlung ist voll",
-            "text": "{{current}} von {{limit}} gespeichert. Löschen Sie nicht benötigte Rezepte, um neue hinzuzufügen."
-        },
-        "limitNear": {
-            "title": "Ihre Sammlung ist fast voll",
-            "text": "{{current}} von {{limit}} gespeichert."
         }
     },
     "form": {

@@ -42,8 +42,8 @@ test("Профиль: у Telegram уже есть рецепты, аккаунт
     await page.route("**/api/me/telegram-merge", async (route) => {
         if (route.request().method() === "GET") return route.fulfill({ json: { recipes: 3, drafts: 1 } });
         merged += 1;
-        await page.route("**/api/me", (me) => me.fulfill({ json: { id: "u", providers: ["google", "telegram"], recipeCount: 13, recipeLimit: 50, language: "ru", animations: false } }));
-        return route.fulfill({ json: { id: "u", providers: ["google", "telegram"], recipeCount: 13, recipeLimit: 50, language: "ru", animations: false } });
+        await page.route("**/api/me", (me) => me.fulfill({ json: { id: "u", providers: ["google", "telegram"], recipeCount: 13, language: "ru", animations: false } }));
+        return route.fulfill({ json: { id: "u", providers: ["google", "telegram"], recipeCount: 13, language: "ru", animations: false } });
     });
 
     await page.goto(TAKEN);

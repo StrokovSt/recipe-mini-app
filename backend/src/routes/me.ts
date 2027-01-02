@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import { type AuthProvider, isLanguage, type Theme, toLanguage, type User } from "@recipe/common";
 
-import { PLAN_LIMITS } from "../config/limits";
 import prisma from "../lib/prisma";
 import { getMergeOffer, mergeTelegramAccount } from "../services/accountMerge";
 import { deleteUserData, getRecipeLanguage, getUser, unlinkProvider } from "../services/user";
@@ -30,15 +29,12 @@ async function buildUser(userId: string): Promise<User> {
     const language = user.recipeLanguage ?? user.language;
     if (language && toLanguage(language) !== (user.baseLanguage ?? "ru")) await renameDefaults(userId, toLanguage(language));
 
-    const limit = PLAN_LIMITS[user.plan as keyof typeof PLAN_LIMITS].recipes;
-
     return {
         id: user.id,
         name: user.name,
         image: user.image,
         providers: [...new Set(accounts.map(({ providerId }) => providerId as AuthProvider))],
         plan: user.plan,
-        recipeLimit: Number.isFinite(limit) ? limit : null,
         recipeCount,
         aiEnabled: user.aiEnabled,
         language: user.language,

@@ -22,8 +22,6 @@ export interface User extends UserSettings {
     image: string | null;
     providers: AuthProvider[];
     plan: Plan;
-    // Сколько рецептов можно создать, null — без ограничений
-    recipeLimit: number | null;
     recipeCount: number;
     aiEnabled: boolean;
 }

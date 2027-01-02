@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { mockApi } from "./api";
 
-const ME = { id: "u", providers: ["google"], plan: "FREE", recipeLimit: 50, recipeCount: 10, aiEnabled: true, language: "ru", theme: null, animations: false };
+const ME = { id: "u", providers: ["google"], plan: "FREE", recipeCount: 10, aiEnabled: true, language: "ru", theme: null, animations: false };
 
 // Сервер помнит выбранное
 const open = async (page: Page, path: string, width: number) => {

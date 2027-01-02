@@ -5,7 +5,6 @@ import { IngredientGroup, RecipeStep, searchRecipes, TEXT_LIMITS } from "@recipe
 
 import { retryOnConflict } from "../lib/dbError";
 import prisma from "../lib/prisma";
-import { checkRecipeLimit } from "../middleware/checkLimits";
 import { cuidSchema, validateId } from "../middleware/validate";
 import { updateBotMessage } from "../services/botMessage";
 import { cleanUpFiles, collectFileUrls } from "../services/media";
@@ -144,25 +143,8 @@ router.get("/:id", validateId, async (req: Request, res: Response, next: NextFun
     }
 });
 
-// Рецепт получает id своего черновика. Если такой уже есть, это повтор: рецепт сохранился, а ответ до приложения не дошёл.
-// Лимит для него не проверяем: он уже посчитан
-async function checkNewRecipeLimit(req: Request, res: Response, next: NextFunction) {
-    try {
-        const draftId = cuidSchema.safeParse(req.body?.draftId);
-        const saved = draftId.success
-            ? await prisma.recipe.findFirst({ where: { id: draftId.data, userId: req.userId }, select: { id: true } })
-            : null;
-
-        if (saved) next();
-        else await checkRecipeLimit(req, res, next);
-    }
-    catch (error) {
-        next(error);
-    }
-}
-
 // POST /api/recipes
-router.post("/", checkNewRecipeLimit, async (req: Request, res: Response, next: NextFunction) => {
+router.post("/", async (req: Request, res: Response, next: NextFunction) => {
     try {
         const parsed = createRecipeSchema.safeParse(req.body);
         if (!parsed.success) {

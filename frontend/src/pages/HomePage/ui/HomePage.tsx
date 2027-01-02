@@ -36,7 +36,7 @@ const QuickImport = lazy(() => import('./QuickImport').then(m => ({ default: m.Q
 
 function DesktopImport() {
     const { data: user } = useMe();
-    if (!user || user.aiEnabled === false || (user.recipeLimit != null && user.recipeCount >= user.recipeLimit)) return null;
+    if (!user || user.aiEnabled === false) return null;
 
     return (
         <Suspense fallback={<div className={styles.importPlaceholder} aria-hidden />}>

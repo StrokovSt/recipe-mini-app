@@ -15,14 +15,6 @@
             "title": "Reconocimiento no disponible",
             "text": "El reconocimiento de recetas aún no está disponible para su cuenta. Puede añadir la receta manualmente.",
             "action": "Crear manualmente"
-        },
-        "limit": {
-            "title": "La colección está llena",
-            "text": "{{current}} de {{limit}} guardadas. Elimine las recetas que no necesite para añadir nuevas."
-        },
-        "limitNear": {
-            "title": "La colección está casi llena",
-            "text": "{{current}} de {{limit}} guardadas."
         }
     },
     "form": {

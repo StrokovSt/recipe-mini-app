@@ -52,7 +52,6 @@
         "AI_UNAVAILABLE": "Pengenalan sedang tidak tersedia. Coba lagi nanti.",
         "AI_QUOTA_EXCEEDED": "Hari ini resepnya sudah terlalu banyak. Coba lagi besok.",
         "VALIDATION_ERROR": "Data tidak valid.",
-        "LIMIT_REACHED": "Koleksi Anda sudah penuh. Hapus resep yang tidak diperlukan untuk menambah yang baru.",
         "AI_DISABLED": "Pengenalan tidak tersedia untuk akun ini.",
         "SOURCE_UNAVAILABLE": "Halaman tidak dapat dibuka. Periksa tautan, coba lagi nanti, atau tempel teks resep.",
         "VIDEO_TOO_LONG": "Video terlalu panjang dan tidak ada resep di deskripsinya.",

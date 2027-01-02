@@ -49,9 +49,7 @@
         color: var(--color-text);
     }
 
-    @include states.hover(":not(:disabled)") { border-color: var(--color-active); }
-
-    &:disabled { @include states.disabled; }
+    @include states.hover { border-color: var(--color-active); }
 
     @media (height <= 700px) {
         min-height: 72px;

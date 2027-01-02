@@ -15,14 +15,6 @@
             "title": "Tanıma kullanılamıyor",
             "text": "Tarif tanıma hesabınız için henüz kullanılamıyor. Tarifi elle ekleyebilirsiniz.",
             "action": "Elle oluştur"
-        },
-        "limit": {
-            "title": "Koleksiyonunuzda yer kalmadı",
-            "text": "{{limit}} tariften {{current}} tanesi kaydedildi. Yeni tarif eklemek için gereksiz olanları silin."
-        },
-        "limitNear": {
-            "title": "Koleksiyonunuz neredeyse doldu",
-            "text": "{{limit}} tariften {{current}} tanesi kayıtlı."
         }
     },
     "form": {

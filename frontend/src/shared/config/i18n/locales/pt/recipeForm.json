@@ -15,14 +15,6 @@
             "title": "Reconhecimento indisponível",
             "text": "O reconhecimento de receitas ainda não está disponível para sua conta. Você pode adicionar a receita manualmente.",
             "action": "Criar manualmente"
-        },
-        "limit": {
-            "title": "Sua coleção está cheia",
-            "text": "{{current}} de {{limit}} salvas. Exclua receitas que não precisa para adicionar novas."
-        },
-        "limitNear": {
-            "title": "Sua coleção está quase cheia",
-            "text": "{{current}} de {{limit}} salvas."
         }
     },
     "form": {

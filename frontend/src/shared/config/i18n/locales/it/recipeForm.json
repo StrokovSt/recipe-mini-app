@@ -15,14 +15,6 @@
             "title": "Riconoscimento non disponibile",
             "text": "Il riconoscimento delle ricette non è ancora disponibile per il suo account. Può aggiungere la ricetta manualmente.",
             "action": "Crea manualmente"
-        },
-        "limit": {
-            "title": "La raccolta è piena",
-            "text": "{{current}} di {{limit}} salvate. Elimini le ricette che non le servono per aggiungerne di nuove."
-        },
-        "limitNear": {
-            "title": "La raccolta è quasi piena",
-            "text": "{{current}} su {{limit}} salvate."
         }
     },
     "form": {

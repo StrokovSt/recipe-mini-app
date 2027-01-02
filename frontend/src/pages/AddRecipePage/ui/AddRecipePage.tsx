@@ -31,8 +31,6 @@ import styles from "./AddRecipePage.module.scss";
 const DRAFTS_PREVIEW = 3;
 // На планшете карточки по две в ряд
 const TABLET_DRAFTS_PREVIEW = 4;
-// Когда до лимита рецептов осталось столько или меньше, предупреждаем заранее
-const LIMIT_WARNING_LEFT = 5;
 
 // Выбор способа добавления: распознать ссылку, текст или фото либо записать вручную
 const AddRecipePage = () => {
@@ -61,9 +59,6 @@ const AddRecipePage = () => {
     const [isAiSheetOpen, setIsAiSheetOpen] = useState(false);
 
     const isAiLocked = user?.aiEnabled === false;
-    const isLimitReached = user?.recipeLimit != null && user.recipeCount >= user.recipeLimit;
-    const isLimitNear = user?.recipeLimit != null && !isLimitReached
-        && user.recipeLimit - user.recipeCount <= LIMIT_WARNING_LEFT;
 
     // Ошибку убираем из списка сразу, сервер узнаёт о ней в фоне
     const dismissImport = (id: string) => {
@@ -72,7 +67,7 @@ const AddRecipePage = () => {
     };
 
     const retryImport = (id: string, url: string) => {
-        if (isLimitReached || importer.isParsing) return;
+        if (importer.isParsing) return;
         if (isAiLocked) return setIsAiSheetOpen(true);
         dismissImport(id);
         importer.startImport({ url });
@@ -93,7 +88,7 @@ const AddRecipePage = () => {
                     key={item.id}
                     item={item}
                     onRetry={(url) => retryImport(item.id, url)}
-                    retryDisabled={isLimitReached || importer.isParsing}
+                    retryDisabled={importer.isParsing}
                     onDismiss={dismissImport}
                 />
             ))}
@@ -129,27 +124,12 @@ const AddRecipePage = () => {
         >
             {isDesktop && <PageTitle title={t("choose.title")} />}
 
-            {isLimitReached && (
-                <p className={styles.limit} role="status">
-                    <strong>{t("choose.limit.title")}</strong>
-                    {t("choose.limit.text", { current: user.recipeCount, limit: user.recipeLimit })}
-                </p>
-            )}
-
-            {isLimitNear && (
-                <p className={styles.limit} role="status">
-                    <strong>{t("choose.limitNear.title")}</strong>
-                    {t("choose.limitNear.text", { current: user.recipeCount, limit: user.recipeLimit })}
-                </p>
-            )}
-
             {isDesktop ? (
                 <div className={styles.workshop}>
                     <ImportCanvas
                         importer={importer}
                         value={value}
                         onChange={setValue}
-                        disabled={isLimitReached}
                         locked={isAiLocked}
                         onManual={createManually}
                     />
@@ -166,17 +146,15 @@ const AddRecipePage = () => {
                                 title={t("choose.import.title")}
                                 description={t("choose.locked")}
                                 locked
-                                disabled={isLimitReached}
                                 onClick={() => setIsAiSheetOpen(true)}
                             />
                         ) : (
-                            <ImportPanel importer={importer} value={value} onChange={setValue} disabled={isLimitReached} />
+                            <ImportPanel importer={importer} value={value} onChange={setValue} />
                         )}
                         <OptionCard
                             title={t("choose.manual.title")}
                             description={t("choose.manual.short")}
                             stacked={!isAiLocked}
-                            disabled={isLimitReached}
                             onClick={createManually}
                         />
                     </div>

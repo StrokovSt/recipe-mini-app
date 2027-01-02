@@ -52,7 +52,6 @@
         "AI_UNAVAILABLE": "La reconnaissance est temporairement indisponible. Réessayez plus tard.",
         "AI_QUOTA_EXCEEDED": "Il y a déjà eu trop de recettes aujourd’hui. Réessayez demain.",
         "VALIDATION_ERROR": "Données non valides.",
-        "LIMIT_REACHED": "Votre collection est pleine. Supprimez des recettes inutiles pour en ajouter de nouvelles.",
         "AI_DISABLED": "La reconnaissance n'est pas disponible pour ce compte.",
         "SOURCE_UNAVAILABLE": "Impossible d'ouvrir la page. Vérifiez le lien, réessayez plus tard ou collez le texte de la recette.",
         "VIDEO_TOO_LONG": "La vidéo est trop longue et sa description ne contient pas de recette.",

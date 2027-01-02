@@ -16,11 +16,10 @@ interface Props {
     value: string;
     onChange: (value: string) => void;
     importer: ReturnType<typeof useImportDraft>;
-    disabled: boolean;
 }
 
 // Распознавание рецепта: ссылка, текст или фото в одном поле
-export function ImportPanel({ importer, value, onChange, disabled }: Props) {
+export function ImportPanel({ importer, value, onChange }: Props) {
     const { t } = useTranslation("recipeForm");
     const [photo, setPhoto] = useState<Photo | null>(null);
     const { startImport, isParsing, inputError, errorMessage, resetErrors } = importer;
@@ -31,14 +30,14 @@ export function ImportPanel({ importer, value, onChange, disabled }: Props) {
     return (
         <form className={styles.card} noValidate onSubmit={event => {
             event.preventDefault();
-            if (source && !disabled && !isParsing) startImport(source);
+            if (source && !isParsing) startImport(source);
         }}>
             <h2 className={styles.heading}>{t("import.submit")}</h2>
             <div className={clsx(styles.body, isParsing && styles.parsing)}>
                 {isParsing && (
                     <Spinner inline isInCard scene="parse" delay={0} label={t("import.loading")} description={t("editor.background")} />
                 )}
-                <fieldset disabled={disabled || isParsing}>
+                <fieldset disabled={isParsing}>
                     <ImportField
                         value={value}
                         onChange={next => {
@@ -52,7 +51,7 @@ export function ImportPanel({ importer, value, onChange, disabled }: Props) {
                             resetErrors();
                         }}
                         error={inputError}
-                        disabled={disabled || isParsing}
+                        disabled={isParsing}
                     />
                     {video && (
                         <div className={styles.source}>

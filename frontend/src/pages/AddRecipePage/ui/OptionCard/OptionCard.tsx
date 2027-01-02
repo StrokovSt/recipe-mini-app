@@ -11,7 +11,6 @@ interface OptionCardProps {
     description: string;
     // Способ недоступен аккаунту: замок вместо иконки, карточка приглушена, но нажимается
     locked?: boolean;
-    disabled?: boolean;
     // Стоит сбоку от высокой карточки: на планшете и компьютере значок над текстом
     stacked?: boolean;
     onClick: () => void;
@@ -19,13 +18,12 @@ interface OptionCardProps {
 
 // Большая карточка-кнопка способа добавления рецепта
 export const OptionCard = (props: OptionCardProps) => {
-    const { title, description, locked, disabled, stacked, onClick } = props;
+    const { title, description, locked, stacked, onClick } = props;
 
     return (
         <button
             type="button"
             className={clsx(styles.card, locked && styles.locked, stacked && styles.stacked)}
-            disabled={disabled}
             onClick={onClick}
         >
             <span className={styles.icon} aria-hidden>{locked ? <LockIcon /> : <ManualIcon />}</span>

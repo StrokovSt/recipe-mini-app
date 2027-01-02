@@ -64,18 +64,6 @@ describe("рецепты", () => {
         expect((await user.get(`/api/recipes?search=${encodeURIComponent("свёкла")}`)).body).toHaveLength(1);
         expect((await user.get(`/api/recipes?search=${encodeURIComponent("манго")}`)).body).toHaveLength(0);
     });
-
-    it("на бесплатном тарифе останавливает на 50 рецептах", async () => {
-        const user = newUser();
-        const first = (await user.post("/api/recipes", recipe())).body;
-        await prisma.recipe.createMany({
-            data: Array.from({ length: 49 }, () => ({ userId: first.userId, title: "x", categoryId: first.categoryId, ingredients: [], steps: [], sourceUrl: "" })),
-        });
-
-        const { status, body } = await user.post("/api/recipes", recipe());
-        expect(status).toBe(403);
-        expect(body.code).toBe("LIMIT_REACHED");
-    });
 });
 
 describe("аккаунт", () => {

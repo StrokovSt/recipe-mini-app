@@ -82,7 +82,7 @@ const RECIPES = TITLES.map(([title, categoryId], index) => ({
     updatedAt: "2026-10-20T10:00:00Z",
 }));
 
-const ME = { id: "u", providers: ["google"], plan: "FREE", recipeLimit: 50, recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null };
+const ME = { id: "u", providers: ["google"], plan: "FREE", recipeCount: RECIPES.length, aiEnabled: true, language: "ru", theme: null };
 
 const DRAFT = { id: "d1", title: "Том ям", origin: "ai", source: "other", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
 

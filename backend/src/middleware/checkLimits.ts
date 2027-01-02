@@ -2,39 +2,9 @@ import { NextFunction, Request, Response } from "express";
 
 import { createError, ErrorCode } from "@recipe/common";
 
-import { getTotalImportsPerDay, IMPORTS_PER_DAY, MISSES_BEFORE_PAUSE, PAUSE_MS, PLAN_LIMITS, TOTAL_WARNING_SHARE } from "../config/limits";
+import { getTotalImportsPerDay, IMPORTS_PER_DAY, MISSES_BEFORE_PAUSE, PAUSE_MS, TOTAL_WARNING_SHARE } from "../config/limits";
 import prisma from "../lib/prisma";
 import { alertAdmin } from "../services/alerts";
-import { getUser } from "../services/user";
-
-export const checkRecipeLimit = async (req: Request, res: Response, next: NextFunction) => {
-    const userId = req.userId as string;
-
-    const user = await getUser(userId);
-
-    const plan = user.plan as keyof typeof PLAN_LIMITS;
-    const limit = PLAN_LIMITS[plan].recipes;
-
-    if (limit === Infinity) {
-        return next();
-    }
-
-    const count = await prisma.recipe.count({
-        where: { userId },
-    });
-
-    if (count >= limit) {
-        // code, как у остальных ошибок: по нему фронтенд показывает понятный текст на языке интерфейса
-        res.status(403).json({
-            ...createError(ErrorCode.LIMIT_REACHED, `Лимит ${limit} рецептов для бесплатного плана достигнут`),
-            limit,
-            current: count,
-        });
-        return;
-    }
-
-    next();
-};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Человек не виноват, что страница не открылась, а сервер или ИИ не справились: такие попытки не считаем

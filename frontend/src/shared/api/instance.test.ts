@@ -41,12 +41,12 @@ describe("api", () => {
     });
 
     it("ошибка с кодом от бэкенда — ApiError с code, текстом и кодом ответа", async () => {
-        mockFetch(403, '{"code":"LIMIT_REACHED","message":"Лимит рецептов"}');
+        mockFetch(403, '{"code":"AI_DISABLED","message":"Распознавание выключено"}');
 
         const error = await api.post("/api/recipes", {}).catch((e: unknown) => e);
 
         expect(error).toBeInstanceOf(ApiError);
-        expect(error).toMatchObject({ code: "LIMIT_REACHED", message: "Лимит рецептов", status: 403 });
+        expect(error).toMatchObject({ code: "AI_DISABLED", message: "Распознавание выключено", status: 403 });
     });
 
     it("ошибка без кода — ApiError с кодом ответа и текстом как у axios", async () => {

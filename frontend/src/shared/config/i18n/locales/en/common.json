@@ -52,7 +52,6 @@
         "AI_UNAVAILABLE": "Recognition is temporarily unavailable. Try again later.",
         "AI_QUOTA_EXCEEDED": "There have been too many recipes today. Try again tomorrow.",
         "VALIDATION_ERROR": "Invalid data.",
-        "LIMIT_REACHED": "Your collection is full. Delete recipes you don't need to add new ones.",
         "AI_DISABLED": "Recognition isn't available for this account.",
         "SOURCE_UNAVAILABLE": "Couldn't open the page. Check the link, try again later, or paste the recipe text.",
         "VIDEO_TOO_LONG": "The video is too long, and there is no recipe in its description.",

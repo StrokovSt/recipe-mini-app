@@ -15,14 +15,6 @@
             "title": "Pengenalan tidak tersedia",
             "text": "Pengenalan resep belum tersedia untuk akun Anda. Anda bisa menambahkan resep secara manual.",
             "action": "Buat manual"
-        },
-        "limit": {
-            "title": "Koleksi Anda sudah penuh",
-            "text": "{{current}} dari {{limit}} tersimpan. Hapus resep yang tidak diperlukan untuk menambah yang baru."
-        },
-        "limitNear": {
-            "title": "Koleksi Anda hampir penuh",
-            "text": "{{current}} dari {{limit}} tersimpan."
         }
     },
     "form": {

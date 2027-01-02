@@ -30,20 +30,6 @@
 .page {
     display: flex;
     flex-direction: column;
-
-    // Плашка с винной полосой слева
-    .limit {
-        padding: var(--space-3) var(--space-4);
-        border-left: var(--size-banner-stripe) solid var(--color-active);
-        border-radius: var(--radius-md);
-        background: var(--color-surface);
-        font: var(--font-ui-sm);
-
-        strong {
-            display: block;
-            color: var(--color-active);
-        }
-    }
 }
 
 .options {

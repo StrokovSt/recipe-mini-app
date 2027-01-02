@@ -52,7 +52,6 @@
         "AI_UNAVAILABLE": "El reconocimiento no está disponible por ahora. Inténtelo más tarde.",
         "AI_QUOTA_EXCEEDED": "Hoy ya ha habido demasiadas recetas. Inténtelo mañana.",
         "VALIDATION_ERROR": "Datos no válidos.",
-        "LIMIT_REACHED": "Su colección está llena. Elimine las recetas que no necesite para añadir nuevas.",
         "AI_DISABLED": "El reconocimiento no está disponible para esta cuenta.",
         "SOURCE_UNAVAILABLE": "No se pudo abrir la página. Compruebe el enlace, inténtelo más tarde o pegue el texto de la receta.",
         "VIDEO_TOO_LONG": "El vídeo es demasiado largo y no hay receta en su descripción.",

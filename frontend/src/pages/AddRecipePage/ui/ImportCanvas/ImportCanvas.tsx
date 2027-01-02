@@ -15,7 +15,6 @@ interface ImportCanvasProps {
     importer: ReturnType<typeof useImportDraft>;
     value: string;
     onChange: (value: string) => void;
-    disabled: boolean;
     // Распознавание недоступно аккаунту: остаётся запись вручную
     locked: boolean;
     onManual: () => void;
@@ -23,7 +22,7 @@ interface ImportCanvasProps {
 
 // Компьютер: рабочая область нового рецепта. Котик мечтает здесь с самого начала, а когда рецепт распознаётся, записывает его в книжку.
 // У котика, заголовка, поля и кнопок постоянные места: ожидание, загрузка и ошибка меняют только то, что в них написано
-export function ImportCanvas({ importer, value, onChange, disabled, locked, onManual }: ImportCanvasProps) {
+export function ImportCanvas({ importer, value, onChange, locked, onManual }: ImportCanvasProps) {
     const { t } = useTranslation("recipeForm");
     const [photo, setPhoto] = useState<Photo | null>(null);
     const { startImport, isParsing, inputError, errorMessage, resetErrors } = importer;
@@ -38,7 +37,7 @@ export function ImportCanvas({ importer, value, onChange, disabled, locked, onMa
     return (
         <form className={clsx(styles.canvas, isParsing && styles.parsing)} noValidate onSubmit={event => {
             event.preventDefault();
-            if (source && !disabled && !isParsing) startImport(source);
+            if (source && !isParsing) startImport(source);
         }}>
             <div className={styles.work}>
                 <Cat scene={getScene()} isMain />
@@ -52,7 +51,7 @@ export function ImportCanvas({ importer, value, onChange, disabled, locked, onMa
                     )}
                 </div>
 
-                <fieldset disabled={disabled || isParsing}>
+                <fieldset disabled={isParsing}>
                     <div className={styles.heading}>
                         {errorMessage
                             ? <h2 className={styles.error} role="alert">{errorMessage}</h2>
@@ -75,7 +74,7 @@ export function ImportCanvas({ importer, value, onChange, disabled, locked, onMa
                                     resetErrors();
                                 }}
                                 error={inputError}
-                                disabled={disabled || isParsing}
+                                disabled={isParsing}
                             />
                             <div className={styles.footer}>
                                 <p className={styles.note}>{t("import.note")}</p>
