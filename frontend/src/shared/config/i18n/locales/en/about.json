@@ -11,5 +11,40 @@
         "nutrition": "Shows calories and macros per serving",
         "search": "Finds recipes by title and ingredients"
     },
-    "madeWith": "Made with attention to every detail"
+    "madeWith": "Made with attention to every detail",
+    "guest": {
+        "how": "How it works",
+        "prices": "Pricing",
+        "enter": "Sign in",
+        "start": "Start for free",
+        "steps": {
+            "send": {
+                "title": "You send a recipe",
+                "text": "A link to a website, TikTok, Instagram, YouTube or Pinterest, a photo or just text"
+            },
+            "sort": {
+                "title": "Kokoro puts it in order",
+                "text": "Ingredients, steps, servings and calories fall into place on their own"
+            },
+            "cook": {
+                "title": "You enjoy cooking",
+                "text": "Servings are recalculated, steps get ticked off, and the screen stays on while you cook"
+            }
+        },
+        "free": {
+            "title": "Free",
+            "note": "No card needed",
+            "imports": "10 recognitions a month",
+            "book": "As many recipes in your book as you like",
+            "manual": "Unlimited recipes written by hand"
+        },
+        "plus": {
+            "month": "a month",
+            "year": "Or {{price}} a year, save {{percent}}%",
+            "imports": "Up to 30 recognitions a day",
+            "all": "Everything in the free plan"
+        },
+        "terms": "Terms of use",
+        "refund": "Refund policy"
+    }
 }

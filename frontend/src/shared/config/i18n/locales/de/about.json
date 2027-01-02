@@ -11,5 +11,40 @@
         "nutrition": "Zeigt Kalorien und Nährwerte pro Portion",
         "search": "Findet Rezepte nach Titel und Zutaten"
     },
-    "madeWith": "Mit Liebe zum Detail gemacht"
+    "madeWith": "Mit Liebe zum Detail gemacht",
+    "guest": {
+        "how": "So funktioniert es",
+        "prices": "Preise",
+        "enter": "Anmelden",
+        "start": "Kostenlos starten",
+        "steps": {
+            "send": {
+                "title": "Sie schicken ein Rezept",
+                "text": "Einen Link zu einer Website, TikTok, Instagram, YouTube oder Pinterest, ein Foto oder einfach Text"
+            },
+            "sort": {
+                "title": "Kokoro ordnet alles",
+                "text": "Zutaten, Schritte, Portionen und Kalorien finden von selbst ihren Platz"
+            },
+            "cook": {
+                "title": "Sie kochen mit Freude",
+                "text": "Portionen werden umgerechnet, Schritte abgehakt, und der Bildschirm bleibt beim Kochen an"
+            }
+        },
+        "free": {
+            "title": "Kostenlos",
+            "note": "Keine Karte nötig",
+            "imports": "10 Erkennungen im Monat",
+            "book": "Beliebig viele Rezepte im Buch",
+            "manual": "Eigene Rezepte von Hand ohne Limit"
+        },
+        "plus": {
+            "month": "im Monat",
+            "year": "Oder {{price}} im Jahr, {{percent}} % günstiger",
+            "imports": "Bis zu 30 Erkennungen am Tag",
+            "all": "Alles aus dem kostenlosen Plan"
+        },
+        "terms": "Nutzungsbedingungen",
+        "refund": "Erstattungsregeln"
+    }
 }

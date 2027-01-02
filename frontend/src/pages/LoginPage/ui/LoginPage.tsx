@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
+import { AppRoute } from "@/app/router";
 import { useTelegramLogin } from "@/entities/user";
 import { signIn } from "@/features/auth";
 import GoogleIcon from "@/shared/assets/icons/icon-google.svg?react";
@@ -67,6 +68,7 @@ const LoginPage = () => {
                         ) : (
                             <p className={styles.note}>{t("newAccount")}</p>
                         )}
+                        <Link className={styles.about} to={AppRoute.About}>{t("about")}</Link>
                         {/* Обычная ссылка, не роутер: политика лежит отдельной статической страницей в public */}
                         <a className={styles.privacy} href={privacyUrl}>{t("privacy")}</a>
                     </section>

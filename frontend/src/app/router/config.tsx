@@ -7,6 +7,11 @@ import { AppRoute, type RouteConfig } from "./routes";
 
 // Экран входа: не адрес, его вместо страниц показывает AuthGate
 export const loginPage = lazyWithPreload(() => import("@/pages/LoginPage").then(m => ({ default: m.LoginPage })));
+// «О приложении» без входа: как работает Kokoro и сколько стоит
+export const guestAboutPage = lazyWithPreload(() => import("@/pages/GuestAboutPage").then(m => ({ default: m.GuestAboutPage })));
+
+// Что видит человек без входа по этому адресу
+export const getGuestPage = (pathname: string) => matchPath(AppRoute.About, pathname) ? guestAboutPage : loginPage;
 
 const PAGES = {
     HomePage: lazyWithPreload(() => import("@/pages/HomePage").then(m => ({ default: m.HomePage }))),
@@ -30,7 +35,7 @@ let isPreloaded = false;
 export const preloadPages = () => {
     if (isPreloaded) return;
     isPreloaded = true;
-    [...Object.values(PAGES), loginPage].forEach(({ preload }) => preload());
+    [...Object.values(PAGES), loginPage, guestAboutPage].forEach(({ preload }) => preload());
 };
 
 export const routeConfig: RouteConfig[] = [

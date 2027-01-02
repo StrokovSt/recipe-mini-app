@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { recipeQuery, recipesQuery } from "@/entities/recipe";
 
-import { loginPage, preloadCurrentPage } from "./config";
+import { getGuestPage, preloadCurrentPage } from "./config";
 import { preloadFirstPage } from "./preloadFirstPage";
 
 // Проверяем настоящие запросы и кеш, не загружая компоненты страниц.
@@ -11,7 +11,8 @@ vi.mock("@/entities/category", () => import("@/entities/category/hooks"));
 vi.mock("@/entities/recipe", () => import("@/entities/recipe/hooks"));
 vi.mock("@/entities/tag", () => import("@/entities/tag/hooks"));
 vi.mock("@/entities/user", () => import("@/entities/user/hooks"));
-vi.mock("./config", () => ({ loginPage: { preload: vi.fn() }, preloadCurrentPage: vi.fn() }));
+const guestPage = vi.hoisted(() => ({ preload: vi.fn() }));
+vi.mock("./config", () => ({ getGuestPage: vi.fn(() => guestPage), preloadCurrentPage: vi.fn() }));
 const telegram = vi.hoisted(() => vi.fn());
 vi.mock("@/shared/lib/telegram", () => ({ getTelegram: telegram }));
 const layout = vi.hoisted(() => vi.fn(() => "phone"));
@@ -46,11 +47,12 @@ describe("Предзагрузка первой страницы", () => {
         await ready;
     });
 
-    it("при 401 загружает только вход", async () => {
-        const { client, requests } = setup(401);
+    it.each(["/", "/about"])("при 401 на %s загружает только страницу гостя", async (pathname) => {
+        const { client, requests } = setup(401, pathname);
         await preloadFirstPage(client);
         expect(requests).toEqual(["/api/me"]);
-        expect(loginPage.preload).toHaveBeenCalledOnce();
+        expect(getGuestPage).toHaveBeenCalledWith(pathname);
+        expect(guestPage.preload).toHaveBeenCalledOnce();
         expect(preloadCurrentPage).not.toHaveBeenCalled();
     });
 
@@ -59,7 +61,7 @@ describe("Предзагрузка первой страницы", () => {
         await preloadFirstPage(client);
         expect(requests).toEqual(["/api/me"]);
         expect(preloadCurrentPage).toHaveBeenCalledOnce();
-        expect(loginPage.preload).not.toHaveBeenCalled();
+        expect(guestPage.preload).not.toHaveBeenCalled();
     });
 
     it("на главной использует тот же запрос, что и список рецептов", async () => {

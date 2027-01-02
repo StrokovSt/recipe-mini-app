@@ -11,5 +11,40 @@
         "nutrition": "Affiche les calories et macros par portion",
         "search": "Trouve les recettes par titre et ingrédients"
     },
-    "madeWith": "Conçue avec soin, jusque dans les détails"
+    "madeWith": "Conçue avec soin, jusque dans les détails",
+    "guest": {
+        "how": "Comment ça marche",
+        "prices": "Tarifs",
+        "enter": "Se connecter",
+        "start": "Commencer gratuitement",
+        "steps": {
+            "send": {
+                "title": "Vous envoyez une recette",
+                "text": "Un lien vers un site, TikTok, Instagram, YouTube ou Pinterest, une photo ou simplement du texte"
+            },
+            "sort": {
+                "title": "Kokoro met tout en ordre",
+                "text": "Ingrédients, étapes, portions et calories trouvent leur place tout seuls"
+            },
+            "cook": {
+                "title": "Vous cuisinez avec plaisir",
+                "text": "Les portions se recalculent, les étapes se cochent et l’écran reste allumé pendant la cuisine"
+            }
+        },
+        "free": {
+            "title": "Gratuit",
+            "note": "Sans carte bancaire",
+            "imports": "10 reconnaissances par mois",
+            "book": "Autant de recettes que vous voulez dans le livre",
+            "manual": "Vos recettes à la main, sans limite"
+        },
+        "plus": {
+            "month": "par mois",
+            "year": "Ou {{price}} par an, {{percent}} % d’économie",
+            "imports": "Jusqu’à 30 reconnaissances par jour",
+            "all": "Tout ce qui est gratuit"
+        },
+        "terms": "Conditions d’utilisation",
+        "refund": "Règles de remboursement"
+    }
 }

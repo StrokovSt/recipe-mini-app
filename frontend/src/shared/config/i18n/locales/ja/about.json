@@ -11,5 +11,40 @@
         "nutrition": "1人分のカロリーと栄養素を表示します",
         "search": "タイトルや材料からレシピを探せます"
     },
-    "madeWith": "細部までこだわって作りました"
+    "madeWith": "細部までこだわって作りました",
+    "guest": {
+        "how": "使い方",
+        "prices": "料金",
+        "enter": "ログイン",
+        "start": "無料で始める",
+        "steps": {
+            "send": {
+                "title": "レシピを送る",
+                "text": "サイト、TikTok、Instagram、YouTube、Pinterestのリンク、写真、テキストだけでも"
+            },
+            "sort": {
+                "title": "Kokoroが整理",
+                "text": "材料、手順、人数分、カロリーが自動で整います"
+            },
+            "cook": {
+                "title": "楽しく料理",
+                "text": "人数分の再計算、手順のチェック。料理中も画面は消えません"
+            }
+        },
+        "free": {
+            "title": "無料",
+            "note": "カード不要",
+            "imports": "月10回の認識",
+            "book": "本に入れるレシピの数は無制限",
+            "manual": "手書きのレシピも無制限"
+        },
+        "plus": {
+            "month": "／月",
+            "year": "または年額{{price}}、{{percent}}%お得",
+            "imports": "1日30回まで認識",
+            "all": "無料プランのすべて"
+        },
+        "terms": "利用規約",
+        "refund": "返金ポリシー"
+    }
 }

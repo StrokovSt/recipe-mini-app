@@ -1,6 +1,7 @@
 import { lazy, type ReactNode, Suspense, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
-import { loginPage } from "@/app/router/config";
+import { getGuestPage } from "@/app/router/config";
 import { useMe } from "@/entities/user";
 import { useSignedOut } from "@/features/auth";
 import { ApiError } from "@/shared/api";
@@ -10,7 +11,6 @@ import { LoadErrorMessage } from "@/shared/ui/Message";
 import { PageWrapper } from "@/shared/ui/PageWrapper";
 import { Spinner } from "@/shared/ui/Spinner";
 
-const LoginPage = loginPage.Component;
 // Экран ошибки нужен только в Telegram и редко: его код качается, только когда он понадобился
 const TelegramAuthError = lazy(() => import("./TelegramAuthError").then((m) => ({ default: m.TelegramAuthError })));
 
@@ -18,10 +18,11 @@ interface Props {
     children: ReactNode;
 }
 
-// Сайт без входа видит только страницу входа. В мини-аппе запросы подписаны initData
+// Сайт без входа видит только страницу входа и «О приложении» с ценами. В мини-аппе запросы подписаны initData
 export function AuthGate({ children }: Props) {
     const { data, error, isLoading, refetch } = useMe();
     const isSignedOut = useSignedOut();
+    const { pathname } = useLocation();
 
     // 401 важнее уже загруженного профиля: сессия могла истечь, пока приложение открыто
     const isUnauthorized = error instanceof ApiError && error.status === 401;
@@ -43,9 +44,11 @@ export function AuthGate({ children }: Props) {
     }
 
     if (isLogin) {
+        const { Component } = getGuestPage(pathname);
+
         return (
             <Suspense fallback={null}>
-                <LoginPage />
+                <Component />
             </Suspense>
         );
     }

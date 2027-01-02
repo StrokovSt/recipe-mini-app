@@ -11,5 +11,40 @@
         "nutrition": "Porsiyon başına kalori ve besin değerlerini gösterir",
         "search": "Tarifleri başlığa ve malzemelere göre bulur"
     },
-    "madeWith": "Her ayrıntıya özen gösterilerek yapıldı"
+    "madeWith": "Her ayrıntıya özen gösterilerek yapıldı",
+    "guest": {
+        "how": "Nasıl çalışır",
+        "prices": "Fiyatlar",
+        "enter": "Giriş yap",
+        "start": "Ücretsiz başla",
+        "steps": {
+            "send": {
+                "title": "Tarifi gönderirsiniz",
+                "text": "Bir site, TikTok, Instagram, YouTube veya Pinterest bağlantısı, fotoğraf ya da yalnızca metin"
+            },
+            "sort": {
+                "title": "Kokoro her şeyi düzenler",
+                "text": "Malzemeler, adımlar, porsiyonlar ve kaloriler kendiliğinden yerini bulur"
+            },
+            "cook": {
+                "title": "Keyifle pişirirsiniz",
+                "text": "Porsiyonlar yeniden hesaplanır, adımlar işaretlenir ve yemek yaparken ekran kapanmaz"
+            }
+        },
+        "free": {
+            "title": "Ücretsiz",
+            "note": "Kart gerekmez",
+            "imports": "Ayda 10 tanıma",
+            "book": "Kitapta dilediğiniz kadar tarif",
+            "manual": "Elle yazılan tarifler sınırsız"
+        },
+        "plus": {
+            "month": "ayda",
+            "year": "Ya da yılda {{price}}, %{{percent}} tasarruf",
+            "imports": "Günde 30 tanımaya kadar",
+            "all": "Ücretsiz plandaki her şey"
+        },
+        "terms": "Kullanım koşulları",
+        "refund": "İade kuralları"
+    }
 }

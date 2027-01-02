@@ -11,5 +11,40 @@
         "nutrition": "Muestra calorías y macros por porción",
         "search": "Encuentra recetas por título e ingredientes"
     },
-    "madeWith": "Hecha con atención a cada detalle"
+    "madeWith": "Hecha con atención a cada detalle",
+    "guest": {
+        "how": "Cómo funciona",
+        "prices": "Precios",
+        "enter": "Entrar",
+        "start": "Empezar gratis",
+        "steps": {
+            "send": {
+                "title": "Usted envía una receta",
+                "text": "Un enlace a una web, TikTok, Instagram, YouTube o Pinterest, una foto o simplemente texto"
+            },
+            "sort": {
+                "title": "Kokoro lo ordena todo",
+                "text": "Ingredientes, pasos, raciones y calorías se colocan solos en su sitio"
+            },
+            "cook": {
+                "title": "Cocina con gusto",
+                "text": "Las raciones se recalculan, los pasos se marcan y la pantalla no se apaga mientras cocina"
+            }
+        },
+        "free": {
+            "title": "Gratis",
+            "note": "No hace falta tarjeta",
+            "imports": "10 reconocimientos al mes",
+            "book": "Todas las recetas que quiera en su libro",
+            "manual": "Recetas propias a mano sin límite"
+        },
+        "plus": {
+            "month": "al mes",
+            "year": "O {{price}} al año, ahorre un {{percent}} %",
+            "imports": "Hasta 30 reconocimientos al día",
+            "all": "Todo lo que hay gratis"
+        },
+        "terms": "Condiciones de uso",
+        "refund": "Política de reembolso"
+    }
 }

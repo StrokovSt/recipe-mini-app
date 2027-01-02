@@ -326,6 +326,12 @@
         color: var(--color-error);
     }
 
+    .about {
+        color: var(--color-active);
+        font: 600 var(--font-ui-sm);
+        text-underline-offset: 3px;
+    }
+
     .privacy {
         color: var(--color-text-muted);
         text-decoration: underline;

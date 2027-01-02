@@ -11,5 +11,40 @@
         "nutrition": "显示每份的热量和营养素",
         "search": "按标题和食材查找食谱"
     },
-    "madeWith": "用心打磨每一个细节"
+    "madeWith": "用心打磨每一个细节",
+    "guest": {
+        "how": "使用方法",
+        "prices": "价格",
+        "enter": "登录",
+        "start": "免费开始",
+        "steps": {
+            "send": {
+                "title": "发送食谱",
+                "text": "网站、TikTok、Instagram、YouTube 或 Pinterest 的链接、照片，或者只是文字"
+            },
+            "sort": {
+                "title": "Kokoro 整理好一切",
+                "text": "食材、步骤、份数和卡路里自动各就各位"
+            },
+            "cook": {
+                "title": "愉快下厨",
+                "text": "份数自动换算，步骤可以勾选，做饭时屏幕不会熄灭"
+            }
+        },
+        "free": {
+            "title": "免费",
+            "note": "无需银行卡",
+            "imports": "每月 10 次识别",
+            "book": "食谱数量不限",
+            "manual": "手动记录食谱不受限制"
+        },
+        "plus": {
+            "month": "每月",
+            "year": "或每年 {{price}}，节省 {{percent}}%",
+            "imports": "每天最多 30 次识别",
+            "all": "包含免费版的全部功能"
+        },
+        "terms": "使用条款",
+        "refund": "退款政策"
+    }
 }

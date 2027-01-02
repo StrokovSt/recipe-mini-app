@@ -11,7 +11,7 @@ import paper from "@/shared/assets/images/textures/paper-soft.webp";
 import { getLayoutMode } from "@/shared/lib/layout";
 import { getTelegram } from "@/shared/lib/telegram";
 
-import { loginPage, preloadCurrentPage } from "./config";
+import { getGuestPage, preloadCurrentPage } from "./config";
 import { AppRoute } from "./routes";
 
 // Запускаем запросы главной и рецепта вместе с кодом страницы. При монтировании хуки подхватят те же запросы.
@@ -44,7 +44,7 @@ export async function preloadFirstPage(client: QueryClient) {
         const error = client.getQueryState(meQuery.queryKey)?.error;
         // Как и в AuthGate, только 401 ведёт на вход. При сетевой ошибке откроется сама страница.
         if (error instanceof ApiError && error.status === 401) {
-            await loginPage.preload();
+            await getGuestPage(location.pathname).preload();
             return;
         }
         if (!error) preloadData(client);

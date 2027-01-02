@@ -11,5 +11,40 @@
         "nutrition": "Menampilkan kalori dan nutrisi per porsi",
         "search": "Menemukan resep berdasarkan judul dan bahan"
     },
-    "madeWith": "Dibuat dengan perhatian pada setiap detail"
+    "madeWith": "Dibuat dengan perhatian pada setiap detail",
+    "guest": {
+        "how": "Cara kerjanya",
+        "prices": "Harga",
+        "enter": "Masuk",
+        "start": "Mulai gratis",
+        "steps": {
+            "send": {
+                "title": "Anda mengirim resep",
+                "text": "Tautan situs, TikTok, Instagram, YouTube atau Pinterest, foto, atau teks saja"
+            },
+            "sort": {
+                "title": "Kokoro merapikan semuanya",
+                "text": "Bahan, langkah, porsi, dan kalori tertata sendiri di tempatnya"
+            },
+            "cook": {
+                "title": "Anda memasak dengan senang",
+                "text": "Porsi dihitung ulang, langkah bisa dicentang, dan layar tetap menyala saat memasak"
+            }
+        },
+        "free": {
+            "title": "Gratis",
+            "note": "Tanpa kartu",
+            "imports": "10 pengenalan per bulan",
+            "book": "Resep di buku sebanyak yang Anda mau",
+            "manual": "Resep tulisan sendiri tanpa batas"
+        },
+        "plus": {
+            "month": "per bulan",
+            "year": "Atau {{price}} per tahun, hemat {{percent}}%",
+            "imports": "Hingga 30 pengenalan per hari",
+            "all": "Semua yang ada di paket gratis"
+        },
+        "terms": "Ketentuan penggunaan",
+        "refund": "Aturan pengembalian dana"
+    }
 }

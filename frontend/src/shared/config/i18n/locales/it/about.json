@@ -11,5 +11,40 @@
         "nutrition": "Mostra calorie e macro per porzione",
         "search": "Trova le ricette per titolo e ingredienti"
     },
-    "madeWith": "Creata con cura in ogni dettaglio"
+    "madeWith": "Creata con cura in ogni dettaglio",
+    "guest": {
+        "how": "Come funziona",
+        "prices": "Prezzi",
+        "enter": "Accedi",
+        "start": "Inizia gratis",
+        "steps": {
+            "send": {
+                "title": "Lei invia una ricetta",
+                "text": "Un link a un sito, TikTok, Instagram, YouTube o Pinterest, una foto o semplicemente un testo"
+            },
+            "sort": {
+                "title": "Kokoro mette tutto in ordine",
+                "text": "Ingredienti, passaggi, porzioni e calorie vanno al loro posto da soli"
+            },
+            "cook": {
+                "title": "Lei cucina con piacere",
+                "text": "Le porzioni si ricalcolano, i passaggi si spuntano e lo schermo resta acceso mentre cucina"
+            }
+        },
+        "free": {
+            "title": "Gratis",
+            "note": "Nessuna carta richiesta",
+            "imports": "10 riconoscimenti al mese",
+            "book": "Tutte le ricette che vuole nel libro",
+            "manual": "Ricette scritte a mano senza limiti"
+        },
+        "plus": {
+            "month": "al mese",
+            "year": "Oppure {{price}} all’anno, risparmio del {{percent}}%",
+            "imports": "Fino a 30 riconoscimenti al giorno",
+            "all": "Tutto ciò che è gratis"
+        },
+        "terms": "Condizioni d’uso",
+        "refund": "Regole di rimborso"
+    }
 }
