@@ -13,16 +13,18 @@ const value = (page: Page) => page.locator("main output");
 const plus = (page: Page) => page.locator("main").getByRole("button", { name: "Больше" });
 const minus = (page: Page) => page.locator("main").getByRole("button", { name: "Меньше" });
 
-// Держим кнопку пальцем
+// Держим кнопку пальцем. Возвращает, сколько держали на самом деле: занятый компьютер отпускает позже, чем просили
 const hold = async (page: Page, button: ReturnType<typeof plus>, ms: number) => {
     // По центру: у нижнего края кнопку накрывает меню
     await button.evaluate(el => el.scrollIntoView({ block: "center" }));
     const box = await button.boundingBox();
     if (!box) throw new Error("нет кнопки");
     const session = await page.context().newCDPSession(page);
+    const start = performance.now();
     await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
     await page.waitForTimeout(ms);
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    return performance.now() - start;
 };
 
 test("Одно нажатие — одна порция, граммы пересчитались", async ({ page }) => {
@@ -38,10 +40,11 @@ test("Одно нажатие — одна порция, граммы перес
 
 test("Кнопку держат: порции прибавляются, пока её не отпустят", async ({ page }) => {
     await open(page);
-    await hold(page, plus(page), 1000);
+    const held = await hold(page, plus(page), 1000);
     const reached = Number(await value(page).textContent());
     expect(reached).toBeGreaterThanOrEqual(8);
-    expect(reached).toBeLessThanOrEqual(11);
+    // Было 4. Первый повтор через 400 мс, следующие не чаще, чем раз в 100 мс
+    expect(reached).toBeLessThanOrEqual(5 + Math.floor((held - 400) / 100));
     // Отпустили: больше не прибавляется, и отпускание не считается ещё одним нажатием
     await page.waitForTimeout(400);
     await expect(value(page)).toHaveText(String(reached));
