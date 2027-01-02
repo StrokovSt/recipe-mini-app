@@ -16,6 +16,8 @@ export const ErrorCode = {
     TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
     // Закончились распознавания на сутки
     IMPORT_LIMIT_REACHED: "IMPORT_LIMIT_REACHED",
+    // Закончились распознавания бесплатного плана на месяц
+    IMPORT_MONTH_LIMIT: "IMPORT_MONTH_LIMIT",
     // Несколько раз подряд прислали то, где рецепта нет: распознавание на паузе
     IMPORT_PAUSED: "IMPORT_PAUSED",
     INTERNAL_ERROR: "INTERNAL_ERROR",

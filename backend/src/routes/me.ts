@@ -5,6 +5,7 @@ import { type AuthProvider, isLanguage, type Theme, toLanguage, type User } from
 
 import prisma from "../lib/prisma";
 import { getMergeOffer, mergeTelegramAccount } from "../services/accountMerge";
+import { getMonthlyImports, getSubscription, hasPlus } from "../services/subscription";
 import { deleteUserData, getRecipeLanguage, getUser, unlinkProvider } from "../services/user";
 import { renameDefaults } from "../services/userDefaults";
 
@@ -18,10 +19,11 @@ const updateSettingsSchema = z.object({
 });
 
 async function buildUser(userId: string): Promise<User> {
-    const [user, recipeCount, accounts] = await Promise.all([
+    const [user, recipeCount, accounts, subscription] = await Promise.all([
         getUser(userId),
         prisma.recipe.count({ where: { userId } }),
         prisma.account.findMany({ where: { userId }, select: { providerId: true } }),
+        getSubscription(userId),
     ]);
 
     // Язык выбрали в боте или до того, как базовые категории научились его менять. Только явный выбор:
@@ -34,7 +36,9 @@ async function buildUser(userId: string): Promise<User> {
         name: user.name,
         image: user.image,
         providers: [...new Set(accounts.map(({ providerId }) => providerId as AuthProvider))],
-        plan: user.plan,
+        plan: hasPlus(user) ? "PRO" : "FREE",
+        subscription,
+        monthlyImports: await getMonthlyImports(user),
         recipeCount,
         aiEnabled: user.aiEnabled,
         language: user.language,

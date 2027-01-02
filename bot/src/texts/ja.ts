@@ -44,6 +44,7 @@ export const ja: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "レシピを最後まで読み取れませんでした。もう一度送ってください。",
         [ErrorCode.IMPORT_PAUSED]: "続けて何度もレシピが見つかりませんでした。1時間後にもう一度試すか、Kokoroで手動で追加してください。",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "今日読み取れるレシピはここまでです。明日もう一度試すか、Kokoroで手動で追加してください。",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "今月の無料分のレシピはすべて読み取りました。次の認識回数は1日に追加されます。それまではKokoroで手動で追加できます。",
         default: "レシピを読み取れませんでした。もう一度お試しください。",
     },
     recipesEmpty: "コレクションにはまだレシピがありません。リンク、写真、投稿を送ると、最初のレシピを用意します。",

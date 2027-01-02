@@ -11,5 +11,7 @@ export type { CreateRecipeDto, Media, ParsedRecipe, Recipe, RecipeSource, Recipe
 export type { UnitCode, UnitInfo, UnitKind } from "./units";
 export { UNIT_CODES, UNITS } from "./units";
 export type { Stats } from "./stats";
+export type { CheckoutConfig, MonthlyImports, Subscription, SubscriptionPeriod } from "./subscription";
+export { PLUS_PRICES } from "./subscription";
 export { normalizeSearch, searchRecipes } from "./search";
 export type { AccountMergeOffer, AuthProvider, Plan, Theme, UpdateUserSettingsDto, User, UserSettings } from "./user";

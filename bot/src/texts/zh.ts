@@ -44,6 +44,7 @@ export const zh: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "我没来得及读完食谱。请重新发送。",
         [ErrorCode.IMPORT_PAUSED]: "连续多次没有找到食谱。请一小时后再试，或在 Kokoro 中手动添加食谱。",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "今天能读的食谱我都读完了。请明天再试，或在 Kokoro 中手动添加食谱。",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "本月的免费食谱我都读完了。新的识别次数将在 1 日发放，在此之前可以在 Kokoro 中手动添加食谱。",
         default: "未能识别食谱。请再试一次。",
     },
     recipesEmpty: "收藏中还没有食谱。发送链接、照片或帖子，我来准备第一个。",

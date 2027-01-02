@@ -5,6 +5,7 @@ import { type AccountMergeOffer, toLanguage } from "@recipe/common";
 import prisma from "../lib/prisma";
 import { isSameSection } from "../utils/section";
 import { findMergeOffer, toMergeIdentifier } from "./mergeOffer";
+import { hasPlus, refreshPlan } from "./subscription";
 import { forgetMergedUser, getUser } from "./user";
 import { getFallbackCategory, renameDefaults } from "./userDefaults";
 
@@ -83,10 +84,16 @@ export async function mergeTelegramAccount(userId: string): Promise<boolean> {
 
         // Оплаченный тариф не теряется, запрет на ИИ не снимается
         const { planExpiry } = from;
+        const to = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+        // Плюс есть у обоих: остаётся тот, что дольше
+        const isLonger = hasPlus(from) && (!hasPlus(to) || !planExpiry || (to.planExpiry !== null && planExpiry > to.planExpiry));
         await tx.user.update({
             where: { id: userId },
-            data: { ...(from.plan === "PRO" && { plan: from.plan, planExpiry }), ...(!from.aiEnabled && { aiEnabled: false }) },
+            data: { ...(isLonger && { plan: from.plan, planExpiry }), ...(!from.aiEnabled && { aiEnabled: false }) },
         });
+
+        await tx.subscription.updateMany({ where: { userId: fromId }, data: { userId } });
+        await refreshPlan(tx, userId);
 
         await tx.category.deleteMany({ where: { userId: fromId } });
         await tx.tag.deleteMany({ where: { userId: fromId } });

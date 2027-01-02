@@ -7,6 +7,8 @@ export interface Stats {
         activeDay: number;
         activeWeek: number;
         activeMonth: number;
+        // Сколько человек сейчас с Kokoro Плюс
+        plus: number;
     };
     recipes: {
         total: number;

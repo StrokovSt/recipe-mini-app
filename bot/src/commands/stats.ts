@@ -16,6 +16,7 @@ function statsMessage({ users, recipes, imports }: Stats) {
             `новых за неделю: ${format(users.newWeek)}`,
             `с рецептами: ${format(users.withRecipes)}`,
             `заходили за сутки: ${format(users.activeDay)}, за неделю: ${format(users.activeWeek)}, за месяц: ${format(users.activeMonth)}`,
+            `с Kokoro Плюс: ${format(users.plus)}`,
         ])}`,
         `<b>Рецепты: ${format(recipes.total)}</b>\n${list([
             `новых за неделю: ${format(recipes.newWeek)}`,

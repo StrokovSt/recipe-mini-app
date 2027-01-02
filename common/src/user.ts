@@ -1,3 +1,5 @@
+import type { MonthlyImports, Subscription } from "./subscription";
+
 export type Plan = "FREE" | "PRO";
 
 export type Theme = "light" | "dark";
@@ -21,7 +23,12 @@ export interface User extends UserSettings {
     name: string;
     image: string | null;
     providers: AuthProvider[];
+    // PRO: действует Kokoro Плюс
     plan: Plan;
+    // null, когда подписки нет или Плюс подарен
+    subscription: Subscription | null;
+    // null, когда месячного лимита нет: у человека Плюс или оплата на сервере ещё не подключена
+    monthlyImports: MonthlyImports | null;
     recipeCount: number;
     aiEnabled: boolean;
 }

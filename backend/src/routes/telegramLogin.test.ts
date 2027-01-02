@@ -126,6 +126,8 @@ describe("привязка Telegram", () => {
         await bot.post("/api/recipes", recipe("Пирог", { categoryId: own.id }));
         await bot.post("/api/drafts", { title: "Черновик", origin: "ai", data: { values: { categoryId: soups.id, tagIds: [quick.id] } } });
         const oldId = (await bot.get("/api/me")).body.id;
+        const accessUntil = new Date(Date.now() + 86_400_000);
+        await prisma.subscription.create({ data: { id: `sub-${oldId}`, userId: oldId, customerId: "ctm", status: "active", period: "year", accessUntil, eventAt: new Date() } });
 
         const { location } = await link(browser, bot.telegramId);
         expect(location).toContain("error=account_already_linked_to_different_user");
@@ -148,7 +150,7 @@ describe("привязка Telegram", () => {
         expect((await tagsOf(browser)).map((tag) => tag.id)).toContain(values.tagIds[0]);
 
         // Бот теперь в общем аккаунте, старого больше нет
-        expect((await bot.get("/api/me")).body).toMatchObject({ id, recipeCount: 4 });
+        expect((await bot.get("/api/me")).body).toMatchObject({ id, recipeCount: 4, plan: "PRO", subscription: { period: "year" } });
         expect(await prisma.user.count({ where: { id: oldId } })).toBe(0);
         expect(await prisma.category.count({ where: { userId: oldId } })).toBe(0);
     });

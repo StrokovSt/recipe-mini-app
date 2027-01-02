@@ -5,26 +5,15 @@ import { createError, ErrorCode } from "@recipe/common";
 import { getTotalImportsPerDay, IMPORTS_PER_DAY, MISSES_BEFORE_PAUSE, PAUSE_MS, TOTAL_WARNING_SHARE } from "../config/limits";
 import prisma from "../lib/prisma";
 import { alertAdmin } from "../services/alerts";
+import { COUNTED_IMPORT, countImports } from "../services/importCount";
+import { getMonthlyImports } from "../services/subscription";
+import { getUser } from "../services/user";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-// Человек не виноват, что страница не открылась, а сервер или ИИ не справились: такие попытки не считаем
-const FREE_ERRORS: string[] = [
-    ErrorCode.SOURCE_UNAVAILABLE,
-    ErrorCode.AI_UNAVAILABLE,
-    ErrorCode.AI_QUOTA_EXCEEDED,
-    ErrorCode.IMPORT_INTERRUPTED,
-    ErrorCode.INTERNAL_ERROR,
-];
-
-const isCounted = () => ({
-    createdAt: { gt: new Date(Date.now() - DAY_MS) },
-    OR: [{ errorCode: null }, { errorCode: { notIn: FREE_ERRORS } }],
-});
-
 // Последние попытки все без рецепта, и с последней не прошло часа. После паузы хватит одного рецепта, чтобы счёт начался заново
 async function isPaused(userId: string) {
     const last = await prisma.recipeImport.findMany({
-        where: { userId, status: { not: "pending" }, OR: [{ errorCode: null }, { errorCode: { notIn: FREE_ERRORS } }] },
+        where: { userId, status: { not: "pending" }, ...COUNTED_IMPORT },
         select: { errorCode: true, createdAt: true },
         orderBy: { createdAt: "desc" },
         take: MISSES_BEFORE_PAUSE,
@@ -40,11 +29,18 @@ async function isPaused(userId: string) {
 // Считаем записи в базе, а не запросы в памяти: лимит не обнуляется, когда сервер засыпает
 export const checkImportLimit = async (req: Request, res: Response, next: NextFunction) => {
     const userId = req.userId as string;
-    const [own, total, paused] = await Promise.all([
-        prisma.recipeImport.count({ where: { userId, ...isCounted() } }),
-        prisma.recipeImport.count({ where: isCounted() }),
+    const day = new Date(Date.now() - DAY_MS);
+    const [own, total, paused, monthly] = await Promise.all([
+        countImports(day, userId),
+        countImports(day),
         isPaused(userId),
+        getUser(userId).then(getMonthlyImports),
     ]);
+
+    if (monthly && monthly.used >= monthly.limit) {
+        res.status(429).json(createError(ErrorCode.IMPORT_MONTH_LIMIT, `Лимит ${monthly.limit} распознаваний в месяц для бесплатного плана достигнут`));
+        return;
+    }
 
     if (own >= IMPORTS_PER_DAY) {
         res.status(429).json(createError(ErrorCode.IMPORT_LIMIT_REACHED, `Лимит ${IMPORTS_PER_DAY} распознаваний в сутки достигнут`));

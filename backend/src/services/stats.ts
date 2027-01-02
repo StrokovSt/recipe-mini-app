@@ -10,12 +10,13 @@ export async function getStats(now = Date.now()): Promise<Stats> {
     const week = { gte: new Date(now - 7 * DAY_MS) };
     const month = { gte: new Date(now - 30 * DAY_MS) };
 
-    const [total, newWeek, activeDay, activeWeek, activeMonth, authors, recipes, recipesWeek, sources, imports] = await Promise.all([
+    const [total, newWeek, activeDay, activeWeek, activeMonth, plus, authors, recipes, recipesWeek, sources, imports] = await Promise.all([
         prisma.user.count(),
         prisma.user.count({ where: { createdAt: week } }),
         prisma.user.count({ where: { lastSeenAt: day } }),
         prisma.user.count({ where: { lastSeenAt: week } }),
         prisma.user.count({ where: { lastSeenAt: month } }),
+        prisma.user.count({ where: { plan: "PRO", OR: [{ planExpiry: null }, { planExpiry: { gt: new Date(now) } }] } }),
         prisma.recipe.groupBy({ by: ["userId"] }),
         prisma.recipe.count(),
         prisma.recipe.count({ where: { createdAt: week } }),
@@ -34,7 +35,7 @@ export async function getStats(now = Date.now()): Promise<Stats> {
     }
 
     return {
-        users: { total, newWeek, withRecipes: authors.length, activeDay, activeWeek, activeMonth },
+        users: { total, newWeek, withRecipes: authors.length, activeDay, activeWeek, activeMonth, plus },
         recipes: {
             total: recipes,
             newWeek: recipesWeek,

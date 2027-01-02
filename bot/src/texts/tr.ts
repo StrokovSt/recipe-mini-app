@@ -44,6 +44,7 @@ export const tr: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "Tarifi okumayı bitiremedim. Tekrar gönderin.",
         [ErrorCode.IMPORT_PAUSED]: "Art arda birkaç kez tarif bulamadım. Bir saat sonra deneyin veya tarifi Kokoro’da elle ekleyin.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Bugün okuyabileceğim tüm tarifleri okudum. Yarın deneyin veya tarifi Kokoro’da elle ekleyin.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "Bu ayki ücretsiz tariflerin hepsini okudum. Yeni tanıma hakları ayın 1’inde gelir. O zamana kadar tarifi Kokoro’da elle ekleyebilirsiniz.",
         default: "Tarif tanınamadı. Tekrar deneyin.",
     },
     recipesEmpty: "Koleksiyonunuz henüz boş. Bir bağlantı, fotoğraf veya gönderi gönderin, ilk tarifi hazırlayayım.",

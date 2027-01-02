@@ -44,6 +44,7 @@ export const ko: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "레시피를 끝까지 읽지 못했어요. 다시 보내 주세요.",
         [ErrorCode.IMPORT_PAUSED]: "여러 번 연속으로 레시피를 찾지 못했습니다. 한 시간 뒤에 다시 시도하거나 Kokoro에서 직접 추가해 주세요.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "오늘 읽을 수 있는 레시피는 모두 읽었어요. 내일 다시 시도하거나 Kokoro에서 직접 추가해 주세요.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "이번 달 무료 레시피는 모두 읽었어요. 새 인식 횟수는 1일에 생겨요. 그때까지는 Kokoro에서 레시피를 직접 추가할 수 있어요.",
         default: "레시피를 인식하지 못했습니다. 다시 시도해 주세요.",
     },
     recipesEmpty: "컬렉션에 아직 레시피가 없습니다. 링크, 사진, 게시물을 보내 주시면 첫 레시피를 준비해 드릴게요.",

@@ -44,6 +44,7 @@ export const id: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "Saya belum selesai membaca resepnya. Kirim sekali lagi.",
         [ErrorCode.IMPORT_PAUSED]: "Resep tidak ditemukan beberapa kali berturut-turut. Coba satu jam lagi atau tambahkan resep secara manual di Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Untuk hari ini saya sudah membaca semua resep yang saya bisa. Coba besok atau tambahkan resep secara manual di Kokoro.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "Bulan ini saya sudah membaca semua resep gratis. Jatah pengenalan baru tersedia tanggal 1. Sementara itu, Anda bisa menambahkan resep secara manual di Kokoro.",
         default: "Resep tidak berhasil dikenali. Coba lagi.",
     },
     recipesEmpty: "Koleksi Anda masih kosong. Kirim tautan, foto, atau postingan, dan saya akan menyiapkan resep pertama.",

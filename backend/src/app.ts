@@ -16,8 +16,10 @@ import categoriesRouter from "./routes/categories";
 import draftsRouter from "./routes/drafts";
 import importsRouter from "./routes/imports";
 import meRouter from "./routes/me";
+import paddleWebhookRouter from "./routes/paddleWebhook";
 import recipesRouter from "./routes/recipes";
 import statsRouter from "./routes/stats";
+import subscriptionRouter from "./routes/subscription";
 import tagsRouter from "./routes/tags";
 import uploadRouter from "./routes/upload";
 import videosRouter from "./routes/videos";
@@ -64,6 +66,9 @@ app.get("/api/providers", (_req, res) => {
     res.json(isTelegramLoginEnabled ? ["google", "telegram"] : ["google"]);
 });
 
+// Paddle сообщает об оплате: своя подпись вместо входа
+app.use("/api/paddle", paddleWebhookRouter);
+
 // Авторизация до разбора тела: чужой запрос на 10 МБ незачем читать
 app.use(authMiddleware);
 app.use(generalLimiter);
@@ -77,6 +82,7 @@ app.use("/api/recipes", recipesRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/drafts", draftsRouter);
 app.use("/api/stats", statsRouter);
+app.use("/api/subscription", subscriptionRouter);
 app.use("/api/tags", tagsRouter);
 app.use("/api/upload", uploadLimiter, uploadRouter);
 app.use("/api/videos", videosRouter);

@@ -44,6 +44,7 @@ export const es: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "No me dio tiempo a terminar de leer la receta. Envíala otra vez.",
         [ErrorCode.IMPORT_PAUSED]: "No encontré ninguna receta varias veces seguidas. Inténtalo dentro de una hora o añade la receta a mano en Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Por hoy he leído todas las recetas que podía. Inténtalo mañana o añade la receta a mano en Kokoro.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "Este mes ya he leído todas las recetas gratuitas. El día 1 habrá nuevos reconocimientos. Mientras tanto, puedes añadir la receta a mano en Kokoro.",
         default: "No se pudo reconocer la receta. Inténtalo de nuevo.",
     },
     recipesEmpty: "Tu colección aún está vacía. Envía un enlace, una foto o una publicación y prepararé la primera receta.",

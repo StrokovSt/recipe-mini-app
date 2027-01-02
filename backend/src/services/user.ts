@@ -8,6 +8,7 @@ import { HttpError } from "../lib/httpError";
 import prisma from "../lib/prisma";
 import { toTelegramEmail } from "../lib/telegramLogin";
 import { cleanUpFiles, findUserFileUrls } from "./media";
+import { cancelSubscriptions } from "./subscription";
 import { eraseRecipePages } from "./telegraph";
 
 // Пользователь Телеграма из initData. У бота есть только id
@@ -132,6 +133,8 @@ export function forgetMergedUser(fromId: string, toId: string) {
 // Удаление аккаунта: рецепты, разделы, теги, черновики, импорты, сессии и способы входа, а потом и фото в Cloudinary,
 // и страницы рецептов, которыми делились
 export async function deleteUserData(userId: string, acceptLanguage?: string) {
+    await cancelSubscriptions(userId);
+
     telegramUserIds.forEach((id, accountId) => {
         if (id === userId) telegramUserIds.delete(accountId);
     });

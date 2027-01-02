@@ -44,6 +44,7 @@ export const de: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "Ich konnte das Rezept nicht zu Ende lesen. Senden Sie es noch einmal.",
         [ErrorCode.IMPORT_PAUSED]: "Mehrmals hintereinander habe ich kein Rezept gefunden. Versuchen Sie es in einer Stunde oder fügen Sie das Rezept in Kokoro von Hand hinzu.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "Für heute habe ich alle Rezepte gelesen, die ich schaffe. Versuchen Sie es morgen oder fügen Sie das Rezept in Kokoro von Hand hinzu.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "Für diesen Monat habe ich alle kostenlosen Rezepte gelesen. Am 1. gibt es neue Erkennungen. Bis dahin können Sie das Rezept in Kokoro von Hand hinzufügen.",
         default: "Das Rezept konnte nicht erkannt werden. Versuchen Sie es noch einmal.",
     },
     recipesEmpty: "Ihre Sammlung ist noch leer. Senden Sie einen Link, ein Foto oder einen Beitrag, und ich bereite das erste Rezept vor.",

@@ -44,6 +44,7 @@ export const en: Texts = {
         [ErrorCode.IMPORT_INTERRUPTED]: "I didn't get to finish reading the recipe. Please send it again.",
         [ErrorCode.IMPORT_PAUSED]: "I found no recipe several times in a row. Try again in an hour or add the recipe manually in Kokoro.",
         [ErrorCode.IMPORT_LIMIT_REACHED]: "I've read all the recipes I can for today. Try again tomorrow or add the recipe manually in Kokoro.",
+        [ErrorCode.IMPORT_MONTH_LIMIT]: "I've read all your free recipes for this month. New recognitions arrive on the 1st. Until then, you can add the recipe manually in Kokoro.",
         default: "I couldn't recognize the recipe. Please try again.",
     },
     recipesEmpty: "Your collection is empty so far. Send a link, photo or post and I'll prepare the first recipe.",
