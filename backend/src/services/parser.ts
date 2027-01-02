@@ -263,7 +263,7 @@ async function parsePin(html: string, userId: string, language: string) {
         throw error;
     });
 
-    const fromVideo = video && isWeak(fromText) && (fromText || (await mayShowCooking(text, pin.cover))) ? await recognizeVideo(video, text, context, lists) : null;
+    const fromVideo = video && isWeak(fromText) && (fromText || (await mayShowCooking(text, pin.cover))) ? await recognizeVideo(video, text, context, lists, !!fromText) : null;
     const found = pickBetter(fromText, fromVideo);
     // Обложку заливаем только после распознавания, чтобы при ошибке не оставлять файлы в Cloudinary.
     // Досчёт количеств и КБЖУ не падает, поэтому заливаем параллельно с ним
@@ -346,8 +346,9 @@ async function mayShowCooking(text: string, cover: string | null) {
     }
 }
 
-// Видео → рецепт. Любая ошибка импорт не ломает: остаётся то, что нашлось в тексте
-async function recognizeVideo(url: string, text: string, context: PromptContext, lists: UserLists) {
+// Видео → рецепт. Ошибка импорт не ломает: остаётся то, что нашлось в тексте.
+// В тексте рецепта нет, а ИИ не ответил — это сбой: иначе сохранился бы пустой рецепт, и человек решил бы, что рецепта нет в ролике
+async function recognizeVideo(url: string, text: string, context: PromptContext, lists: UserLists, hasRecipe: boolean) {
     // HLS (.m3u8) Gemini не читает
     if (!url.endsWith(".mp4")) return null;
 
@@ -361,6 +362,7 @@ async function recognizeVideo(url: string, text: string, context: PromptContext,
 
         return normalizeRecipe(await generateFromVideo(url, text, context), lists);
     } catch (error) {
+        if (!hasRecipe && isAiFailure(error)) throw error;
         console.warn("Не удалось распознать видео:", error instanceof Error ? error.message : error);
         return null;
     }
@@ -378,18 +380,30 @@ async function generateFromVideo(url: string, text: string, context: PromptConte
     }
 }
 
-// Видео смотрит сильная модель: быстрая пропускает шаги и количества. text — подпись, описание или субтитры
+// Видео смотрит сильная модель: быстрая пропускает шаги и количества. Но когда сильная перегружена, быстрая лучше, чем ничего.
+// text — подпись, описание или субтитры
 async function generateFromVideoPart(video: Part, text: string, context: PromptContext) {
     const parts = [video, { text: recipeVideoPrompt(context, text) }];
 
     try {
-        return await generateRecipe(parts, context, { step: "video", model: STRONG_MODEL, lowResolution: true });
+        return await watchVideo(parts, context, { step: "video", model: STRONG_MODEL });
+    } catch (error) {
+        if (!isAiFailure(error)) throw error;
+
+        console.warn("Сильная модель не посмотрела видео, пробуем быструю:", error instanceof Error ? error.message : error);
+        return watchVideo(parts, context, { step: "video-fast" });
+    }
+}
+
+async function watchVideo(parts: Part[], context: PromptContext, request: RecipeRequest) {
+    try {
+        return await generateRecipe(parts, context, { ...request, lowResolution: true });
     } catch (error) {
         if (!isBadRequest(error)) throw error;
 
         // Не каждая модель принимает низкое разрешение видео
         console.warn("Gemini не принял видео в низком разрешении, отправляем в обычном");
-        return generateRecipe(parts, context, { step: "video", model: STRONG_MODEL });
+        return generateRecipe(parts, context, request);
     }
 }
 
@@ -413,6 +427,9 @@ async function recognizePost(text: string, image: string | null, context: Prompt
 const notFound = () => new ImportError(ErrorCode.PARSE_FAILED, "Рецепт не найден");
 
 const isNotFound = (error: unknown) => isImportError(error, ErrorCode.PARSE_FAILED);
+
+// Gemini перегружен или закончился лимит: про сам ролик это ничего не говорит
+const isAiFailure = (error: unknown) => isImportError(error, ErrorCode.AI_UNAVAILABLE) || isImportError(error, ErrorCode.AI_QUOTA_EXCEEDED);
 
 const emptyRecipe = (lists: UserLists): ParsedRecipeAI => ({
     title: "",
