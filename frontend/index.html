@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 24x24 32x32 48x48 64x64 128x128" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -28,6 +28,7 @@
       }
       document.documentElement.lang = savedLanguage || navigator.language;
       if (savedTheme === "dark") {
+        document.querySelector('link[rel="icon"]').href = "/favicon-dark.ico";
         document.documentElement.setAttribute("data-theme", "dark");
         document.querySelector('meta[name="theme-color"]').content = "#1D1814";
         // Нижнюю панель Android в установленном приложении Chrome красит в theme_color манифеста, а он там один на обе темы.

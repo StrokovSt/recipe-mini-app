@@ -29,6 +29,8 @@ function syncTelegramColors(color: string) {
 // Системные панели вокруг приложения под фон текущей темы: строка состояния на сайте и в PWA, панели Telegram.
 // Нижняя панель PWA берёт цвет из манифеста, его выбирает скрипт в index.html
 export function syncThemeColor() {
+    const favicon = getTheme() === "dark" ? "/favicon-dark.ico" : "/favicon.ico?v=2";
+    document.querySelector('link[rel="icon"]')?.setAttribute("href", favicon);
     const color = getComputedStyle(document.documentElement).getPropertyValue("--color-app-bg").trim();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
     syncTelegramColors(color);
